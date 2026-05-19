@@ -1,0 +1,72 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-cream-50 text-slate-800 font-sans antialiased;
+  }
+}
+
+@layer components {
+  /* Buttons */
+  .btn-primary {
+    @apply bg-periwinkle-400 text-white font-semibold px-6 py-3 rounded-pill
+           shadow-soft hover:bg-periwinkle-500 active:scale-95
+           transition-all duration-200
+           disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-periwinkle-400;
+  }
+
+  .btn-secondary {
+    @apply bg-cream-100 text-slate-800 font-medium px-6 py-3 rounded-pill
+           hover:bg-cream-200 active:scale-95 transition-all duration-200
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-coral {
+    @apply bg-coral-400 text-white font-semibold px-6 py-3 rounded-pill
+           shadow-coral hover:bg-coral-500 active:scale-95 transition-all duration-200;
+  }
+
+  .btn-ghost {
+    @apply text-slate-600 font-medium px-4 py-2 rounded-soft-sm
+           hover:bg-cream-100 transition-colors duration-200;
+  }
+
+  /* Cards */
+  .card-soft {
+    @apply bg-white rounded-soft shadow-soft p-6;
+  }
+
+  .card-soft-sm {
+    @apply bg-white rounded-soft-sm shadow-soft p-4;
+  }
+
+  /* Inputs */
+  .input-soft {
+    @apply bg-cream-50 border border-cream-200 rounded-soft-sm px-4 py-3
+           text-slate-800 placeholder-slate-400
+           focus:outline-none focus:ring-2 focus:ring-periwinkle-300
+           focus:bg-white focus:border-transparent
+           transition-all duration-200 w-full;
+  }
+
+  /* Pills (shade badges, location labels) */
+  .pill {
+    @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-pill
+           text-xs font-medium bg-cream-100 text-slate-600;
+  }
+
+  /* Scrollbar */
+  .scrollbar-soft::-webkit-scrollbar { width: 6px; height: 6px; }
+  .scrollbar-soft::-webkit-scrollbar-track { background: transparent; }
+  .scrollbar-soft::-webkit-scrollbar-thumb {
+    background: rgba(149, 156, 213, 0.2);
+    border-radius: 9999px;
+  }
+  .scrollbar-soft::-webkit-scrollbar-thumb:hover {
+    background: rgba(149, 156, 213, 0.4);
+  }
+}

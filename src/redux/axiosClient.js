@@ -1,0 +1,44 @@
+import axios from 'axios';
+import toast from 'react-hot-toast';
+import { store } from './store';
+import { logout } from './slices/authSlice';
+
+const axiosClient = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1',
+  headers: { 'Content-Type': 'application/json' },
+});
+
+axiosClient.interceptors.request.use((config) => {
+  const token = store.getState().auth.token;
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
+axiosClient.interceptors.response.use(
+  (response) => response.data,
+  (error) => {
+    const status = error.response?.status;
+    const message = error.response?.data?.message || 'Something went wrong';
+
+    if (status === 401) {
+      store.dispatch(logout());
+      if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+        window.location.href = '/login';
+      }
+    } else if (status === 403) {
+      toast.error('You do not have permission for that.');
+    } else if (status === 429) {
+      const url = error.config?.url || '';
+      if (url.startsWith('/matching/')) {
+        toast.error("You've reached this week's limit");
+      } else {
+        toast.error('Too many requests. Try again shortly.');
+      }
+    } else if (status >= 500) {
+      toast.error(message);
+    }
+    return Promise.reject(error);
+  },
+);
+
+export default axiosClient;
