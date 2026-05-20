@@ -26,14 +26,16 @@ const AnalyzingStep = () => {
 
   if (!shade) return null;
 
-  if (status === 'failed' || isError) {
+  if (status === 'failed' || isError || data?.timedOut) {
     return (
       <div className="max-w-xl mx-auto px-4 py-16">
         <ErrorState
-          title="We could not read that"
+          title={data?.timedOut ? 'Analysis is taking longer than usual' : 'We could not read that'}
           description={
-            data?.analysisError ||
-            'That source did not work for us. Try filling this shade yourself instead.'
+            data?.timedOut
+              ? 'The job is still queued but we have stopped polling. Retry, or fill this shade manually.'
+              : data?.analysisError ||
+                'That source did not work for us. Try filling this shade yourself instead.'
           }
           onRetry={() => {
             dispatch(setFillMethod('manual'));

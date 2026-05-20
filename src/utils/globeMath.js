@@ -1,63 +1,57 @@
-// Camera altitude (react-globe.gl uses normalized units where altitude=2 is
-// the default "fully zoomed out" view) → integer zoom level 0..5 that maps to
-// the backend's ZOOM_TO_H3 table.
+// react-globe.gl camera altitude ranges roughly 0.1 (close) to 4 (far).
+// Mapped to the six integer zoom levels the backend's ZOOM_TO_H3 table uses.
+//
+// Tuned so the LIBRARY DEFAULT altitude (~2.5) lands inside zoom 0 — at higher
+// resolutions, the bbox-span × cell-area product blows past the backend's
+// MAX_CELLS guard and the user sees an empty globe. With these thresholds:
+//
+//   altitude 2.5 → zoom 0 (res 1, cellArea 32) → ~600 cells worldwide
+//   altitude 1.0 → zoom 1 (res 3, cellArea 0.8) → ~5K cells
+//
+// All values stay well inside the 50K cap.
 export const altitudeToZoom = (altitude) => {
   if (typeof altitude !== 'number' || !Number.isFinite(altitude)) return 0;
-  if (altitude > 1.6) return 0;
-  if (altitude > 1.0) return 1;
-  if (altitude > 0.6) return 2;
-  if (altitude > 0.35) return 3;
-  if (altitude > 0.18) return 4;
-  return 5;
+  if (altitude > 1.8) return 0;   // globe view (covers the default 2.5)
+  if (altitude > 1.0) return 1;   // continent
+  if (altitude > 0.5) return 2;   // large country
+  if (altitude > 0.25) return 3;  // country / state
+  if (altitude > 0.12) return 4;  // city
+  return 5;                       // locality
 };
 
-// Half-angle (radians) of the camera's visible cap on a unit sphere given
-// altitude. altitude ≈ camera distance from globe surface (radius=1 in
-// react-globe.gl coordinates). Derived from the spherical horizon formula.
-const visibleHalfAngleRad = (altitude) => {
-  const camDist = 1 + Math.max(0.01, altitude);
-  // Angle subtended by the horizon as seen from the camera.
-  const cosH = Math.min(1, 1 / camDist);
-  // Cap the visible cap radius (in radians) so it never exceeds π.
-  return Math.min(Math.PI, Math.acos(cosH));
-};
-
-// Convert centre + altitude → loose bounding box [minLng, minLat, maxLng, maxLat].
-// The bbox represents an axis-aligned box around the visible cap. At small
-// altitudes it's tight; at large altitudes it widens to cover everything.
+// Approximate visible bbox span in degrees, centred on (lat, lng).
+//   visibleDegrees ≈ altitude × 60
+// At altitude 4 the span is ~240° (so we clamp to global at the top).
+// At altitude 0.1 the span is ~6°.
+// Latitude is straightforward; longitude is widened by 1/cos(lat) so the box
+// covers the same on-screen area near the poles.
 export const computeBbox = (lat, lng, altitude) => {
   if (typeof lat !== 'number' || typeof lng !== 'number') return null;
-  const halfRad = visibleHalfAngleRad(altitude);
-  const halfDeg = (halfRad * 180) / Math.PI;
+  if (typeof altitude !== 'number' || !Number.isFinite(altitude)) return null;
 
-  if (halfDeg >= 80) {
+  const halfDeg = (altitude * 60) / 2; // half-span on a side
+
+  if (halfDeg >= 90) {
     return [-180, -85, 180, 85];
   }
 
-  // Latitude is straightforward.
   const minLat = Math.max(-85, lat - halfDeg);
   const maxLat = Math.min(85, lat + halfDeg);
 
-  // Longitude scales with latitude (parallels shrink at the poles).
   const cosLat = Math.max(0.0001, Math.cos((lat * Math.PI) / 180));
   const lngHalf = Math.min(180, halfDeg / cosLat);
 
   let minLng = lng - lngHalf;
   let maxLng = lng + lngHalf;
 
-  // Wrap-around guard — pick the wider of the two windows.
   if (maxLng - minLng >= 360) {
     minLng = -180;
     maxLng = 180;
-  } else {
-    if (minLng < -180) minLng += 360;
-    if (maxLng > 180) maxLng -= 360;
-    if (minLng > maxLng) {
-      // Crossing the antimeridian — fall back to the full-globe bbox so the
-      // backend doesn't have to special-case it.
-      minLng = -180;
-      maxLng = 180;
-    }
+  } else if (minLng < -180 || maxLng > 180) {
+    // Crossing the antimeridian — backend treats the full strip rather than
+    // a split bbox so we fall back to the global longitude range.
+    minLng = -180;
+    maxLng = 180;
   }
 
   return [minLng, minLat, maxLng, maxLat];

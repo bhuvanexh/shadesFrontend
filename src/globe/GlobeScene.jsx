@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import Globe from 'react-globe.gl';
 import { useSelector } from 'react-redux';
 import { countriesFeatures } from './geoData';
@@ -17,7 +17,6 @@ const GlobeScene = ({ activeShade, onDotClick }) => {
   const globeRef = useRef();
   const user = useSelector((s) => s.auth.user);
   const { width, height } = useWindowSize();
-  const [ready, setReady] = useState(false);
 
   const { zoom, bbox, onViewportChange } = useGlobeViewport(globeRef);
   const { data: clusters = [] } = useClusters({ shade: activeShade, zoom, bbox });
@@ -25,20 +24,6 @@ const GlobeScene = ({ activeShade, onDotClick }) => {
 
   useGlobeControls(globeRef);
   useFitToUser(globeRef, user?.location);
-
-  // After react-globe.gl mounts, push the initial camera state into the
-  // viewport hook so the very first clusters query has a bbox.
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setReady(true));
-    return () => cancelAnimationFrame(id);
-  }, []);
-  useEffect(() => {
-    if (!ready) return;
-    const globe = globeRef.current;
-    if (!globe || typeof globe.pointOfView !== 'function') return;
-    const pov = globe.pointOfView();
-    if (pov) onViewportChange(pov);
-  }, [ready, onViewportChange]);
 
   const pointsData = useMemo(
     () =>
@@ -52,10 +37,17 @@ const GlobeScene = ({ activeShade, onDotClick }) => {
     [clusters, labels],
   );
 
+  // Stable click handler — required so points/labels props don't churn.
+  const onDotClickRef = useRef(onDotClick);
+  onDotClickRef.current = onDotClick;
+  const handlePointClick = useCallback((p) => {
+    onDotClickRef.current?.(p?.raw || p);
+  }, []);
+
   const countryProps = useMemo(() => buildCountriesProps(countriesFeatures), []);
   const pointProps = useMemo(
-    () => buildPointsProps({ pointsData, onPointClick: onDotClick }),
-    [pointsData, onDotClick],
+    () => buildPointsProps({ pointsData, onPointClick: handlePointClick }),
+    [pointsData, handlePointClick],
   );
   const labelProps = useMemo(() => buildLabelsProps({ pointsData }), [pointsData]);
 

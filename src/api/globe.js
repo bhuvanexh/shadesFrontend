@@ -20,6 +20,10 @@ export const useClusters = ({ shade, zoom, bbox }) =>
     enabled: !!shade && Array.isArray(bbox) && bbox.length === 4,
     staleTime: 30 * 1000,
     placeholderData: (prev) => prev,
+    // Override the global default — a failed cluster fetch should NOT retry.
+    // Retries here amplify congestion (the global rate limit kicks in) and
+    // the next viewport change will re-issue anyway.
+    retry: 0,
   });
 
 export const useUserShadeAtPoint = ({ userId, shade }, options = {}) =>

@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import axiosClient from '../redux/axiosClient';
@@ -62,17 +63,54 @@ export const useFillFromLink = () => {
   });
 };
 
-export const useShadeAnalysisStatus = (shadeId, enabled = false) =>
-  useQuery({
+// Polls the analysis-status endpoint every 2s while pending/analyzing,
+// then stops on ready/failed. Hard cap at 90s — past that we set a synthetic
+// `timedOut: true` flag on the cached data so the UI can surface a retry path
+// instead of spinning forever.
+//
+// The naïve approach (storing _firstSeenAt inside queryFn) is wrong because
+// every successful poll OVERWRITES the cached object, resetting the timer.
+// We track the start time in a ref + flip a useState boolean exactly once via
+// a setTimeout — that forces a render so consumers see `timedOut: true`.
+const POLL_INTERVAL_MS = 2000;
+const POLL_TIMEOUT_MS = 90 * 1000;
+
+export const useShadeAnalysisStatus = (shadeId, enabled = false) => {
+  const startedAtRef = useRef(null);
+  const [timedOut, setTimedOut] = useState(false);
+
+  useEffect(() => {
+    if (!enabled || !shadeId) {
+      startedAtRef.current = null;
+      setTimedOut(false);
+      return undefined;
+    }
+    if (startedAtRef.current === null) {
+      startedAtRef.current = Date.now();
+      setTimedOut(false);
+    }
+    const elapsed = Date.now() - startedAtRef.current;
+    const remaining = Math.max(0, POLL_TIMEOUT_MS - elapsed);
+    const timer = setTimeout(() => setTimedOut(true), remaining);
+    return () => clearTimeout(timer);
+  }, [enabled, shadeId]);
+
+  const query = useQuery({
     queryKey: ['shade-analysis-status', shadeId],
     queryFn: () => shadesApi.getAnalysisStatus(shadeId),
     enabled: enabled && !!shadeId,
-    refetchInterval: (query) =>
-      query.state.data?.analysisStatus === 'pending' ||
-      query.state.data?.analysisStatus === 'analyzing'
-        ? 2000
-        : false,
+    refetchInterval: (q) => {
+      const status = q.state.data?.analysisStatus;
+      if (status !== 'pending' && status !== 'analyzing') return false;
+      if (timedOut) return false;
+      return POLL_INTERVAL_MS;
+    },
   });
+
+  // Surface `timedOut` to consumers on the same object shape the page expects.
+  const data = query.data ? { ...query.data, timedOut } : query.data;
+  return { ...query, data };
+};
 
 export const useUpdateShade = () => {
   const qc = useQueryClient();
