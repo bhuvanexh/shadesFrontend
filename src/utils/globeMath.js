@@ -19,17 +19,31 @@ export const altitudeToZoom = (altitude) => {
   return 5;                       // locality
 };
 
+// Per-zoom cap on the bbox half-span. Each resolution has an absolute ceiling
+// derived from the backend's MAX_CELLS = 50K cap divided by the cell area at
+// that resolution (then square-rooted to get a side length). Without this
+// cap, at zoom 5 we would query a ~7° bbox at H3 resolution 9, emitting ~6.7M
+// cells — far over the cap — and the backend would return [] (dot disappears).
+const MAX_HALF_DEG_BY_ZOOM = [
+  90,    // zoom 0  (res 1, cellArea 32)        — global view fits
+  30,    // zoom 1  (res 3, cellArea 0.8)
+  10,    // zoom 2  (res 4, cellArea 0.12)
+  3,     // zoom 3  (res 5, cellArea 0.018)
+  0.5,   // zoom 4  (res 7, cellArea 0.00038)
+  0.3,   // zoom 5  (res 9, cellArea 7.7e-6)    — locality
+];
+
 // Approximate visible bbox span in degrees, centred on (lat, lng).
-//   visibleDegrees ≈ altitude × 60
-// At altitude 4 the span is ~240° (so we clamp to global at the top).
-// At altitude 0.1 the span is ~6°.
+//   visibleDegrees ≈ altitude × 60, then clamped by the zoom-specific cap.
 // Latitude is straightforward; longitude is widened by 1/cos(lat) so the box
 // covers the same on-screen area near the poles.
-export const computeBbox = (lat, lng, altitude) => {
+export const computeBbox = (lat, lng, altitude, zoom = 0) => {
   if (typeof lat !== 'number' || typeof lng !== 'number') return null;
   if (typeof altitude !== 'number' || !Number.isFinite(altitude)) return null;
 
-  const halfDeg = (altitude * 60) / 2; // half-span on a side
+  const altitudeHalf = (altitude * 60) / 2;
+  const zoomCap = MAX_HALF_DEG_BY_ZOOM[zoom] ?? 90;
+  const halfDeg = Math.min(altitudeHalf, zoomCap);
 
   if (halfDeg >= 90) {
     return [-180, -85, 180, 85];

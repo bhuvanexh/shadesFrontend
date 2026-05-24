@@ -87,6 +87,12 @@ const TagInput = forwardRef(
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onKeyDown}
+            onBlur={() => {
+              // Commit any pending draft so users don't lose typed text by
+              // forgetting to press Enter — they'll hit this code path the
+              // moment focus moves to (e.g.) the submit button.
+              if (draft.trim()) commit(draft);
+            }}
             placeholder={value.length === 0 ? placeholder : ''}
             className="flex-1 min-w-[8ch] bg-transparent outline-none text-sm text-slate-800 placeholder-slate-400 py-1"
           />
@@ -97,6 +103,11 @@ const TagInput = forwardRef(
               <button
                 key={s}
                 type="button"
+                // preventDefault on mousedown so the input doesn't lose focus
+                // before the click resolves — otherwise the input's onBlur
+                // commits the partial draft and the suggestion click commits
+                // on top of it, producing two wrong tags.
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => commit(s)}
                 className="pill hover:bg-periwinkle-100 hover:text-periwinkle-700"
               >

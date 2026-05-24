@@ -79,7 +79,7 @@ const HobbiesFillForm = ({ defaultValues, onSubmit, loading, submitLabel = 'Unlo
           />
         )}
       />
-      <PrimaryButton type="submit" className="w-full" disabled={!isValid || loading}>
+      <PrimaryButton type="submit" className="w-full" disabled={loading}>
         {loading ? 'Saving…' : submitLabel}
       </PrimaryButton>
     </form>

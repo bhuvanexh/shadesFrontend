@@ -10,10 +10,12 @@ export const shadeRegistry = {
     name: 'Music',
     icon: Music.MusicIcon,
     FillForm: Music.MusicFillForm,
-    LinkInput: Music.MusicLinkInput,
+    // Manual fill only — Spotify retired access to /v1/playlists/* for new
+    // Client Credentials apps (Nov 2024 / Feb 2026). The fill form uses
+    // Spotify's still-working search endpoint for the "Top artists"
+    // autocomplete instead. See FRONTEND_ARCHITECTURE.md §9.
     Card: Music.MusicCard,
-    hasExternalLink: true,
-    externalLinkLabel: 'Spotify playlist URL',
+    hasExternalLink: false,
     aiMatchEnabled: true,
     accentColor: 'periwinkle',
   },

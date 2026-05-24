@@ -45,7 +45,7 @@ const MoodFillForm = ({ defaultValues, onSubmit, loading, submitLabel = 'Unlock 
           />
         )}
       />
-      <PrimaryButton type="submit" className="w-full" disabled={!isValid || loading}>
+      <PrimaryButton type="submit" className="w-full" disabled={loading}>
         {loading ? 'Saving…' : submitLabel}
       </PrimaryButton>
     </form>

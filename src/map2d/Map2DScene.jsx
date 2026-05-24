@@ -43,12 +43,20 @@ const Map2DScene = ({ activeShade, onDotClick }) => {
             const [x, y] = xy;
             const r = 4 + Math.log((c.count || 1) + 1) * 2;
             const label = labels[c.id] || `${c.count}`;
+            const sampleUserId = c.sampleUserIds?.[0];
             return (
               <g
                 key={c.id}
                 transform={`translate(${x}, ${y})`}
                 className="cursor-pointer"
-                onClick={() => onDotClick?.(c)}
+                onClick={() => {
+                  // 2D map can't programmatically zoom the d3-zoom transform
+                  // without exposing the zoom instance, so we just hand the
+                  // first sample userId to the world page. Less ideal for
+                  // dense clusters than the globe's zoom-in flow, but at
+                  // least clicking always does something.
+                  if (sampleUserId) onDotClick?.({ userId: sampleUserId });
+                }}
               >
                 <circle r={r} className="fill-coral-400 opacity-90" />
                 <text

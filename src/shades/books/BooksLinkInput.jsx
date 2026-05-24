@@ -41,7 +41,7 @@ const BooksLinkInput = ({ onSubmit, loading }) => {
       <p className="text-xs text-slate-400">
         Goodreads RSS is best-effort. If the feed fails, fall back to manual.
       </p>
-      <PrimaryButton type="submit" className="w-full" disabled={!isValid || loading}>
+      <PrimaryButton type="submit" className="w-full" disabled={loading}>
         {loading ? 'Sending…' : 'Pull from Goodreads'}
       </PrimaryButton>
     </form>

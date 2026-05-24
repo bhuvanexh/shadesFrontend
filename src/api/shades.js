@@ -16,6 +16,8 @@ export const shadesApi = {
     axiosClient.patch(`/shades/${shadeId}`, data).then((r) => r.data),
   deleteShade: (shadeId) =>
     axiosClient.delete(`/shades/${shadeId}`).then((r) => r.data),
+  searchArtists: (q) =>
+    axiosClient.get('/shades/music/search-artists', { params: { q } }).then((r) => r.data),
 };
 
 export const useShadeDefinitions = () =>
@@ -126,6 +128,18 @@ export const useUpdateShade = () => {
     },
   });
 };
+
+// Powers the Music fill form's "Top artists" autocomplete. The backend
+// caches results for 1h, so we mirror that with `staleTime`. Skipped while
+// the term is under 2 chars — the backend would return [] anyway and we'd
+// rather not generate cache entries for stray keystrokes.
+export const useArtistSearch = (q) =>
+  useQuery({
+    queryKey: ['artist-search', q],
+    queryFn: () => shadesApi.searchArtists(q),
+    enabled: !!q && q.length >= 2,
+    staleTime: 60 * 60 * 1000,
+  });
 
 export const useDeleteShade = () => {
   const qc = useQueryClient();

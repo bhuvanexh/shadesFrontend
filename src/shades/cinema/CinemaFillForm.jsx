@@ -77,7 +77,7 @@ const CinemaFillForm = ({ defaultValues, onSubmit, loading, submitLabel = 'Unloc
           />
         )}
       />
-      <PrimaryButton type="submit" className="w-full" disabled={!isValid || loading}>
+      <PrimaryButton type="submit" className="w-full" disabled={loading}>
         {loading ? 'Saving…' : submitLabel}
       </PrimaryButton>
     </form>

@@ -42,7 +42,7 @@ const CinemaLinkInput = ({ onSubmit, loading }) => {
       <p className="text-xs text-slate-400">
         We will read your public RSS feed and pull films you rated 4 stars or higher.
       </p>
-      <PrimaryButton type="submit" className="w-full" disabled={!isValid || loading}>
+      <PrimaryButton type="submit" className="w-full" disabled={loading}>
         {loading ? 'Sending…' : 'Pull from Letterboxd'}
       </PrimaryButton>
     </form>

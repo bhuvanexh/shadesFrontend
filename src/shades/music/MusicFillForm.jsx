@@ -2,6 +2,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { musicSchema } from '../../validation/shadeSchemas/musicSchema';
 import TagInput from '../../components/inputs/TagInput';
+import AutocompleteInput from '../../components/inputs/AutocompleteInput';
 import TextInput from '../../components/inputs/TextInput';
 import PrimaryButton from '../../components/buttons/PrimaryButton';
 
@@ -29,11 +30,14 @@ const MusicFillForm = ({ defaultValues, onSubmit, loading, submitLabel = 'Unlock
         name="artists"
         control={control}
         render={({ field }) => (
-          <TagInput
+          <AutocompleteInput
             value={field.value || []}
             onChange={field.onChange}
             label="Top artists"
-            placeholder="Add an artist and press Enter"
+            placeholder="Start typing an artist…"
+            source="spotify-artists"
+            id="artists"
+            name="artists"
             error={errors.artists}
           />
         )}
@@ -80,7 +84,7 @@ const MusicFillForm = ({ defaultValues, onSubmit, loading, submitLabel = 'Unlock
           />
         )}
       />
-      <PrimaryButton type="submit" className="w-full" disabled={!isValid || loading}>
+      <PrimaryButton type="submit" className="w-full" disabled={loading}>
         {loading ? 'Saving…' : submitLabel}
       </PrimaryButton>
     </form>

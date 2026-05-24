@@ -38,10 +38,33 @@ const GlobeScene = ({ activeShade, onDotClick }) => {
   );
 
   // Stable click handler — required so points/labels props don't churn.
+  // Behaviour:
+  //   count === 1 (or already at max zoom) → hand a userId to the world page
+  //     so it can open the profile drawer.
+  //   count > 1                            → zoom the camera in by ~50% so
+  //     the cluster breaks apart on the next viewport-driven cluster fetch.
   const onDotClickRef = useRef(onDotClick);
   onDotClickRef.current = onDotClick;
   const handlePointClick = useCallback((p) => {
-    onDotClickRef.current?.(p?.raw || p);
+    const cluster = p?.raw || p;
+    if (!cluster) return;
+    const sampleUserId = cluster.sampleUserIds?.[0];
+    const pov = globeRef.current?.pointOfView?.();
+    const currentAlt = pov?.altitude ?? 2.5;
+    const atMaxZoom = currentAlt < 0.18;
+
+    if ((cluster.count === 1 || atMaxZoom) && sampleUserId) {
+      onDotClickRef.current?.({ userId: sampleUserId });
+      return;
+    }
+
+    if (cluster.centroid && globeRef.current?.pointOfView) {
+      const nextAlt = Math.max(0.1, currentAlt * 0.5);
+      globeRef.current.pointOfView(
+        { lat: cluster.centroid.lat, lng: cluster.centroid.lng, altitude: nextAlt },
+        1000,
+      );
+    }
   }, []);
 
   const countryProps = useMemo(() => buildCountriesProps(countriesFeatures), []);

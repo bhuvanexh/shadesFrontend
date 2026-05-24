@@ -1,7 +1,11 @@
 import { useCallback, useRef, useState } from 'react';
 import { altitudeToZoom, computeBbox } from '../../utils/globeMath';
 
-const BBOX_TOL_DEG = 0.5;
+// 1° tolerance was 0.5° originally — bumped to reduce emit churn while the
+// user is actively zooming/panning. Each emit triggers a fresh cluster fetch,
+// and during a smooth zoom we'd otherwise cross the threshold ~every frame,
+// causing the dot layer to thrash between resolutions.
+const BBOX_TOL_DEG = 1.0;
 
 // "Are these two viewports basically the same?" — avoids the render loop
 // react-globe.gl triggers by firing onZoom on every auto-rotate frame.
@@ -18,8 +22,8 @@ const isSameViewport = (prev, next) => {
 };
 
 // Tracks camera state and emits { zoom, bbox } for the cluster query.
-// Throttles emissions to at most one every 300ms AND only when zoom or bbox
-// actually changes by more than 0.5° on any corner. Without this guard the
+// Throttles emissions to at most one every 500ms AND only when zoom or bbox
+// actually changes by more than 1° on any corner. Without this guard the
 // auto-rotate produces a continuous stream of onZoom events that re-render
 // the world view, which retriggers onZoom, etc. — classic render storm.
 export const useGlobeViewport = (globeRef) => {
@@ -35,9 +39,10 @@ export const useGlobeViewport = (globeRef) => {
   const onViewportChange = useCallback((pov) => {
     if (!pov || typeof pov.altitude !== 'number') return;
     const { altitude, lat, lng } = pov;
+    const zoom = altitudeToZoom(altitude);
     const next = {
-      zoom: altitudeToZoom(altitude),
-      bbox: computeBbox(lat, lng, altitude) || [-180, -85, 180, 85],
+      zoom,
+      bbox: computeBbox(lat, lng, altitude, zoom) || [-180, -85, 180, 85],
     };
 
     if (isSameViewport(emittedRef.current, next)) {
@@ -55,7 +60,7 @@ export const useGlobeViewport = (globeRef) => {
       if (isSameViewport(emittedRef.current, flush)) return;
       emittedRef.current = flush;
       setState(flush);
-    }, 300);
+    }, 500);
   }, []);
 
   return { zoom: state.zoom, bbox: state.bbox, onViewportChange };
