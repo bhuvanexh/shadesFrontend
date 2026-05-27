@@ -1,12 +1,16 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Link, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import toast from 'react-hot-toast';
 import { registerSchema } from '../../validation/authSchema';
 import { useRegister } from '../../api/auth';
+import { geoApi } from '../../api/geo';
+import { useGeolocation } from '../../hooks/useGeolocation';
+import { DEFAULT_LOCATION } from '../../utils/constants';
 import TextInput from '../../components/inputs/TextInput';
-import LocationInput from '../../components/inputs/LocationInput';
+import LocationPicker from '../../components/inputs/LocationPicker';
 import PrimaryButton from '../../components/buttons/PrimaryButton';
 import AuthShell from './AuthShell';
 
@@ -14,10 +18,13 @@ const Register = () => {
   const navigate = useNavigate();
   const { token } = useSelector((s) => s.auth);
   const register = useRegister();
+  const geolocation = useGeolocation();
+  const autoLocatedRef = useRef(false);
 
   const {
     control,
     handleSubmit,
+    setValue,
     formState: { errors, isValid },
   } = useForm({
     resolver: yupResolver(registerSchema),
@@ -26,7 +33,7 @@ const Register = () => {
       password: '',
       confirmPassword: '',
       username: '',
-      location: { query: '', granularity: 'city' },
+      location: DEFAULT_LOCATION,
     },
     mode: 'onChange',
   });
@@ -35,14 +42,41 @@ const Register = () => {
     if (token) navigate('/onboarding', { replace: true });
   }, [token, navigate]);
 
+  // Auto-request browser geolocation on mount. The browser shows its own
+  // permission prompt; on success we fill the pin + reverse-geocode for a
+  // place name. On denial / unsupported, the picker stays on Delhi and the
+  // user can drop a pin themselves.
+  useEffect(() => {
+    geolocation.request();
+    toast(
+      'Sharing your location helps us pin you on the globe. You can also drop a pin yourself.',
+      { duration: 5000 },
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (autoLocatedRef.current) return;
+    if (!geolocation.coords) return;
+    autoLocatedRef.current = true;
+    const { lng, lat } = geolocation.coords;
+    setValue('location', { lng, lat, placeName: '' }, { shouldValidate: true, shouldDirty: true });
+    geoApi.reverse(lng, lat)
+      .then((res) => {
+        if (res?.placeName) {
+          setValue('location', { lng, lat, placeName: res.placeName }, { shouldValidate: true });
+        }
+      })
+      .catch(() => {});
+  }, [geolocation.coords, setValue]);
+
   const onSubmit = async (values) => {
     try {
       await register.mutateAsync({
         email: values.email,
         password: values.password,
         username: values.username,
-        locationQuery: values.location.query,
-        locationGranularity: values.location.granularity,
+        location: values.location,
       });
       navigate('/onboarding', { replace: true });
     } catch (_) {
@@ -53,7 +87,7 @@ const Register = () => {
   return (
     <AuthShell
       title="Create your account"
-      subtitle="Pick a username and tell us roughly where you are."
+      subtitle="Pick a username and drop a pin where you are."
       footer={
         <>
           Already have an account?{' '}
@@ -123,11 +157,12 @@ const Register = () => {
           name="location"
           control={control}
           render={({ field }) => (
-            <LocationInput
+            <LocationPicker
               value={field.value}
               onChange={field.onChange}
               label="Where are you"
-              error={errors.location?.query || errors.location}
+              error={errors.location?.placeName || errors.location}
+              onLocateRequest={geolocation.request}
             />
           )}
         />

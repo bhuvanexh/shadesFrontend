@@ -129,9 +129,10 @@ const UnlockShade = () => {
         />
       ) : (
         <LinkInput
-          onSubmit={async ({ url }) => {
+          onSubmit={async ({ value }) => {
+            const field = shade.linkInputField || 'url';
             await fillFromLink
-              .mutateAsync({ shadeId, url })
+              .mutateAsync({ shadeId, body: { [field]: value } })
               .then(() => setPhase('analyzing'))
               .catch(() => {});
           }}

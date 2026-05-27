@@ -19,11 +19,7 @@ const UserCard = ({ user, preview, action, onClick, className }) => {
       <Avatar src={user.avatar?.url} username={user.username} />
       <div className="flex-1 min-w-0">
         <p className="font-semibold text-slate-800 truncate">{user.username}</p>
-        <LocationLabel
-          locationLabel={user.locationLabel}
-          granularity={user.locationGranularity}
-          location={user.location}
-        />
+        <LocationLabel placeName={user.locationPlaceName} />
         {preview && <p className="text-sm text-slate-600 mt-1 truncate">{preview}</p>}
       </div>
       {action && <div className="ml-auto shrink-0">{action}</div>}

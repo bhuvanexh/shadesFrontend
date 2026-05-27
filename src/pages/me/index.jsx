@@ -9,7 +9,7 @@ import FileInput from '../../components/inputs/FileInput';
 import SecondaryButton from '../../components/buttons/SecondaryButton';
 import Loader from '../../components/feedback/Loader';
 import ErrorState from '../../components/feedback/ErrorState';
-import SocialLinksEditor from './components/SocialLinksEditor';
+import SocialHandlesEditor from './components/SocialHandlesEditor';
 
 const Me = () => {
   const { data: me, isLoading, isError, refetch } = useMe();
@@ -41,11 +41,7 @@ const Me = () => {
           <Avatar src={me?.avatar?.url} username={me?.username} size="xl" />
           <div className="min-w-0">
             <h1 className="text-xl font-semibold text-slate-800 truncate">{me?.username}</h1>
-            <LocationLabel
-              locationLabel={me?.locationLabel}
-              granularity={me?.locationGranularity}
-              location={me?.location}
-            />
+            <LocationLabel placeName={me?.locationPlaceName} />
             {me?.email && <p className="text-xs text-slate-400 truncate">{me.email}</p>}
           </div>
         </div>
@@ -115,13 +111,13 @@ const Me = () => {
 
       <section className="card-soft space-y-3">
         <header>
-          <h2 className="text-base font-semibold text-slate-800">Social links</h2>
+          <h2 className="text-base font-semibold text-slate-800">Social handles</h2>
           <p className="text-sm text-slate-600">
-            Only visible to accepted connections.
+            Handles only — no full URLs. Only visible to accepted connections.
           </p>
         </header>
-        <SocialLinksEditor
-          defaultLinks={me?.socialLinks}
+        <SocialHandlesEditor
+          defaultHandles={me?.socialHandles}
           onSave={(payload) => updateMe.mutate(payload)}
           loading={updateMe.isPending}
         />

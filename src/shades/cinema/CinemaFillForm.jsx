@@ -5,10 +5,13 @@ import TagInput from '../../components/inputs/TagInput';
 import TextInput from '../../components/inputs/TextInput';
 import PrimaryButton from '../../components/buttons/PrimaryButton';
 
-const CINEMA_GENRES = [
-  'drama', 'comedy', 'romance', 'thriller', 'horror', 'sci-fi',
-  'fantasy', 'documentary', 'animation', 'noir', 'arthouse',
-  'mumblecore', 'coming-of-age', 'musical', 'historical',
+// TMDb's canonical 19-genre vocabulary. The Letterboxd worker enriches each
+// film via TMDb and pre-populates this field — keeping the manual and
+// auto-populated values inside the same vocabulary so embeddings stay coherent.
+export const TMDB_MOVIE_GENRES = [
+  'Action', 'Adventure', 'Animation', 'Comedy', 'Crime', 'Documentary',
+  'Drama', 'Family', 'Fantasy', 'History', 'Horror', 'Music', 'Mystery',
+  'Romance', 'Science Fiction', 'TV Movie', 'Thriller', 'War', 'Western',
 ];
 
 const CinemaFillForm = ({ defaultValues, onSubmit, loading, submitLabel = 'Unlock Cinema' }) => {
@@ -58,7 +61,7 @@ const CinemaFillForm = ({ defaultValues, onSubmit, loading, submitLabel = 'Unloc
             value={field.value || []}
             onChange={field.onChange}
             label="Favourite genres"
-            options={CINEMA_GENRES}
+            options={TMDB_MOVIE_GENRES}
             error={errors.genres}
           />
         )}

@@ -40,10 +40,7 @@ const MatchResultCard = ({ result }) => {
             {tier(result.similarity)}
           </span>
         </div>
-        <LocationLabel
-          locationLabel={user.locationLabel}
-          granularity={user.locationGranularity}
-        />
+        <LocationLabel placeName={user.locationPlaceName} />
         {result.labelPool?.length ? (
           <p className="text-sm text-slate-600 mt-1 truncate">
             {result.labelPool.slice(0, 3).join(' · ')}

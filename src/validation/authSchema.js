@@ -1,6 +1,5 @@
 import * as yup from 'yup';
 import { emailRule, passwordRule, usernameRule } from './commonRules';
-import { LOCATION_GRANULARITIES } from '../utils/constants';
 
 export const loginSchema = yup.object({
   email: emailRule,
@@ -15,13 +14,13 @@ export const registerSchema = yup.object({
     .required('Please confirm your password')
     .oneOf([yup.ref('password')], 'Passwords must match'),
   username: usernameRule,
-  location: yup.object({
-    query: yup.string().trim().min(2, 'Where do you live').required('Where do you live'),
-    granularity: yup
-      .string()
-      .oneOf(LOCATION_GRANULARITIES, 'Pick a granularity')
-      .required('Pick a granularity'),
-  }).required(),
+  location: yup
+    .object({
+      lng: yup.number().min(-180).max(180).required('Drop a pin on the map'),
+      lat: yup.number().min(-90).max(90).required('Drop a pin on the map'),
+      placeName: yup.string().trim().max(300).optional(),
+    })
+    .required('Drop a pin on the map'),
 });
 
 export const changePasswordSchema = yup.object({

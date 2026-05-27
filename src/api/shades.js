@@ -8,8 +8,11 @@ export const shadesApi = {
   getMyShades: () => axiosClient.get('/shades/me').then((r) => r.data),
   fillShade: ({ shadeId, data }) =>
     axiosClient.post(`/shades/${shadeId}/fill`, data).then((r) => r.data),
-  fillFromLink: ({ shadeId, url }) =>
-    axiosClient.post(`/shades/${shadeId}/fill-from-link`, { url }).then((r) => r.data),
+  // body shape varies per shade — cinema sends { username }, books { url }.
+  // Callers (onboarding/FillShadeStep + pages/shades/UnlockShade) wrap the
+  // raw value using shadeRegistry[shadeId].linkInputField.
+  fillFromLink: ({ shadeId, body }) =>
+    axiosClient.post(`/shades/${shadeId}/fill-from-link`, body).then((r) => r.data),
   getAnalysisStatus: (shadeId) =>
     axiosClient.get(`/shades/${shadeId}/analysis-status`).then((r) => r.data),
   updateShade: ({ shadeId, data }) =>

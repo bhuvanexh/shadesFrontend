@@ -13,7 +13,7 @@ const ConnectionRequestCard = ({ request, direction, onAccept, onDecline, onRevo
       <Avatar src={other?.avatar?.url} username={other?.username} size="md" />
       <div className="flex-1 min-w-0 space-y-1">
         <p className="font-semibold text-slate-800 truncate">{other?.username || 'unknown'}</p>
-        <LocationLabel locationLabel={other?.locationLabel} />
+        <LocationLabel placeName={other?.locationPlaceName} />
         {request.note && (
           <p className="text-sm text-slate-600 italic truncate">"{request.note}"</p>
         )}

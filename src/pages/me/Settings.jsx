@@ -1,12 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { changePasswordSchema } from '../../validation/authSchema';
 import { useChangePassword } from '../../api/auth';
 import { useMe, useUpdateLocation, useDeleteMe } from '../../api/users';
+import { useGeolocation } from '../../hooks/useGeolocation';
+import { geoApi } from '../../api/geo';
+import { DEFAULT_LOCATION } from '../../utils/constants';
 import TextInput from '../../components/inputs/TextInput';
-import LocationInput from '../../components/inputs/LocationInput';
+import LocationPicker from '../../components/inputs/LocationPicker';
 import PrimaryButton from '../../components/buttons/PrimaryButton';
 import CoralButton from '../../components/buttons/CoralButton';
 import SecondaryButton from '../../components/buttons/SecondaryButton';
@@ -66,26 +69,56 @@ const PasswordForm = () => {
   );
 };
 
+// Pre-fill with the user's current pin so they can refine without re-doing
+// from scratch. Coordinates live on `me.location.coordinates` as [lng, lat].
+const buildInitialFromMe = (me) => {
+  const coords = me?.location?.coordinates;
+  if (Array.isArray(coords) && coords.length === 2 && coords.every(Number.isFinite)) {
+    return { lng: coords[0], lat: coords[1], placeName: me?.locationPlaceName || '' };
+  }
+  return DEFAULT_LOCATION;
+};
+
 const LocationForm = ({ me }) => {
   const update = useUpdateLocation();
-  const [value, setValue] = useState({
-    query: me?.locationLabel || '',
-    granularity: me?.locationGranularity || 'city',
-  });
+  const geolocation = useGeolocation();
+  const [value, setValue] = useState(() => buildInitialFromMe(me));
+
+  // If `me` arrives after the form mounts (slow profile fetch), sync once.
+  useEffect(() => {
+    if (me?.location?.coordinates && !value?.placeName && me.locationPlaceName) {
+      setValue(buildInitialFromMe(me));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [me?.locationPlaceName]);
+
+  useEffect(() => {
+    if (!geolocation.coords) return;
+    const { lng, lat } = geolocation.coords;
+    setValue({ lng, lat, placeName: '' });
+    geoApi.reverse(lng, lat)
+      .then((res) => res?.placeName && setValue({ lng, lat, placeName: res.placeName }))
+      .catch(() => {});
+  }, [geolocation.coords]);
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (!value?.query || value.query.length < 2) return;
-        update.mutate({ locationQuery: value.query, locationGranularity: value.granularity });
+        if (!value?.lng || !value?.lat) return;
+        update.mutate({ lng: value.lng, lat: value.lat, placeName: value.placeName });
       }}
       className="space-y-3"
     >
-      <LocationInput value={value} onChange={setValue} label="Where are you" />
+      <LocationPicker
+        value={value}
+        onChange={setValue}
+        label="Drop a new pin"
+        onLocateRequest={geolocation.request}
+      />
       <PrimaryButton
         type="submit"
-        disabled={!value?.query || value.query.length < 2 || update.isPending}
+        disabled={!value?.lng || !value?.lat || update.isPending}
         className="w-full"
       >
         {update.isPending ? 'Updating…' : 'Update location'}
@@ -115,9 +148,9 @@ const Settings = () => {
       <section className="card-soft space-y-3">
         <h2 className="text-base font-semibold text-slate-800">Update location</h2>
         <p className="text-sm text-slate-600">
-          We will re-geocode and recompute your H3 cells. Clusters refresh shortly after.
+          Drag the pin or search for a place. We re-compute your H3 cells so clusters refresh shortly after.
         </p>
-        <LocationForm me={me} />
+        {me && <LocationForm me={me} />}
       </section>
 
       <section className="card-soft space-y-3">

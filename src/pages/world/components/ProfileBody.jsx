@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { ShieldOff, Flag, UserPlus, MessageCircle, PenLine } from 'lucide-react';
 import Avatar from '../../../components/data-display/Avatar';
 import LocationLabel from '../../../components/data-display/LocationLabel';
+import SocialHandlesList from '../../../components/data-display/SocialHandlesList';
 import PrimaryButton from '../../../components/buttons/PrimaryButton';
 import SecondaryButton from '../../../components/buttons/SecondaryButton';
 import { shadeRegistry } from '../../../shades/registry';
@@ -12,9 +13,10 @@ import { useState } from 'react';
 import ConfirmDialog from '../../../components/feedback/ConfirmDialog';
 
 // Renders the inner body of a profile drawer / public profile page.
-// Visibility rules are server-enforced — the backend strips socialLinks and
-// exact coordinates when the requester is not self / not a connection. We just
-// render whatever shape we get back.
+// Visibility rules are server-enforced — the backend strips socialHandles
+// when the requester is not self / not a connection. Coordinates + place
+// name are always returned post-overhaul (the user picked their own pin).
+// We just render whatever shape we get back.
 const ProfileBody = ({ profile, onClose, hideActions = false }) => {
   const dispatch = useDispatch();
   const selfId = useSelector((s) => s.auth.user?._id);
@@ -52,11 +54,7 @@ const ProfileBody = ({ profile, onClose, hideActions = false }) => {
         <Avatar src={profile.avatar?.url} username={profile.username} size="lg" />
         <div className="min-w-0">
           <h2 className="text-xl font-semibold text-slate-800 truncate">{profile.username}</h2>
-          <LocationLabel
-            locationLabel={profile.locationLabel}
-            granularity={profile.locationGranularity}
-            location={profile.location}
-          />
+          <LocationLabel placeName={profile.locationPlaceName} />
         </div>
       </header>
 
@@ -85,26 +83,10 @@ const ProfileBody = ({ profile, onClose, hideActions = false }) => {
         )}
       </div>
 
-      {connected && profile.socialLinks && (
-        <section className="card-soft-sm space-y-1">
+      {connected && profile.socialHandles && (
+        <section className="card-soft-sm space-y-2">
           <p className="text-xs uppercase tracking-wider text-slate-400">Social</p>
-          <ul className="text-sm text-slate-600 space-y-1">
-            {Object.entries(profile.socialLinks)
-              .filter(([, v]) => v)
-              .map(([k, v]) => (
-                <li key={k}>
-                  <span className="capitalize text-slate-400 mr-2">{k}:</span>
-                  <a
-                    href={v}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-periwinkle-600 hover:text-periwinkle-700"
-                  >
-                    {v}
-                  </a>
-                </li>
-              ))}
-          </ul>
+          <SocialHandlesList handles={profile.socialHandles} />
         </section>
       )}
 
