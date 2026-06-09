@@ -24,14 +24,19 @@ const Login = () => {
     mode: 'onChange',
   });
 
+  // If the user is already authenticated (e.g. hard-refreshed on /login with a
+  // persisted token), skip straight to the globe. OnboardingGate will intercept
+  // and send them to /onboarding if they haven't filled a shade yet.
   useEffect(() => {
-    if (token) navigate('/', { replace: true });
+    if (token) navigate('/world', { replace: true });
   }, [token, navigate]);
 
   const onSubmit = async (values) => {
     try {
       await login.mutateAsync(values);
-      navigate('/', { replace: true });
+      // Navigate directly to /world — no two-hop via '/' index route.
+      // OnboardingGate handles the /onboarding redirect if no shades are unlocked.
+      navigate('/world', { replace: true });
     } catch (_) {
       /* toast handled in hook */
     }

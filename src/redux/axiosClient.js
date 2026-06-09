@@ -21,9 +21,16 @@ axiosClient.interceptors.response.use(
     const message = error.response?.data?.message || 'Something went wrong';
 
     if (status === 401) {
-      store.dispatch(logout());
-      if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
-        window.location.href = '/login';
+      // Only treat a 401 as session expiry for authenticated requests. Public
+      // endpoints (e.g. /geo/* on the Register page) can 401 while the user is
+      // logged out — forcing logout+redirect there would bounce people off the
+      // registration flow to /login. Bail unless we actually hold a token.
+      const hasToken = Boolean(store.getState().auth.token);
+      if (hasToken) {
+        store.dispatch(logout());
+        if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+          window.location.href = '/login';
+        }
       }
     } else if (status === 403) {
       toast.error('You do not have permission for that.');

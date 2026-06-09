@@ -1,4 +1,4 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, keepPreviousData } from '@tanstack/react-query';
 import axiosClient from '../redux/axiosClient';
 
 export const feedApi = {
@@ -18,5 +18,5 @@ export const useFeed = ({ shade, country, state, city, search }) =>
     initialPageParam: 1,
     getNextPageParam: (last) => (last?.hasMore ? (last.page || 0) + 1 : undefined),
     enabled: !!shade,
-    placeholderData: (prev) => prev,
+    placeholderData: keepPreviousData,
   });

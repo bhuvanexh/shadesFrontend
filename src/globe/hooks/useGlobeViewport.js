@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { altitudeToZoom, computeBbox } from '../../utils/globeMath';
+import { altitudeToZoomHysteretic, computeBbox } from '../../utils/globeMath';
 
 // 1° tolerance was 0.5° originally — bumped to reduce emit churn while the
 // user is actively zooming/panning. Each emit triggers a fresh cluster fetch,
@@ -39,7 +39,10 @@ export const useGlobeViewport = (globeRef) => {
   const onViewportChange = useCallback((pov) => {
     if (!pov || typeof pov.altitude !== 'number') return;
     const { altitude, lat, lng } = pov;
-    const zoom = altitudeToZoom(altitude);
+    // Hysteresis reference is the last zoom we committed to (emittedRef). A
+    // tiny altitude wobble near a band boundary therefore holds the current
+    // zoom instead of flip-flopping the H3 resolution every frame.
+    const zoom = altitudeToZoomHysteretic(altitude, emittedRef.current.zoom);
     const next = {
       zoom,
       bbox: computeBbox(lat, lng, altitude, zoom) || [-180, -85, 180, 85],

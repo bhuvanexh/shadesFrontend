@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import axiosClient from '../redux/axiosClient';
 
 export const globeApi = {
@@ -19,7 +19,9 @@ export const useClusters = ({ shade, zoom, bbox }) =>
     queryFn: () => globeApi.getClusters({ shade, zoom, bbox }),
     enabled: !!shade && Array.isArray(bbox) && bbox.length === 4,
     staleTime: 30 * 1000,
-    placeholderData: (prev) => prev,
+    // v5 canonical form. Renders the prior cluster set while the next viewport's
+    // fetch is in flight so the globe never blanks mid-pan/zoom.
+    placeholderData: keepPreviousData,
     // Override the global default — a failed cluster fetch should NOT retry.
     // Retries here amplify congestion (the global rate limit kicks in) and
     // the next viewport change will re-issue anyway.

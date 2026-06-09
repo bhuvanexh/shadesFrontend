@@ -12,21 +12,21 @@ import Loader from './components/feedback/Loader.jsx';
 import './css/global.css';
 
 createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <Provider store={store}>
-      <PersistGate
-        loading={
-          <div className="min-h-screen flex items-center justify-center">
-            <Loader label="Loading" />
-          </div>
-        }
-        persistor={persistor}
-      >
-        <QueryClientProvider client={queryClient}>
-          <App />
-          {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false} />}
-        </QueryClientProvider>
-      </PersistGate>
-    </Provider>
-  </StrictMode>,
+  // <StrictMode>
+  <Provider store={store}>
+    <PersistGate
+      loading={
+        <div className="min-h-screen flex items-center justify-center">
+          <Loader label="Loading" />
+        </div>
+      }
+      persistor={persistor}
+    >
+      <QueryClientProvider client={queryClient}>
+        <App />
+        {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false} />}
+      </QueryClientProvider>
+    </PersistGate>
+  </Provider>
+  // </StrictMode>,
 );
