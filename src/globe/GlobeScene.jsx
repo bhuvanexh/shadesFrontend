@@ -9,10 +9,11 @@ import { buildCountriesProps } from './layers/countriesLayer';
 import { buildPointsProps } from './layers/pointsLayer';
 import {
   buildLabelElement,
+  buildMarkerCard,
   updateTextInElement,
   selectTopForLabels,
 } from './layers/labelsLayer';
-import { buildCountryLabels } from './geoLabels';
+import { buildPlaceLabels } from './geoLabels';
 import useGlobeViewport from './hooks/useGlobeViewport';
 import useClusterShuffle from './hooks/useClusterShuffle';
 import useGlobeControls from './hooks/useGlobeControls';
@@ -34,6 +35,13 @@ const globeMaterial = new THREE.MeshPhongMaterial({
 // countriesFeatures import so neither layer rebuilds on re-render.
 const COUNTRY_PROPS = buildCountriesProps(countriesFeatures);
 
+// ── Place-label accessors (module-level → stable identity) ────────────────────
+// Per-kind colour + size tier (country / state / city). Defined once so the
+// Globe never sees these props change and never rebuilds the labels layer.
+const placeTier = (d) => GLOBE_TOKENS.placeLabel[d?.kind] || GLOBE_TOKENS.placeLabel.country;
+const labelColorAccessor = (d) => placeTier(d).color;
+const labelSizeAccessor = (d) => placeTier(d).size;
+
 const GlobeScene = ({ activeShade, onDotClick }) => {
   const globeRef = useRef();
   const user     = useSelector((s) => s.auth.user);
@@ -42,6 +50,11 @@ const GlobeScene = ({ activeShade, onDotClick }) => {
   const { zoom, bbox, onViewportChange } = useGlobeViewport(globeRef);
   const { data: clusters = [] } = useClusters({ shade: activeShade, zoom, bbox });
   const labels = useClusterShuffle(clusters);
+
+  // At deep zoom (≥ 4, i.e. res7/res9) clusters render as richer tappable
+  // shade-content cards instead of bare dots + pills. Below that the existing
+  // dot + rotating-label treatment stays.
+  const deepZoom = zoom >= 4;
 
   useGlobeControls(globeRef);
   useFitToUser(globeRef, user?.location);
@@ -77,6 +90,10 @@ const GlobeScene = ({ activeShade, onDotClick }) => {
   //
   // Text updates travel through a separate useEffect that mutates
   // existing DOM nodes in-place (see updateTextInElement).
+  //
+  // `deep` IS in the deps: crossing the zoom-4 boundary swaps every element
+  // between pill and card, so the data array must change identity to make
+  // react-globe.gl rebuild the HTML nodes. (`labels` is still excluded.)
   const htmlPointsData = useMemo(
     () =>
       (clusters || []).map((c) => ({
@@ -85,8 +102,9 @@ const GlobeScene = ({ activeShade, onDotClick }) => {
         count: c.count,
         id:    c.id,
         raw:   c,
+        deep:  deepZoom,
       })),
-    [clusters], // ← labels intentionally excluded
+    [clusters, deepZoom], // ← labels intentionally excluded
   );
 
   // id → DOM element map for in-place updates
@@ -107,7 +125,8 @@ const GlobeScene = ({ activeShade, onDotClick }) => {
   }, [labels]);
 
   // Stable element factory — zero deps so react-globe.gl never sees this prop
-  // change and never has a reason to destroy existing HTML elements.
+  // change and never has a reason to destroy existing HTML elements. It reads
+  // the latest click handler and label text from refs at call time.
   const htmlElementFactory = useCallback((p) => {
     const id          = p?.id;
     const count       = p?.count || 1;
@@ -116,36 +135,46 @@ const GlobeScene = ({ activeShade, onDotClick }) => {
     // Read the current label text from the ref (always up-to-date).
     const initialText = labelsRef.current[id] || '';
 
-    const el = buildLabelElement({ count, initialText, accentColor });
+    // Deep zoom → tappable shade-content card; otherwise the rotating pill.
+    const el = p?.deep
+      ? buildMarkerCard({
+          count,
+          initialText,
+          accentColor,
+          onClick: () => handlePointClickRef.current?.(p.raw),
+        })
+      : buildLabelElement({ count, initialText, accentColor });
     if (id != null) labelRefsMap.current.set(id, el);
     return el;
   }, []); // stable
 
-  // ── Country name labels (native 3D text layer) ────────────────────────────
-  // Rebuilt only when zoom crosses the HIDE_ABOVE_ZOOM threshold, which is a
-  // cheap array-of-plain-objects operation.
-  const countryLabels = useMemo(
-    () => buildCountryLabels(countriesFeatures, zoom),
-    [zoom],
-  );
+  // ── Geographic place labels (native 3D text layer, LOD by zoom) ───────────
+  // Country → state → city sets are swapped per zoom band; the swap is a cheap
+  // array-of-plain-objects rebuild and labelsTransitionDuration cross-fades it.
+  const placeLabels = useMemo(() => buildPlaceLabels(zoom), [zoom]);
 
   // ── Click handler ─────────────────────────────────────────────────────────
   const onDotClickRef = useRef(onDotClick);
   onDotClickRef.current = onDotClick;
 
+  // Marker cards (built by the stable htmlElementFactory) reach the click
+  // handler through this ref so the factory itself never needs recreating.
+  const handlePointClickRef = useRef(null);
+
   const handlePointClick = useCallback((p) => {
     const cluster     = p?.raw || p;
     if (!cluster) return;
 
-    const sampleUserId = cluster.sampleUserIds?.[0];
-    const pov          = globeRef.current?.pointOfView?.();
-    const currentAlt   = pov?.altitude ?? 2.5;
-    const atMaxZoom    = currentAlt < 0.18;
-
-    if ((cluster.count === 1 || atMaxZoom) && sampleUserId) {
-      onDotClickRef.current?.({ userId: sampleUserId });
+    // userId is present only for single-user clusters at deep zoom (backend
+    // privacy gate, BACKEND §11.3). When present, tapping opens that profile —
+    // the only place identity is ever revealed (PRODUCT §2.3, §8.4).
+    if (cluster.userId) {
+      onDotClickRef.current?.({ userId: cluster.userId });
       return;
     }
+
+    const pov        = globeRef.current?.pointOfView?.();
+    const currentAlt = pov?.altitude ?? 2.5;
 
     if (cluster.centroid && globeRef.current?.pointOfView) {
       globeRef.current.pointOfView(
@@ -158,6 +187,7 @@ const GlobeScene = ({ activeShade, onDotClick }) => {
       );
     }
   }, []);
+  handlePointClickRef.current = handlePointClick;
 
   // ── Memoised prop bundles ─────────────────────────────────────────────────
   const pointProps = useMemo(
@@ -196,16 +226,17 @@ const GlobeScene = ({ activeShade, onDotClick }) => {
         {...pointProps}
         // ── Cluster label pills ────────────────────────────────────────────
         {...labelProps}
-        // ── Country name text labels ───────────────────────────────────────
-        labelsData={countryLabels}
+        // ── Geographic place labels (LOD: country → state → city) ──────────
+        labelsData={placeLabels}
         labelLat={(d) => d.lat}
         labelLng={(d) => d.lng}
         labelText={(d) => d.name}
-        labelColor={() => GLOBE_TOKENS.countryLabelColor}
-        labelSize={GLOBE_TOKENS.countryLabelSize}
-        labelAltitude={GLOBE_TOKENS.countryLabelAlt}
+        labelColor={labelColorAccessor}
+        labelSize={labelSizeAccessor}
+        labelAltitude={GLOBE_TOKENS.placeLabelAlt}
         labelResolution={2}
         labelIncludeDot={false}
+        labelsTransitionDuration={GLOBE_TOKENS.placeLabelTransition}
         onZoom={onViewportChange}
       />
     </div>

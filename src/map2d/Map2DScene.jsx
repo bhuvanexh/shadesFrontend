@@ -43,19 +43,17 @@ const Map2DScene = ({ activeShade, onDotClick }) => {
             const [x, y] = xy;
             const r = 4 + Math.log((c.count || 1) + 1) * 2;
             const label = labels[c.id] || `${c.count}`;
-            const sampleUserId = c.sampleUserIds?.[0];
+            // userId is present only for single-user clusters at deep zoom
+            // (backend privacy gate). Multi-user clusters carry none, so a tap
+            // there is a no-op rather than revealing an arbitrary member.
+            const clickUserId = c.userId;
             return (
               <g
                 key={c.id}
                 transform={`translate(${x}, ${y})`}
                 className="cursor-pointer"
                 onClick={() => {
-                  // 2D map can't programmatically zoom the d3-zoom transform
-                  // without exposing the zoom instance, so we just hand the
-                  // first sample userId to the world page. Less ideal for
-                  // dense clusters than the globe's zoom-in flow, but at
-                  // least clicking always does something.
-                  if (sampleUserId) onDotClick?.({ userId: sampleUserId });
+                  if (clickUserId) onDotClick?.({ userId: clickUserId });
                 }}
               >
                 <circle r={r} className="fill-coral-400 opacity-90" />

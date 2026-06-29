@@ -29,10 +29,17 @@ export const GLOBE_TOKENS = {
   labelTextColor:  '#2C3344',                   // slate-800
   labelBorder:     'rgba(149, 156, 213, 0.22)',
 
-  // ── Country name labels (built-in 3D text layer) ─────────────────────────
-  countryLabelColor: 'rgba(81, 90, 117, 0.52)',  // slate-600 @ 52%
-  countryLabelSize:  0.65,
-  countryLabelAlt:   0.015,
+  // ── Geographic place labels (built-in 3D text layer, LOD by zoom) ─────────
+  // One visual tier per kind so the hierarchy reads at a glance: countries are
+  // the lightest/largest context text, cities the most solid. All stay in the
+  // slate family from the design system. Size is in globe-radius units.
+  placeLabel: {
+    country: { color: 'rgba(81, 90, 117, 0.50)', size: 0.62 }, // slate-600, context
+    state:   { color: 'rgba(44, 51, 68, 0.74)',  size: 0.46 }, // slate-800 @ 74%
+    city:    { color: 'rgba(44, 51, 68, 0.90)',  size: 0.36 }, // slate-800
+  },
+  placeLabelAlt:        0.014,
+  placeLabelTransition: 400,   // ms — cross-fade between LOD bands
 
   // ── Shade accent colours — used in label pills ────────────────────────────
   shadeColors: {
