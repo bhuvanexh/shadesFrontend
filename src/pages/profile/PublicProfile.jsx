@@ -3,7 +3,7 @@ import { usePublicProfile } from '../../api/users';
 import Loader from '../../components/feedback/Loader';
 import ErrorState from '../../components/feedback/ErrorState';
 import SecondaryButton from '../../components/buttons/SecondaryButton';
-import ProfileBody from '../world/components/ProfileBody';
+import ProfileBody from '../../components/data-display/ProfileBody';
 
 const PublicProfile = () => {
   const { username } = useParams();

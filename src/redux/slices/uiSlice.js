@@ -2,7 +2,10 @@ import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
   activeShade: null,
-  viewMode: '3d',
+  // Theme override for the time-of-day palette. 'auto' follows the current IST
+  // band; any other value pins that theme. Persisted via redux-persist, so a
+  // choice survives reloads (PRODUCT.md §2.4).
+  themeMode: 'auto',
   profileDrawer: { open: false, userId: null, username: null },
   shadeSwitcherOpen: false,
 };
@@ -14,8 +17,8 @@ const uiSlice = createSlice({
     setActiveShade: (state, action) => {
       state.activeShade = action.payload;
     },
-    setViewMode: (state, action) => {
-      state.viewMode = action.payload;
+    setThemeMode: (state, action) => {
+      state.themeMode = action.payload;
     },
     openProfileDrawer: (state, action) => {
       const payload = action.payload || {};
@@ -34,7 +37,7 @@ const uiSlice = createSlice({
 
 export const {
   setActiveShade,
-  setViewMode,
+  setThemeMode,
   openProfileDrawer,
   closeProfileDrawer,
   setShadeSwitcherOpen,

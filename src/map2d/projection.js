@@ -1,5 +1,5 @@
 import { geoNaturalEarth1, geoPath } from 'd3-geo';
-import { countriesGeo } from '../globe/geoData';
+import { countriesGeo } from './geoData';
 
 export const buildProjection = (width, height) =>
   geoNaturalEarth1().fitSize([width, height], countriesGeo);

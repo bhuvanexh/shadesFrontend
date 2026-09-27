@@ -1,0 +1,43 @@
+// Camera presets, the NCR boundary, and zoom thresholds.
+// Values ported from docs/prototype/ncr-map-prototype.html.
+
+/** Default view: Delhi NCR, tilted, slightly rotated. PRODUCT.md §4.1. */
+export const DELHI = { center: [77.17, 28.585], zoom: 10.6, pitch: 45, bearing: -10 };
+
+/** Zoomed-out globe view, used for the first-visit intro and the 🌍 toggle. */
+export const WORLD = { center: [72, 22], zoom: 1.5, pitch: 0, bearing: 0 };
+
+/**
+ * NCR boundary ring. Used for two things: the hole in the veil polygon, and the
+ * dotted accent line along the edge.
+ *
+ * NOTE: this is a rough 14-point hull, good enough to dim "not NCR" and to draw an
+ * edge. It is NOT an administrative boundary and should not be used to validate
+ * whether an event is inside NCR — see ROADMAP.md open question #3.
+ */
+export const NCR_RING = [
+  [76.84, 28.88], [77.05, 28.93], [77.22, 28.89], [77.40, 28.82], [77.52, 28.72],
+  [77.56, 28.58], [77.49, 28.42], [77.36, 28.33], [77.20, 28.30], [77.02, 28.33],
+  [76.90, 28.40], [76.82, 28.52], [76.80, 28.70], [76.84, 28.88],
+];
+
+/** Zoom thresholds that drive overlay visibility. */
+export const ZOOM = {
+  placesMin: 11,      // locality names fade in
+  placesMax: 15.5,    // …and out again once streets carry the context
+  citiesMax: 4.2,     // globe-level city pins hide above this
+  zoomedOut: 6,       // below this, the 🌍 button flips to 📍
+};
+
+/** Flight durations, ms. */
+export const FLY = {
+  toDelhi: 4200,
+  toWorld: 3200,
+  intro: 6000,
+};
+
+/** localStorage key for "has seen the intro". Versioned so it can be replayed. */
+export const INTRO_SEEN_KEY = 'shades_intro_seen_v2';
+
+/** Clustering config for the events source. */
+export const CLUSTER = { radius: 55, maxZoom: 13 };

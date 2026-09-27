@@ -1,9 +1,9 @@
 import { useMemo, useRef } from 'react';
-import { countriesFeatures } from '../globe/geoData';
+import { countriesFeatures } from './geoData';
 import { buildProjection, buildPath } from './projection';
 import useMap2DViewport from './hooks/useMap2DViewport';
 import useWindowSize from '../hooks/useWindowSize';
-import useClusterShuffle from '../globe/hooks/useClusterShuffle';
+import useClusterShuffle from './useClusterShuffle';
 import { useClusters } from '../api/globe';
 
 const Map2DScene = ({ activeShade, onDotClick }) => {

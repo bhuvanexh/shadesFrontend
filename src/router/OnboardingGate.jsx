@@ -6,7 +6,8 @@ const OnboardingGate = ({ inverse = false, children }) => {
   const hasUnlocked = (user?.unlockedShades?.length || 0) > 0;
 
   if (!inverse && !hasUnlocked) return <Navigate to="/onboarding" replace />;
-  if (inverse && hasUnlocked) return <Navigate to="/world" replace />;
+  // v2: the map is home, and /world no longer exists as a page.
+  if (inverse && hasUnlocked) return <Navigate to="/" replace />;
   return children || <Outlet />;
 };
 

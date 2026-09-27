@@ -39,7 +39,7 @@ const Register = () => {
   });
 
   useEffect(() => {
-    if (token) navigate('/onboarding', { replace: true });
+    if (token) navigate('/', { replace: true });
   }, [token, navigate]);
 
   // Auto-request browser geolocation on mount. The browser shows its own
@@ -78,7 +78,9 @@ const Register = () => {
         username: values.username,
         location: values.location,
       });
-      navigate('/onboarding', { replace: true });
+      // v2: no shade is required at signup (PRODUCT.md §3.6), so a new account
+      // lands on the map. Shades get filled later, to unlock a people layer.
+      navigate('/', { replace: true });
     } catch (_) {
       /* toast handled in hook */
     }

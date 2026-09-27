@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { loginSchema } from '../../validation/authSchema';
 import { useLogin } from '../../api/auth';
@@ -11,8 +11,18 @@ import AuthShell from './AuthShell';
 
 const Login = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { token } = useSelector((s) => s.auth);
   const login = useLogin();
+
+  // Where to land after signing in. An interrupted action ("I'm in", "See people")
+  // sends ?next=, so the user resumes instead of losing their place.
+  // Only same-origin paths are honoured — an absolute URL here would be an open
+  // redirect straight out of the app.
+  const nextParam = searchParams.get('next');
+  const next = nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//')
+    ? nextParam
+    : '/';
 
   const {
     control,
@@ -24,19 +34,20 @@ const Login = () => {
     mode: 'onChange',
   });
 
-  // If the user is already authenticated (e.g. hard-refreshed on /login with a
-  // persisted token), skip straight to the globe. OnboardingGate will intercept
-  // and send them to /onboarding if they haven't filled a shade yet.
+  // Already authenticated (e.g. hard-refreshed on /login with a persisted token)?
+  // Go straight where they were headed.
   useEffect(() => {
-    if (token) navigate('/world', { replace: true });
-  }, [token, navigate]);
+    if (token) navigate(next, { replace: true });
+  }, [token, navigate, next]);
 
   const onSubmit = async (values) => {
     try {
       await login.mutateAsync(values);
-      // Navigate directly to /world — no two-hop via '/' index route.
-      // OnboardingGate handles the /onboarding redirect if no shades are unlocked.
-      navigate('/world', { replace: true });
+      // Navigate to a concrete route, never '/' expecting an index redirect to
+      // resolve — that two-hop path had a window where a guard fired before Redux
+      // hydration finished (SESSION_CONTEXT.md §2.2). In v2 '/' IS the map, so
+      // this is a real destination rather than a hop.
+      navigate(next, { replace: true });
     } catch (_) {
       /* toast handled in hook */
     }
@@ -45,7 +56,7 @@ const Login = () => {
   return (
     <AuthShell
       title="Welcome back"
-      subtitle="Sign in to see the world in your shade."
+      subtitle="Sign in to save plans and find your people."
       footer={
         <>
           New here?{' '}

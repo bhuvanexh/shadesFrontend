@@ -1,0 +1,37 @@
+// Apply a theme palette to an already-built style.
+//
+// ⚠️  This is the ONLY way a theme change may reach the map. Rebuilding the style
+// (map.setStyle) would drop every overlay, source and marker added on 'load', and
+// flash the canvas. See SESSION_CONTEXT.md §3.
+
+import { LAYER_IDS } from './buildStyle';
+import { OVERLAY_IDS } from './overlays';
+
+// setPaintProperty throws if the layer is missing, so guard. A missing layer is
+// normal during teardown, or before 'load' has finished adding overlays.
+const set = (map, layerId, prop, value) => {
+  if (map.getLayer(layerId)) map.setPaintProperty(layerId, prop, value);
+};
+
+export const paint = (map, p) => {
+  if (!map || !p) return;
+
+  set(map, LAYER_IDS.land, 'background-color', p.land);
+  set(map, LAYER_IDS.park, 'fill-color', p.park);
+  set(map, LAYER_IDS.water, 'fill-color', p.water);
+  set(map, LAYER_IDS.river, 'line-color', p.water);
+  set(map, LAYER_IDS.border, 'line-color', p.border);
+  set(map, LAYER_IDS.roadMinor, 'line-color', p.roadMinor);
+  set(map, LAYER_IDS.roadMajor, 'line-color', p.road);
+  set(map, LAYER_IDS.buildings, 'fill-extrusion-color', p.building);
+
+  set(map, OVERLAY_IDS.veil, 'fill-color', p.veil);
+  set(map, OVERLAY_IDS.veil, 'fill-opacity', p.veilOp);
+  set(map, OVERLAY_IDS.ring, 'line-color', p.ring);
+
+  // Fog carries the sky and the stars, so it changes the most between day and
+  // night. setFog is safe to call before any layer exists.
+  map.setFog(p.fog);
+};
+
+export default paint;
