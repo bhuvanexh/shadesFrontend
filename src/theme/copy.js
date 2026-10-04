@@ -4,7 +4,7 @@
 export const COPY = {
   dawn: { mood: "chai o'clock", intro: 'Morning, Delhi.' },
   day: { mood: 'out and about', intro: "Delhi's up to something." },
-  dusk: { mood: 'golden hour', intro: 'Plans tonight?' },
+  dusk: { mood: 'lights coming on', intro: 'Plans tonight?' },
   night: { mood: 'after dark', intro: "Delhi's still awake." },
 };
 

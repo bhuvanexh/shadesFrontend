@@ -6,7 +6,7 @@ import COPY from '../../theme/copy';
  */
 const ClockHud = ({ clock, theme, mode }) => (
   <section
-    className="map-clock sticker-surface"
+    className="map-clock surf"
     aria-live="polite"
     aria-label="Current time in Delhi"
   >

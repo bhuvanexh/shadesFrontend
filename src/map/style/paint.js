@@ -6,6 +6,7 @@
 
 import { LAYER_IDS } from './buildStyle';
 import { OVERLAY_IDS } from './overlays';
+import { isDark } from '../../theme/palettes';
 
 // setPaintProperty throws if the layer is missing, so guard. A missing layer is
 // normal during teardown, or before 'load' has finished adding overlays.
@@ -13,7 +14,7 @@ const set = (map, layerId, prop, value) => {
   if (map.getLayer(layerId)) map.setPaintProperty(layerId, prop, value);
 };
 
-export const paint = (map, p) => {
+export const paint = (map, p, band) => {
   if (!map || !p) return;
 
   set(map, LAYER_IDS.land, 'background-color', p.land);
@@ -23,6 +24,11 @@ export const paint = (map, p) => {
   set(map, LAYER_IDS.border, 'line-color', p.border);
   set(map, LAYER_IDS.roadMinor, 'line-color', p.roadMinor);
   set(map, LAYER_IDS.roadMajor, 'line-color', p.road);
+  set(map, LAYER_IDS.roadGlow, 'line-color', p.road);
+  set(map, LAYER_IDS.roadGlow, 'line-opacity', isDark(band) ? 0.45 : 0);
+  set(map, LAYER_IDS.roadMajor, 'line-width', isDark(band)
+    ? ['interpolate', ['linear'], ['zoom'], 8, 0.6, 12, 2.2, 16, 9]
+    : ['interpolate', ['linear'], ['zoom'], 8, 0.5, 12, 1.6, 16, 6]);
   set(map, LAYER_IDS.buildings, 'fill-extrusion-color', p.building);
 
   set(map, OVERLAY_IDS.veil, 'fill-color', p.veil);

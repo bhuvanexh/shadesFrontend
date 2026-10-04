@@ -10,6 +10,7 @@
 
 const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
 const DEFAULT_DURATION_MS = 3 * 60 * 60 * 1000; // PRODUCT.md §6.1: absent endsAt ⇒ +3h
+const SHORT_LABELS = ['Jazz', 'Indie gig', 'Qawwali', 'Lo-fi DJ', 'Salsa', 'Disco', 'Open mic', 'Crowd work', 'Stand-up', 'Improv', 'Short films', 'Life drawing', 'Art walk', 'Zines', 'Book swap', 'Poetry', 'Book club', 'Urdu circle', 'Food walk', 'Momo crawl', 'Bake market', 'Supper club', '5K run', 'Yoga', 'Night ride', 'Trail run', 'Pickleball', 'AI demos', 'Design roast', 'Board games', 'Ruins walk', 'Photo walk', 'Night walk', 'Birding'];
 
 /** Today's date and weekday as they are in Delhi, not in the viewer's timezone. */
 const istToday = (now = new Date()) => {
@@ -124,6 +125,7 @@ export const buildSampleEvents = (now = new Date()) => {
       return {
         id: `sample-${i}`,
         title,
+        shortLabel: SHORT_LABELS[i] || String(title).slice(0, 12),
         shade,
         description,
         startsAt: startsAt.toISOString(),

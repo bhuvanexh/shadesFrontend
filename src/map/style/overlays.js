@@ -100,7 +100,7 @@ export const addOverlays = (map, p, initialData = emptyFeatureCollection) => {
 };
 
 /** Events → GeoJSON. Keeps only what a marker or the card needs. */
-export const eventsToGeoJSON = (events = []) => ({
+export const eventsToGeoJSON = (events = [], effectiveTime = Date.now()) => ({
   type: 'FeatureCollection',
   features: events.map((e) => ({
     type: 'Feature',
@@ -112,6 +112,8 @@ export const eventsToGeoJSON = (events = []) => ({
       // into two fields for that reason.
       id: e.id,
       title: e.title,
+      shortLabel: e.shortLabel || String(e.title || '').slice(0, 12),
+      effectiveTime,
       shade: e.shade,
       description: e.description || '',
       startsAt: e.startsAt,

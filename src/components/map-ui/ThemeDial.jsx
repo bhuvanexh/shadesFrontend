@@ -5,7 +5,7 @@ import { THEME_DIAL } from '../../theme/copy';
  * Real buttons with aria-pressed so the active mode is announced, not just coloured.
  */
 const ThemeDial = ({ mode, onChange }) => (
-  <nav className="map-dial sticker-surface" aria-label="Theme">
+  <nav className="map-dial surf" aria-label="Theme">
     {THEME_DIAL.map(({ mode: m, emoji, label }) => (
       <button
         key={m}

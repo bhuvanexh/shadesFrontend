@@ -2,7 +2,7 @@
 // Values ported from docs/prototype/ncr-map-prototype.html.
 
 /** Default view: Delhi NCR, tilted, slightly rotated. PRODUCT.md §4.1. */
-export const DELHI = { center: [77.17, 28.585], zoom: 10.6, pitch: 45, bearing: -10 };
+export const DELHI = { center: [77.17, 28.585], zoom: 10.6, pitch: 55, bearing: -10 };
 
 /** Zoomed-out globe view, used for the first-visit intro and the 🌍 toggle. */
 export const WORLD = { center: [72, 22], zoom: 1.5, pitch: 0, bearing: 0 };

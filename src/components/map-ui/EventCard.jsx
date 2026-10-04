@@ -80,7 +80,7 @@ const EventCard = ({ event, onClose, onGoing, now }) => {
 
   return (
     <aside
-      className={`map-sheet sticker-surface${open ? ' is-open' : ''}`}
+      className={`map-sheet surf${open ? ' is-open' : ''}`}
       aria-hidden={!open}
       aria-label={event ? `Event: ${event.title}` : 'Event details'}
     >
@@ -99,7 +99,7 @@ const EventCard = ({ event, onClose, onGoing, now }) => {
               {shade.emoji}
             </div>
             <div>
-              <div className="map-sheet-when">{whenLabel(event.startsAt, now)}</div>
+              <div className="map-sheet-when">{event.isLive ? `Happening now · started ${new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(event.startsAt)).toLowerCase().replace(/\s/g, '').replace(':00', '')}` : whenLabel(event.startsAt, now)}</div>
               <div className="map-sheet-where">
                 {event.venueName}
                 {event.area ? ` · ${event.area}` : ''}

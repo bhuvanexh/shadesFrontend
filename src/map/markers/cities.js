@@ -29,7 +29,7 @@ export const addCityPins = (map, onLiveClick) => {
 
   for (const city of CITIES) {
     const el = document.createElement(city.live ? 'button' : 'div');
-    el.className = `evt-city sticker-surface${city.live ? ' is-live' : ''}`;
+    el.className = `evt-city surf${city.live ? ' is-live' : ''}`;
     if (city.live) {
       el.type = 'button';
       el.setAttribute('aria-label', 'Fly to Delhi NCR');

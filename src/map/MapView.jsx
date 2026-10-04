@@ -6,10 +6,10 @@ import { DELHI, WORLD, FLY, ZOOM, INTRO_SEEN_KEY } from './config';
 import buildStyle from './style/buildStyle';
 import paint from './style/paint';
 import addOverlays, { OVERLAY_IDS, eventsToGeoJSON } from './style/overlays';
-import { createMarkerSync } from './markers/stickers';
+import { createMarkerSync } from './markers/signs';
 import { addPlaceLabels } from './markers/places';
 import { addCityPins } from './markers/cities';
-import PALETTE from '../theme/palettes';
+import PALETTES from '../theme/palettes';
 
 export const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN;
 
@@ -33,7 +33,7 @@ const markIntroSeen = () => {
  * Owns the single mapboxgl.Map instance.
  *
  * React owns none of the canvas: markers are imperative DOM synced on 'render'
- * (see markers/stickers.js). This component is the seam between the two worlds,
+ * (see markers/signs.js). This component is the seam between the two worlds,
  * which is why almost everything here lives in refs rather than state.
  *
  * Props:
@@ -53,6 +53,7 @@ const MapView = ({
   onIntroPlay,
   controlsRef,
   onZoomedOutChange,
+  effectiveTime,
 }) => {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
@@ -84,6 +85,8 @@ const MapView = ({
 
   const eventsRef = useRef(events);
   eventsRef.current = events;
+  const effectiveTimeRef = useRef(effectiveTime);
+  effectiveTimeRef.current = effectiveTime;
 
   // ── Create the map ONCE. ────────────────────────────────────────────────
   // Empty deps is deliberate and load-bearing: re-running this would leak a WebGL
@@ -100,7 +103,7 @@ const MapView = ({
     try {
       map = new mapboxgl.Map({
         container: containerRef.current,
-        style: buildStyle(PALETTE[startTheme]),
+        style: buildStyle(PALETTES[startTheme]),
         projection: 'globe',
         ...(seen ? DELHI : WORLD),
         antialias: true,
@@ -135,10 +138,11 @@ const MapView = ({
 
     map.on('load', () => {
       loadedRef.current = true;
-      const p = PALETTE[themeRef.current];
+      const p = PALETTES[themeRef.current];
 
       map.setFog(p.fog);
-      addOverlays(map, p, eventsToGeoJSON(eventsRef.current || []));
+      addOverlays(map, p, eventsToGeoJSON(eventsRef.current || [], effectiveTimeRef.current));
+      paint(map, p, themeRef.current);
 
       markersRef.current = createMarkerSync(map, openRef);
       placesRef.current = addPlaceLabels(map);
@@ -189,8 +193,19 @@ const MapView = ({
     mapRef.current?.flyTo({ ...WORLD, duration: FLY.toWorld, curve: 1.4, essential: true });
   };
 
+  const surprise = (event) => {
+    const coordinates = event.location?.coordinates || [event.lng, event.lat];
+    mapRef.current?.flyTo({ center: coordinates, zoom: 15, pitch: 62, bearing: (mapRef.current?.getBearing() || 0) + 40, duration: 2400, curve: 1.8, essential: true });
+    mapRef.current?.once('moveend', () => {
+      document.querySelectorAll('.sign-wrap.hot').forEach((node) => node.classList.remove('hot'));
+      const selected = [...document.querySelectorAll('.sign-wrap')].find((node) => node.dataset.eventId === event.id);
+      selected?.classList.add('hot');
+      openRef.current?.(event);
+    });
+  };
+
   useEffect(() => {
-    if (controlsRef) controlsRef.current = { flyToDelhi, flyToWorld };
+    if (controlsRef) controlsRef.current = { flyToDelhi, flyToWorld, surprise };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [controlsRef]);
 
@@ -198,7 +213,7 @@ const MapView = ({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !loadedRef.current) return;
-    paint(map, PALETTE[theme]);
+    paint(map, PALETTES[theme], theme);
   }, [theme]);
 
   // ── Events → source data ────────────────────────────────────────────────
@@ -208,11 +223,9 @@ const MapView = ({
     const source = map.getSource(OVERLAY_IDS.events);
     if (!source) return;
 
-    source.setData(eventsToGeoJSON(events || []));
-    // Cluster ids are reassigned by setData, so every cached cluster marker is now
-    // stale. Event stickers keep their ids and survive.
-    markersRef.current?.invalidateClusters();
-  }, [events]);
+    source.setData(eventsToGeoJSON(events || [], effectiveTime));
+    markersRef.current?.invalidate();
+  }, [events, effectiveTime]);
 
   return <div ref={containerRef} className="map-canvas" aria-label="Map of events in Delhi NCR" />;
 };

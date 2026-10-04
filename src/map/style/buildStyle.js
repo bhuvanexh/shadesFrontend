@@ -17,6 +17,7 @@ export const LAYER_IDS = {
   border: 'border',
   roadMinor: 'road-minor',
   roadMajor: 'road-major',
+  roadGlow: 'road-glow',
   buildings: 'buildings',
 };
 
@@ -87,6 +88,13 @@ export const buildStyle = (p) => ({
       },
     },
     {
+      id: LAYER_IDS.roadGlow,
+      type: 'line', source: 'base', 'source-layer': 'road', minzoom: 8,
+      filter: ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], true, false],
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': p.road, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 3, 12, 8, 16, 22], 'line-blur': ['interpolate', ['linear'], ['zoom'], 8, 3, 16, 14], 'line-opacity': 0 },
+    },
+    {
       id: LAYER_IDS.roadMajor,
       type: 'line',
       source: 'base',
@@ -96,8 +104,8 @@ export const buildStyle = (p) => ({
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
         'line-color': p.road,
-        'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.6, 12, 2.4, 16, 10],
-        'line-opacity': 0.85,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.6, 12, 2.2, 16, 9],
+        'line-opacity': 0.9,
       },
     },
     {
@@ -112,7 +120,7 @@ export const buildStyle = (p) => ({
         // Flatten real heights a little — full height at this pitch reads as a wall
         // of towers rather than a city you can see over.
         'fill-extrusion-height': ['*', ['coalesce', ['get', 'height'], 8], 0.7],
-        'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 13.5, 0, 14.5, 0.85],
+        'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 13.5, 0, 14.5, 0.9],
       },
     },
   ],

@@ -9,7 +9,7 @@ const GlobeToggle = ({ zoomedOut, onToWorld, onToDelhi }) => {
   return (
     <button
       type="button"
-      className="map-globe-btn sticker-surface"
+      className="map-globe-btn surf"
       aria-label={label}
       title={label}
       onClick={zoomedOut ? onToDelhi : onToWorld}

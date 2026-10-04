@@ -14,7 +14,7 @@ const AccountButton = () => {
 
   if (!isAuthed || !user) {
     return (
-      <Link className="map-account sticker-surface" to="/login?next=/">
+      <Link className="map-account surf" to="/login?next=/">
         Log in
       </Link>
     );
@@ -24,7 +24,7 @@ const AccountButton = () => {
 
   return (
     <Link
-      className="map-account sticker-surface"
+      className="map-account surf"
       to="/me"
       aria-label={`Your profile, ${user.username}`}
     >
