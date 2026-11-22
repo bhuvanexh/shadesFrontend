@@ -1,0 +1,72 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import axiosClient from '../redux/axiosClient';
+
+// The bell (spec §10). Live updates arrive over the socket (realtime/socket.js) and refresh these.
+export const notificationsApi = {
+  list: () => axiosClient.get('/notifications').then((r) => r.data),
+  read: (body) => axiosClient.post('/notifications/read', body).then((r) => r.data),
+};
+
+export const useNotifications = ({ enabled = true } = {}) =>
+  useQuery({
+    queryKey: ['notifications'],
+    queryFn: notificationsApi.list,
+    enabled,
+    staleTime: 30_000,
+  });
+
+export const useMarkRead = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: notificationsApi.read,
+    onSuccess: ({ unread }) =>
+      qc.setQueryData(['notifications'], (old) =>
+        old
+          ? {
+              ...old,
+              unread,
+              items: old.items.map((n) => ({ ...n, readAt: n.readAt || new Date().toISOString() })),
+            }
+          : old,
+      ),
+  });
+};
+
+/** One line per notification type (spec §10). */
+export const notificationText = (n) => {
+  const who = n.actor ? `@${n.actor.username}` : 'Someone';
+  switch (n.type) {
+    case 'bump_received':
+      return `${who} fist-bumped you${n.data?.note ? `: “${n.data.note}”` : ''}`;
+    case 'bump_accepted':
+      return `${who} fisted your bump. You’re connected.`;
+    case 'bump_attempt': {
+      const c = n.data?.count || 1;
+      return `${c} ${c === 1 ? 'person' : 'people'} wanted to fist-bump you. Save your dot with Google to receive them.`;
+    }
+    case 'interlinked_result':
+      return `${who} took your Interlinked test`;
+    case 'submission_approved':
+      return 'Your event is on the map';
+    case 'submission_rejected':
+      return 'Your event submission wasn’t approved';
+    case 'submission_new':
+      return 'A new event is waiting for review';
+    default:
+      return 'Something new';
+  }
+};
+
+/** Where tapping a notification goes. */
+export const notificationLink = (n) => {
+  switch (n.type) {
+    case 'bump_received':
+      return '/connections';
+    case 'bump_accepted':
+      return n.actor ? `/u/${n.actor.username}` : '/connections';
+    case 'bump_attempt':
+      return '/me';
+    default:
+      return '/';
+  }
+};
