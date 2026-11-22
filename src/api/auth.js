@@ -21,7 +21,10 @@ export const useStartSession = () => {
   const qc = useQueryClient();
   return ({ user, token }) => {
     dispatch(setAuth({ user, token }));
-    qc.clear();
+    // resetQueries (not clear): open pages such as the account panel during a guest → Google
+    // upgrade stay subscribed, lose the previous identity's data and refetch with the new token.
+    qc.resetQueries();
+    qc.setQueryData(['me'], user);
   };
 };
 
