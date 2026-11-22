@@ -38,7 +38,7 @@ export const SHADE_GLOW = { music: '#b98cff', comedy: '#ff8a3d', film_art: '#ff4
 export const isDark = (band) => band === 'dusk' || band === 'night';
 export const PALETTES = { ...POP, ...NEON };
 export const uiTokens = (band) => isDark(band)
-  ? { ...NEON_UI, pop: NEON[band].ring, popInk: NEON_UI.ink }
+  ? { ...NEON_UI, pop: NEON[band].ring, popInk: '#0b0d1f' }
   : POP[band];
 
 export default PALETTES;

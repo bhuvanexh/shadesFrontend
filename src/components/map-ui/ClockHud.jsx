@@ -16,7 +16,7 @@ const ClockHud = ({ clock, theme, mode }) => (
     </div>
     <div className="map-clock-mood">
       {COPY[theme].mood}
-      {mode !== 'auto' && ' (preview)'}
+      {mode !== 'auto' && ' · dark mode'}
     </div>
   </section>
 );

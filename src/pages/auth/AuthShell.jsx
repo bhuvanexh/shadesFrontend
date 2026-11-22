@@ -1,6 +1,9 @@
 // Shared visual shell for Login + Register. Soft paper-plane decoration drifts
 // in the background; the form sits in a centered card on the cream backdrop.
 
+import ThemeDial from '../../components/map-ui/ThemeDial';
+import useTimeTheme from '../../theme/useTimeTheme';
+
 const PaperPlaneDecoration = () => (
   <svg
     aria-hidden
@@ -10,13 +13,13 @@ const PaperPlaneDecoration = () => (
   >
     <defs>
       <linearGradient id="plane-a" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stopColor="#E8EAFF" />
-        <stop offset="100%" stopColor="#FAF8F3" />
+        <stop offset="0%" stopColor="var(--app-accent-soft)" />
+        <stop offset="100%" stopColor="var(--app-page)" />
       </linearGradient>
     </defs>
     <g
       fill="url(#plane-a)"
-      stroke="#CFD3FE"
+      stroke="var(--app-pop)"
       strokeWidth="1.5"
       strokeLinejoin="round"
     >
@@ -36,8 +39,10 @@ const PaperPlaneDecoration = () => (
   </svg>
 );
 
-const AuthShell = ({ title, subtitle, children, footer }) => (
-  <main className="min-h-screen flex items-center justify-center bg-cream-50 px-4 py-12 relative overflow-hidden">
+const AuthShell = ({ title, subtitle, children, footer }) => {
+  const { mode, setMode } = useTimeTheme();
+  return <main className="min-h-screen flex items-center justify-center bg-cream-50 px-4 py-20 relative overflow-hidden">
+    <ThemeDial mode={mode} onChange={setMode} />
     <PaperPlaneDecoration />
     <section className="relative z-10 w-full max-w-md">
       <div className="card-soft space-y-6">
@@ -50,6 +55,6 @@ const AuthShell = ({ title, subtitle, children, footer }) => (
       {footer && <div className="mt-4 text-center text-sm text-slate-600">{footer}</div>}
     </section>
   </main>
-);
+};
 
 export default AuthShell;

@@ -6,12 +6,15 @@ import Avatar from '../data-display/Avatar';
 import IconButton from '../buttons/IconButton';
 import ShadeSwitcher from './ShadeSwitcher';
 import { useLogout } from '../../api/auth';
+import ThemeDial from '../map-ui/ThemeDial';
+import useTimeTheme from '../../theme/useTimeTheme';
 
 const TopBar = ({ showWorldControls = false }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const user = useSelector((s) => s.auth.user);
   const logout = useLogout();
+  const { mode, setMode } = useTimeTheme();
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -30,6 +33,7 @@ const TopBar = ({ showWorldControls = false }) => {
       )}
 
       <div className="ml-auto flex items-center gap-2">
+        <ThemeDial inline mode={mode} onChange={setMode} />
 
         <IconButton
           label="Connections"

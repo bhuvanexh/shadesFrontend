@@ -148,7 +148,7 @@ const Settings = () => {
       <section className="card-soft space-y-3">
         <h2 className="text-base font-semibold text-slate-800">Update location</h2>
         <p className="text-sm text-slate-600">
-          Drag the pin or search for a place. We re-compute your H3 cells so clusters refresh shortly after.
+          Drag the pin or search for a place to choose where people see you on the globe.
         </p>
         {me && <LocationForm me={me} />}
       </section>
@@ -156,7 +156,7 @@ const Settings = () => {
       <section className="card-soft space-y-3">
         <h2 className="text-base font-semibold text-error">Delete account</h2>
         <p className="text-sm text-slate-600">
-          Hard delete. Removes you, your shades, connections, and conversations.
+          Permanently removes your account, shades, connections, and conversations.
         </p>
         <CoralButton onClick={() => setConfirmDelete(true)}>Delete my account</CoralButton>
       </section>

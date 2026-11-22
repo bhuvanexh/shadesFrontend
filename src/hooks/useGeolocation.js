@@ -1,32 +1,36 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-// Thin wrapper around `navigator.geolocation`. The Register page kicks this on
-// mount so we can pre-fill the LocationPicker; Settings doesn't need it (we
-// already know where the user was). Browser-permission UI lives entirely
-// inside the browser — there's nothing here to render.
+// Shared by guest discovery, registration and settings. Permission is requested
+// by each caller; only the newest live request may update its local state.
 export const useGeolocation = () => {
-  const [state, setState] = useState({ loading: false, coords: null, error: null });
+  const [state, setState] = useState({ loading: false, coords: null, error: null, errorCode: null });
+  const requestId = useRef(0);
+  useEffect(() => () => { requestId.current += 1; }, []);
 
   const request = useCallback(() => {
+    const id = ++requestId.current;
+    const update = (next) => { if (id === requestId.current) setState(next); };
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      setState({ loading: false, coords: null, error: 'Geolocation not supported' });
+      update({ loading: false, coords: null, error: 'Geolocation not supported', errorCode: 'unsupported' });
       return;
     }
-    setState((s) => ({ ...s, loading: true, error: null }));
+    update((s) => ({ ...s, loading: true, error: null, errorCode: null }));
     navigator.geolocation.getCurrentPosition(
       (pos) =>
-        setState({
+        update({
           loading: false,
           coords: { lng: pos.coords.longitude, lat: pos.coords.latitude },
           error: null,
+          errorCode: null,
         }),
       (err) =>
-        setState({
+        update({
           loading: false,
           coords: null,
           // Most users see this as "you denied location" — keep the wording
           // soft, the Register page surfaces a "Maybe later" path.
           error: err?.message || 'Could not get your location',
+          errorCode: err?.code,
         }),
       { timeout: 8000, maximumAge: 60000, enableHighAccuracy: false },
     );

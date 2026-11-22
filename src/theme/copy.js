@@ -11,10 +11,7 @@ export const COPY = {
 /** Labels for the theme dial. 'auto' follows Delhi time. */
 export const THEME_DIAL = [
   { mode: 'auto', emoji: '✨', label: 'Follow Delhi time' },
-  { mode: 'dawn', emoji: '🌅', label: 'Morning' },
-  { mode: 'day', emoji: '☀️', label: 'Day' },
-  { mode: 'dusk', emoji: '🌆', label: 'Evening' },
-  { mode: 'night', emoji: '🌙', label: 'Night' },
+  { mode: 'night', emoji: '🌙', label: 'Keep dark mode on' },
 ];
 
 export default COPY;

@@ -1,11 +1,11 @@
 import { THEME_DIAL } from '../../theme/copy';
 
 /**
- * Theme override. Top-right. ✨ follows Delhi time; the rest pin a theme.
+ * Two theme choices: follow local Delhi time or pin the shared night palette.
  * Real buttons with aria-pressed so the active mode is announced, not just coloured.
  */
-const ThemeDial = ({ mode, onChange }) => (
-  <nav className="map-dial surf" aria-label="Theme">
+const ThemeDial = ({ mode, onChange, inline = false }) => (
+  <nav className={`map-dial surf${inline ? ' theme-dial-inline' : ''}`} aria-label="Theme">
     {THEME_DIAL.map(({ mode: m, emoji, label }) => (
       <button
         key={m}

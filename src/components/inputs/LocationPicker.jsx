@@ -5,9 +5,11 @@ import { MapPin, Locate, Search } from 'lucide-react';
 import { useDebounce } from '../../hooks/useDebounce';
 import { useGeoSearch, geoApi } from '../../api/geo';
 import { DEFAULT_LOCATION } from '../../utils/constants';
+import useTimeTheme from '../../theme/useTimeTheme';
+import { isDark } from '../../theme/palettes';
 
-const STYLE_URL = (key) =>
-  `https://api.maptiler.com/maps/basic-v2/style.json?key=${key}`;
+const STYLE_URL = (key, dark) =>
+  `https://api.maptiler.com/maps/basic-v2${dark ? '-dark' : ''}/style.json?key=${key}`;
 
 // LocationPicker — replaces the old LocationInput's granularity-pill UX with
 // an interactive MapLibre + MapTiler map. The user's literal pin IS the
@@ -24,6 +26,9 @@ const LocationPicker = ({
   onLocateRequest, // optional — Register page wires this to useGeolocation
 }) => {
   const containerRef = useRef(null);
+  const { theme } = useTimeTheme();
+  const dark = isDark(theme);
+  const styleDarkRef = useRef(dark);
   const mapRef = useRef(null);
   const markerRef = useRef(null);
   const reverseTimerRef = useRef(null);
@@ -47,14 +52,14 @@ const LocationPicker = ({
     if (!containerRef.current || !apiKey) return undefined;
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: STYLE_URL(apiKey),
+      style: STYLE_URL(apiKey, dark),
       center: [initial.lng, initial.lat],
       zoom: initialZoom,
       attributionControl: false,
     });
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
     map.addControl(
-      new maplibregl.AttributionControl({ compact: true, customAttribution: '© MapTiler © OpenStreetMap' }),
+      new maplibregl.AttributionControl({ compact: true }),
       'bottom-right',
     );
 
@@ -86,6 +91,7 @@ const LocationPicker = ({
     });
 
     mapRef.current = map;
+    styleDarkRef.current = dark;
     markerRef.current = marker;
 
     return () => {
@@ -96,6 +102,14 @@ const LocationPicker = ({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [apiKey]);
+
+  // This form map has only a DOM marker. Swapping the provider's light/dark
+  // basemap preserves the chosen pin, camera and form state.
+  useEffect(() => {
+    if (!mapRef.current || styleDarkRef.current === dark) return;
+    styleDarkRef.current = dark;
+    mapRef.current.setStyle(STYLE_URL(apiKey, dark));
+  }, [apiKey, dark]);
 
   // Externally-driven value changes (geolocation result, search pick, parent
   // form reset). Keep the marker in sync without re-creating the map.
