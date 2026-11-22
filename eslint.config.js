@@ -8,6 +8,8 @@ import prettier from 'eslint-config-prettier';
 export default [
   { ignores: ['node_modules/', 'dist/', 'coverage/', 'public/'] },
   js.configs.recommended,
+  // Existing disable comments document intent (e.g. "create the map once"); autofix must not strip them.
+  { linterOptions: { reportUnusedDisableDirectives: 'off' } },
   {
     files: ['**/*.{js,jsx,mjs,cjs}'],
     languageOptions: {
