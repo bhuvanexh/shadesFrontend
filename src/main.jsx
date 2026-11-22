@@ -25,9 +25,11 @@ createRoot(document.getElementById('root')).render(
     >
       <QueryClientProvider client={queryClient}>
         <App />
-        {import.meta.env.DEV && import.meta.env.VITE_QUERY_DEVTOOLS === 'true' && <ReactQueryDevtools initialIsOpen={false} />}
+        {import.meta.env.DEV && import.meta.env.VITE_QUERY_DEVTOOLS === 'true' && (
+          <ReactQueryDevtools initialIsOpen={false} />
+        )}
       </QueryClientProvider>
     </PersistGate>
-  </Provider>
+  </Provider>,
   // </StrictMode>,
 );

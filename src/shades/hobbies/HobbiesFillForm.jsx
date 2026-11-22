@@ -6,9 +6,22 @@ import TextInput from '../../components/inputs/TextInput';
 import PrimaryButton from '../../components/buttons/PrimaryButton';
 
 const HOBBY_SUGGESTIONS = [
-  'reading', 'cooking', 'hiking', 'climbing', 'surfing', 'cycling',
-  'photography', 'painting', 'pottery', 'gardening', 'birding',
-  'running', 'yoga', 'chess', 'film photography', 'travel writing',
+  'reading',
+  'cooking',
+  'hiking',
+  'climbing',
+  'surfing',
+  'cycling',
+  'photography',
+  'painting',
+  'pottery',
+  'gardening',
+  'birding',
+  'running',
+  'yoga',
+  'chess',
+  'film photography',
+  'travel writing',
 ];
 
 const HobbiesFillForm = ({ defaultValues, onSubmit, loading, submitLabel = 'Unlock Hobbies' }) => {
@@ -18,8 +31,12 @@ const HobbiesFillForm = ({ defaultValues, onSubmit, loading, submitLabel = 'Unlo
     formState: { errors, isValid },
   } = useForm({
     resolver: yupResolver(hobbiesSchema),
-    defaultValues:
-      defaultValues || { hobbies: [], placesVisited: [], bucketList: [], oneLiner: '' },
+    defaultValues: defaultValues || {
+      hobbies: [],
+      placesVisited: [],
+      bucketList: [],
+      oneLiner: '',
+    },
     mode: 'onChange',
   });
 

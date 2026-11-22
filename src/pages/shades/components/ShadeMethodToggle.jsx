@@ -16,9 +16,7 @@ const ShadeMethodToggle = ({ method, onChange, linkLabel }) => (
           onClick={() => onChange?.(opt.id)}
           className={clsx(
             'px-4 py-2 rounded-pill text-sm font-medium transition-all duration-200',
-            active
-              ? 'bg-white text-slate-800 shadow-soft'
-              : 'text-slate-600 hover:text-slate-800',
+            active ? 'bg-white text-slate-800 shadow-soft' : 'text-slate-600 hover:text-slate-800',
           )}
         >
           {opt.id === 'link' && linkLabel ? linkLabel : opt.label}

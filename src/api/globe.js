@@ -21,7 +21,8 @@ export const useClusters = ({ shade, zoom, bbox }) =>
     staleTime: 30 * 1000,
     // v5 canonical form. Renders the prior cluster set while the next viewport's
     // fetch is in flight so the globe never blanks mid-pan/zoom.
-    placeholderData: (previous, previousQuery) => previousQuery?.queryKey[1] === shade ? previous : undefined,
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[1] === shade ? previous : undefined,
     // Override the global default — a failed cluster fetch should NOT retry.
     // Retries here amplify congestion (the global rate limit kicks in) and
     // the next viewport change will re-issue anyway.

@@ -96,7 +96,8 @@ const LocationForm = ({ me }) => {
     if (!geolocation.coords) return;
     const { lng, lat } = geolocation.coords;
     setValue({ lng, lat, placeName: '' });
-    geoApi.reverse(lng, lat)
+    geoApi
+      .reverse(lng, lat)
       .then((res) => res?.placeName && setValue({ lng, lat, placeName: res.placeName }))
       .catch(() => {});
   }, [geolocation.coords]);

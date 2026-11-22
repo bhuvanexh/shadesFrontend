@@ -44,9 +44,7 @@ const ReviewStep = () => {
   return (
     <div className="max-w-xl mx-auto px-4 py-12 space-y-6">
       <header className="space-y-1">
-        <h1 className="text-2xl md:text-3xl font-semibold text-slate-800">
-          Here is what we found
-        </h1>
+        <h1 className="text-2xl md:text-3xl font-semibold text-slate-800">Here is what we found</h1>
         <p className="text-sm text-slate-600">
           Edit anything that does not feel right, then confirm.
         </p>

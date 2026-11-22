@@ -18,7 +18,7 @@ const App = () => (
           fontSize: '14px',
         },
         success: { iconTheme: { primary: '#7BA88A', secondary: '#FAF8F3' } },
-        error:   { iconTheme: { primary: '#E5524A', secondary: '#FAF8F3' } },
+        error: { iconTheme: { primary: '#E5524A', secondary: '#FAF8F3' } },
       }}
     />
   </TimeThemeProvider>

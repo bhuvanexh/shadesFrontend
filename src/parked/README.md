@@ -3,8 +3,8 @@
 Code that still works and still compiles, but is **not linked from navigation** and is
 **not being developed**. Kept because v2 may want it back — see `docs/PRODUCT.md` §11.
 
-| File | Was | Status |
-|---|---|---|
+| File           | Was                                      | Status                                                                                                                                                             |
+| -------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `ListView.jsx` | The v1 list view at `/world` (list mode) | Parked. `PRODUCT.md` §11 notes it "may return as an events list" — likely rebuilt against `GET /events` rather than the parked `/feed` endpoint it currently calls |
 
 Also parked, but left in place rather than moved here:

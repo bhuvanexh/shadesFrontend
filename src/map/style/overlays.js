@@ -30,7 +30,13 @@ const veilGeoJSON = () => ({
   geometry: {
     type: 'Polygon',
     coordinates: [
-      [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]],
+      [
+        [-180, -85],
+        [180, -85],
+        [180, 85],
+        [-180, 85],
+        [-180, -85],
+      ],
       [...NCR_RING].reverse(),
     ],
   },
@@ -48,9 +54,25 @@ export const addOverlays = (map, p, initialData = emptyFeatureCollection) => {
   // A country-shaped wash and a quiet border, visible only at globe scale.
   if (!map.getSource(OVERLAY_IDS.indiaGlow)) {
     map.addSource(OVERLAY_IDS.indiaGlow, { type: 'geojson', data: indiaBoundary });
-    map.addLayer({ id: OVERLAY_IDS.indiaGlow, type: 'fill', source: OVERLAY_IDS.indiaGlow, paint: { 'fill-color': p.ring, 'fill-opacity': 0 } });
-    map.addLayer({ id: OVERLAY_IDS.indiaGlowLine, type: 'line', source: OVERLAY_IDS.indiaGlow, paint: { 'line-color': p.ring, 'line-width': 5, 'line-blur': 4, 'line-opacity': 0 } });
-    map.addLayer({ id: OVERLAY_IDS.indiaBorder, type: 'line', source: OVERLAY_IDS.indiaGlow, layout: { 'line-join': 'round' }, paint: { 'line-color': p.ring, 'line-width': 0.9, 'line-opacity': 0 } });
+    map.addLayer({
+      id: OVERLAY_IDS.indiaGlow,
+      type: 'fill',
+      source: OVERLAY_IDS.indiaGlow,
+      paint: { 'fill-color': p.ring, 'fill-opacity': 0 },
+    });
+    map.addLayer({
+      id: OVERLAY_IDS.indiaGlowLine,
+      type: 'line',
+      source: OVERLAY_IDS.indiaGlow,
+      paint: { 'line-color': p.ring, 'line-width': 5, 'line-blur': 4, 'line-opacity': 0 },
+    });
+    map.addLayer({
+      id: OVERLAY_IDS.indiaBorder,
+      type: 'line',
+      source: OVERLAY_IDS.indiaGlow,
+      layout: { 'line-join': 'round' },
+      paint: { 'line-color': p.ring, 'line-width': 0.9, 'line-opacity': 0 },
+    });
   }
   // ── Veil ───────────────────────────────────────────────────────────────
   if (!map.getSource(OVERLAY_IDS.veil)) {

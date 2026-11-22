@@ -17,7 +17,10 @@ const Matching = () => {
   if (!shade) {
     return (
       <div className="max-w-xl mx-auto pt-24 px-4">
-        <EmptyState title="Unknown shade" description="Pick a shade from your profile to find your people in it." />
+        <EmptyState
+          title="Unknown shade"
+          description="Pick a shade from your profile to find your people in it."
+        />
       </div>
     );
   }

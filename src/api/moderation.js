@@ -7,9 +7,7 @@ export const moderationApi = {
   unblock: (userId) => axiosClient.delete(`/moderation/block/${userId}`).then((r) => r.data),
   listBlocked: () => axiosClient.get('/moderation/blocked').then((r) => r.data),
   report: ({ targetType, targetId, reason }) =>
-    axiosClient
-      .post('/moderation/reports', { targetType, targetId, reason })
-      .then((r) => r.data),
+    axiosClient.post('/moderation/reports', { targetType, targetId, reason }).then((r) => r.data),
 };
 
 export const useBlockedList = (options = {}) =>

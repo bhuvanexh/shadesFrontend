@@ -29,9 +29,7 @@ export const useClusterShuffle = (clusters) => {
   // change, not on every array recreation.
   const depKey = useMemo(() => {
     if (!Array.isArray(clusters) || !clusters.length) return '';
-    return clusters
-      .map((c) => `${c.id}:${(c.labels || []).join('|')}`)
-      .join(';');
+    return clusters.map((c) => `${c.id}:${(c.labels || []).join('|')}`).join(';');
   }, [clusters]);
 
   // Latest clusters via ref so the tick function reads fresh data without

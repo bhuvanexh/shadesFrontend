@@ -61,7 +61,8 @@ const Register = () => {
     autoLocatedRef.current = true;
     const { lng, lat } = geolocation.coords;
     setValue('location', { lng, lat, placeName: '' }, { shouldValidate: true, shouldDirty: true });
-    geoApi.reverse(lng, lat)
+    geoApi
+      .reverse(lng, lat)
       .then((res) => {
         if (res?.placeName) {
           setValue('location', { lng, lat, placeName: res.placeName }, { shouldValidate: true });

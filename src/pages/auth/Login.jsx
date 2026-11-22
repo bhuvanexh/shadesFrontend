@@ -20,9 +20,8 @@ const Login = () => {
   // Only same-origin paths are honoured — an absolute URL here would be an open
   // redirect straight out of the app.
   const nextParam = searchParams.get('next');
-  const next = nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//')
-    ? nextParam
-    : '/';
+  const next =
+    nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : '/';
 
   const {
     control,
@@ -60,7 +59,10 @@ const Login = () => {
       footer={
         <>
           New here?{' '}
-          <Link to="/register" className="text-periwinkle-600 hover:text-periwinkle-700 font-medium">
+          <Link
+            to="/register"
+            className="text-periwinkle-600 hover:text-periwinkle-700 font-medium"
+          >
             Create an account
           </Link>
         </>

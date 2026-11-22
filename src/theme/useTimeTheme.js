@@ -1,4 +1,13 @@
-import { createContext, createElement, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import {
+  createContext,
+  createElement,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { setThemeMode } from '../redux/slices/uiSlice';
 import { resolveTheme, ist } from './bands';
@@ -17,7 +26,10 @@ export const TimeThemeProvider = ({ children }) => {
     const tick = () => setNow(new Date());
     const timer = window.setInterval(tick, 30_000);
     document.addEventListener('visibilitychange', tick);
-    return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', tick); };
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', tick);
+    };
   }, []);
 
   useLayoutEffect(() => {
@@ -29,14 +41,45 @@ export const TimeThemeProvider = ({ children }) => {
     root.dataset.band = theme;
     root.dataset.lit = dark ? 'dark' : 'light';
     Object.entries({
-      ui: tokens.ui, ink: tokens.ink, soft: tokens.soft, pop: tokens.pop,
-      'pop-ink': tokens.popInk, edge: tokens.edge, shadow: tokens.shadow || 'transparent', landish: palette.land,
-      g0: PALETTES.dawn.ring, g1: PALETTES.day.ring, g2: PALETTES.dusk.ring, g3: PALETTES.night.road,
-      'app-page': theme === 'dusk' ? '#1b102b' : theme === 'night' ? '#070813' : theme === 'dawn' ? '#fff5ef' : '#f4f6fb',
+      ui: tokens.ui,
+      ink: tokens.ink,
+      soft: tokens.soft,
+      pop: tokens.pop,
+      'pop-ink': tokens.popInk,
+      edge: tokens.edge,
+      shadow: tokens.shadow || 'transparent',
+      landish: palette.land,
+      g0: PALETTES.dawn.ring,
+      g1: PALETTES.day.ring,
+      g2: PALETTES.dusk.ring,
+      g3: PALETTES.night.road,
+      'app-page':
+        theme === 'dusk'
+          ? '#1b102b'
+          : theme === 'night'
+            ? '#070813'
+            : theme === 'dawn'
+              ? '#fff5ef'
+              : '#f4f6fb',
       'app-surface': theme === 'dusk' ? '#271a36' : theme === 'night' ? '#121426' : '#ffffff',
-      'app-surface-alt': theme === 'dusk' ? '#342344' : theme === 'night' ? '#1c2036' : theme === 'dawn' ? '#f9eae1' : '#eceef5',
-      'app-input': theme === 'dusk' ? '#21142e' : theme === 'night' ? '#0c0e1c' : theme === 'dawn' ? '#fff8f5' : '#f7f8fc',
-      'app-text': tokens.ink, 'app-muted': dark ? '#b7aecf' : '#626272',
+      'app-surface-alt':
+        theme === 'dusk'
+          ? '#342344'
+          : theme === 'night'
+            ? '#1c2036'
+            : theme === 'dawn'
+              ? '#f9eae1'
+              : '#eceef5',
+      'app-input':
+        theme === 'dusk'
+          ? '#21142e'
+          : theme === 'night'
+            ? '#0c0e1c'
+            : theme === 'dawn'
+              ? '#fff8f5'
+              : '#f7f8fc',
+      'app-text': tokens.ink,
+      'app-muted': dark ? '#b7aecf' : '#626272',
       'app-border': dark ? '#49405e' : '#d8d5e0',
       'app-pop': dark ? tokens.pop : theme === 'dawn' ? '#c92f46' : '#d31e40',
       'app-pop-ink': dark ? '#0b0d1f' : '#ffffff',
@@ -46,8 +89,14 @@ export const TimeThemeProvider = ({ children }) => {
     }).forEach(([key, value]) => root.style.setProperty(`--${key}`, value));
   }, [theme]);
 
-  const setMode = useCallback((next) => dispatch(setThemeMode(next === 'night' ? 'night' : 'auto')), [dispatch]);
-  const value = useMemo(() => ({ theme, mode, setMode, clock: ist(now) }), [theme, mode, setMode, now]);
+  const setMode = useCallback(
+    (next) => dispatch(setThemeMode(next === 'night' ? 'night' : 'auto')),
+    [dispatch],
+  );
+  const value = useMemo(
+    () => ({ theme, mode, setMode, clock: ist(now) }),
+    [theme, mode, setMode, now],
+  );
   return createElement(ThemeContext.Provider, { value }, children);
 };
 

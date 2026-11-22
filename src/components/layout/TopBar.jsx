@@ -21,9 +21,7 @@ const TopBar = ({ showWorldControls = false }) => {
     <header className="fixed top-0 inset-x-0 z-30 px-4 py-3 flex items-center gap-3 bg-white/70 backdrop-blur-soft shadow-soft">
       <Link to="/" className="flex items-center gap-2 shrink-0">
         <div className="w-7 h-7 rounded-soft-xs bg-periwinkle-400 shadow-soft" />
-        <span className="font-semibold tracking-wide text-slate-800 hidden sm:inline">
-          Shades
-        </span>
+        <span className="font-semibold tracking-wide text-slate-800 hidden sm:inline">Shades</span>
       </Link>
 
       {showWorldControls && (

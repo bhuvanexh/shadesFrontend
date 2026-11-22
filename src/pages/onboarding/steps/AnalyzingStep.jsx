@@ -2,10 +2,7 @@ import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { shadeRegistry } from '../../../shades/registry';
 import { useShadeAnalysisStatus } from '../../../api/shades';
-import {
-  setFillMethod,
-  setOnboardingStep,
-} from '../../../redux/slices/onboardingSlice';
+import { setFillMethod, setOnboardingStep } from '../../../redux/slices/onboardingSlice';
 import Loader from '../../../components/feedback/Loader';
 import ErrorState from '../../../components/feedback/ErrorState';
 import SecondaryButton from '../../../components/buttons/SecondaryButton';

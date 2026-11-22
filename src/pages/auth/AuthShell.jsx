@@ -17,16 +17,8 @@ const PaperPlaneDecoration = () => (
         <stop offset="100%" stopColor="var(--app-page)" />
       </linearGradient>
     </defs>
-    <g
-      fill="url(#plane-a)"
-      stroke="var(--app-pop)"
-      strokeWidth="1.5"
-      strokeLinejoin="round"
-    >
-      <g
-        className="animate-paper-drift"
-        style={{ transformOrigin: '120px 180px' }}
-      >
+    <g fill="url(#plane-a)" stroke="var(--app-pop)" strokeWidth="1.5" strokeLinejoin="round">
+      <g className="animate-paper-drift" style={{ transformOrigin: '120px 180px' }}>
         <path d="M40 200 L220 90 L150 280 L110 220 Z" />
       </g>
       <g
@@ -41,20 +33,22 @@ const PaperPlaneDecoration = () => (
 
 const AuthShell = ({ title, subtitle, children, footer }) => {
   const { mode, setMode } = useTimeTheme();
-  return <main className="min-h-screen flex items-center justify-center bg-cream-50 px-4 py-20 relative overflow-hidden">
-    <ThemeDial mode={mode} onChange={setMode} />
-    <PaperPlaneDecoration />
-    <section className="relative z-10 w-full max-w-md">
-      <div className="card-soft space-y-6">
-        <header className="space-y-1 text-center">
-          <h1 className="text-2xl md:text-3xl font-semibold text-slate-800">{title}</h1>
-          {subtitle && <p className="text-sm text-slate-600">{subtitle}</p>}
-        </header>
-        {children}
-      </div>
-      {footer && <div className="mt-4 text-center text-sm text-slate-600">{footer}</div>}
-    </section>
-  </main>
+  return (
+    <main className="min-h-screen flex items-center justify-center bg-cream-50 px-4 py-20 relative overflow-hidden">
+      <ThemeDial mode={mode} onChange={setMode} />
+      <PaperPlaneDecoration />
+      <section className="relative z-10 w-full max-w-md">
+        <div className="card-soft space-y-6">
+          <header className="space-y-1 text-center">
+            <h1 className="text-2xl md:text-3xl font-semibold text-slate-800">{title}</h1>
+            {subtitle && <p className="text-sm text-slate-600">{subtitle}</p>}
+          </header>
+          {children}
+        </div>
+        {footer && <div className="mt-4 text-center text-sm text-slate-600">{footer}</div>}
+      </section>
+    </main>
+  );
 };
 
 export default AuthShell;

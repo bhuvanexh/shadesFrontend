@@ -17,8 +17,7 @@ export const shadesApi = {
     axiosClient.get(`/shades/${shadeId}/analysis-status`).then((r) => r.data),
   updateShade: ({ shadeId, data }) =>
     axiosClient.patch(`/shades/${shadeId}`, data).then((r) => r.data),
-  deleteShade: (shadeId) =>
-    axiosClient.delete(`/shades/${shadeId}`).then((r) => r.data),
+  deleteShade: (shadeId) => axiosClient.delete(`/shades/${shadeId}`).then((r) => r.data),
   searchArtists: (q) =>
     axiosClient.get('/shades/music/search-artists', { params: { q } }).then((r) => r.data),
 };

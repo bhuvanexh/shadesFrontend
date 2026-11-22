@@ -48,7 +48,10 @@ const ListView = ({ shade }) => {
       )}
       {query.isError && <ErrorState onRetry={query.refetch} />}
       {!query.isLoading && !query.isError && items.length === 0 && (
-        <EmptyState title="Nothing here yet" description="Try a different filter, or come back when more people fill this shade." />
+        <EmptyState
+          title="Nothing here yet"
+          description="Try a different filter, or come back when more people fill this shade."
+        />
       )}
 
       <ul className="space-y-2">

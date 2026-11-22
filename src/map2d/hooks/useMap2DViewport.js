@@ -40,7 +40,10 @@ export const useMap2DViewport = ({ svgRef, gRef, projection, width, height }) =>
       let maxLat = Math.min(85, Math.max(tl[1], br[1]));
 
       if (maxLng - minLng < 0.1 || maxLat - minLat < 0.1) {
-        minLng = -180; maxLng = 180; minLat = -85; maxLat = 85;
+        minLng = -180;
+        maxLng = 180;
+        minLat = -85;
+        maxLat = 85;
       }
 
       setState({ zoom: kToZoom(k), bbox: [minLng, minLat, maxLng, maxLat] });

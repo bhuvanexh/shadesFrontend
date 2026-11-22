@@ -8,7 +8,9 @@ const ErrorState = ({
   onRetry,
   className,
 }) => (
-  <div className={clsx('flex flex-col items-center justify-center text-center gap-3 py-12', className)}>
+  <div
+    className={clsx('flex flex-col items-center justify-center text-center gap-3 py-12', className)}
+  >
     <div className="w-14 h-14 rounded-pill bg-cream-100 flex items-center justify-center text-error">
       <CloudOff className="w-7 h-7" />
     </div>

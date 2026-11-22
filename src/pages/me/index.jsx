@@ -55,15 +55,15 @@ const Me = () => {
           <h2 className="text-base font-semibold text-slate-800">Avatar</h2>
           <p className="text-sm text-slate-600">JPEG, PNG, or WebP up to 2 MB.</p>
         </header>
-        <FileInput
-          onChange={(file) => file && uploadAvatar.mutate(file)}
-        />
+        <FileInput onChange={(file) => file && uploadAvatar.mutate(file)} />
       </section>
 
       <section className="space-y-3">
         <header className="flex items-center justify-between">
           <h2 className="text-base font-semibold text-slate-800">Your shades</h2>
-          <span className="text-xs text-slate-400">{myShades.length} of {SHADE_IDS.length} unlocked</span>
+          <span className="text-xs text-slate-400">
+            {myShades.length} of {SHADE_IDS.length} unlocked
+          </span>
         </header>
 
         <div className="space-y-3">

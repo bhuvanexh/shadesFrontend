@@ -46,7 +46,8 @@ const CinemaLinkInput = ({ onSubmit, loading }) => {
         )}
       />
       <p className="text-xs text-slate-400">
-        We will pull your favorite films from your public diary. Username only — no URL needed. Genres are filled in from TMDb after the fetch.
+        We will pull your favorite films from your public diary. Username only — no URL needed.
+        Genres are filled in from TMDb after the fetch.
       </p>
       <PrimaryButton type="submit" className="w-full" disabled={!isValid || loading}>
         {loading ? 'Sending…' : 'Pull from Letterboxd'}

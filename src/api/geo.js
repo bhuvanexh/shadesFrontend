@@ -27,7 +27,11 @@ export const useGeoSearch = (q, proximity) =>
 // backend's cache granularity — tiny pin nudges hit the same cache entry.
 export const useGeoReverse = (lng, lat) =>
   useQuery({
-    queryKey: ['geo-reverse', lng != null ? lng.toFixed(3) : null, lat != null ? lat.toFixed(3) : null],
+    queryKey: [
+      'geo-reverse',
+      lng != null ? lng.toFixed(3) : null,
+      lat != null ? lat.toFixed(3) : null,
+    ],
     queryFn: () => geoApi.reverse(lng, lat),
     enabled: Number.isFinite(lng) && Number.isFinite(lat),
     staleTime: 24 * 60 * 60 * 1000,

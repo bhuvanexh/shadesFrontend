@@ -35,7 +35,12 @@ const ProfileDrawer = () => {
     setResolvedUsername(username || null);
   }, [username, userId, open]);
 
-  const { data: profile, isLoading, isError, refetch } = usePublicProfile(resolvedUsername, {
+  const {
+    data: profile,
+    isLoading,
+    isError,
+    refetch,
+  } = usePublicProfile(resolvedUsername, {
     enabled: !!resolvedUsername && open,
   });
 

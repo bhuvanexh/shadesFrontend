@@ -8,7 +8,7 @@ export default {
       },
       colors: {
         periwinkle: {
-          50:  '#F4F5FF',
+          50: '#F4F5FF',
           100: '#E8EAFF',
           200: '#CFD3FE',
           300: '#B0B6F9',
@@ -32,7 +32,7 @@ export default {
           500: '#E66E55',
         },
         cream: {
-          50:  '#FAF8F3',
+          50: '#FAF8F3',
           100: '#F4EFE6',
           200: '#EAE1CF',
         },
@@ -41,7 +41,7 @@ export default {
           600: '#515A75',
           800: '#2C3344',
         },
-        error:   '#E5524A',
+        error: '#E5524A',
         warning: '#E8A857',
         success: '#7BA88A',
       },
@@ -52,30 +52,30 @@ export default {
         pill: '9999px',
       },
       boxShadow: {
-        soft:      '0 4px 20px rgba(149, 156, 213, 0.08)',
+        soft: '0 4px 20px rgba(149, 156, 213, 0.08)',
         'soft-md': '0 8px 32px rgba(149, 156, 213, 0.12)',
         'soft-lg': '0 16px 48px rgba(149, 156, 213, 0.16)',
-        coral:     '0 4px 16px rgba(255, 139, 115, 0.25)',
+        coral: '0 4px 16px rgba(255, 139, 115, 0.25)',
       },
       backdropBlur: {
         soft: '12px',
       },
       animation: {
         'paper-drift': 'paperDrift 6s ease-in-out infinite',
-        'soft-pulse':  'softPulse 2s ease-in-out infinite',
-        'label-fade':  'labelFade 0.4s ease-out',
+        'soft-pulse': 'softPulse 2s ease-in-out infinite',
+        'label-fade': 'labelFade 0.4s ease-out',
       },
       keyframes: {
         paperDrift: {
           '0%, 100%': { transform: 'translateY(0) rotate(-2deg)' },
-          '50%':      { transform: 'translateY(-8px) rotate(2deg)' },
+          '50%': { transform: 'translateY(-8px) rotate(2deg)' },
         },
         softPulse: {
           '0%, 100%': { opacity: 0.6, transform: 'scale(1)' },
-          '50%':      { opacity: 1,   transform: 'scale(1.05)' },
+          '50%': { opacity: 1, transform: 'scale(1.05)' },
         },
         labelFade: {
-          '0%':   { opacity: 0, transform: 'translateY(4px)' },
+          '0%': { opacity: 0, transform: 'translateY(4px)' },
           '100%': { opacity: 1, transform: 'translateY(0)' },
         },
       },

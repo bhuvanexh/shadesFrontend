@@ -19,7 +19,8 @@ const Conversation = () => {
     () => (convData || []).find((c) => String(c._id) === String(id)),
     [convData, id],
   );
-  const other = conversation?.otherParticipant ||
+  const other =
+    conversation?.otherParticipant ||
     conversation?.participants?.find((p) => String(p._id) !== String(selfId));
 
   const messages = useMessages(id);
@@ -49,10 +50,7 @@ const Conversation = () => {
         </div>
       </header>
 
-      <div
-        ref={listRef}
-        className="flex-1 overflow-y-auto scrollbar-soft px-4 py-4 space-y-2"
-      >
+      <div ref={listRef} className="flex-1 overflow-y-auto scrollbar-soft px-4 py-4 space-y-2">
         {messages.isLoading && (
           <div className="py-8 flex justify-center">
             <Loader />
@@ -60,9 +58,7 @@ const Conversation = () => {
         )}
         {messages.isError && <ErrorState onRetry={messages.refetch} />}
         {!messages.isLoading && items.length === 0 && (
-          <p className="text-center text-sm text-slate-400 py-8">
-            Say something first.
-          </p>
+          <p className="text-center text-sm text-slate-400 py-8">Say something first.</p>
         )}
         {items.map((m) => (
           <MessageBubble

@@ -77,8 +77,13 @@
   }
 
   /* Scrollbar */
-  .scrollbar-soft::-webkit-scrollbar { width: 6px; height: 6px; }
-  .scrollbar-soft::-webkit-scrollbar-track { background: transparent; }
+  .scrollbar-soft::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-soft::-webkit-scrollbar-track {
+    background: transparent;
+  }
   .scrollbar-soft::-webkit-scrollbar-thumb {
     background: rgba(149, 156, 213, 0.2);
     border-radius: 9999px;
@@ -91,37 +96,149 @@
 /* Theme tokens are set once for the whole app, including auth, profiles,
    conversations and settings. Most legacy utility classes are covered here
    while map-specific chrome retains its own refined surface treatment. */
-html { background:var(--app-page,#faf8f3); color:var(--app-text,#2c3344); color-scheme:light; }
-html[data-lit="dark"] { color-scheme:dark; }
-body,#root { min-height:100vh; background:var(--app-page,#faf8f3); color:var(--app-text,#2c3344); }
-.card-soft,.card-soft-sm { background:var(--app-surface,#fff)!important; color:var(--app-text,#2c3344); border:1px solid var(--app-border,#e9e8ef); box-shadow:var(--app-shadow,0 4px 20px rgba(55,70,110,.08)); }
-.input-soft { background:var(--app-input,#fff)!important; border-color:var(--app-border,#ddd)!important; color:var(--app-text,#222)!important; }
-.input-soft::placeholder { color:var(--app-muted,#777)!important; }
-.btn-primary,.btn-coral { background:var(--app-pop,#959cd5)!important; color:var(--app-pop-ink,#fff)!important; box-shadow:none; }
-.btn-secondary { background:var(--app-surface-alt,#f4efe6)!important; color:var(--app-text,#222)!important; }
-.btn-ghost { color:var(--app-muted,#515a75)!important; }
-.text-slate-800 { color:var(--app-text,#2c3344)!important; }
-.text-slate-600 { color:var(--app-muted,#515a75)!important; }
-.text-slate-400 { color:var(--app-muted,#8f96a8)!important; }
-.bg-white,.bg-white\/70,.bg-white\/80,.bg-white\/90,.bg-white\/95 { background-color:var(--app-surface,#fff)!important; color:var(--app-text,#222); }
-.bg-cream-50 { background-color:var(--app-page,#faf8f3)!important; }
-.bg-cream-100,.hover\:bg-cream-100:hover { background-color:var(--app-surface-alt,#f4efe6)!important; color:var(--app-text,#222); }
-.border-cream-100,.border-cream-200 { border-color:var(--app-border,#eae1cf)!important; }
-.text-periwinkle-600 { color:var(--app-pop,#6169ae)!important; }
-.bg-periwinkle-400 { background-color:var(--app-pop,#959cd5)!important; }
-.min-h-screen { color:var(--app-text,#2c3344); }
-.fixed.inset-x-0.bg-white\/70 { background-color:var(--app-topbar,rgba(255,255,255,.84))!important; color:var(--app-text,#222); border-bottom:1px solid var(--app-border,#eee); }
-.pill { background:var(--app-surface-alt); color:var(--app-muted); }
-.bg-cream-200,.hover\:bg-cream-200:hover { background-color:var(--app-surface-alt)!important; }
-.bg-periwinkle-50,.bg-periwinkle-100,.hover\:bg-periwinkle-50:hover { background-color:var(--app-accent-soft)!important; }
-.text-periwinkle-400,.text-periwinkle-700,.text-periwinkle-700\/70,.text-coral-400,.text-coral-500 { color:var(--app-pop)!important; }
-.hover\:text-periwinkle-600:hover { color:var(--app-pop)!important; }
-.bg-periwinkle-400.text-white,.bg-periwinkle-500.text-white,.bg-coral-400.text-white { background-color:var(--app-pop)!important; color:var(--app-pop-ink)!important; }
-.bg-periwinkle-400 .text-white\/80,.bg-coral-400 .text-white { color:var(--app-pop-ink)!important; }
-.btn-primary:hover,.btn-coral:hover { filter:brightness(1.08); }
-.btn-ghost:hover { background:var(--app-surface-alt); }
-.input-soft:focus { --tw-ring-color:var(--app-pop); }
-.maplibregl-ctrl-group { background:var(--app-surface); }
-html[data-lit="dark"] .maplibregl-ctrl-icon { filter:invert(1); }
-button:focus-visible,a:focus-visible { outline:2px solid var(--app-pop); outline-offset:3px; }
-@media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; } }
+html {
+  background: var(--app-page, #faf8f3);
+  color: var(--app-text, #2c3344);
+  color-scheme: light;
+}
+html[data-lit='dark'] {
+  color-scheme: dark;
+}
+body,
+#root {
+  min-height: 100vh;
+  background: var(--app-page, #faf8f3);
+  color: var(--app-text, #2c3344);
+}
+.card-soft,
+.card-soft-sm {
+  background: var(--app-surface, #fff) !important;
+  color: var(--app-text, #2c3344);
+  border: 1px solid var(--app-border, #e9e8ef);
+  box-shadow: var(--app-shadow, 0 4px 20px rgba(55, 70, 110, 0.08));
+}
+.input-soft {
+  background: var(--app-input, #fff) !important;
+  border-color: var(--app-border, #ddd) !important;
+  color: var(--app-text, #222) !important;
+}
+.input-soft::placeholder {
+  color: var(--app-muted, #777) !important;
+}
+.btn-primary,
+.btn-coral {
+  background: var(--app-pop, #959cd5) !important;
+  color: var(--app-pop-ink, #fff) !important;
+  box-shadow: none;
+}
+.btn-secondary {
+  background: var(--app-surface-alt, #f4efe6) !important;
+  color: var(--app-text, #222) !important;
+}
+.btn-ghost {
+  color: var(--app-muted, #515a75) !important;
+}
+.text-slate-800 {
+  color: var(--app-text, #2c3344) !important;
+}
+.text-slate-600 {
+  color: var(--app-muted, #515a75) !important;
+}
+.text-slate-400 {
+  color: var(--app-muted, #8f96a8) !important;
+}
+.bg-white,
+.bg-white\/70,
+.bg-white\/80,
+.bg-white\/90,
+.bg-white\/95 {
+  background-color: var(--app-surface, #fff) !important;
+  color: var(--app-text, #222);
+}
+.bg-cream-50 {
+  background-color: var(--app-page, #faf8f3) !important;
+}
+.bg-cream-100,
+.hover\:bg-cream-100:hover {
+  background-color: var(--app-surface-alt, #f4efe6) !important;
+  color: var(--app-text, #222);
+}
+.border-cream-100,
+.border-cream-200 {
+  border-color: var(--app-border, #eae1cf) !important;
+}
+.text-periwinkle-600 {
+  color: var(--app-pop, #6169ae) !important;
+}
+.bg-periwinkle-400 {
+  background-color: var(--app-pop, #959cd5) !important;
+}
+.min-h-screen {
+  color: var(--app-text, #2c3344);
+}
+.fixed.inset-x-0.bg-white\/70 {
+  background-color: var(--app-topbar, rgba(255, 255, 255, 0.84)) !important;
+  color: var(--app-text, #222);
+  border-bottom: 1px solid var(--app-border, #eee);
+}
+.pill {
+  background: var(--app-surface-alt);
+  color: var(--app-muted);
+}
+.bg-cream-200,
+.hover\:bg-cream-200:hover {
+  background-color: var(--app-surface-alt) !important;
+}
+.bg-periwinkle-50,
+.bg-periwinkle-100,
+.hover\:bg-periwinkle-50:hover {
+  background-color: var(--app-accent-soft) !important;
+}
+.text-periwinkle-400,
+.text-periwinkle-700,
+.text-periwinkle-700\/70,
+.text-coral-400,
+.text-coral-500 {
+  color: var(--app-pop) !important;
+}
+.hover\:text-periwinkle-600:hover {
+  color: var(--app-pop) !important;
+}
+.bg-periwinkle-400.text-white,
+.bg-periwinkle-500.text-white,
+.bg-coral-400.text-white {
+  background-color: var(--app-pop) !important;
+  color: var(--app-pop-ink) !important;
+}
+.bg-periwinkle-400 .text-white\/80,
+.bg-coral-400 .text-white {
+  color: var(--app-pop-ink) !important;
+}
+.btn-primary:hover,
+.btn-coral:hover {
+  filter: brightness(1.08);
+}
+.btn-ghost:hover {
+  background: var(--app-surface-alt);
+}
+.input-soft:focus {
+  --tw-ring-color: var(--app-pop);
+}
+.maplibregl-ctrl-group {
+  background: var(--app-surface);
+}
+html[data-lit='dark'] .maplibregl-ctrl-icon {
+  filter: invert(1);
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--app-pop);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}

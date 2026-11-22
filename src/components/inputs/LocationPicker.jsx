@@ -58,10 +58,7 @@ const LocationPicker = ({
       attributionControl: false,
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
-    map.addControl(
-      new maplibregl.AttributionControl({ compact: true }),
-      'bottom-right',
-    );
+    map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
 
     const marker = new maplibregl.Marker({ color: '#FF8B73', draggable: true })
       .setLngLat([initial.lng, initial.lat])
@@ -119,7 +116,11 @@ const LocationPicker = ({
     const current = markerRef.current.getLngLat();
     if (Math.abs(current.lng - lng) < 1e-6 && Math.abs(current.lat - lat) < 1e-6) return;
     markerRef.current.setLngLat([lng, lat]);
-    mapRef.current.flyTo({ center: [lng, lat], zoom: Math.max(mapRef.current.getZoom(), 11), duration: 600 });
+    mapRef.current.flyTo({
+      center: [lng, lat],
+      zoom: Math.max(mapRef.current.getZoom(), 11),
+      duration: 600,
+    });
   }, [value?.lng, value?.lat]);
 
   const handleSearchPick = (result) => {
@@ -133,13 +134,12 @@ const LocationPicker = ({
 
   return (
     <div className={clsx('flex flex-col gap-2', className)}>
-      {label && (
-        <span className="text-xs uppercase tracking-wider text-slate-400">{label}</span>
-      )}
+      {label && <span className="text-xs uppercase tracking-wider text-slate-400">{label}</span>}
 
       {!apiKey ? (
         <div className="card-soft-sm text-sm text-error">
-          VITE_MAPTILER_API_KEY is not set. The location picker needs a MapTiler key — see frontend/.env.example.
+          VITE_MAPTILER_API_KEY is not set. The location picker needs a MapTiler key — see
+          frontend/.env.example.
         </div>
       ) : (
         <div className="relative">

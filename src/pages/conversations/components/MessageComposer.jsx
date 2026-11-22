@@ -53,7 +53,9 @@ const MessageComposer = forwardRef(({ onSend, disabled }, ref) => {
         disabled={!value.trim() || disabled}
         className={clsx(
           'shrink-0 inline-flex items-center justify-center w-11 h-11 rounded-pill',
-          value.trim() ? 'bg-periwinkle-400 text-white hover:bg-periwinkle-500' : 'bg-cream-100 text-slate-400 cursor-not-allowed',
+          value.trim()
+            ? 'bg-periwinkle-400 text-white hover:bg-periwinkle-500'
+            : 'bg-cream-100 text-slate-400 cursor-not-allowed',
           'transition-colors duration-200',
         )}
         aria-label="Send"

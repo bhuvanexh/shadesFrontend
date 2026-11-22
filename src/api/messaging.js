@@ -9,9 +9,7 @@ export const messagingApi = {
       .get(`/conversations/${conversationId}/messages`, { params: { before, limit } })
       .then((r) => r.data),
   send: ({ conversationId, body }) =>
-    axiosClient
-      .post(`/conversations/${conversationId}/messages`, { body })
-      .then((r) => r.data),
+    axiosClient.post(`/conversations/${conversationId}/messages`, { body }).then((r) => r.data),
 };
 
 export const useConversations = (options = {}) =>

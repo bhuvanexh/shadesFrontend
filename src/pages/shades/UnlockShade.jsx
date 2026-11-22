@@ -80,7 +80,9 @@ const UnlockShade = () => {
     return (
       <div className="max-w-xl mx-auto pt-24 px-4 space-y-6">
         <header className="space-y-1">
-          <h1 className="text-2xl md:text-3xl font-semibold text-slate-800">Here is what we found</h1>
+          <h1 className="text-2xl md:text-3xl font-semibold text-slate-800">
+            Here is what we found
+          </h1>
           <p className="text-sm text-slate-600">Edit anything before confirming.</p>
         </header>
         <FillForm
@@ -105,9 +107,7 @@ const UnlockShade = () => {
         <SecondaryButton onClick={() => navigate('/world')} className="text-xs">
           ← Back to the world
         </SecondaryButton>
-        <h1 className="text-2xl md:text-3xl font-semibold text-slate-800">
-          Unlock {shade.name}
-        </h1>
+        <h1 className="text-2xl md:text-3xl font-semibold text-slate-800">Unlock {shade.name}</h1>
         {shade.hasExternalLink && (
           <p className="text-sm text-slate-600">
             Fill it yourself, or drop {shade.externalLinkLabel || 'a link'} and we will read it.
@@ -115,9 +115,7 @@ const UnlockShade = () => {
         )}
       </header>
 
-      {shade.hasExternalLink && (
-        <ShadeMethodToggle method={method} onChange={setMethod} />
-      )}
+      {shade.hasExternalLink && <ShadeMethodToggle method={method} onChange={setMethod} />}
 
       {method === 'manual' || !shade.hasExternalLink ? (
         <FillForm

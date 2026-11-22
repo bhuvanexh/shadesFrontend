@@ -5,11 +5,7 @@ import COPY from '../../theme/copy';
  * aria-live="polite" so a screen reader hears the mood change, not every minute tick.
  */
 const ClockHud = ({ clock, theme, mode }) => (
-  <section
-    className="map-clock surf"
-    aria-live="polite"
-    aria-label="Current time in Delhi"
-  >
+  <section className="map-clock surf" aria-live="polite" aria-label="Current time in Delhi">
     <div className="map-clock-time">
       {clock.hm}
       <span>{clock.ap}</span>

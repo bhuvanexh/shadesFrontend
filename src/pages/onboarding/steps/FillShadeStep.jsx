@@ -70,10 +70,7 @@ const FillShadeStep = () => {
       </header>
 
       {shade.hasExternalLink && (
-        <ShadeMethodToggle
-          method={fillMethod}
-          onChange={(m) => dispatch(setFillMethod(m))}
-        />
+        <ShadeMethodToggle method={fillMethod} onChange={(m) => dispatch(setFillMethod(m))} />
       )}
 
       {fillMethod === 'manual' || !shade.hasExternalLink ? (

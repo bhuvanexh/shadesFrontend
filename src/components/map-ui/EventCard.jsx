@@ -100,7 +100,11 @@ const EventCard = ({ event, onClose, onGoing, onPeople, onSave, now }) => {
               {event.type?.emoji || event.typeEmoji || shade.emoji}
             </div>
             <div>
-              <div className="map-sheet-when">{isLive ? `Happening now · started ${new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(event.startsAt)).toLowerCase().replace(/\s/g, '').replace(':00', '')}` : whenLabel(event.startsAt, now)}</div>
+              <div className="map-sheet-when">
+                {isLive
+                  ? `Happening now · started ${new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(event.startsAt)).toLowerCase().replace(/\s/g, '').replace(':00', '')}`
+                  : whenLabel(event.startsAt, now)}
+              </div>
               <div className="map-sheet-where">
                 {event.venueName}
                 {event.area ? ` · ${event.area}` : ''}
@@ -112,7 +116,9 @@ const EventCard = ({ event, onClose, onGoing, onPeople, onSave, now }) => {
           {event.description && <p>{event.description}</p>}
 
           <div className="map-sheet-meta">
-            {(event.type?.name || event.typeName) && <span className="map-sheet-tag">{event.type?.name || event.typeName}</span>}
+            {(event.type?.name || event.typeName) && (
+              <span className="map-sheet-tag">{event.type?.name || event.typeName}</span>
+            )}
             {price && <span className="map-sheet-tag">{price}</span>}
             {event.organiserHandle && (
               <span className="map-sheet-organiser">{event.organiserHandle}</span>
@@ -120,17 +126,25 @@ const EventCard = ({ event, onClose, onGoing, onPeople, onSave, now }) => {
           </div>
 
           <div className="map-sheet-row">
-            <button type="button" onClick={() => onGoing(event)} aria-pressed={Boolean(event.isInterested)}>
-              {event.isInterested ? '✓ You’re in' : 'I’m in'}{event.interestCount ? ` · ${event.interestCount}` : ''}
-            </button>
-            <button type="button" onClick={() => onSave?.(event)} aria-pressed={Boolean(event.isSaved)}>{event.isSaved ? '♥ Saved' : '♡ Save'}</button>
-            <button type="button" onClick={() => onPeople?.(event)}>See people</button>
-            <a
-              className="map-sheet-go"
-              href={directions}
-              target="_blank"
-              rel="noreferrer noopener"
+            <button
+              type="button"
+              onClick={() => onGoing(event)}
+              aria-pressed={Boolean(event.isInterested)}
             >
+              {event.isInterested ? '✓ You’re in' : 'I’m in'}
+              {event.interestCount ? ` · ${event.interestCount}` : ''}
+            </button>
+            <button
+              type="button"
+              onClick={() => onSave?.(event)}
+              aria-pressed={Boolean(event.isSaved)}
+            >
+              {event.isSaved ? '♥ Saved' : '♡ Save'}
+            </button>
+            <button type="button" onClick={() => onPeople?.(event)}>
+              See people
+            </button>
+            <a className="map-sheet-go" href={directions} target="_blank" rel="noreferrer noopener">
               Take me there
             </a>
           </div>

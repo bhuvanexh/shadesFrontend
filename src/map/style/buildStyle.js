@@ -89,10 +89,18 @@ export const buildStyle = (p) => ({
     },
     {
       id: LAYER_IDS.roadGlow,
-      type: 'line', source: 'base', 'source-layer': 'road', minzoom: 8,
+      type: 'line',
+      source: 'base',
+      'source-layer': 'road',
+      minzoom: 8,
       filter: ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], true, false],
       layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': p.road, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 3, 12, 8, 16, 22], 'line-blur': ['interpolate', ['linear'], ['zoom'], 8, 3, 16, 14], 'line-opacity': 0 },
+      paint: {
+        'line-color': p.road,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 8, 3, 12, 8, 16, 22],
+        'line-blur': ['interpolate', ['linear'], ['zoom'], 8, 3, 16, 14],
+        'line-opacity': 0,
+      },
     },
     {
       id: LAYER_IDS.roadMajor,

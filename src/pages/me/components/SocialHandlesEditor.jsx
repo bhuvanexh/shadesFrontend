@@ -46,7 +46,10 @@ const SocialHandlesEditor = ({ defaultHandles, onSave, loading }) => {
               error={errors.socialHandles?.[p.id]}
             />
             {hint && (
-              <span className="block text-[11px] text-slate-400">{hint}<i className="not-italic">yourhandle</i></span>
+              <span className="block text-[11px] text-slate-400">
+                {hint}
+                <i className="not-italic">yourhandle</i>
+              </span>
             )}
           </div>
         );

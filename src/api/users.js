@@ -8,8 +8,7 @@ export const usersApi = {
   me: () => axiosClient.get('/users/me').then((r) => r.data),
   updateMe: (body) => axiosClient.patch('/users/me', body).then((r) => r.data),
   updateLocation: (body) => axiosClient.patch('/users/me/location', body).then((r) => r.data),
-  publicProfile: (username) =>
-    axiosClient.get(`/users/${username}`).then((r) => r.data),
+  publicProfile: (username) => axiosClient.get(`/users/${username}`).then((r) => r.data),
   uploadAvatar: (file) => {
     const fd = new FormData();
     fd.append('avatar', file);

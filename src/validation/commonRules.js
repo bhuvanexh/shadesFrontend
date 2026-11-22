@@ -26,5 +26,4 @@ export const requiredString = (label = 'This field', max = 255) =>
     .max(max, 'Too long')
     .required(`${label} is required`);
 
-export const optionalString = (max = 255) =>
-  yup.string().trim().max(max, 'Too long').optional();
+export const optionalString = (max = 255) => yup.string().trim().max(max, 'Too long').optional();

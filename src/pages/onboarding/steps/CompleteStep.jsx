@@ -42,9 +42,7 @@ const CompleteStep = () => {
         {shade?.icon ? <shade.icon className="w-8 h-8" /> : null}
       </div>
       <div className="space-y-2">
-        <h1 className="text-3xl font-semibold text-slate-800">
-          You are in.
-        </h1>
+        <h1 className="text-3xl font-semibold text-slate-800">You are in.</h1>
         <p className="text-slate-600">
           The world is now in your {shade?.name?.toLowerCase() || 'shade'} shade.
         </p>

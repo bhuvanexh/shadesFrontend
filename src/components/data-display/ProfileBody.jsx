@@ -33,13 +33,17 @@ const ProfileBody = ({ profile, onClose, hideActions = false }) => {
   const handleConnect = async () => {
     try {
       await sendConnection.mutateAsync({ toUserId: profile._id, note: '' });
-    } catch (_) { /* toast in hook */ }
+    } catch (_) {
+      /* toast in hook */
+    }
   };
 
   const handleReport = async () => {
     const reason = window.prompt('What is wrong with this profile (3+ chars)');
     if (!reason || reason.trim().length < 3) return;
-    await report.mutateAsync({ targetType: 'user', targetId: profile._id, reason: reason.trim() }).catch(() => {});
+    await report
+      .mutateAsync({ targetType: 'user', targetId: profile._id, reason: reason.trim() })
+      .catch(() => {});
   };
 
   const handleBlock = async () => {
@@ -111,7 +115,10 @@ const ProfileBody = ({ profile, onClose, hideActions = false }) => {
               <UserPlus className="w-4 h-4" /> Send connection request
             </PrimaryButton>
           )}
-          <SecondaryButton onClick={() => setConfirmBlock(true)} className="inline-flex items-center gap-2">
+          <SecondaryButton
+            onClick={() => setConfirmBlock(true)}
+            className="inline-flex items-center gap-2"
+          >
             <ShieldOff className="w-4 h-4" /> Block
           </SecondaryButton>
           <SecondaryButton onClick={handleReport} className="inline-flex items-center gap-2">

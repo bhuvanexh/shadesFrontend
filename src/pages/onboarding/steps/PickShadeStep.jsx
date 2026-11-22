@@ -45,13 +45,16 @@ const PickShadeStep = () => {
               onClick={() => pick(id)}
               className={clsx(
                 'card-soft text-left flex flex-col gap-3 transition-all duration-200 hover:shadow-soft-md hover:-translate-y-0.5',
-                featured && 'md:col-span-1 sm:scale-[1.02] ring-1 ring-periwinkle-200 shadow-soft-md',
+                featured &&
+                  'md:col-span-1 sm:scale-[1.02] ring-1 ring-periwinkle-200 shadow-soft-md',
               )}
             >
               <span
                 className={clsx(
                   'w-10 h-10 rounded-soft-sm flex items-center justify-center',
-                  featured ? 'bg-periwinkle-100 text-periwinkle-700' : 'bg-cream-100 text-slate-600',
+                  featured
+                    ? 'bg-periwinkle-100 text-periwinkle-700'
+                    : 'bg-cream-100 text-slate-600',
                 )}
               >
                 <Icon className="w-5 h-5" />

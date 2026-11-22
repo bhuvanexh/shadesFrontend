@@ -94,7 +94,11 @@ const FileInput = forwardRef(
           <div className="flex flex-col gap-1">
             <span className="text-sm text-slate-600">JPEG, PNG, or WebP · up to 2 MB</span>
             {preview && (
-              <button type="button" onClick={clear} className="btn-ghost text-xs px-2 py-1 inline-flex items-center gap-1 w-fit">
+              <button
+                type="button"
+                onClick={clear}
+                className="btn-ghost text-xs px-2 py-1 inline-flex items-center gap-1 w-fit"
+              >
                 <X className="w-3 h-3" /> Remove
               </button>
             )}

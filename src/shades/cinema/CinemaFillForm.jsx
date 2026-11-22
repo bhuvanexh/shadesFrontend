@@ -9,9 +9,25 @@ import PrimaryButton from '../../components/buttons/PrimaryButton';
 // film via TMDb and pre-populates this field — keeping the manual and
 // auto-populated values inside the same vocabulary so embeddings stay coherent.
 export const TMDB_MOVIE_GENRES = [
-  'Action', 'Adventure', 'Animation', 'Comedy', 'Crime', 'Documentary',
-  'Drama', 'Family', 'Fantasy', 'History', 'Horror', 'Music', 'Mystery',
-  'Romance', 'Science Fiction', 'TV Movie', 'Thriller', 'War', 'Western',
+  'Action',
+  'Adventure',
+  'Animation',
+  'Comedy',
+  'Crime',
+  'Documentary',
+  'Drama',
+  'Family',
+  'Fantasy',
+  'History',
+  'Horror',
+  'Music',
+  'Mystery',
+  'Romance',
+  'Science Fiction',
+  'TV Movie',
+  'Thriller',
+  'War',
+  'Western',
 ];
 
 const CinemaFillForm = ({ defaultValues, onSubmit, loading, submitLabel = 'Unlock Cinema' }) => {

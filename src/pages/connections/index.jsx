@@ -25,9 +25,7 @@ const Tab = ({ active, onClick, icon: Icon, label, count }) => (
     <Icon className="w-4 h-4" />
     {label}
     {count != null && (
-      <span className={clsx('text-xs', active ? 'text-white/80' : 'text-slate-400')}>
-        {count}
-      </span>
+      <span className={clsx('text-xs', active ? 'text-white/80' : 'text-slate-400')}>{count}</span>
     )}
   </button>
 );

@@ -7,10 +7,28 @@ import TextInput from '../../components/inputs/TextInput';
 import PrimaryButton from '../../components/buttons/PrimaryButton';
 
 const MUSIC_GENRES = [
-  'indie', 'indie folk', 'indie rock', 'rock', 'alt rock', 'pop',
-  'hip-hop', 'r&b', 'soul', 'electronic', 'house', 'techno',
-  'ambient', 'jazz', 'classical', 'folk', 'punk', 'metal',
-  'shoegaze', 'dream pop', 'lo-fi', 'bedroom pop',
+  'indie',
+  'indie folk',
+  'indie rock',
+  'rock',
+  'alt rock',
+  'pop',
+  'hip-hop',
+  'r&b',
+  'soul',
+  'electronic',
+  'house',
+  'techno',
+  'ambient',
+  'jazz',
+  'classical',
+  'folk',
+  'punk',
+  'metal',
+  'shoegaze',
+  'dream pop',
+  'lo-fi',
+  'bedroom pop',
 ];
 
 const MusicFillForm = ({ defaultValues, onSubmit, loading, submitLabel = 'Unlock Music' }) => {

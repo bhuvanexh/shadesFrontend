@@ -106,7 +106,9 @@ const MapView = ({
       element.className = 'user-location-marker';
       element.setAttribute('role', 'img');
       element.setAttribute('aria-label', 'Your approximate location');
-      userMarkerRef.current = new mapboxgl.Marker({ element, anchor: 'center' }).setLngLat(coordinates).addTo(map);
+      userMarkerRef.current = new mapboxgl.Marker({ element, anchor: 'center' })
+        .setLngLat(coordinates)
+        .addTo(map);
     } else userMarkerRef.current.setLngLat(coordinates);
     map.flyTo({ center: coordinates, zoom: 11.5, pitch: 45, duration: 1800 });
   };
@@ -242,17 +244,28 @@ const MapView = ({
 
   const surprise = (event) => {
     const coordinates = event.location?.coordinates || [event.lng, event.lat];
-    mapRef.current?.flyTo({ center: coordinates, zoom: 15, pitch: 62, bearing: (mapRef.current?.getBearing() || 0) + 40, duration: 2400, curve: 1.8, essential: true });
+    mapRef.current?.flyTo({
+      center: coordinates,
+      zoom: 15,
+      pitch: 62,
+      bearing: (mapRef.current?.getBearing() || 0) + 40,
+      duration: 2400,
+      curve: 1.8,
+      essential: true,
+    });
     mapRef.current?.once('moveend', () => {
       document.querySelectorAll('.sign-wrap.hot').forEach((node) => node.classList.remove('hot'));
-      const selected = [...document.querySelectorAll('.sign-wrap')].find((node) => node.dataset.eventId === event.id);
+      const selected = [...document.querySelectorAll('.sign-wrap')].find(
+        (node) => node.dataset.eventId === event.id,
+      );
       selected?.classList.add('hot');
       openRef.current?.(event);
     });
   };
 
   useEffect(() => {
-    if (controlsRef) controlsRef.current = { flyToDelhi, flyToWorld, surprise, flyToLocation: syncUserLocation };
+    if (controlsRef)
+      controlsRef.current = { flyToDelhi, flyToWorld, surprise, flyToLocation: syncUserLocation };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [controlsRef]);
 

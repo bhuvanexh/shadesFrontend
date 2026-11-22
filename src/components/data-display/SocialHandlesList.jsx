@@ -19,9 +19,7 @@ const ORDER = ['instagram', 'twitter', 'discord', 'linkedin', 'snapchat', 'githu
 
 const SocialHandlesList = ({ handles, className }) => {
   if (!handles) return null;
-  const entries = ORDER
-    .map((id) => [id, handles[id]])
-    .filter(([, v]) => v && String(v).trim());
+  const entries = ORDER.map((id) => [id, handles[id]]).filter(([, v]) => v && String(v).trim());
 
   if (!entries.length) return null;
 
@@ -30,11 +28,12 @@ const SocialHandlesList = ({ handles, className }) => {
       {entries.map(([id, handle]) => {
         const Icon = ICONS[id] || Globe;
         const url = buildSocialUrl(id, handle);
-        const label = id === 'website'
-          ? handle.replace(/^https?:\/\//, '')
-          : id === 'discord'
-            ? `@${handle}`
-            : handle;
+        const label =
+          id === 'website'
+            ? handle.replace(/^https?:\/\//, '')
+            : id === 'discord'
+              ? `@${handle}`
+              : handle;
         const body = (
           <span className="inline-flex items-center gap-1.5 text-xs">
             <Icon className="w-3.5 h-3.5" />
@@ -44,10 +43,17 @@ const SocialHandlesList = ({ handles, className }) => {
         return (
           <li key={id} className="pill bg-cream-100 text-slate-600">
             {url ? (
-              <a href={url} target="_blank" rel="noopener noreferrer" className="hover:text-periwinkle-700">
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-periwinkle-700"
+              >
                 {body}
               </a>
-            ) : body}
+            ) : (
+              body
+            )}
           </li>
         );
       })}

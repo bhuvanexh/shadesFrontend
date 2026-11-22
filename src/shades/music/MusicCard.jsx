@@ -7,7 +7,9 @@ const Section = ({ label, items }) => {
       <p className="text-xs uppercase tracking-wider text-slate-400">{label}</p>
       <div className="flex flex-wrap gap-1.5">
         {items.slice(0, 8).map((item) => (
-          <span key={item} className="pill">{item}</span>
+          <span key={item} className="pill">
+            {item}
+          </span>
         ))}
       </div>
     </div>

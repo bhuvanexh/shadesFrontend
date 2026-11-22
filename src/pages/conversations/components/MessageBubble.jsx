@@ -6,7 +6,9 @@ const MessageBubble = ({ message, isSelf }) => (
     <div
       className={clsx(
         'max-w-[75%] rounded-soft-sm px-3 py-2 shadow-soft transition-opacity',
-        isSelf ? 'bg-coral-400 text-white rounded-br-soft-xs' : 'bg-cream-100 text-slate-800 rounded-bl-soft-xs',
+        isSelf
+          ? 'bg-coral-400 text-white rounded-br-soft-xs'
+          : 'bg-cream-100 text-slate-800 rounded-bl-soft-xs',
         message.pending && 'opacity-60',
       )}
     >

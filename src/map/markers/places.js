@@ -19,25 +19,25 @@ export const PLACES = [
   ['Saket', 77.2066, 28.5245],
   ['Mehrauli', 77.1855, 28.5183],
   ['Chandni Chowk', 77.2303, 28.6506],
-  ['Majnu ka Tilla', 77.2270, 28.7011],
-  ['Karol Bagh', 77.1900, 28.6519],
+  ['Majnu ka Tilla', 77.227, 28.7011],
+  ['Karol Bagh', 77.19, 28.6519],
   ['Rajouri Garden', 77.1223, 28.6415],
-  ['Vasant Kunj', 77.1590, 28.5200],
+  ['Vasant Kunj', 77.159, 28.52],
   ['Shahpur Jat', 77.2154, 28.5494],
-  ['Nizamuddin', 77.2440, 28.5910],
-  ['GK', 77.2375, 28.5470],
-  ['Okhla', 77.2760, 28.5355],
-  ['Aerocity', 77.1210, 28.5485],
-  ['Dwarka', 77.0460, 28.5921],
-  ['Cyber Hub', 77.0888, 28.4950],
-  ['Golf Course Rd', 77.1000, 28.4520],
-  ['Gurugram', 77.0650, 28.4687],
-  ['Noida', 77.3260, 28.5700],
-  ['Film City', 77.3180, 28.5960],
-  ['Indirapuram', 77.3700, 28.6420],
+  ['Nizamuddin', 77.244, 28.591],
+  ['GK', 77.2375, 28.547],
+  ['Okhla', 77.276, 28.5355],
+  ['Aerocity', 77.121, 28.5485],
+  ['Dwarka', 77.046, 28.5921],
+  ['Cyber Hub', 77.0888, 28.495],
+  ['Golf Course Rd', 77.1, 28.452],
+  ['Gurugram', 77.065, 28.4687],
+  ['Noida', 77.326, 28.57],
+  ['Film City', 77.318, 28.596],
+  ['Indirapuram', 77.37, 28.642],
   ['Faridabad', 77.3178, 28.4089],
-  ['Mayur Vihar', 77.2950, 28.6080],
-  ['North Campus', 77.2100, 28.6880],
+  ['Mayur Vihar', 77.295, 28.608],
+  ['North Campus', 77.21, 28.688],
 ];
 
 /**
@@ -68,7 +68,11 @@ export const addPlaceLabels = (map, events = []) => {
    *  in the streets themselves carry the context. */
   const onZoom = (zoom) => {
     const showLocalities = zoom >= ZOOM.placesMin && zoom < ZOOM.placesMax;
-    for (const el of els) el.classList.toggle('is-shown', el.dataset.core === 'true' ? zoom > ZOOM.citiesMax : showLocalities);
+    for (const el of els)
+      el.classList.toggle(
+        'is-shown',
+        el.dataset.core === 'true' ? zoom > ZOOM.citiesMax : showLocalities,
+      );
   };
 
   const destroy = () => {

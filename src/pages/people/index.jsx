@@ -37,18 +37,32 @@ export const PeopleGlobe = () => {
   const themeRef = useRef(theme);
   themeRef.current = theme;
   const profileRequestRef = useRef(0);
-  const closeProfile = () => { profileRequestRef.current += 1; setProfile(null); setLoadingProfile(false); };
+  const closeProfile = () => {
+    profileRequestRef.current += 1;
+    setProfile(null);
+    setLoadingProfile(false);
+  };
   const query = useClusters({ shade, zoom: view?.zoom, bbox: view?.bbox });
 
   useEffect(() => {
     if (!token || !container.current) return undefined;
     mapboxgl.accessToken = token;
-    const map = new mapboxgl.Map({ container: container.current, style: buildStyle(PALETTES[theme]), projection: 'globe', ...DELHI, antialias: true, attributionControl: true });
+    const map = new mapboxgl.Map({
+      container: container.current,
+      style: buildStyle(PALETTES[theme]),
+      projection: 'globe',
+      ...DELHI,
+      antialias: true,
+      attributionControl: true,
+    });
     mapRef.current = map;
     const update = () => {
       const bounds = map.getBounds();
       const zoom = Math.max(0, Math.min(5, Math.floor((map.getZoom() - 1) / 2.2)));
-      setView({ bbox: [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()], zoom });
+      setView({
+        bbox: [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()],
+        zoom,
+      });
     };
     map.on('load', () => {
       paint(map, PALETTES[themeRef.current], themeRef.current);
@@ -56,7 +70,15 @@ export const PeopleGlobe = () => {
       update();
     });
     map.on('moveend', update);
-    return () => { profileRequestRef.current += 1; trafficRef.current?.destroy(); trafficRef.current = null; markersRef.current.forEach((marker) => marker.remove()); markersRef.current = []; map.remove(); mapRef.current = null; };
+    return () => {
+      profileRequestRef.current += 1;
+      trafficRef.current?.destroy();
+      trafficRef.current = null;
+      markersRef.current.forEach((marker) => marker.remove());
+      markersRef.current = [];
+      map.remove();
+      mapRef.current = null;
+    };
   }, [token]);
 
   useEffect(() => {
@@ -72,34 +94,112 @@ export const PeopleGlobe = () => {
     markersRef.current.forEach((marker) => marker.remove());
     markersRef.current = (query.data || []).map((cluster) => {
       const button = document.createElement('button');
-      button.type = 'button'; button.className = 'people-dot';
+      button.type = 'button';
+      button.className = 'people-dot';
       button.setAttribute('role', 'button');
       button.textContent = cluster.userId ? '✦' : String(cluster.count);
-      button.setAttribute('aria-label', cluster.userId ? 'Open person shade' : `${cluster.count} people, zoom in`);
+      button.setAttribute(
+        'aria-label',
+        cluster.userId ? 'Open person shade' : `${cluster.count} people, zoom in`,
+      );
       button.title = cluster.labels?.slice(0, 3).join(' · ') || 'Explore this shade';
       button.addEventListener('click', async (event) => {
         event.stopPropagation();
-        if (!cluster.userId) { map.easeTo({ center: cluster.centroid, zoom: Math.min(16, map.getZoom() + 2), duration: 900 }); return; }
+        if (!cluster.userId) {
+          map.easeTo({
+            center: cluster.centroid,
+            zoom: Math.min(16, map.getZoom() + 2),
+            duration: 900,
+          });
+          return;
+        }
         const request = ++profileRequestRef.current;
-        setProfile(null); setLoadingProfile(true);
+        setProfile(null);
+        setLoadingProfile(true);
         try {
           const result = await globeApi.getUserShade({ userId: cluster.userId, shade });
           if (profileRequestRef.current === request) setProfile(result);
         } catch {
-          if (profileRequestRef.current === request) toast.error('Could not open this shade. Please try again.');
-        } finally { if (profileRequestRef.current === request) setLoadingProfile(false); }
+          if (profileRequestRef.current === request)
+            toast.error('Could not open this shade. Please try again.');
+        } finally {
+          if (profileRequestRef.current === request) setLoadingProfile(false);
+        }
       });
-      return new mapboxgl.Marker({ element: button, anchor: 'center' }).setLngLat(cluster.centroid).addTo(map);
+      return new mapboxgl.Marker({ element: button, anchor: 'center' })
+        .setLngLat(cluster.centroid)
+        .addTo(map);
     });
   }, [query.data, shade]);
 
-  if (!token) return <div className="people-globe-page"><p>Set VITE_MAPBOX_TOKEN to view the people globe.</p></div>;
-  return <main className="people-globe-page" data-theme={theme}>
-    <div ref={container} className="people-map" />
-    <header className="people-head surf"><Link to="/">← Events</Link><div><strong>People shade</strong><span>Find your kind of people, gently.</span></div><span className="people-you">@{user?.username}</span><ThemeDial inline mode={mode} onChange={setMode} /></header>
-    <nav className="people-shades surf" aria-label="Filter people by shade">{PEOPLE_SHADES.map((item) => <button type="button" key={item.id} aria-pressed={shade === item.id} onClick={() => { closeProfile(); setShade(item.id); }} style={{ '--shade-color': item.color }}>{item.emoji} {item.name}</button>)}</nav>
-    <div className="people-status surf" role="status">{query.isPending ? 'Finding your people…' : query.isError ? <>People couldn’t load. <button type="button" onClick={() => query.refetch()}>Try again</button></> : query.data?.length ? `${query.data.reduce((count, cluster) => count + cluster.count, 0)} people in view · tap a light to explore` : 'No people here yet · zoom out or try another shade'}</div>
-    {(profile || loadingProfile) && <aside className="people-profile surf"><button type="button" onClick={closeProfile} aria-label="Close person shade">×</button>{loadingProfile ? 'Opening shade…' : <><span>{profile?.shade?.labelPool?.slice(0, 4).join(' · ')}</span><h2>@{profile?.user?.username}</h2><p>{profile?.user?.locationPlaceName}</p><Link to={`/u/${profile?.user?.username}`}>Open profile →</Link></>}</aside>}
-  </main>;
+  if (!token)
+    return (
+      <div className="people-globe-page">
+        <p>Set VITE_MAPBOX_TOKEN to view the people globe.</p>
+      </div>
+    );
+  return (
+    <main className="people-globe-page" data-theme={theme}>
+      <div ref={container} className="people-map" />
+      <header className="people-head surf">
+        <Link to="/">← Events</Link>
+        <div>
+          <strong>People shade</strong>
+          <span>Find your kind of people, gently.</span>
+        </div>
+        <span className="people-you">@{user?.username}</span>
+        <ThemeDial inline mode={mode} onChange={setMode} />
+      </header>
+      <nav className="people-shades surf" aria-label="Filter people by shade">
+        {PEOPLE_SHADES.map((item) => (
+          <button
+            type="button"
+            key={item.id}
+            aria-pressed={shade === item.id}
+            onClick={() => {
+              closeProfile();
+              setShade(item.id);
+            }}
+            style={{ '--shade-color': item.color }}
+          >
+            {item.emoji} {item.name}
+          </button>
+        ))}
+      </nav>
+      <div className="people-status surf" role="status">
+        {query.isPending ? (
+          'Finding your people…'
+        ) : query.isError ? (
+          <>
+            People couldn’t load.{' '}
+            <button type="button" onClick={() => query.refetch()}>
+              Try again
+            </button>
+          </>
+        ) : query.data?.length ? (
+          `${query.data.reduce((count, cluster) => count + cluster.count, 0)} people in view · tap a light to explore`
+        ) : (
+          'No people here yet · zoom out or try another shade'
+        )}
+      </div>
+      {(profile || loadingProfile) && (
+        <aside className="people-profile surf">
+          <button type="button" onClick={closeProfile} aria-label="Close person shade">
+            ×
+          </button>
+          {loadingProfile ? (
+            'Opening shade…'
+          ) : (
+            <>
+              <span>{profile?.shade?.labelPool?.slice(0, 4).join(' · ')}</span>
+              <h2>@{profile?.user?.username}</h2>
+              <p>{profile?.user?.locationPlaceName}</p>
+              <Link to={`/u/${profile?.user?.username}`}>Open profile →</Link>
+            </>
+          )}
+        </aside>
+      )}
+    </main>
+  );
 };
 export default PeopleGlobe;

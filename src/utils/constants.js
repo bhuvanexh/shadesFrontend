@@ -12,4 +12,4 @@ export const SHADE_IDS = ['music', 'cinema', 'books', 'hobbies', 'mood'];
 // LocationPicker stores the user's literal pin, so precision is whatever the
 // user chose. See docs/PRODUCT.md §4.2.
 
-export const DEFAULT_LOCATION = { lng: 77.2090, lat: 28.6139, placeName: 'Delhi, India' };
+export const DEFAULT_LOCATION = { lng: 77.209, lat: 28.6139, placeName: 'Delhi, India' };

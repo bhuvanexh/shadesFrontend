@@ -3,15 +3,32 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 // Shared by guest discovery, registration and settings. Permission is requested
 // by each caller; only the newest live request may update its local state.
 export const useGeolocation = () => {
-  const [state, setState] = useState({ loading: false, coords: null, error: null, errorCode: null });
+  const [state, setState] = useState({
+    loading: false,
+    coords: null,
+    error: null,
+    errorCode: null,
+  });
   const requestId = useRef(0);
-  useEffect(() => () => { requestId.current += 1; }, []);
+  useEffect(
+    () => () => {
+      requestId.current += 1;
+    },
+    [],
+  );
 
   const request = useCallback(() => {
     const id = ++requestId.current;
-    const update = (next) => { if (id === requestId.current) setState(next); };
+    const update = (next) => {
+      if (id === requestId.current) setState(next);
+    };
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      update({ loading: false, coords: null, error: 'Geolocation not supported', errorCode: 'unsupported' });
+      update({
+        loading: false,
+        coords: null,
+        error: 'Geolocation not supported',
+        errorCode: 'unsupported',
+      });
       return;
     }
     update((s) => ({ ...s, loading: true, error: null, errorCode: null }));

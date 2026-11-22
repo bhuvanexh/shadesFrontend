@@ -6,9 +6,21 @@ import TextInput from '../../components/inputs/TextInput';
 import PrimaryButton from '../../components/buttons/PrimaryButton';
 
 const BOOK_GENRES = [
-  'literary fiction', 'sci-fi', 'fantasy', 'mystery', 'romance',
-  'biography', 'memoir', 'essays', 'poetry', 'philosophy',
-  'history', 'science', 'classics', 'graphic novels', 'short stories',
+  'literary fiction',
+  'sci-fi',
+  'fantasy',
+  'mystery',
+  'romance',
+  'biography',
+  'memoir',
+  'essays',
+  'poetry',
+  'philosophy',
+  'history',
+  'science',
+  'classics',
+  'graphic novels',
+  'short stories',
 ];
 
 const BooksFillForm = ({ defaultValues, onSubmit, loading, submitLabel = 'Unlock Books' }) => {

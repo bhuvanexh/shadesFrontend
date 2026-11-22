@@ -1,7 +1,9 @@
 import clsx from 'clsx';
 
 const EmptyState = ({ icon: Icon, title, description, action, className }) => (
-  <div className={clsx('flex flex-col items-center justify-center text-center gap-3 py-12', className)}>
+  <div
+    className={clsx('flex flex-col items-center justify-center text-center gap-3 py-12', className)}
+  >
     {Icon && (
       <div className="w-14 h-14 rounded-pill bg-cream-100 flex items-center justify-center text-slate-400">
         <Icon className="w-7 h-7" />

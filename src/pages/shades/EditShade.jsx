@@ -43,9 +43,7 @@ const EditShade = () => {
         <SecondaryButton onClick={() => navigate('/me')} className="text-xs">
           ← Back to your profile
         </SecondaryButton>
-        <h1 className="text-2xl md:text-3xl font-semibold text-slate-800">
-          Edit {shade.name}
-        </h1>
+        <h1 className="text-2xl md:text-3xl font-semibold text-slate-800">Edit {shade.name}</h1>
       </header>
 
       <FillForm

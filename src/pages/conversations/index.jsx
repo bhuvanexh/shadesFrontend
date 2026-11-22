@@ -33,7 +33,8 @@ const Conversations = () => {
 
       <ul className="space-y-2">
         {items.map((c) => {
-          const other = c.otherParticipant || c.participants?.find((p) => String(p._id) !== String(selfId));
+          const other =
+            c.otherParticipant || c.participants?.find((p) => String(p._id) !== String(selfId));
           return (
             <li key={c._id}>
               <Link
@@ -43,7 +44,9 @@ const Conversations = () => {
                 <Avatar src={other?.avatar?.url} username={other?.username} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-baseline justify-between gap-2">
-                    <p className="font-semibold text-slate-800 truncate">{other?.username || 'unknown'}</p>
+                    <p className="font-semibold text-slate-800 truncate">
+                      {other?.username || 'unknown'}
+                    </p>
                     <span className="text-xs text-slate-400 shrink-0">
                       {formatRelativeTime(c.lastMessageAt)}
                     </span>

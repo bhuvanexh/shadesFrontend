@@ -22,13 +22,14 @@ export const bandFor = (hour) => {
  * outside IST, and hardcoding +5:30 breaks if the host clock is wrong.
  */
 export const ist = (now = new Date()) => {
-  const hour = Number(
-    new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'Asia/Kolkata',
-      hour: '2-digit',
-      hour12: false,
-    }).format(now),
-  ) % 24;
+  const hour =
+    Number(
+      new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Kolkata',
+        hour: '2-digit',
+        hour12: false,
+      }).format(now),
+    ) % 24;
 
   const parts = new Intl.DateTimeFormat('en-IN', {
     timeZone: 'Asia/Kolkata',
@@ -48,4 +49,4 @@ export const ist = (now = new Date()) => {
 
 /** Resolve a mode ('auto' or a theme id) to a concrete theme. */
 export const resolveTheme = (mode, now = new Date()) =>
-  (mode === 'auto' || !THEMES.includes(mode) ? bandFor(ist(now).hour) : mode);
+  mode === 'auto' || !THEMES.includes(mode) ? bandFor(ist(now).hour) : mode;

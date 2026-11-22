@@ -23,11 +23,7 @@ const AccountButton = () => {
   const initial = (user.username || '?').trim().charAt(0);
 
   return (
-    <Link
-      className="map-account surf"
-      to="/me"
-      aria-label={`Your profile, ${user.username}`}
-    >
+    <Link className="map-account surf" to="/me" aria-label={`Your profile, ${user.username}`}>
       <span className="map-account-initial" aria-hidden="true">
         {initial}
       </span>

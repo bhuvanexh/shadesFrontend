@@ -40,9 +40,7 @@ const AutocompleteInput = forwardRef(
     // Hide suggestions that the user has already added. For Spotify we match
     // by name (since the field stores names, not IDs — keeps embeddings text
     // human-readable).
-    const suggestions = spotifyEnabled
-      ? spotifyResults.filter((r) => !value.includes(r.name))
-      : [];
+    const suggestions = spotifyEnabled ? spotifyResults.filter((r) => !value.includes(r.name)) : [];
 
     const commit = (item) => {
       const name = typeof item === 'string' ? item : item?.name;
@@ -129,7 +127,10 @@ const AutocompleteInput = forwardRef(
                   {r.genres?.length > 0 && (
                     <div className="mt-1 flex flex-wrap gap-1">
                       {r.genres.slice(0, 3).map((g) => (
-                        <span key={g} className="pill bg-cream-100 text-slate-600 text-[10px] py-0.5">
+                        <span
+                          key={g}
+                          className="pill bg-cream-100 text-slate-600 text-[10px] py-0.5"
+                        >
                           {g}
                         </span>
                       ))}

@@ -16,17 +16,28 @@ export const WORLD = { center: [72, 22], zoom: 1.5, pitch: 0, bearing: 0 };
  * whether an event is inside NCR — see ROADMAP.md open question #3.
  */
 export const NCR_RING = [
-  [76.84, 28.88], [77.05, 28.93], [77.22, 28.89], [77.40, 28.82], [77.52, 28.72],
-  [77.56, 28.58], [77.49, 28.42], [77.36, 28.33], [77.20, 28.30], [77.02, 28.33],
-  [76.90, 28.40], [76.82, 28.52], [76.80, 28.70], [76.84, 28.88],
+  [76.84, 28.88],
+  [77.05, 28.93],
+  [77.22, 28.89],
+  [77.4, 28.82],
+  [77.52, 28.72],
+  [77.56, 28.58],
+  [77.49, 28.42],
+  [77.36, 28.33],
+  [77.2, 28.3],
+  [77.02, 28.33],
+  [76.9, 28.4],
+  [76.82, 28.52],
+  [76.8, 28.7],
+  [76.84, 28.88],
 ];
 
 /** Zoom thresholds that drive overlay visibility. */
 export const ZOOM = {
-  placesMin: 11,      // locality names fade in
-  placesMax: 15.5,    // …and out again once streets carry the context
-  citiesMax: 4.2,     // globe-level city pins hide above this
-  zoomedOut: 6,       // below this, the 🌍 button flips to 📍
+  placesMin: 11, // locality names fade in
+  placesMax: 15.5, // …and out again once streets carry the context
+  citiesMax: 4.2, // globe-level city pins hide above this
+  zoomedOut: 6, // below this, the 🌍 button flips to 📍
 };
 
 /** Flight durations, ms. */
