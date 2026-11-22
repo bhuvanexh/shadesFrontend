@@ -7,7 +7,7 @@ const ROW_HEIGHT = 64;
 
 /**
  * Tapping a taste label (spec §7.2): the people in that area, as a virtualised list (an area can
- * hold hundreds). Order is the stable priority until Phase 5 sorts by match.
+ * hold hundreds), best match first for viewers who can see matches (spec §7.2).
  */
 const AreaSheet = ({ area, people, onOpenPerson }) => {
   const scrollRef = useRef(null);
@@ -52,7 +52,12 @@ const AreaSheet = ({ area, people, onOpenPerson }) => {
               >
                 <Avatar avatarId={person.avatarId} username={person.username} size="md" />
                 <span className="area-row-text">
-                  <span className="area-row-name">@{person.username}</span>
+                  <span className="area-row-name">
+                    @{person.username}
+                    {person.match !== undefined && (
+                      <span className="area-row-match"> · {person.match}% match</span>
+                    )}
+                  </span>
                   <span className="area-row-items">
                     {tops.map((t) => `${SHADE_ICON[t.s]} ${t.title}`).join('  ')}
                   </span>

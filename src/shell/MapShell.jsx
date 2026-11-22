@@ -22,7 +22,10 @@ import Panel from './Panel';
 import ShellTopBar from './ShellTopBar';
 import useMapUrlState from './useMapUrlState';
 import { usePeopleAreas, usePeopleDots, usePeopleStats } from '../api/people';
-import { inShade, peopleGeoJSON } from '../map/people/data';
+import { inShade, peopleGeoJSON, withMatchPriority } from '../map/people/data';
+import { matchApi } from '../api/match';
+import { canOpenProfiles } from './people/claim';
+import useLiveNotifications from '../realtime/useLiveNotifications';
 import PeopleHud from './people/PeopleHud';
 import PersonPreview from './people/PersonPreview';
 // The area list brings a virtualiser; load it when an area is opened.
@@ -87,7 +90,7 @@ const PANEL_LABELS = {
   u: 'Profile',
   shades: 'Shade editor',
   connections: 'Connections',
-  conversations: 'Conversations',
+  notifications: 'Notifications',
 };
 
 /**
@@ -113,6 +116,7 @@ const MapShell = () => {
     search,
   } = useMapUrlState();
   const isAuthed = useSelector((state) => state.auth.isAuthenticated);
+  useLiveNotifications();
   const user = useSelector((state) => state.auth.user);
   const selfId = user?._id || null;
   const [now, setNow] = useState(() => new Date());
@@ -140,7 +144,32 @@ const MapShell = () => {
   const areasQuery = usePeopleAreas(shade, { enabled: peopleMode });
   const statsQuery = usePeopleStats({ enabled: peopleMode });
   const everyone = dotsQuery.data;
-  const peopleInShade = useMemo(() => (everyone || []).filter(inShade(shade)), [everyone, shade]);
+  // Match scores for people seen on the map (spec §7.2): fetched when the camera settles, at most
+  // 200 per request, kept for the session. Visitors and shade-less viewers keep the stable order.
+  const [scores, setScores] = useState({});
+  const scoresRef = useRef(scores);
+  scoresRef.current = scores;
+  const scoring = canOpenProfiles(user);
+  const shadesKey = (user?.unlockedShades || []).join(',');
+  useEffect(() => setScores({}), [selfId, shadesKey]);
+  const fetchScores = useCallback(
+    (ids) => {
+      if (!scoring) return;
+      const missing = ids.filter((id) => id !== selfId && !(id in scoresRef.current)).slice(0, 200);
+      if (!missing.length) return;
+      // Mark as requested so a second settle doesn't ask again.
+      setScores((prev) => ({ ...prev, ...Object.fromEntries(missing.map((id) => [id, null])) }));
+      matchApi
+        .priorities(missing)
+        .then((got) => setScores((prev) => ({ ...prev, ...got })))
+        .catch(() => {});
+    },
+    [scoring, selfId],
+  );
+  const peopleInShade = useMemo(
+    () => withMatchPriority((everyone || []).filter(inShade(shade)), scores),
+    [everyone, shade, scores],
+  );
   const peopleData = useMemo(
     () => peopleGeoJSON(peopleInShade, { selfId }),
     [peopleInShade, selfId],
@@ -153,6 +182,10 @@ const MapShell = () => {
     () => (areaId ? (areasQuery.data || []).find((a) => a.id === areaId) || null : null),
     [areasQuery.data, areaId],
   );
+  useEffect(() => {
+    if (areaId) fetchScores(peopleInShade.filter((p) => p.area === areaId).map((p) => p.id));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per opened area
+  }, [areaId, fetchScores]);
   const areaPeople = useMemo(
     () =>
       areaId
@@ -377,6 +410,7 @@ const MapShell = () => {
             selfId={selfId}
             onOpenPerson={handleOpenPerson}
             onOpenArea={handleOpenArea}
+            onViewportPeople={fetchScores}
             onOpenEvent={handleOpenEvent}
             onCloseCard={handleCloseCard}
             onIntroPlay={handleIntroPlay}

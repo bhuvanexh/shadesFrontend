@@ -1,51 +1,40 @@
-import { Link } from 'react-router-dom';
-import { useDispatch, useSelector } from 'react-redux';
-import { ShieldOff, Flag, UserPlus, MessageCircle } from 'lucide-react';
+import { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { ShieldOff, Flag } from 'lucide-react';
 import Avatar from './Avatar';
-import LocationLabel from './LocationLabel';
 import SocialsList from './SocialsList';
-import PrimaryButton from '../buttons/PrimaryButton';
 import SecondaryButton from '../buttons/SecondaryButton';
 import ShadeSummaryCard from '../shades/ShadeSummaryCard';
-import { useSendConnection } from '../../api/connections';
-import { useBlock, useReport } from '../../api/moderation';
-import { useState } from 'react';
 import ConfirmDialog from '../feedback/ConfirmDialog';
+import MatchBlock from '../profile/MatchBlock';
+import FistBumpButton from '../profile/FistBumpButton';
+import { useBlock, useReport } from '../../api/moderation';
 
-// Renders the inner body of a profile drawer / public profile page.
-// Visibility rules are server-enforced — the backend strips socials
-// when the requester is not self / not a connection. Coordinates + place
-// name are always returned post-overhaul (the user picked their own pin).
-// We just render whatever shape we get back.
-const ProfileBody = ({ profile, onClose, hideActions = false }) => {
-  const dispatch = useDispatch();
-  const selfId = useSelector((s) => s.auth.user?._id);
-  const sendConnection = useSendConnection();
+const SHADE_LABEL = { music: 'Music', film: 'Film', books: 'Books' };
+
+/**
+ * A profile (spec §8). The server decides what this viewer may see: `canViewFull` says whether
+ * the ranked lists (and the match) are included; `socials` only arrive for accepted connections.
+ * This component renders whatever shape comes back.
+ */
+const ProfileBody = ({ profile, onClose }) => {
+  const location = useLocation();
+  const me = useSelector((s) => s.auth.user);
   const block = useBlock();
   const report = useReport();
   const [confirmBlock, setConfirmBlock] = useState(false);
 
   if (!profile) return null;
-
-  const isSelf = profile.isSelf || String(profile._id) === String(selfId);
-  const connected = !!profile.isConnected;
-
-  const handleConnect = async () => {
-    try {
-      await sendConnection.mutateAsync({ toUserId: profile._id, note: '' });
-    } catch (_) {
-      /* toast in hook */
-    }
-  };
+  const isSelf = profile.isSelf;
 
   const handleReport = async () => {
-    const reason = window.prompt('What is wrong with this profile (3+ chars)');
+    const reason = window.prompt('What’s wrong with this profile? (3+ characters)');
     if (!reason || reason.trim().length < 3) return;
     await report
       .mutateAsync({ targetType: 'user', targetId: profile._id, reason: reason.trim() })
       .catch(() => {});
   };
-
   const handleBlock = async () => {
     await block.mutateAsync(profile._id).catch(() => {});
     setConfirmBlock(false);
@@ -53,54 +42,74 @@ const ProfileBody = ({ profile, onClose, hideActions = false }) => {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="profile-v3 space-y-5">
       <header className="flex items-center gap-3">
-        <Avatar avatarId={profile?.avatarId} username={profile?.username} size="lg" />
+        <Avatar avatarId={profile.avatarId} username={profile.username} size="xl" />
         <div className="min-w-0">
-          <h2 className="text-xl font-semibold text-slate-800 truncate">{profile.username}</h2>
-          {profile.pronouns && <p className="text-xs text-slate-500">{profile.pronouns}</p>}
-          <LocationLabel placeName={profile.localityName} />
+          <h2 className="font-display text-2xl leading-tight truncate">@{profile.username}</h2>
+          <p className="text-sm text-slate-500">
+            {[profile.pronouns, profile.localityName].filter(Boolean).join(' · ')}
+          </p>
+          <div className="flex flex-wrap gap-2 mt-1">
+            {profile.foundingNumber && (
+              <span className="profile-badge profile-badge--founding">
+                Founding dot #{profile.foundingNumber}
+              </span>
+            )}
+            {profile.isGuest && <span className="profile-badge">Guest dot</span>}
+          </div>
         </div>
       </header>
 
-      <div className="space-y-3">
-        {(profile.shades || []).length === 0 ? (
-          <p className="text-sm text-slate-600">No shades filled yet.</p>
-        ) : (
-          (profile.shades || []).map((shade) => (
-            <ShadeSummaryCard key={shade.shade} shade={shade} editable={isSelf} />
-          ))
-        )}
-      </div>
+      {!isSelf && profile.canViewFull && <MatchBlock userId={profile._id} />}
 
-      {profile.socials && (
+      {!isSelf && <FistBumpButton profile={profile} />}
+
+      {profile.socials && Object.values(profile.socials).some(Boolean) && (
         <section className="card-soft-sm space-y-2">
-          <p className="text-xs uppercase tracking-wider text-slate-400">Socials</p>
+          <p className="text-xs uppercase tracking-wider text-slate-400">
+            {isSelf ? 'Your socials (only connections see them)' : 'Socials'}
+          </p>
           <SocialsList socials={profile.socials} />
         </section>
       )}
 
-      {!hideActions && !isSelf && (
-        <div className="flex flex-wrap gap-2 pt-1">
-          {connected ? (
-            <PrimaryButton
-              onClick={() => {
-                onClose?.();
-                window.location.assign('/conversations');
-              }}
-              className="inline-flex items-center gap-2"
-            >
-              <MessageCircle className="w-4 h-4" /> Open conversation
-            </PrimaryButton>
+      {profile.canViewFull ? (
+        <div className="space-y-3">
+          {(profile.shades || []).length === 0 ? (
+            <p className="text-sm text-slate-500">No shades filled yet.</p>
           ) : (
-            <PrimaryButton
-              onClick={handleConnect}
-              disabled={sendConnection.isPending}
-              className="inline-flex items-center gap-2"
-            >
-              <UserPlus className="w-4 h-4" /> Send connection request
-            </PrimaryButton>
+            profile.shades.map((shade) => (
+              <ShadeSummaryCard key={shade.shade} shade={shade} editable={isSelf} />
+            ))
           )}
+        </div>
+      ) : (
+        <section className="profile-gate space-y-3">
+          <ul className="person-preview-tops">
+            {Object.entries(profile.topItems || {})
+              .filter(([, item]) => item)
+              .map(([shade, item]) => (
+                <li key={shade}>
+                  <span className="person-preview-shade">{SHADE_LABEL[shade]}</span>
+                  <span className="person-preview-item">{item.title}</span>
+                </li>
+              ))}
+          </ul>
+          <p className="text-sm text-slate-500">
+            Fill any shade to see @{profile.username}’s full lists and what you share.
+          </p>
+          <Link
+            className="person-preview-cta"
+            to={{ pathname: me ? '/onboarding' : '/login', search: location.search }}
+          >
+            Fill a shade
+          </Link>
+        </section>
+      )}
+
+      {!isSelf && (
+        <div className="flex flex-wrap gap-2 pt-1">
           <SecondaryButton
             onClick={() => setConfirmBlock(true)}
             className="inline-flex items-center gap-2"
@@ -116,8 +125,8 @@ const ProfileBody = ({ profile, onClose, hideActions = false }) => {
       <ConfirmDialog
         open={confirmBlock}
         destructive
-        title={`Block ${profile.username}`}
-        description="They will no longer see you on the globe or be able to message you."
+        title={`Block @${profile.username}`}
+        description="You won’t see each other anywhere on Shades, and any fist bumps or connection between you end."
         confirmLabel="Block"
         onConfirm={handleBlock}
         onCancel={() => setConfirmBlock(false)}

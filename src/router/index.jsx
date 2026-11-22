@@ -18,8 +18,7 @@ const Settings = lazy(() => import('../pages/me/Settings.jsx'));
 const ShadeEditor = lazy(() => import('../pages/shades/ShadeEditor.jsx'));
 const PublicProfile = lazy(() => import('../pages/profile/PublicProfile.jsx'));
 const Connections = lazy(() => import('../pages/connections/index.jsx'));
-const Conversations = lazy(() => import('../pages/conversations/index.jsx'));
-const Conversation = lazy(() => import('../pages/conversations/Conversation.jsx'));
+const Notifications = lazy(() => import('../pages/notifications/index.jsx'));
 const Admin = lazy(() => import('../pages/admin/index.jsx'));
 const SavedEvents = lazy(() => import('../pages/events/Saved.jsx'));
 
@@ -72,10 +71,13 @@ export const router = createBrowserRouter([
       { path: 'shades/:shadeId/edit', element: signedIn(ShadeEditor) },
       // v2 links: filling and editing are one editor now.
       { path: 'shades/:shadeId/unlock', element: <UnlockRedirect /> },
-      { path: 'u/:username', element: signedIn(PublicProfile) },
+      // Public: visitors see the preview; the server applies the full-profile gate (spec §8).
+      { path: 'u/:username', element: lazyPanel(PublicProfile) },
+      { path: 'notifications', element: signedIn(Notifications) },
       { path: 'connections', element: signedIn(Connections) },
-      { path: 'conversations', element: signedIn(Conversations) },
-      { path: 'conversations/:id', element: signedIn(Conversation) },
+      // 1:1 chat is behind FEATURE_CHAT_1TO1 (off): 'Chat · coming soon' (spec §9). The pages are
+      // parked in src/pages/conversations.
+      { path: 'conversations/*', element: <Navigate to="/connections" replace /> },
       // The v2 people page is gone; people are a mode of the one map (spec §7.1).
       { path: 'people', element: <Navigate to="/" replace /> },
       // v1's globe lived at /world.

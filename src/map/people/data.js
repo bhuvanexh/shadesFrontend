@@ -118,3 +118,16 @@ export const milestoneText = (stats) => {
   const left = stats.nextMilestone - stats.dotsLit;
   return `${left} more to ${stats.nextMilestone}`;
 };
+
+/**
+ * Match scores reorder people (spec §7.2): anyone with a score comes before anyone without, best
+ * match first (priority −0.99…0, lower = placed first); the rest keep their stable 0…1 order.
+ * `scores` maps id → percent (null while a request is in flight).
+ */
+export const withMatchPriority = (people, scores) =>
+  people.map((p) => {
+    const percent = scores?.[p.id];
+    return percent === null || percent === undefined
+      ? p
+      : { ...p, match: percent, priority: -0.001 - 0.99 * (percent / 100) };
+  });

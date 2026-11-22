@@ -72,6 +72,7 @@ const markIntroSeen = () => {
  *   areas       — decoded area groups, for tier-1 taste labels
  *   shade, selfId — active shade chip and the viewer's own id (own dot in pink)
  *   onOpenPerson, onOpenArea — taps on a dot / pill and on a taste label
+ *   onViewportPeople — ids of people drawn in view, reported when the camera settles
  */
 const delhiFor = (mode) => (mode === 'people' ? { ...DELHI, zoom: PEOPLE.startZoom } : DELHI);
 const tierOf = (z) => (z < PEOPLE.tier1Max ? 1 : z >= PEOPLE.tier3Min ? 3 : 2);
@@ -94,6 +95,7 @@ const MapView = ({
   selfId = null,
   onOpenPerson,
   onOpenArea,
+  onViewportPeople,
 }) => {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
@@ -117,6 +119,8 @@ const MapView = ({
   openPersonRef.current = onOpenPerson;
   const openAreaRef = useRef(onOpenArea);
   openAreaRef.current = onOpenArea;
+  const viewportPeopleRef = useRef(onViewportPeople);
+  viewportPeopleRef.current = onViewportPeople;
   const modeRef = useRef(mode);
   modeRef.current = mode;
   const peopleDataRef = useRef(peopleData);
@@ -305,6 +309,18 @@ const MapView = ({
           markersRef.current?.sync();
           tasteRef.current?.sync();
           pillsRef.current?.sync();
+          // Who is in view once the camera settles: the shell fetches match scores for them
+          // (spec §7.2 label priority). Never during movement.
+          if (
+            modeRef.current === 'people' &&
+            viewportPeopleRef.current &&
+            map.getLayer(PEOPLE_IDS.dots)
+          ) {
+            const ids = new Set();
+            for (const f of map.queryRenderedFeatures({ layers: [PEOPLE_IDS.dots] }))
+              ids.add(f.properties.id);
+            viewportPeopleRef.current([...ids]);
+          }
         });
       };
       // Pause sign animations while the camera moves (spec §17).

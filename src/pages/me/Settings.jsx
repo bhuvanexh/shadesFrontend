@@ -9,6 +9,7 @@ import PronounsPicker from '../../components/account/PronounsPicker';
 import AvatarGrid from '../../components/account/AvatarGrid';
 import LocationChooser from '../../components/account/LocationChooser';
 import SocialsEditor from '../../components/account/SocialsEditor';
+import EmailSettings from '../../components/account/EmailSettings';
 import PrimaryButton from '../../components/buttons/PrimaryButton';
 import CoralButton from '../../components/buttons/CoralButton';
 import SecondaryButton from '../../components/buttons/SecondaryButton';
@@ -182,6 +183,13 @@ const Settings = () => {
               }
             />
           </section>
+
+          <section className="card-soft space-y-3" aria-labelledby="email-title">
+            <h2 id="email-title" className="text-base font-semibold text-slate-800">
+              Emails
+            </h2>
+            <EmailSettings me={me} />
+          </section>
         </>
       )}
 
@@ -195,7 +203,7 @@ const Settings = () => {
       <section className="card-soft space-y-3">
         <h2 className="text-base font-semibold text-error">Delete account</h2>
         <p className="text-sm text-slate-600">
-          Permanently removes your account, shades, connections and conversations.
+          Permanently removes your account, shades, fist bumps and connections.
         </p>
         <CoralButton onClick={() => setConfirmDelete(true)}>Delete my account</CoralButton>
       </section>

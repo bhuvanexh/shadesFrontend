@@ -86,6 +86,12 @@ const Me = () => {
         </button>
       </nav>
 
+      {isGuest && me?.bumpAttemptCount > 0 && (
+        <p className="guest-bump-nudge" role="status">
+          {me.bumpAttemptCount} {me.bumpAttemptCount === 1 ? 'person' : 'people'} wanted to
+          fist-bump you. Save your dot with Google to receive them.
+        </p>
+      )}
       {isGuest && <SaveDotWithGoogle guestUsername={me?.username} />}
 
       <section className="space-y-3">

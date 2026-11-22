@@ -117,3 +117,20 @@ describe('placeLabels', () => {
     expect(placeLabels(many, box, 20)).toHaveLength(20);
   });
 });
+
+describe('withMatchPriority', () => {
+  it('puts scored people first, best match first; unscored keep their order', async () => {
+    const { withMatchPriority } = await import('./data');
+    const people = [
+      { id: 'a', priority: 0.2 },
+      { id: 'b', priority: 0.1 },
+      { id: 'c', priority: 0.5 },
+      { id: 'd', priority: 0.3 },
+    ];
+    const out = withMatchPriority(people, { a: 40, c: 90, d: null });
+    const order = [...out].sort((x, y) => x.priority - y.priority).map((p) => p.id);
+    expect(order).toEqual(['c', 'a', 'b', 'd']);
+    expect(out.find((p) => p.id === 'c').match).toBe(90);
+    expect(withMatchPriority(people, {})).toEqual(people);
+  });
+});

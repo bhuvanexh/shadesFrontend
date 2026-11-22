@@ -1,7 +1,7 @@
-import { Bell } from 'lucide-react';
 import ClockHud from '../components/map-ui/ClockHud';
 import ThemeDial from '../components/map-ui/ThemeDial';
 import AccountButton from '../components/map-ui/AccountButton';
+import BellButton from './BellButton';
 import { OTHER_SHADE, shadeRegistry } from '../shades/registry';
 import { THEME_DIAL } from '../theme/copy';
 
@@ -12,7 +12,7 @@ const CHIPS = [
 
 /**
  * Top controls (spec §7.1): People | Events, shade chips (Other disabled, "soon"), notifications
- * bell (placeholder until Phase 5), theme override and account.
+ * bell, theme override and account.
  */
 const ShellTopBar = ({ mode, onMode, shade, onShade, clock, theme, themeMode, onThemeMode }) => {
   const accent = mode === 'people' ? 'var(--noir-people)' : 'var(--noir-events)';
@@ -44,7 +44,10 @@ const ShellTopBar = ({ mode, onMode, shade, onShade, clock, theme, themeMode, on
           <ThemeDial mode={themeMode} onChange={onThemeMode} inline />
           {(() => {
             // Phones: one button that cycles Auto → Day → Night.
-            const i = Math.max(0, THEME_DIAL.findIndex((d) => d.mode === themeMode));
+            const i = Math.max(
+              0,
+              THEME_DIAL.findIndex((d) => d.mode === themeMode),
+            );
             const current = THEME_DIAL[i];
             const next = THEME_DIAL[(i + 1) % THEME_DIAL.length];
             return (
@@ -59,15 +62,7 @@ const ShellTopBar = ({ mode, onMode, shade, onShade, clock, theme, themeMode, on
               </button>
             );
           })()}
-          <span
-            className="shell-icon-btn surf"
-            role="img"
-            aria-disabled="true"
-            aria-label="Notifications (coming soon)"
-            title="Notifications are coming soon"
-          >
-            <Bell className="w-5 h-5" aria-hidden="true" />
-          </span>
+          <BellButton />
           <AccountButton />
         </div>
       </div>

@@ -1,97 +1,177 @@
 import { useState } from 'react';
-import clsx from 'clsx';
-import {
-  useIncomingConnections,
-  useOutgoingConnections,
-  useAcceptConnection,
-  useDeclineConnection,
-  useRevokeConnection,
-} from '../../api/connections';
+import { Link } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import toast from 'react-hot-toast';
+import Avatar from '../../components/data-display/Avatar';
+import SocialsList from '../../components/data-display/SocialsList';
+import SecondaryButton from '../../components/buttons/SecondaryButton';
+import PrimaryButton from '../../components/buttons/PrimaryButton';
 import Loader from '../../components/feedback/Loader';
-import EmptyState from '../../components/feedback/EmptyState';
-import ErrorState from '../../components/feedback/ErrorState';
-import ConnectionRequestCard from './components/ConnectionRequestCard';
-import { Inbox, Send } from 'lucide-react';
+import ConfirmDialog from '../../components/feedback/ConfirmDialog';
+import SaveDotWithGoogle from '../../components/account/SaveDotWithGoogle';
+import FistMoment from '../../components/profile/FistMoment';
+import {
+  bumpError,
+  useAcceptBump,
+  useConnections,
+  useIncomingBumps,
+  useOutgoingBumps,
+  useRemoveConnection,
+  useWithdrawBump,
+} from '../../api/fistbumps';
 
-const Tab = ({ active, onClick, icon: Icon, label, count }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    className={clsx(
-      'inline-flex items-center gap-2 px-4 py-2 rounded-pill text-sm font-medium transition-colors',
-      active ? 'bg-periwinkle-400 text-white' : 'bg-cream-100 text-slate-600 hover:bg-cream-200',
-    )}
-  >
-    <Icon className="w-4 h-4" />
-    {label}
-    {count != null && (
-      <span className={clsx('text-xs', active ? 'text-white/80' : 'text-slate-400')}>{count}</span>
-    )}
-  </button>
+const Person = ({ user, children, aside }) => (
+  <li className="conn-row">
+    <Link to={`/u/${user.username}`} className="conn-who">
+      <Avatar avatarId={user.avatarId} username={user.username} size="md" />
+      <span className="min-w-0">
+        <span className="conn-name">@{user.username}</span>
+        <span className="conn-sub">
+          {[user.pronouns, user.localityName].filter(Boolean).join(' · ')}
+        </span>
+      </span>
+    </Link>
+    {aside}
+    {children}
+  </li>
 );
 
+/** The account panel's connections (spec §9): bumps waiting for you, bumps you sent, connections. */
 const Connections = () => {
-  const [tab, setTab] = useState('incoming');
-  const incoming = useIncomingConnections();
-  const outgoing = useOutgoingConnections();
-  const accept = useAcceptConnection();
-  const decline = useDeclineConnection();
-  const revoke = useRevokeConnection();
+  const me = useSelector((s) => s.auth.user);
+  const isGuest = me?.role === 'guest';
+  const incoming = useIncomingBumps({ enabled: !isGuest });
+  const outgoing = useOutgoingBumps({ enabled: !isGuest });
+  const connections = useConnections({ enabled: !isGuest });
+  const accept = useAcceptBump();
+  const withdraw = useWithdrawBump();
+  const remove = useRemoveConnection();
+  const [moment, setMoment] = useState(null);
+  const [removing, setRemoving] = useState(null);
 
-  const active = tab === 'incoming' ? incoming : outgoing;
-  const items = active.data || [];
-
-  return (
-    <div className="panel-page max-w-2xl mx-auto pt-24 pb-12 px-4 space-y-4">
-      <h1 className="text-2xl font-semibold text-slate-800">Connections</h1>
-      <div className="flex gap-2">
-        <Tab
-          active={tab === 'incoming'}
-          onClick={() => setTab('incoming')}
-          icon={Inbox}
-          label="Incoming"
-          count={incoming.data?.length}
-        />
-        <Tab
-          active={tab === 'outgoing'}
-          onClick={() => setTab('outgoing')}
-          icon={Send}
-          label="Outgoing"
-          count={outgoing.data?.length}
-        />
+  if (isGuest) {
+    return (
+      <div className="panel-page space-y-5 pt-2">
+        <h1 className="font-display text-2xl">Connections</h1>
+        {me.bumpAttemptCount > 0 && (
+          <p className="guest-bump-nudge" role="status">
+            {me.bumpAttemptCount} {me.bumpAttemptCount === 1 ? 'person' : 'people'} wanted to
+            fist-bump you. Save your dot with Google to receive them.
+          </p>
+        )}
+        <p className="text-sm text-slate-500">
+          Fist bumps are for dots saved with Google, both to send and to receive.
+        </p>
+        <SaveDotWithGoogle guestUsername={me.username} />
       </div>
+    );
+  }
 
-      {active.isLoading && (
-        <div className="py-12 flex justify-center">
-          <Loader />
-        </div>
-      )}
-      {active.isError && <ErrorState onRetry={active.refetch} />}
-      {!active.isLoading && !active.isError && items.length === 0 && (
-        <EmptyState
-          title={tab === 'incoming' ? 'No incoming requests' : 'No outgoing requests'}
-          description={
-            tab === 'incoming'
-              ? 'When someone wants to connect, they show up here.'
-              : 'Send a connection from someone’s profile and it appears here.'
-          }
-        />
-      )}
+  const loading = incoming.isLoading || outgoing.isLoading || connections.isLoading;
+  return (
+    <div className="panel-page space-y-6 pt-2">
+      <h1 className="font-display text-2xl">Connections</h1>
+      {loading && <Loader />}
 
-      <ul className="space-y-2">
-        {items.map((req) => (
-          <li key={req._id}>
-            <ConnectionRequestCard
-              request={req}
-              direction={tab}
-              onAccept={(id) => accept.mutate(id)}
-              onDecline={(id) => decline.mutate(id)}
-              onRevoke={(id) => revoke.mutate(id)}
-              loading={accept.isPending || decline.isPending || revoke.isPending}
-            />
-          </li>
-        ))}
-      </ul>
+      <section className="space-y-2" aria-labelledby="bumps-in">
+        <h2 id="bumps-in" className="conn-heading">
+          Fist bumps for you <span>{incoming.data?.length || 0}</span>
+        </h2>
+        {incoming.data?.length ? (
+          <ul className="conn-list">
+            {incoming.data.map((b) => (
+              <Person key={b._id} user={b.user}>
+                {b.note && <p className="conn-note">“{b.note}”</p>}
+                <PrimaryButton
+                  className="conn-action"
+                  disabled={accept.isPending}
+                  onClick={() =>
+                    accept
+                      .mutateAsync(b._id)
+                      .then(() => setMoment(b.user.username))
+                      .catch((err) => toast.error(bumpError(err, 'Couldn’t accept.')))
+                  }
+                >
+                  🤛 Fist my bump
+                </PrimaryButton>
+              </Person>
+            ))}
+          </ul>
+        ) : (
+          <p className="conn-empty">
+            No fist bumps waiting. Ignored ones expire quietly after 30 days.
+          </p>
+        )}
+      </section>
+
+      <section className="space-y-2" aria-labelledby="bumps-out">
+        <h2 id="bumps-out" className="conn-heading">
+          You sent <span>{outgoing.data?.length || 0}</span>
+        </h2>
+        {outgoing.data?.length ? (
+          <ul className="conn-list">
+            {outgoing.data.map((b) => (
+              <Person key={b._id} user={b.user}>
+                <SecondaryButton
+                  className="conn-action"
+                  disabled={withdraw.isPending}
+                  onClick={() =>
+                    withdraw
+                      .mutateAsync(b._id)
+                      .then(() => toast('Fist bump withdrawn'))
+                      .catch((err) => toast.error(bumpError(err)))
+                  }
+                >
+                  Withdraw
+                </SecondaryButton>
+              </Person>
+            ))}
+          </ul>
+        ) : (
+          <p className="conn-empty">Nothing waiting. Find someone on the map and fist-bump them.</p>
+        )}
+      </section>
+
+      <section className="space-y-2" aria-labelledby="conns">
+        <h2 id="conns" className="conn-heading">
+          Connected <span>{connections.data?.length || 0}</span>
+        </h2>
+        {connections.data?.length ? (
+          <ul className="conn-list">
+            {connections.data.map((c) => (
+              <Person
+                key={c.user._id}
+                user={c.user}
+                aside={<span className="bump-chat-soon">Chat · coming soon</span>}
+              >
+                <SocialsList socials={c.user.socials} />
+                <button type="button" className="conn-remove" onClick={() => setRemoving(c.user)}>
+                  Remove connection
+                </button>
+              </Person>
+            ))}
+          </ul>
+        ) : (
+          <p className="conn-empty">No connections yet.</p>
+        )}
+      </section>
+
+      <ConfirmDialog
+        open={Boolean(removing)}
+        title={`Remove @${removing?.username}?`}
+        description="You stop seeing each other’s socials. They aren’t told."
+        confirmLabel="Remove"
+        destructive
+        loading={remove.isPending}
+        onConfirm={() =>
+          remove
+            .mutateAsync(removing._id)
+            .then(() => setRemoving(null))
+            .catch(() => toast.error('Couldn’t remove. Try again.'))
+        }
+        onCancel={() => setRemoving(null)}
+      />
+      {moment && <FistMoment username={moment} onDone={() => setMoment(null)} />}
     </div>
   );
 };
