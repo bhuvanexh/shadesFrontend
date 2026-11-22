@@ -21,6 +21,12 @@ import { useGeolocation } from '../hooks/useGeolocation';
 import Panel from './Panel';
 import ShellTopBar from './ShellTopBar';
 import useMapUrlState from './useMapUrlState';
+import { usePeopleAreas, usePeopleDots, usePeopleStats } from '../api/people';
+import { inShade, peopleGeoJSON } from '../map/people/data';
+import PeopleHud from './people/PeopleHud';
+import PersonPreview from './people/PersonPreview';
+// The area list brings a virtualiser; load it when an area is opened.
+const AreaSheet = lazy(() => import('./people/AreaSheet'));
 
 // Event types → shades on the client until Phase 8 adds `shade` to event types (DECISIONS,
 // Phase 3). Other types appear under "All" only.
@@ -93,8 +99,22 @@ const MapShell = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const outlet = useOutlet();
-  const { mode, shade, event: eventId, setMode, setShade, setEvent, search } = useMapUrlState();
+  const {
+    mode,
+    shade,
+    event: eventId,
+    person: personId,
+    area: areaId,
+    setMode,
+    setShade,
+    setEvent,
+    setPerson,
+    setArea,
+    search,
+  } = useMapUrlState();
   const isAuthed = useSelector((state) => state.auth.isAuthenticated);
+  const user = useSelector((state) => state.auth.user);
+  const selfId = user?._id || null;
   const [now, setNow] = useState(() => new Date());
   const [typeId, setTypeId] = useState(null);
   const [filterOpen, setFilterOpen] = useState(false);
@@ -113,6 +133,35 @@ const MapShell = () => {
   const eventsMode = mode === 'events';
   const eventQuery = usePublicEvents();
   const typeQuery = useEventTypes();
+
+  // ── People mode (spec §7.2–7.3) ───────────────────────────────────────
+  const peopleMode = !eventsMode;
+  const dotsQuery = usePeopleDots({ enabled: peopleMode });
+  const areasQuery = usePeopleAreas(shade, { enabled: peopleMode });
+  const statsQuery = usePeopleStats({ enabled: peopleMode });
+  const everyone = dotsQuery.data;
+  const peopleInShade = useMemo(() => (everyone || []).filter(inShade(shade)), [everyone, shade]);
+  const peopleData = useMemo(
+    () => peopleGeoJSON(peopleInShade, { selfId }),
+    [peopleInShade, selfId],
+  );
+  const openPerson = useMemo(
+    () => (personId ? (everyone || []).find((p) => p.id === personId) || null : null),
+    [everyone, personId],
+  );
+  const openArea = useMemo(
+    () => (areaId ? (areasQuery.data || []).find((a) => a.id === areaId) || null : null),
+    [areasQuery.data, areaId],
+  );
+  const areaPeople = useMemo(
+    () =>
+      areaId
+        ? peopleInShade
+            .filter((p) => p.area === areaId)
+            .sort((a, b) => (a.id === selfId ? -1 : b.id === selfId ? 1 : a.priority - b.priority))
+        : [],
+    [peopleInShade, areaId, selfId],
+  );
 
   const allEvents = useMemo(
     () =>
@@ -230,10 +279,27 @@ const MapShell = () => {
   };
 
   const handleOpenEvent = useCallback((event) => setEvent(event?.id || null), [setEvent]);
+  const handleOpenPerson = useCallback((id) => setPerson(id), [setPerson]);
+  const handleOpenArea = useCallback(
+    (area) => {
+      setArea(area.id);
+      controlsRef.current?.flyToArea(area.center);
+    },
+    [setArea],
+  );
+  const openFromArea = useCallback(
+    (person) => {
+      setPerson(person.id);
+      controlsRef.current?.flyToPerson([person.lng, person.lat]);
+    },
+    [setPerson],
+  );
   const handleCloseCard = useCallback(() => {
+    if (personId) setPerson(null);
+    else if (areaId) setArea(null);
     if (eventId) setEvent(null);
     document.querySelectorAll('.sign-wrap.hot').forEach((node) => node.classList.remove('hot'));
-  }, [eventId, setEvent]);
+  }, [eventId, setEvent, personId, setPerson, areaId, setArea]);
   const handleIntroPlay = useCallback((duration) => {
     setIntroVisible(true);
     window.setTimeout(() => setIntroVisible(false), 1300 + Math.min(duration, 6000) / 3);
@@ -303,6 +369,14 @@ const MapShell = () => {
             effectiveTime={now.getTime()}
             theme={theme}
             userLocation={eventsMode ? geo.coords : null}
+            mode={mode}
+            peopleData={peopleData}
+            people={peopleInShade}
+            areas={areasQuery.data}
+            shade={shade}
+            selfId={selfId}
+            onOpenPerson={handleOpenPerson}
+            onOpenArea={handleOpenArea}
             onOpenEvent={handleOpenEvent}
             onCloseCard={handleCloseCard}
             onIntroPlay={handleIntroPlay}
@@ -332,14 +406,16 @@ const MapShell = () => {
           onToDelhi={() => controlsRef.current?.flyToDelhi()}
         />
 
-        {!eventsMode && (
-          <aside className="people-soon surf" aria-label="People mode">
-            <h2>People are lighting up soon</h2>
-            <p>
-              The people globe arrives in the next update. Meanwhile, fill a shade so your dot is
-              ready, or switch to Events to see what’s on.
-            </p>
-          </aside>
+        {peopleMode && (
+          <PeopleHud
+            stats={statsQuery.data}
+            user={user}
+            shade={shade}
+            visibleCount={peopleInShade.length}
+            loading={dotsQuery.isPending}
+            error={dotsQuery.isError}
+            search={search}
+          />
         )}
 
         {eventsMode && (
@@ -498,11 +574,31 @@ const MapShell = () => {
         )}
       </div>
 
-      {outlet && (
+      {outlet ? (
         <Panel key={section} label={PANEL_LABELS[section] || 'Panel'} onClose={closePanel}>
           {outlet}
         </Panel>
-      )}
+      ) : personId ? (
+        <Panel
+          key="person"
+          label={openPerson ? `@${openPerson.username}` : 'Person'}
+          initialSnap="half"
+          onClose={() => setPerson(null)}
+        >
+          <PersonPreview person={openPerson} user={user} search={search} />
+        </Panel>
+      ) : areaId ? (
+        <Panel
+          key="area"
+          label={openArea ? `People in ${openArea.locality}` : 'Area'}
+          initialSnap="half"
+          onClose={() => setArea(null)}
+        >
+          <Suspense fallback={null}>
+            <AreaSheet area={openArea} people={areaPeople} onOpenPerson={openFromArea} />
+          </Suspense>
+        </Panel>
+      ) : null}
     </div>
   );
 };

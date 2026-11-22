@@ -249,25 +249,241 @@
   }
 }
 
-/* People mode placeholder (Phase 4 brings the people globe). */
-.people-soon {
+/* ── People mode (Phase 4, spec §7.2–7.3) ─────────────────────────────── */
+.people-hud {
   position: fixed;
   z-index: 6;
   left: 50%;
-  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
-  width: min(420px, calc(100vw - 24px));
-  padding: 16px 18px;
-  text-align: center;
+  width: min(460px, calc(100vw - 24px));
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
-.people-soon h2 {
-  font: 700 20px var(--font-display);
-  letter-spacing: 0.04em;
-  color: var(--noir-people);
-}
-.people-soon p {
-  margin-top: 4px;
+.people-hud-line {
   font-size: 14px;
+  color: var(--noir-muted);
+  line-height: 1.35;
+}
+.people-hud-count {
+  font: 500 20px var(--font-mono);
+  color: var(--noir-people);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--noir-people) 45%, transparent);
+}
+.people-hud-dev {
+  font: 500 11px var(--font-mono);
+  color: var(--noir-muted);
+}
+.people-empty h2 {
+  font: 700 17px var(--font-display);
+  letter-spacing: 0.03em;
+  color: var(--noir-text);
+}
+.people-claim {
+  flex: none;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font: 700 14px var(--font-display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #061217;
+  background: var(--noir-people);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--noir-people) 45%, transparent);
+}
+@media (max-width: 420px) {
+  .people-hud {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+  .people-claim {
+    justify-content: center;
+  }
+}
+
+/* Tier 1 taste labels: DOM markers (max 20), text cycling with an opacity fade. */
+.taste-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 168px;
+  padding: 6px 10px 5px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--noir-surface) 92%, transparent);
+  border: 1px solid color-mix(in srgb, var(--noir-people) 55%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--noir-people) 25%, transparent);
+  color: var(--noir-text);
+  cursor: pointer;
+  transition: opacity 0.25s ease;
+}
+.taste-item {
+  max-width: 148px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 600 14px var(--font-display);
+  letter-spacing: 0.02em;
+  color: var(--noir-people);
+  transition: opacity 0.26s ease;
+}
+.taste-label.is-fading .taste-item {
+  opacity: 0;
+}
+.taste-sub {
+  font: 500 10.5px var(--font-mono);
+  color: var(--noir-muted);
+  white-space: nowrap;
+}
+/* Leaving tier 1: fade the labels during the zoom; they are removed when the camera settles. */
+.map-page:not([data-tier='1']) .taste-label,
+.map-page:not([data-tier='3']) .person-pill {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Tier 3 pills: "{username} · {#1 item}" (max 15). */
+.person-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  padding: 3px 10px 3px 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--noir-surface) 94%, transparent);
+  border: 1px solid color-mix(in srgb, var(--noir-people) 50%, transparent);
+  color: var(--noir-text);
+  font-size: 12px;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+.person-pill.is-founding {
+  border-color: color-mix(in srgb, var(--noir-events) 70%, transparent);
+}
+.person-pill.is-self {
+  border-color: var(--noir-live);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--noir-live) 45%, transparent);
+}
+.person-pill-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  flex: none;
+}
+.person-pill-name {
+  font: 600 13px var(--font-display);
+  white-space: nowrap;
+}
+.person-pill-item {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--noir-muted);
+}
+.person-pill-item:not(:empty)::before {
+  content: '· ';
+}
+@media (prefers-reduced-motion: reduce) {
+  .taste-label,
+  .taste-item,
+  .person-pill {
+    transition: none;
+  }
+}
+
+/* Preview and area sheets (inside .shell-panel). */
+.person-preview-you {
+  color: var(--noir-live);
+  font-size: 0.7em;
+}
+.person-preview-founding {
+  margin-top: 2px;
+  font: 500 12px var(--font-mono);
+  color: var(--noir-events);
+}
+.person-preview-tops {
+  display: grid;
+  gap: 8px;
+}
+.person-preview-tops li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--noir-surface-alt);
+}
+.person-preview-shade {
+  flex: none;
+  width: 52px;
+  font: 500 11px var(--font-mono);
+  text-transform: uppercase;
+  color: var(--noir-muted);
+}
+.person-preview-item {
+  font-weight: 600;
+}
+.person-preview-gate p {
+  margin-bottom: 10px;
+  color: var(--noir-muted);
+  font-size: 14px;
+}
+.person-preview-cta {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font: 700 15px var(--font-display);
+  letter-spacing: 0.04em;
+  color: #061217;
+  background: var(--noir-people);
+}
+.area-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.area-sheet-list {
+  height: calc(var(--sheet-h, 92dvh) - 170px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (min-width: 768px) {
+  .area-sheet-list {
+    height: calc(100dvh - 170px);
+  }
+}
+.area-row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 4px;
+  text-align: left;
+  border-bottom: 1px solid var(--noir-border);
+}
+.area-row-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.area-row-name {
+  font: 600 15px var(--font-display);
+}
+.area-row-items {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12.5px;
   color: var(--noir-muted);
 }
 
