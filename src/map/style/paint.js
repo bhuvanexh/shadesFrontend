@@ -16,6 +16,7 @@ const set = (map, layerId, prop, value) => {
 
 export const paint = (map, p, band) => {
   if (!map || !p) return;
+  const countryOpacity = (strength) => ['interpolate', ['linear'], ['zoom'], 0, isDark(band) ? strength : 0, 4, isDark(band) ? strength : 0, 6.5, 0];
 
   set(map, LAYER_IDS.land, 'background-color', p.land);
   set(map, LAYER_IDS.park, 'fill-color', p.park);
@@ -34,6 +35,12 @@ export const paint = (map, p, band) => {
   set(map, OVERLAY_IDS.veil, 'fill-color', p.veil);
   set(map, OVERLAY_IDS.veil, 'fill-opacity', p.veilOp);
   set(map, OVERLAY_IDS.ring, 'line-color', p.ring);
+  set(map, OVERLAY_IDS.indiaGlow, 'fill-color', p.ring);
+  set(map, OVERLAY_IDS.indiaGlow, 'fill-opacity', countryOpacity(0.09));
+  set(map, OVERLAY_IDS.indiaGlowLine, 'line-color', p.ring);
+  set(map, OVERLAY_IDS.indiaGlowLine, 'line-opacity', countryOpacity(0.22));
+  set(map, OVERLAY_IDS.indiaBorder, 'line-color', p.ring);
+  set(map, OVERLAY_IDS.indiaBorder, 'line-opacity', countryOpacity(0.48));
 
   // Fog carries the sky and the stars, so it changes the most between day and
   // night. setFog is safe to call before any layer exists.

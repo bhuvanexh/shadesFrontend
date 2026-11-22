@@ -9,6 +9,7 @@ import addOverlays, { OVERLAY_IDS, eventsToGeoJSON } from './style/overlays';
 import { createMarkerSync } from './markers/signs';
 import { addPlaceLabels } from './markers/places';
 import { addCityPins } from './markers/cities';
+import addTrafficLights from './trafficLights';
 import PALETTES from '../theme/palettes';
 
 export const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN;
@@ -54,12 +55,16 @@ const MapView = ({
   controlsRef,
   onZoomedOutChange,
   effectiveTime,
+  userLocation,
 }) => {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const markersRef = useRef(null);
   const placesRef = useRef(null);
   const citiesRef = useRef(null);
+  const userMarkerRef = useRef(null);
+  const trafficCleanupRef = useRef(null);
+  const introTimerRef = useRef(null);
   const loadedRef = useRef(false);
 
   // Handlers change identity on most renders. Markers are cached and must NOT be
@@ -87,6 +92,24 @@ const MapView = ({
   eventsRef.current = events;
   const effectiveTimeRef = useRef(effectiveTime);
   effectiveTimeRef.current = effectiveTime;
+  const userLocationRef = useRef(userLocation);
+  userLocationRef.current = userLocation;
+
+  const syncUserLocation = () => {
+    const map = mapRef.current;
+    const location = userLocationRef.current;
+    if (!map || !loadedRef.current || !location) return;
+    window.clearTimeout(introTimerRef.current);
+    const coordinates = [location.lng, location.lat];
+    if (!userMarkerRef.current) {
+      const element = document.createElement('div');
+      element.className = 'user-location-marker';
+      element.setAttribute('role', 'img');
+      element.setAttribute('aria-label', 'Your approximate location');
+      userMarkerRef.current = new mapboxgl.Marker({ element, anchor: 'center' }).setLngLat(coordinates).addTo(map);
+    } else userMarkerRef.current.setLngLat(coordinates);
+    map.flyTo({ center: coordinates, zoom: 11.5, pitch: 45, duration: 1800 });
+  };
 
   // ── Create the map ONCE. ────────────────────────────────────────────────
   // Empty deps is deliberate and load-bearing: re-running this would leak a WebGL
@@ -145,8 +168,10 @@ const MapView = ({
       paint(map, p, themeRef.current);
 
       markersRef.current = createMarkerSync(map, openRef);
-      placesRef.current = addPlaceLabels(map);
+      placesRef.current = addPlaceLabels(map, eventsRef.current || []);
       citiesRef.current = addCityPins(map, () => flyToDelhi());
+      trafficCleanupRef.current = addTrafficLights(map, containerRef.current, themeRef.current);
+      syncUserLocation();
 
       // 'render' fires whenever tiles or the camera settle — the only reliable
       // signal that clustered features have changed.
@@ -157,38 +182,60 @@ const MapView = ({
       // Seed visibility and the threshold for the starting camera.
       handleZoom();
 
-      if (!seen) {
+      if (!seen && !userLocationRef.current) {
         introRef.current?.(FLY.intro);
         markIntroSeen();
         // Let the intro line land before the camera moves, so it reads as a title
         // card rather than something flashing past.
-        window.setTimeout(() => {
+        introTimerRef.current = window.setTimeout(() => {
           map.flyTo({ ...DELHI, duration: FLY.intro, curve: 1.6, essential: true });
         }, 1300);
       }
     });
 
     return () => {
+      window.clearTimeout(introTimerRef.current);
       loadedRef.current = false;
       markersRef.current?.destroy();
       placesRef.current?.destroy();
       citiesRef.current?.destroy();
+      userMarkerRef.current?.remove();
+      trafficCleanupRef.current?.destroy();
       markersRef.current = null;
       placesRef.current = null;
       citiesRef.current = null;
+      userMarkerRef.current = null;
+      trafficCleanupRef.current = null;
       map.remove(); // releases the WebGL context — without this, StrictMode leaks one
       mapRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    if (!userLocation) {
+      userMarkerRef.current?.remove();
+      userMarkerRef.current = null;
+      return;
+    }
+    syncUserLocation();
+  }, [userLocation?.lat, userLocation?.lng]);
+
+  useEffect(() => {
+    trafficCleanupRef.current?.setTheme(theme);
+  }, [theme]);
+
   // ── Camera controls, exposed to the chrome ──────────────────────────────
   const flyToDelhi = () => {
+    window.clearTimeout(introTimerRef.current);
     closeRef.current?.();
     mapRef.current?.flyTo({ ...DELHI, duration: FLY.toDelhi, curve: 1.6, essential: true });
   };
 
   const flyToWorld = () => {
+    window.clearTimeout(introTimerRef.current);
     closeRef.current?.();
     mapRef.current?.flyTo({ ...WORLD, duration: FLY.toWorld, curve: 1.4, essential: true });
   };
@@ -205,7 +252,7 @@ const MapView = ({
   };
 
   useEffect(() => {
-    if (controlsRef) controlsRef.current = { flyToDelhi, flyToWorld, surprise };
+    if (controlsRef) controlsRef.current = { flyToDelhi, flyToWorld, surprise, flyToLocation: syncUserLocation };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [controlsRef]);
 
@@ -226,6 +273,14 @@ const MapView = ({
     source.setData(eventsToGeoJSON(events || [], effectiveTime));
     markersRef.current?.invalidate();
   }, [events, effectiveTime]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loadedRef.current) return;
+    placesRef.current?.destroy();
+    placesRef.current = addPlaceLabels(map, events || []);
+    placesRef.current.onZoom(map.getZoom());
+  }, [events]);
 
   return <div ref={containerRef} className="map-canvas" aria-label="Map of events in Delhi NCR" />;
 };

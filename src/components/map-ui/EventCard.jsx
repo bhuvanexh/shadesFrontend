@@ -56,8 +56,9 @@ const priceLabel = (kind, amount) => {
   return null;
 };
 
-const EventCard = ({ event, onClose, onGoing, now }) => {
+const EventCard = ({ event, onClose, onGoing, onPeople, onSave, now }) => {
   const open = Boolean(event);
+  const isLive = event && new Date(event.startsAt) <= now && new Date(event.endsAt) > now;
 
   // Esc closes. Bound at the document so it works wherever focus sits.
   useEffect(() => {
@@ -93,13 +94,13 @@ const EventCard = ({ event, onClose, onGoing, now }) => {
           <div className="map-sheet-top">
             <div
               className="map-sheet-emoji"
-              style={{ background: shade.color }}
+              style={{ background: event.type?.color || event.typeColor || shade.color }}
               aria-hidden="true"
             >
-              {shade.emoji}
+              {event.type?.emoji || event.typeEmoji || shade.emoji}
             </div>
             <div>
-              <div className="map-sheet-when">{event.isLive ? `Happening now · started ${new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(event.startsAt)).toLowerCase().replace(/\s/g, '').replace(':00', '')}` : whenLabel(event.startsAt, now)}</div>
+              <div className="map-sheet-when">{isLive ? `Happening now · started ${new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(event.startsAt)).toLowerCase().replace(/\s/g, '').replace(':00', '')}` : whenLabel(event.startsAt, now)}</div>
               <div className="map-sheet-where">
                 {event.venueName}
                 {event.area ? ` · ${event.area}` : ''}
@@ -111,6 +112,7 @@ const EventCard = ({ event, onClose, onGoing, now }) => {
           {event.description && <p>{event.description}</p>}
 
           <div className="map-sheet-meta">
+            {(event.type?.name || event.typeName) && <span className="map-sheet-tag">{event.type?.name || event.typeName}</span>}
             {price && <span className="map-sheet-tag">{price}</span>}
             {event.organiserHandle && (
               <span className="map-sheet-organiser">{event.organiserHandle}</span>
@@ -118,9 +120,11 @@ const EventCard = ({ event, onClose, onGoing, now }) => {
           </div>
 
           <div className="map-sheet-row">
-            <button type="button" onClick={() => onGoing(event)}>
-              I&apos;m in
+            <button type="button" onClick={() => onGoing(event)} aria-pressed={Boolean(event.isInterested)}>
+              {event.isInterested ? '✓ You’re in' : 'I’m in'}{event.interestCount ? ` · ${event.interestCount}` : ''}
             </button>
+            <button type="button" onClick={() => onSave?.(event)} aria-pressed={Boolean(event.isSaved)}>{event.isSaved ? '♥ Saved' : '♡ Save'}</button>
+            <button type="button" onClick={() => onPeople?.(event)}>See people</button>
             <a
               className="map-sheet-go"
               href={directions}

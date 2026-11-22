@@ -1,5 +1,4 @@
-// Globe-level city pins. Delhi NCR is 'live' and flies you in; the rest are 'soon',
-// which is how the veiled world reads as a roadmap rather than as broken.
+// Globe-level city pins. Delhi NCR is the active launch region.
 //
 // PRODUCT.md §1: launch geography is Delhi NCR only.
 
@@ -32,13 +31,16 @@ export const addCityPins = (map, onLiveClick) => {
     el.className = `evt-city surf${city.live ? ' is-live' : ''}`;
     if (city.live) {
       el.type = 'button';
+      el.setAttribute('role', 'button');
       el.setAttribute('aria-label', 'Fly to Delhi NCR');
     }
 
     el.appendChild(document.createTextNode(city.name));
-    const tag = document.createElement('small');
-    tag.textContent = city.live ? 'live' : 'soon';
-    el.appendChild(tag);
+    if (city.live) {
+      const tag = document.createElement('small');
+      tag.textContent = 'live';
+      el.appendChild(tag);
+    }
 
     if (city.live) {
       el.addEventListener('click', (ev) => {

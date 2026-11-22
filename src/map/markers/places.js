@@ -11,6 +11,7 @@ import mapboxgl from 'mapbox-gl';
 import { ZOOM } from '../config';
 
 export const PLACES = [
+  ['Delhi', 77.21, 28.61],
   ['Connaught Place', 77.2167, 28.6315],
   ['Hauz Khas', 77.1943, 28.5535],
   ['Khan Market', 77.2273, 28.6003],
@@ -31,7 +32,7 @@ export const PLACES = [
   ['Cyber Hub', 77.0888, 28.4950],
   ['Golf Course Rd', 77.1000, 28.4520],
   ['Gurugram', 77.0650, 28.4687],
-  ['Noida 18', 77.3260, 28.5700],
+  ['Noida', 77.3260, 28.5700],
   ['Film City', 77.3180, 28.5960],
   ['Indirapuram', 77.3700, 28.6420],
   ['Faridabad', 77.3178, 28.4089],
@@ -43,13 +44,18 @@ export const PLACES = [
  * Adds locality labels and returns a controller.
  * Labels are pointer-events: none (in CSS) so they never eat a sticker click.
  */
-export const addPlaceLabels = (map) => {
+const ALWAYS_VISIBLE = new Set(['Delhi', 'Gurugram', 'Noida']);
+export const addPlaceLabels = (map, events = []) => {
   const els = [];
   const markers = [];
 
+  const eventAreas = new Set(events.map((event) => String(event.area || '').toLowerCase()));
   for (const [name, lng, lat] of PLACES) {
+    const relevant = ALWAYS_VISIBLE.has(name) || eventAreas.has(name.toLowerCase());
+    if (!relevant) continue;
     const el = document.createElement('div');
     el.className = 'evt-place';
+    el.dataset.core = String(ALWAYS_VISIBLE.has(name));
     el.textContent = name;
     const marker = new mapboxgl.Marker({ element: el, anchor: 'center' })
       .setLngLat([lng, lat])
@@ -61,8 +67,8 @@ export const addPlaceLabels = (map) => {
   /** Locality names belong to the middle zooms: too far out they clutter, too far
    *  in the streets themselves carry the context. */
   const onZoom = (zoom) => {
-    const show = zoom >= ZOOM.placesMin && zoom < ZOOM.placesMax;
-    for (const el of els) el.classList.toggle('is-shown', show);
+    const showLocalities = zoom >= ZOOM.placesMin && zoom < ZOOM.placesMax;
+    for (const el of els) el.classList.toggle('is-shown', el.dataset.core === 'true' ? zoom > ZOOM.citiesMax : showLocalities);
   };
 
   const destroy = () => {

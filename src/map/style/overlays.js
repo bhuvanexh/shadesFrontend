@@ -6,12 +6,16 @@
 import { NCR_RING, CLUSTER } from '../config';
 import { LAYER_IDS } from './buildStyle';
 import { SHADE_IDS } from '../../constants/shadeCatalog';
+import indiaBoundary from '../data/indiaBoundary.json';
 
 export const OVERLAY_IDS = {
   veil: 'veil',
   ring: 'ring',
   events: 'events',
   eventsHit: 'events-hit',
+  indiaGlow: 'india-glow',
+  indiaGlowLine: 'india-glow-line',
+  indiaBorder: 'india-border',
 };
 
 /**
@@ -41,6 +45,13 @@ const ringGeoJSON = () => ({
 export const emptyFeatureCollection = { type: 'FeatureCollection', features: [] };
 
 export const addOverlays = (map, p, initialData = emptyFeatureCollection) => {
+  // A country-shaped wash and a quiet border, visible only at globe scale.
+  if (!map.getSource(OVERLAY_IDS.indiaGlow)) {
+    map.addSource(OVERLAY_IDS.indiaGlow, { type: 'geojson', data: indiaBoundary });
+    map.addLayer({ id: OVERLAY_IDS.indiaGlow, type: 'fill', source: OVERLAY_IDS.indiaGlow, paint: { 'fill-color': p.ring, 'fill-opacity': 0 } });
+    map.addLayer({ id: OVERLAY_IDS.indiaGlowLine, type: 'line', source: OVERLAY_IDS.indiaGlow, paint: { 'line-color': p.ring, 'line-width': 5, 'line-blur': 4, 'line-opacity': 0 } });
+    map.addLayer({ id: OVERLAY_IDS.indiaBorder, type: 'line', source: OVERLAY_IDS.indiaGlow, layout: { 'line-join': 'round' }, paint: { 'line-color': p.ring, 'line-width': 0.9, 'line-opacity': 0 } });
+  }
   // ── Veil ───────────────────────────────────────────────────────────────
   if (!map.getSource(OVERLAY_IDS.veil)) {
     map.addSource(OVERLAY_IDS.veil, { type: 'geojson', data: veilGeoJSON() });
@@ -55,6 +66,10 @@ export const addOverlays = (map, p, initialData = emptyFeatureCollection) => {
       map.getLayer(LAYER_IDS.buildings) ? LAYER_IDS.buildings : undefined,
     );
   }
+  // The glow belongs above the world veil so it remains perceptible at night.
+  map.moveLayer(OVERLAY_IDS.indiaGlow);
+  map.moveLayer(OVERLAY_IDS.indiaGlowLine);
+  map.moveLayer(OVERLAY_IDS.indiaBorder);
 
   // ── Dotted NCR edge ────────────────────────────────────────────────────
   if (!map.getSource(OVERLAY_IDS.ring)) {
@@ -115,6 +130,10 @@ export const eventsToGeoJSON = (events = [], effectiveTime = Date.now()) => ({
       shortLabel: e.shortLabel || String(e.title || '').slice(0, 12),
       effectiveTime,
       shade: e.shade,
+      typeName: e.type?.name || e.typeName || 'Event',
+      typeEmoji: e.type?.emoji || e.typeEmoji || '✨',
+      typeColor: e.type?.color || e.typeColor || '',
+      typeSlug: e.type?.slug || e.typeSlug || '',
       description: e.description || '',
       startsAt: e.startsAt,
       endsAt: e.endsAt || '',
@@ -125,6 +144,9 @@ export const eventsToGeoJSON = (events = [], effectiveTime = Date.now()) => ({
       organiserHandle: e.organiserHandle || '',
       sourceUrl: e.sourceUrl || '',
       goingCount: e.goingCount ?? 0,
+      interestCount: e.interestCount ?? 0,
+      isSaved: Boolean(e.isSaved),
+      isInterested: Boolean(e.isInterested),
       lng: e.location?.coordinates?.[0] ?? 0,
       lat: e.location?.coordinates?.[1] ?? 0,
     },

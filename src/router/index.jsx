@@ -4,6 +4,7 @@ import ProtectedRoute from './ProtectedRoute';
 import OnboardingGate from './OnboardingGate';
 import MainLayout from '../components/layout/MainLayout';
 import Loader from '../components/feedback/Loader';
+import AdminRoute from './AdminRoute';
 
 // The map is the home page and it is PUBLIC — browsing events never requires login
 // (PRODUCT.md §3.1). It sits outside both ProtectedRoute and OnboardingGate.
@@ -21,6 +22,9 @@ const Connections = lazy(() => import('../pages/connections/index.jsx'));
 const Conversations = lazy(() => import('../pages/conversations/index.jsx'));
 const Conversation = lazy(() => import('../pages/conversations/Conversation.jsx'));
 const Matching = lazy(() => import('../pages/matching/index.jsx'));
+const Admin = lazy(() => import('../pages/admin/index.jsx'));
+const SavedEvents = lazy(() => import('../pages/events/Saved.jsx'));
+const PeopleGlobe = lazy(() => import('../pages/people/index.jsx'));
 
 const withSuspense = (Component) => (
   <Suspense
@@ -39,6 +43,9 @@ export const router = createBrowserRouter([
   { path: '/', element: withSuspense(Home) },
   { path: '/login', element: withSuspense(Login) },
   { path: '/register', element: withSuspense(Register) },
+  { path: '/admin', element: <AdminRoute>{withSuspense(Admin)}</AdminRoute> },
+  { path: '/saved', element: <ProtectedRoute>{withSuspense(SavedEvents)}</ProtectedRoute> },
+  { path: '/people', element: <ProtectedRoute>{withSuspense(PeopleGlobe)}</ProtectedRoute> },
 
   // v1's globe lived at /world. Keep the URL working for anyone with a bookmark.
   { path: '/world', element: <Navigate to="/" replace /> },

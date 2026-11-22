@@ -1,6 +1,7 @@
 import mapboxgl from 'mapbox-gl';
 import { SHADE_GLOW, POP_FILL } from '../../theme/palettes';
 import { OVERLAY_IDS } from '../style/overlays';
+import { ZOOM } from '../config';
 
 const formatTime = (value) => new Intl.DateTimeFormat('en-IN', {
   timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true,
@@ -11,9 +12,10 @@ const eventEl = (props, onOpen, index, map, coords) => {
   const ends = new Date(props.endsAt || starts + 10800000).getTime();
   const live = starts <= Number(props.effectiveTime) && Number(props.effectiveTime) < ends;
   const el = document.createElement('button'); el.type = 'button'; el.className = 'sign-wrap on';
+  el.setAttribute('role', 'button');
   el.style.setProperty('--on', `${(index % 12) * 0.06}s`);
-  el.style.setProperty('--c', POP_FILL[props.shade] || '#ffffff');
-  el.style.setProperty('--glow', SHADE_GLOW[props.shade] || '#ffffff');
+  el.style.setProperty('--c', props.typeColor || POP_FILL[props.shade] || '#ffffff');
+  el.style.setProperty('--glow', props.typeColor || SHADE_GLOW[props.shade] || '#ffffff');
   el.dataset.eventId = props.id;
   const sign = document.createElement('span'); sign.className = 'sign';
   sign.style.setProperty('--flicker', `${(index % 7) * -0.6}s`);
@@ -36,6 +38,7 @@ const eventEl = (props, onOpen, index, map, coords) => {
 
 const bunchEl = (map, props, coords) => {
   const el = document.createElement('button'); el.type = 'button'; el.className = 'bunch-sign';
+  el.setAttribute('role', 'button');
   el.textContent = `${props.point_count} on`; el.setAttribute('aria-label', `${props.point_count} events here, zoom in`);
   el.addEventListener('click', (event) => {
     event.stopPropagation();
@@ -49,6 +52,11 @@ const bunchEl = (map, props, coords) => {
 export const createMarkerSync = (map, onOpenRef) => {
   let cache = new Map(); let onScreen = new Map(); let dataVersion = 0;
   const sync = () => {
+    if (map.getZoom() < ZOOM.zoomedOut) {
+      for (const marker of onScreen.values()) marker.remove();
+      onScreen.clear();
+      return;
+    }
     if (!map.getSource(OVERLAY_IDS.events) || !map.isSourceLoaded(OVERLAY_IDS.events)) return;
     const next = new Map();
     for (const feature of map.querySourceFeatures(OVERLAY_IDS.events)) {
