@@ -1,10 +1,10 @@
-// Time-of-day bands. PRODUCT.md §2.4 — FIXED IST hours, deliberately not real
-// sunrise/sunset. These are for feel; solar times would drift the palette away
-// from the mood each band is meant to carry.
+// Lighting bands (spec §15): FIXED IST hours, deliberately not real sunrise/sunset. They change
+// the lighting of the one Delhi noir palette, never its identity.
 
 export const THEMES = ['dawn', 'day', 'dusk', 'night'];
 
-export const THEME_MODES = ['auto', ...THEMES];
+// Override (spec §15): follow Delhi time, or pin day or night lighting.
+export const THEME_MODES = ['auto', 'day', 'night'];
 
 /** IST hour (0–23) → theme id. */
 export const bandFor = (hour) => {
@@ -49,4 +49,4 @@ export const ist = (now = new Date()) => {
 
 /** Resolve a mode ('auto' or a theme id) to a concrete theme. */
 export const resolveTheme = (mode, now = new Date()) =>
-  mode === 'auto' || !THEMES.includes(mode) ? bandFor(ist(now).hour) : mode;
+  mode === 'day' || mode === 'night' ? mode : bandFor(ist(now).hour);

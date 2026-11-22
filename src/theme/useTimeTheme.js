@@ -10,18 +10,34 @@ import {
 } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { setThemeMode } from '../redux/slices/uiSlice';
-import { resolveTheme, ist } from './bands';
-import { PALETTES, uiTokens, isDark } from './palettes';
+import { THEME_MODES, resolveTheme, ist } from './bands';
+import { cssVariables } from './noir';
 
 const ThemeContext = createContext(null);
 
-// One clock and one root writer, shared by every route and map.
+// Low-end devices skip decorative texture (spec §15). Read once.
+const lowEnd = (() => {
+  if (typeof navigator === 'undefined') return false;
+  const cores = navigator.hardwareConcurrency || 8;
+  const memory = navigator.deviceMemory || 8;
+  return cores <= 4 || memory <= 4;
+})();
+
+/**
+ * One clock and one root writer for the whole app (spec §15). The lighting follows Delhi time
+ * unless pinned to day or night. Tokens are written as CSS custom properties on <html>, so a
+ * lighting change re-themes every page and never touches the map style (paint.js repaints it).
+ * `preview` lets the time scrubber show the lighting of the time being previewed.
+ */
 export const TimeThemeProvider = ({ children }) => {
   const dispatch = useDispatch();
   const storedMode = useSelector((state) => state.ui.themeMode);
-  const mode = storedMode === 'night' ? 'night' : 'auto';
+  const mode = THEME_MODES.includes(storedMode) ? storedMode : 'auto';
   const [now, setNow] = useState(() => new Date());
-  const theme = resolveTheme(mode, now);
+  const [preview, setPreview] = useState(null);
+  const theme =
+    preview && mode === 'auto' ? resolveTheme('auto', preview) : resolveTheme(mode, now);
+
   useEffect(() => {
     const tick = () => setNow(new Date());
     const timer = window.setInterval(tick, 30_000);
@@ -34,67 +50,21 @@ export const TimeThemeProvider = ({ children }) => {
 
   useLayoutEffect(() => {
     const root = document.documentElement;
-    const palette = PALETTES[theme];
-    const tokens = uiTokens(theme);
-    const dark = isDark(theme);
     root.dataset.theme = theme;
     root.dataset.band = theme;
-    root.dataset.lit = dark ? 'dark' : 'light';
-    Object.entries({
-      ui: tokens.ui,
-      ink: tokens.ink,
-      soft: tokens.soft,
-      pop: tokens.pop,
-      'pop-ink': tokens.popInk,
-      edge: tokens.edge,
-      shadow: tokens.shadow || 'transparent',
-      landish: palette.land,
-      g0: PALETTES.dawn.ring,
-      g1: PALETTES.day.ring,
-      g2: PALETTES.dusk.ring,
-      g3: PALETTES.night.road,
-      'app-page':
-        theme === 'dusk'
-          ? '#1b102b'
-          : theme === 'night'
-            ? '#070813'
-            : theme === 'dawn'
-              ? '#fff5ef'
-              : '#f4f6fb',
-      'app-surface': theme === 'dusk' ? '#271a36' : theme === 'night' ? '#121426' : '#ffffff',
-      'app-surface-alt':
-        theme === 'dusk'
-          ? '#342344'
-          : theme === 'night'
-            ? '#1c2036'
-            : theme === 'dawn'
-              ? '#f9eae1'
-              : '#eceef5',
-      'app-input':
-        theme === 'dusk'
-          ? '#21142e'
-          : theme === 'night'
-            ? '#0c0e1c'
-            : theme === 'dawn'
-              ? '#fff8f5'
-              : '#f7f8fc',
-      'app-text': tokens.ink,
-      'app-muted': dark ? '#b7aecf' : '#626272',
-      'app-border': dark ? '#49405e' : '#d8d5e0',
-      'app-pop': dark ? tokens.pop : theme === 'dawn' ? '#c92f46' : '#d31e40',
-      'app-pop-ink': dark ? '#0b0d1f' : '#ffffff',
-      'app-accent-soft': dark ? '#273744' : theme === 'dawn' ? '#ffe3db' : '#ffe3e9',
-      'app-shadow': dark ? '0 8px 32px rgba(0,0,0,.3)' : '0 8px 32px rgba(55,70,110,.09)',
-      'app-topbar': dark ? 'rgba(18,20,38,.94)' : 'rgba(255,255,255,.94)',
-    }).forEach(([key, value]) => root.style.setProperty(`--${key}`, value));
+    root.dataset.lit = 'dark'; // Delhi noir is dark-leaning in every lighting
+    root.dataset.lowend = String(lowEnd);
+    Object.entries(cssVariables(theme)).forEach(([key, value]) =>
+      root.style.setProperty(`--${key}`, value),
+    );
   }, [theme]);
 
   const setMode = useCallback(
-    (next) => dispatch(setThemeMode(next === 'night' ? 'night' : 'auto')),
+    (next) => dispatch(setThemeMode(THEME_MODES.includes(next) ? next : 'auto')),
     [dispatch],
   );
   const value = useMemo(
-    () => ({ theme, mode, setMode, clock: ist(now) }),
+    () => ({ theme, mode, setMode, clock: ist(now), setPreview, lowEnd }),
     [theme, mode, setMode, now],
   );
   return createElement(ThemeContext.Provider, { value }, children);

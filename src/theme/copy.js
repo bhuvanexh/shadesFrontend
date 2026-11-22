@@ -8,10 +8,11 @@ export const COPY = {
   night: { mood: 'after dark', intro: "Delhi's still awake." },
 };
 
-/** Labels for the theme dial. 'auto' follows Delhi time. */
+/** Theme override (spec §15): follow Delhi time, or pin the day or night lighting. */
 export const THEME_DIAL = [
-  { mode: 'auto', emoji: '✨', label: 'Follow Delhi time' },
-  { mode: 'night', emoji: '🌙', label: 'Keep dark mode on' },
+  { mode: 'auto', emoji: '◐', label: 'Follow Delhi time' },
+  { mode: 'day', emoji: '☀', label: 'Day lighting' },
+  { mode: 'night', emoji: '☾', label: 'Night lighting' },
 ];
 
 export default COPY;

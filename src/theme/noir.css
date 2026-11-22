@@ -1,0 +1,410 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Delhi noir (spec §15) — Phase 3. One palette family; Delhi time changes the
+   lighting only. Accents: cyan = people, sodium amber = events, pink = live.
+   Values come from theme/noir.js via CSS custom properties written on <html>.
+   Loaded after tokens.css, so these rules win.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Map chrome is near-opaque glass WITHOUT backdrop blur: blurring a WebGL canvas that changes
+   every frame cost two thirds of the frame rate in Phase 3 measurements (spec §17). */
+[data-lit='dark'] .surf,
+.surf {
+  background: var(--noir-glass);
+  border: 1px solid var(--noir-border);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* Event signs: sodium-amber neon on dark plates; the live dot is pink. */
+.sign-wrap {
+  --glow: var(--noir-events);
+}
+[data-lit='dark'] .sign {
+  background: rgba(12, 10, 8, 0.9);
+  color: var(--noir-events);
+  border: 1px solid color-mix(in srgb, var(--noir-events) 70%, transparent);
+  box-shadow:
+    0 0 10px color-mix(in srgb, var(--noir-events) 45%, transparent),
+    inset 0 0 6px color-mix(in srgb, var(--noir-events) 18%, transparent);
+  text-shadow: 0 0 4px color-mix(in srgb, var(--noir-events) 60%, transparent);
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.sign .t {
+  font: 500 11px var(--font-mono);
+}
+/* Live dot: the pulse is a ring animated with transform + opacity only (spec §17). */
+.live {
+  position: relative;
+  background: var(--noir-live);
+  box-shadow: none;
+  animation: none;
+}
+.live::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--noir-live);
+  animation: noir-livering 1.6s ease-out infinite;
+}
+@keyframes noir-livering {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+/* Markers sit on their own compositor layers, so moving the camera doesn't repaint them. */
+.mapboxgl-marker {
+  will-change: transform;
+}
+/* No animation work while the camera moves (spec §17). */
+.is-moving .sign,
+.is-moving .sign-wrap,
+.is-moving .live::after {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .live::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+[data-lit='dark'] .bunch-sign {
+  background: rgba(12, 10, 8, 0.9);
+  color: var(--noir-events);
+  border: 1px solid var(--noir-events);
+  text-shadow: 0 0 6px color-mix(in srgb, var(--noir-events) 60%, transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--noir-events) 40%, transparent);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 13px;
+}
+
+/* HUD: data in mono. */
+.map-clock-time {
+  font: 500 30px/1 var(--font-mono);
+  letter-spacing: -0.02em;
+}
+[data-lit='dark'] .map-clock-time {
+  color: var(--noir-text);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--noir-events) 35%, transparent);
+}
+.map-clock-mood {
+  color: var(--noir-events);
+  font: 600 14px var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Time scrubber thumb in amber (events). */
+[data-lit='dark'] .map-scrub input::-webkit-slider-thumb {
+  background: var(--noir-events);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--noir-events) 60%, transparent);
+}
+
+/* Static grain + scanlines (spec §15). Off with reduced motion and on low-end devices. */
+.noir-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+[data-lowend='true'] .noir-grain {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .noir-grain {
+    display: none;
+  }
+}
+
+/* ── Map shell: top bar ─────────────────────────────────────────────────── */
+.shell-top {
+  position: fixed;
+  z-index: 20;
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+.shell-top > * {
+  pointer-events: auto;
+}
+.shell-top-left {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  min-width: 0;
+}
+.shell-top-right {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  align-items: center;
+}
+.shell-mode {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+}
+.shell-mode button {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 12px;
+  font: 600 15px var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--noir-muted);
+}
+.shell-mode button[aria-pressed='true'][data-mode='people'] {
+  color: #061217;
+  background: var(--noir-people);
+}
+.shell-mode button[aria-pressed='true'][data-mode='events'] {
+  color: #1a1208;
+  background: var(--noir-events);
+}
+.shell-chips {
+  position: fixed;
+  z-index: 19;
+  top: calc(62px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  max-width: calc(100vw - 24px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.shell-chip {
+  flex: none;
+  min-height: 34px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font: 600 14px var(--font-display);
+  letter-spacing: 0.04em;
+  color: var(--noir-muted);
+  border: 1px solid transparent;
+}
+.shell-chip[aria-pressed='true'] {
+  color: var(--noir-text);
+  border-color: var(--chip-accent, var(--noir-people));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--chip-accent, var(--noir-people)) 40%, transparent);
+}
+.shell-chip:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.shell-chip small {
+  font: 500 10px var(--font-mono);
+  margin-left: 4px;
+  text-transform: uppercase;
+}
+.shell-icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--noir-text);
+}
+.shell-icon-btn[aria-disabled='true'] {
+  color: var(--noir-muted);
+}
+
+/* The clock sits under the top bar on phones so the bar fits 390 px. */
+/* Phones: no clock in the bar, and the theme override is one cycling button. */
+.theme-cycle {
+  display: none;
+}
+@media (max-width: 720px) {
+  .shell-top .map-clock-slot,
+  .shell-top .map-dial {
+    display: none;
+  }
+  .theme-cycle {
+    display: inline-flex;
+  }
+  .shell-mode button {
+    padding: 6px 10px;
+    font-size: 14px;
+  }
+}
+
+/* People mode placeholder (Phase 4 brings the people globe). */
+.people-soon {
+  position: fixed;
+  z-index: 6;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  width: min(420px, calc(100vw - 24px));
+  padding: 16px 18px;
+  text-align: center;
+}
+.people-soon h2 {
+  font: 700 20px var(--font-display);
+  letter-spacing: 0.04em;
+  color: var(--noir-people);
+}
+.people-soon p {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--noir-muted);
+}
+
+/* ── Panels over the map: side panel on desktop, bottom sheet on phones ──── */
+.shell-panel {
+  position: fixed;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  background: var(--noir-surface);
+  color: var(--noir-text);
+  border: 1px solid var(--noir-border);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+}
+.shell-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px 10px 0;
+}
+.shell-panel-handle {
+  display: none;
+}
+.shell-panel-body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 16px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 768px) {
+  .shell-panel {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 420px;
+    border-width: 0 0 0 1px;
+  }
+}
+@media (max-width: 767px) {
+  .shell-panel {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--sheet-h, 92dvh);
+    border-radius: 22px 22px 0 0;
+    border-width: 1px 0 0;
+    transition: height 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .shell-panel[data-dragging='true'] {
+    transition: none;
+  }
+  .shell-panel-head {
+    justify-content: space-between;
+    padding-top: 0;
+  }
+  .shell-panel-handle {
+    display: block;
+    flex: 1;
+    padding: 12px 0 8px;
+    touch-action: none;
+    cursor: grab;
+    background: transparent;
+  }
+  .shell-panel-handle span {
+    display: block;
+    margin: 0 auto;
+    width: 44px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--noir-border);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell-panel {
+    transition: none;
+  }
+}
+/* Pages written as full pages sit inside panels without their old outer spacing. */
+.shell-panel-body .panel-page {
+  max-width: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* ── Chrome positions inside the Phase 3 top bar ───────────────────────── */
+.shell-top .map-clock,
+.shell-top .map-account,
+.shell-top .map-dial {
+  position: static;
+  top: auto;
+  right: auto;
+  left: auto;
+}
+.shell-top .map-clock {
+  padding: 8px 14px 10px;
+}
+.shell-top .map-account {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 12px 6px 6px;
+  font: 600 14px var(--font-display);
+  letter-spacing: 0.03em;
+}
+.map-globe-btn {
+  top: calc(116px + env(safe-area-inset-top, 0px));
+  right: 12px;
+}
+.map-locate {
+  top: calc(168px + env(safe-area-inset-top, 0px));
+  right: 12px;
+}
+.map-sheet {
+  top: calc(116px + env(safe-area-inset-top, 0px));
+  right: 64px;
+}
+@media (max-width: 720px) {
+  .shell-top .map-account .account-name {
+    display: none;
+  }
+  .shell-top .map-account {
+    padding: 6px;
+  }
+  .map-sheet {
+    right: 0;
+  }
+}
+
+/* Desktop: keep the top-right controls visible beside an open side panel. */
+@media (min-width: 768px) {
+  .map-page:has(.shell-panel) .shell-top {
+    right: 432px;
+  }
+  .map-page:has(.shell-panel) .map-globe-btn,
+  .map-page:has(.shell-panel) .map-locate {
+    right: 432px;
+  }
+}
