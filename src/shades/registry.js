@@ -26,7 +26,8 @@ export const shadeRegistry = {
     FillForm: Cinema.CinemaFillForm,
     LinkInput: Cinema.CinemaLinkInput,
     Card: Cinema.CinemaCard,
-    hasExternalLink: true,
+    // Parked: Letterboxd import is hidden from the UI (docs/v3/DECISIONS.md).
+    hasExternalLink: false,
     externalLinkLabel: 'Letterboxd username',
     linkInputField: 'username',
     aiMatchEnabled: true,
@@ -39,7 +40,8 @@ export const shadeRegistry = {
     FillForm: Books.BooksFillForm,
     LinkInput: Books.BooksLinkInput,
     Card: Books.BooksCard,
-    hasExternalLink: true,
+    // Parked: Goodreads import is hidden from the UI (docs/v3/DECISIONS.md).
+    hasExternalLink: false,
     externalLinkLabel: 'Goodreads RSS URL',
     linkInputField: 'url',
     aiMatchEnabled: true,

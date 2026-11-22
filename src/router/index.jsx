@@ -21,7 +21,6 @@ const PublicProfile = lazy(() => import('../pages/profile/PublicProfile.jsx'));
 const Connections = lazy(() => import('../pages/connections/index.jsx'));
 const Conversations = lazy(() => import('../pages/conversations/index.jsx'));
 const Conversation = lazy(() => import('../pages/conversations/Conversation.jsx'));
-const Matching = lazy(() => import('../pages/matching/index.jsx'));
 const Admin = lazy(() => import('../pages/admin/index.jsx'));
 const SavedEvents = lazy(() => import('../pages/events/Saved.jsx'));
 const PeopleGlobe = lazy(() => import('../pages/people/index.jsx'));
@@ -79,8 +78,7 @@ export const router = createBrowserRouter([
       { path: 'connections', element: withSuspense(Connections) },
       { path: 'conversations', element: withSuspense(Conversations) },
       { path: 'conversations/:id', element: withSuspense(Conversation) },
-      // Parked (v1): AI Match is not part of v2 and is not linked from navigation.
-      { path: 'matching/:shadeId', element: withSuspense(Matching) },
+      // Parked: AI Match (src/pages/matching) has no route. See docs/v3/DECISIONS.md.
     ],
   },
 
