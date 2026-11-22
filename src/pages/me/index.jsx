@@ -1,21 +1,18 @@
 import { Link } from 'react-router-dom';
 import { Settings as SettingsIcon, PenLine, Lock } from 'lucide-react';
-import { useMe, useUpdateMe, useUploadAvatar } from '../../api/users';
+import { useMe } from '../../api/users';
 import { useMyShades } from '../../api/shades';
 import { shadeRegistry, SHADE_IDS } from '../../shades/registry';
 import Avatar from '../../components/data-display/Avatar';
 import LocationLabel from '../../components/data-display/LocationLabel';
-import FileInput from '../../components/inputs/FileInput';
 import SecondaryButton from '../../components/buttons/SecondaryButton';
 import Loader from '../../components/feedback/Loader';
 import ErrorState from '../../components/feedback/ErrorState';
-import SocialHandlesEditor from './components/SocialHandlesEditor';
+import SaveDotWithGoogle from '../../components/account/SaveDotWithGoogle';
 
 const Me = () => {
   const { data: me, isLoading, isError, refetch } = useMe();
   const { data: myShades = [] } = useMyShades();
-  const updateMe = useUpdateMe();
-  const uploadAvatar = useUploadAvatar();
 
   if (isLoading) {
     return (
@@ -33,16 +30,27 @@ const Me = () => {
   }
 
   const unlockedIds = new Set(myShades.map((s) => s.shade));
+  const isGuest = me?.role === 'guest';
 
   return (
     <div className="max-w-2xl mx-auto pt-24 pb-12 px-4 space-y-6">
       <section className="card-soft flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
-          <Avatar src={me?.avatar?.url} username={me?.username} size="xl" />
-          <div className="min-w-0">
-            <h1 className="text-xl font-semibold text-slate-800 truncate">{me?.username}</h1>
-            <LocationLabel placeName={me?.locationPlaceName} />
-            {me?.email && <p className="text-xs text-slate-400 truncate">{me.email}</p>}
+          <Avatar avatarId={me?.avatarId} username={me?.username} size="xl" />
+          <div className="min-w-0 space-y-0.5">
+            <h1 className="text-xl font-semibold text-slate-800 truncate">@{me?.username}</h1>
+            {me?.pronouns && <p className="text-xs text-slate-500">{me.pronouns}</p>}
+            {me?.location?.localityName ? (
+              <LocationLabel placeName={me.location.localityName} />
+            ) : (
+              <p className="text-xs text-slate-500">
+                No location yet, so your dot isn’t on the globe.{' '}
+                <Link to="/me/settings" className="underline">
+                  Add one
+                </Link>
+              </p>
+            )}
+            <p className="text-xs text-slate-400">{isGuest ? 'Guest dot' : me?.email}</p>
           </div>
         </div>
         <Link to="/me/settings" className="btn-ghost inline-flex items-center gap-1 text-sm">
@@ -50,13 +58,7 @@ const Me = () => {
         </Link>
       </section>
 
-      <section className="card-soft space-y-3">
-        <header>
-          <h2 className="text-base font-semibold text-slate-800">Avatar</h2>
-          <p className="text-sm text-slate-600">JPEG, PNG, or WebP up to 2 MB.</p>
-        </header>
-        <FileInput onChange={(file) => file && uploadAvatar.mutate(file)} />
-      </section>
+      {isGuest && <SaveDotWithGoogle guestUsername={me?.username} />}
 
       <section className="space-y-3">
         <header className="flex items-center justify-between">
@@ -107,20 +109,6 @@ const Me = () => {
             );
           })}
         </div>
-      </section>
-
-      <section className="card-soft space-y-3">
-        <header>
-          <h2 className="text-base font-semibold text-slate-800">Social handles</h2>
-          <p className="text-sm text-slate-600">
-            Handles only — no full URLs. Only visible to accepted connections.
-          </p>
-        </header>
-        <SocialHandlesEditor
-          defaultHandles={me?.socialHandles}
-          onSave={(payload) => updateMe.mutate(payload)}
-          loading={updateMe.isPending}
-        />
       </section>
     </div>
   );

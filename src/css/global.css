@@ -1,5 +1,4 @@
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&display=swap');
-@import 'maplibre-gl/dist/maplibre-gl.css';
 
 @tailwind base;
 @tailwind components;
@@ -58,22 +57,6 @@
   .pill {
     @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-pill
            text-xs font-medium bg-cream-100 text-slate-600;
-  }
-
-  /* MapLibre control overrides — soften the default chrome so the
-     LocationPicker matches the rest of the pastel UI. */
-  .maplibregl-ctrl-group {
-    border-radius: 14px !important;
-    box-shadow: 0 4px 20px rgba(149, 156, 213, 0.12) !important;
-    overflow: hidden;
-  }
-  .maplibregl-ctrl-group button:focus {
-    box-shadow: 0 0 0 2px rgba(176, 182, 249, 0.5) !important;
-  }
-  .maplibregl-ctrl-attrib {
-    background: rgba(255, 255, 255, 0.7) !important;
-    border-radius: 10px !important;
-    font-size: 10px !important;
   }
 
   /* Scrollbar */
@@ -223,12 +206,6 @@ body,
 }
 .input-soft:focus {
   --tw-ring-color: var(--app-pop);
-}
-.maplibregl-ctrl-group {
-  background: var(--app-surface);
-}
-html[data-lit='dark'] .maplibregl-ctrl-icon {
-  filter: invert(1);
 }
 button:focus-visible,
 a:focus-visible {

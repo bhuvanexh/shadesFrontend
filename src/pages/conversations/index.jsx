@@ -41,7 +41,7 @@ const Conversations = () => {
                 to={`/conversations/${c._id}`}
                 className="card-soft-sm flex items-center gap-3 hover:shadow-soft-md transition-shadow"
               >
-                <Avatar src={other?.avatar?.url} username={other?.username} />
+                <Avatar avatarId={other?.avatarId} username={other?.username} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-baseline justify-between gap-2">
                     <p className="font-semibold text-slate-800 truncate">

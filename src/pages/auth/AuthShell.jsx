@@ -1,6 +1,7 @@
-// Shared visual shell for Login + Register. Soft paper-plane decoration drifts
-// in the background; the form sits in a centered card on the cream backdrop.
+// Shared visual shell for the sign-in sheet and the profile sheet. On phones the card sits at
+// the bottom like a sheet (account.css); Phase 3 moves this over the shared map.
 
+import clsx from 'clsx';
 import ThemeDial from '../../components/map-ui/ThemeDial';
 import useTimeTheme from '../../theme/useTimeTheme';
 
@@ -31,10 +32,15 @@ const PaperPlaneDecoration = () => (
   </svg>
 );
 
-const AuthShell = ({ title, subtitle, children, footer }) => {
+const AuthShell = ({ title, subtitle, children, footer, wrapClassName }) => {
   const { mode, setMode } = useTimeTheme();
   return (
-    <main className="min-h-screen flex items-center justify-center bg-cream-50 px-4 py-20 relative overflow-hidden">
+    <main
+      className={clsx(
+        'min-h-screen flex items-center justify-center bg-cream-50 px-4 py-20 relative overflow-hidden',
+        wrapClassName,
+      )}
+    >
       <ThemeDial mode={mode} onChange={setMode} />
       <PaperPlaneDecoration />
       <section className="relative z-10 w-full max-w-md">

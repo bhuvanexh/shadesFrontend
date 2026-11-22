@@ -11,7 +11,6 @@ import AdminRoute from './AdminRoute';
 const Home = lazy(() => import('../pages/home/index.jsx'));
 
 const Login = lazy(() => import('../pages/auth/Login.jsx'));
-const Register = lazy(() => import('../pages/auth/Register.jsx'));
 const Onboarding = lazy(() => import('../pages/onboarding/index.jsx'));
 const Me = lazy(() => import('../pages/me/index.jsx'));
 const Settings = lazy(() => import('../pages/me/Settings.jsx'));
@@ -41,7 +40,8 @@ export const router = createBrowserRouter([
   // ── Public ──────────────────────────────────────────────────────────────
   { path: '/', element: withSuspense(Home) },
   { path: '/login', element: withSuspense(Login) },
-  { path: '/register', element: withSuspense(Register) },
+  // v3: one sign-in sheet for Google and guests (spec §4.3). Old links still work.
+  { path: '/register', element: <Navigate to="/login" replace /> },
   { path: '/admin', element: <AdminRoute>{withSuspense(Admin)}</AdminRoute> },
   { path: '/saved', element: <ProtectedRoute>{withSuspense(SavedEvents)}</ProtectedRoute> },
   { path: '/people', element: <ProtectedRoute>{withSuspense(PeopleGlobe)}</ProtectedRoute> },

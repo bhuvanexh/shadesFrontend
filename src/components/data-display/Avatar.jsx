@@ -1,7 +1,9 @@
 import clsx from 'clsx';
 import { User } from 'lucide-react';
+import { AVATAR_IDS, AVATAR_SPRITE } from '../../constants/profile';
 
 const SIZES = {
+  xs: 'w-6 h-6 text-[10px]',
   sm: 'w-8 h-8 text-xs',
   md: 'w-10 h-10 text-sm',
   lg: 'w-16 h-16 text-lg',
@@ -13,17 +15,28 @@ const initialFor = (username) => {
   return username.trim().charAt(0).toUpperCase();
 };
 
-const Avatar = ({ src, username, size = 'md', className }) => {
+/**
+ * A preset illustrated avatar (spec §4.4: no photo uploads). Pass `avatarId` (av01–av24);
+ * falls back to the username's initial, then a generic icon.
+ */
+const Avatar = ({ avatarId, username, size = 'md', className }) => {
   const cls = clsx(
     'inline-flex items-center justify-center rounded-pill overflow-hidden bg-periwinkle-100 text-periwinkle-700 font-semibold shrink-0',
     SIZES[size] || SIZES.md,
     className,
   );
 
-  if (src) {
+  if (AVATAR_IDS.includes(avatarId)) {
     return (
       <span className={cls}>
-        <img src={src} alt={username || ''} className="w-full h-full object-cover" loading="lazy" />
+        <svg
+          viewBox="0 0 64 64"
+          className="w-full h-full"
+          role="img"
+          aria-label={username ? `@${username}` : 'Avatar'}
+        >
+          <use href={`${AVATAR_SPRITE}#${avatarId}`} />
+        </svg>
       </span>
     );
   }

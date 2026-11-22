@@ -10,10 +10,10 @@ const ConnectionRequestCard = ({ request, direction, onAccept, onDecline, onRevo
 
   return (
     <article className="card-soft-sm flex items-start gap-3">
-      <Avatar src={other?.avatar?.url} username={other?.username} size="md" />
+      <Avatar avatarId={other?.avatarId} username={other?.username} size="md" />
       <div className="flex-1 min-w-0 space-y-1">
         <p className="font-semibold text-slate-800 truncate">{other?.username || 'unknown'}</p>
-        <LocationLabel placeName={other?.locationPlaceName} />
+        <LocationLabel placeName={other?.location?.localityName} />
         {request.note && <p className="text-sm text-slate-600 italic truncate">"{request.note}"</p>}
       </div>
       <div className="flex flex-col gap-2 shrink-0">

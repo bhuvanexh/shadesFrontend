@@ -22,7 +22,7 @@ axiosClient.interceptors.response.use(
 
     if (status === 401) {
       // Only treat a 401 as session expiry for authenticated requests. Public
-      // endpoints (e.g. /geo/* on the Register page) can 401 while the user is
+      // endpoints (e.g. /geo/* on the sign-in sheet) can 401 while the user is
       // logged out — forcing logout+redirect there would bounce people off the
       // registration flow to /login. Bail unless we actually hold a token.
       const hasToken = Boolean(store.getState().auth.token);

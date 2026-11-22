@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { ShieldOff, Flag, UserPlus, MessageCircle, PenLine } from 'lucide-react';
 import Avatar from './Avatar';
 import LocationLabel from './LocationLabel';
-import SocialHandlesList from './SocialHandlesList';
+import SocialsList from './SocialsList';
 import PrimaryButton from '../buttons/PrimaryButton';
 import SecondaryButton from '../buttons/SecondaryButton';
 import { shadeRegistry } from '../../shades/registry';
@@ -13,7 +13,7 @@ import { useState } from 'react';
 import ConfirmDialog from '../feedback/ConfirmDialog';
 
 // Renders the inner body of a profile drawer / public profile page.
-// Visibility rules are server-enforced — the backend strips socialHandles
+// Visibility rules are server-enforced — the backend strips socials
 // when the requester is not self / not a connection. Coordinates + place
 // name are always returned post-overhaul (the user picked their own pin).
 // We just render whatever shape we get back.
@@ -55,10 +55,11 @@ const ProfileBody = ({ profile, onClose, hideActions = false }) => {
   return (
     <div className="space-y-5">
       <header className="flex items-center gap-3">
-        <Avatar src={profile.avatar?.url} username={profile.username} size="lg" />
+        <Avatar avatarId={profile?.avatarId} username={profile?.username} size="lg" />
         <div className="min-w-0">
           <h2 className="text-xl font-semibold text-slate-800 truncate">{profile.username}</h2>
-          <LocationLabel placeName={profile.locationPlaceName} />
+          {profile.pronouns && <p className="text-xs text-slate-500">{profile.pronouns}</p>}
+          <LocationLabel placeName={profile.localityName} />
         </div>
       </header>
 
@@ -87,10 +88,10 @@ const ProfileBody = ({ profile, onClose, hideActions = false }) => {
         )}
       </div>
 
-      {connected && profile.socialHandles && (
+      {profile.socials && (
         <section className="card-soft-sm space-y-2">
-          <p className="text-xs uppercase tracking-wider text-slate-400">Social</p>
-          <SocialHandlesList handles={profile.socialHandles} />
+          <p className="text-xs uppercase tracking-wider text-slate-400">Socials</p>
+          <SocialsList socials={profile.socials} />
         </section>
       )}
 

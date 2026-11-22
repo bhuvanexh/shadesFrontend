@@ -16,10 +16,10 @@ const UserCard = ({ user, preview, action, onClick, className }) => {
         className,
       )}
     >
-      <Avatar src={user.avatar?.url} username={user.username} />
+      <Avatar avatarId={user?.avatarId} username={user?.username} />
       <div className="flex-1 min-w-0">
         <p className="font-semibold text-slate-800 truncate">{user.username}</p>
-        <LocationLabel placeName={user.locationPlaceName} />
+        <LocationLabel placeName={user.location?.localityName} />
         {preview && <p className="text-sm text-slate-600 mt-1 truncate">{preview}</p>}
       </div>
       {action && <div className="ml-auto shrink-0">{action}</div>}

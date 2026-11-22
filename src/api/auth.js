@@ -1,58 +1,37 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useDispatch } from 'react-redux';
-import toast from 'react-hot-toast';
 import axiosClient from '../redux/axiosClient';
 import { setAuth, logout as logoutAction } from '../redux/slices/authSlice';
 
+// v3 auth (spec §4.1–4.3): Google sign-in and guest accounts. No passwords.
 export const authApi = {
-  register: (body) => axiosClient.post('/auth/register', body).then((r) => r.data),
-  login: (body) => axiosClient.post('/auth/login', body).then((r) => r.data),
-  changePassword: (body) => axiosClient.post('/auth/change-password', body).then((r) => r.data),
+  /** → { user, token } for an existing Google user, or { needsProfile: true } for a new one. */
+  google: (body) => axiosClient.post('/auth/google', body).then((r) => r.data),
+  guest: (profile) => axiosClient.post('/auth/guest', { profile }).then((r) => r.data),
+  upgrade: (body) => axiosClient.post('/auth/upgrade', body).then((r) => r.data),
   logout: () => axiosClient.post('/auth/logout').then((r) => r.data),
+  // Development only: the backend does not register these routes in production.
+  devUsers: () => axiosClient.get('/auth/dev-users').then((r) => r.data),
+  devLogin: (userId) => axiosClient.post('/auth/dev-login', { userId }).then((r) => r.data),
 };
 
-export const useRegister = () => {
+/** Store a { user, token } session and drop every cached query from the previous identity. */
+export const useStartSession = () => {
   const dispatch = useDispatch();
   const qc = useQueryClient();
-  return useMutation({
-    mutationFn: authApi.register,
-    onSuccess: ({ user, token }) => {
-      dispatch(setAuth({ user, token }));
-      qc.clear();
-      toast.success('Account created');
-    },
-    onError: (err) => {
-      const msg = err?.response?.data?.message;
-      if (msg) toast.error(msg);
-    },
-  });
+  return ({ user, token }) => {
+    dispatch(setAuth({ user, token }));
+    qc.clear();
+  };
 };
 
-export const useLogin = () => {
-  const dispatch = useDispatch();
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: authApi.login,
-    onSuccess: ({ user, token }) => {
-      dispatch(setAuth({ user, token }));
-      qc.clear();
-      toast.success(`Welcome back, ${user.username}`);
-    },
-    onError: (err) => {
-      const msg = err?.response?.data?.message || 'Could not sign you in';
-      toast.error(msg);
-    },
-  });
-};
-
-export const useChangePassword = () =>
-  useMutation({
-    mutationFn: authApi.changePassword,
-    onSuccess: () => toast.success('Password updated'),
-    onError: (err) => {
-      const msg = err?.response?.data?.message || 'Could not update password';
-      toast.error(msg);
-    },
+export const useDevUsers = (enabled) =>
+  useQuery({
+    queryKey: ['dev-users'],
+    queryFn: authApi.devUsers,
+    enabled: Boolean(enabled),
+    retry: false,
+    staleTime: 60_000,
   });
 
 export const useLogout = () => {

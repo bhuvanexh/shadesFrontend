@@ -43,7 +43,7 @@ const Conversation = () => {
         <SecondaryButton onClick={() => navigate('/conversations')} className="text-xs py-2 px-3">
           ←
         </SecondaryButton>
-        <Avatar src={other?.avatar?.url} username={other?.username} size="md" />
+        <Avatar avatarId={other?.avatarId} username={other?.username} size="md" />
         <div className="min-w-0">
           <p className="font-semibold text-slate-800 truncate">{other?.username || 'unknown'}</p>
           <p className="text-xs text-slate-400">Polling every 10 seconds</p>

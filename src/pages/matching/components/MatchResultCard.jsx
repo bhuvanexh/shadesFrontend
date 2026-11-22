@@ -25,7 +25,7 @@ const MatchResultCard = ({ result }) => {
         className="shrink-0"
         aria-label={`Open ${user.username}`}
       >
-        <Avatar src={user.avatar?.url} username={user.username} size="md" />
+        <Avatar avatarId={user?.avatarId} username={user?.username} size="md" />
       </button>
       <div className="flex-1 min-w-0">
         <div className="flex items-baseline justify-between gap-2">
@@ -40,7 +40,7 @@ const MatchResultCard = ({ result }) => {
             {tier(result.similarity)}
           </span>
         </div>
-        <LocationLabel placeName={user.locationPlaceName} />
+        <LocationLabel placeName={user.location?.localityName} />
         {result.labelPool?.length ? (
           <p className="text-sm text-slate-600 mt-1 truncate">
             {result.labelPool.slice(0, 3).join(' · ')}

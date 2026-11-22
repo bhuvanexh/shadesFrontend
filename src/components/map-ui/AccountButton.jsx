@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import Avatar from '../data-display/Avatar';
 
 /**
  * Small sticker-style account affordance, just below the theme dial.
- * "Log in" when logged out; the username's initial when logged in.
+ * "Sign in" when signed out; the avatar and username when signed in (guests are marked).
  *
  * The map is public, so this is the only auth surface on the home page — there is
  * no TopBar here (that stays on the other routes).
@@ -15,19 +16,21 @@ const AccountButton = () => {
   if (!isAuthed || !user) {
     return (
       <Link className="map-account surf" to="/login?next=/">
-        Log in
+        Sign in
       </Link>
     );
   }
 
-  const initial = (user.username || '?').trim().charAt(0);
-
+  const isGuest = user.role === 'guest';
   return (
-    <Link className="map-account surf" to="/me" aria-label={`Your profile, ${user.username}`}>
-      <span className="map-account-initial" aria-hidden="true">
-        {initial}
-      </span>
+    <Link
+      className="map-account surf"
+      to="/me"
+      aria-label={`Your account, @${user.username}${isGuest ? ' (guest)' : ''}`}
+    >
+      <Avatar avatarId={user.avatarId} username={user.username} size="xs" />
       {user.username}
+      {isGuest && <span className="text-[10px] opacity-70">guest</span>}
     </Link>
   );
 };

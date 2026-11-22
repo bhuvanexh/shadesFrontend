@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-// Shared by guest discovery, registration and settings. Permission is requested
+// Shared by guest discovery (near me) and the location chooser. Coordinates stay in memory;
+// callers must never send them to the server (spec §4.5). Permission is requested
 // by each caller; only the newest live request may update its local state.
 export const useGeolocation = () => {
   const [state, setState] = useState({
@@ -45,7 +46,7 @@ export const useGeolocation = () => {
           loading: false,
           coords: null,
           // Most users see this as "you denied location" — keep the wording
-          // soft, the Register page surfaces a "Maybe later" path.
+          // soft; the location chooser offers search instead.
           error: err?.message || 'Could not get your location',
           errorCode: err?.code,
         }),

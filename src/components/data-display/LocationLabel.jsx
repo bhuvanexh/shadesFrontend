@@ -1,9 +1,7 @@
 import { MapPin } from 'lucide-react';
 import clsx from 'clsx';
 
-// Post-overhaul there's nothing to format — the backend stores a single
-// human-readable place name (locationPlaceName from MapTiler) and that's
-// exactly what we render. No granularity, no truncation.
+// v3: a person's location is a ~1 km area named by the server (e.g. "Saket"), never a point.
 const LocationLabel = ({ placeName, className }) => {
   if (!placeName) return null;
   return (

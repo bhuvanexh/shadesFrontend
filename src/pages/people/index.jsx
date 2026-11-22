@@ -193,7 +193,7 @@ export const PeopleGlobe = () => {
             <>
               <span>{profile?.shade?.labelPool?.slice(0, 4).join(' · ')}</span>
               <h2>@{profile?.user?.username}</h2>
-              <p>{profile?.user?.locationPlaceName}</p>
+              <p>{profile?.user?.localityName}</p>
               <Link to={`/u/${profile?.user?.username}`}>Open profile →</Link>
             </>
           )}

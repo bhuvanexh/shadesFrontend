@@ -426,7 +426,7 @@ const Home = () => {
             {people.length ? (
               people.map((person) => (
                 <p key={person._id}>
-                  @{person.username} <small>{person.locationPlaceName}</small>
+                  @{person.username} <small>{person.location?.localityName}</small>
                 </p>
               ))
             ) : (

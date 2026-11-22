@@ -1,106 +1,166 @@
-import { useEffect } from 'react';
-import { useForm, Controller } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { loginSchema } from '../../validation/authSchema';
-import { useLogin } from '../../api/auth';
-import TextInput from '../../components/inputs/TextInput';
-import PrimaryButton from '../../components/buttons/PrimaryButton';
+import toast from 'react-hot-toast';
+import { authApi, useDevUsers, useStartSession } from '../../api/auth';
+import GoogleSignInButton from '../../components/account/GoogleSignInButton';
+import ProfileWizard from '../../components/account/ProfileWizard';
+import Avatar from '../../components/data-display/Avatar';
+import SecondaryButton from '../../components/buttons/SecondaryButton';
 import AuthShell from './AuthShell';
+import '../../components/account/account.css';
 
+// Same-origin paths only: an absolute URL here would be an open redirect.
+const safeNext = (raw) => (raw && raw.startsWith('/') && !raw.startsWith('//') ? raw : '/');
+
+/** Development-only "log in as demo user" picker (spec §4.3). Absent from production builds. */
+const DevLoginPicker = ({ onSession }) => {
+  const [open, setOpen] = useState(false);
+  const devUsers = useDevUsers(open);
+  return (
+    <details className="acct-note" onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary className="cursor-pointer text-sm font-semibold">
+        Development: log in as demo user
+      </summary>
+      <div className="mt-3 grid gap-2">
+        {devUsers.isLoading && (
+          <p className="acct-status" data-state="checking">
+            Loading demo users…
+          </p>
+        )}
+        {devUsers.isError && (
+          <p className="acct-status" data-state="error">
+            No dev login here. Is the API running in development with seeded demo users?
+          </p>
+        )}
+        {(devUsers.data || []).map((user) => (
+          <button
+            key={user._id}
+            type="button"
+            className="acct-option flex items-center gap-3"
+            onClick={async () => onSession(await authApi.devLogin(user._id))}
+          >
+            <Avatar avatarId={user.avatarId} username={user.username} size="sm" />
+            <span className="flex-1 truncate">
+              @{user.username}
+              {user.role === 'admin' && <strong> · admin</strong>}
+            </span>
+            <span className="text-xs text-slate-500">{user.location?.localityName}</span>
+          </button>
+        ))}
+      </div>
+    </details>
+  );
+};
+
+/**
+ * Sign-in sheet (spec §4.1–4.3): Google or guest, then the profile sheet for new accounts.
+ * Every "needs an account" action routes here with ?next= so people land back where they were.
+ */
 const Login = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { token } = useSelector((s) => s.auth);
-  const login = useLogin();
+  const token = useSelector((s) => s.auth.token);
+  const startSession = useStartSession();
+  const next = safeNext(searchParams.get('next'));
 
-  // Where to land after signing in. An interrupted action ("I'm in", "See people")
-  // sends ?next=, so the user resumes instead of losing their place.
-  // Only same-origin paths are honoured — an absolute URL here would be an open
-  // redirect straight out of the app.
-  const nextParam = searchParams.get('next');
-  const next =
-    nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : '/';
+  // 'choose' → ('profile', with mode 'guest' | 'google')
+  const [mode, setMode] = useState(null);
+  const [googleToken, setGoogleToken] = useState(null);
+  const [busy, setBusy] = useState(false);
 
-  const {
-    control,
-    handleSubmit,
-    formState: { errors, isValid },
-  } = useForm({
-    resolver: yupResolver(loginSchema),
-    defaultValues: { email: '', password: '' },
-    mode: 'onChange',
-  });
-
-  // Already authenticated (e.g. hard-refreshed on /login with a persisted token)?
-  // Go straight where they were headed.
   useEffect(() => {
+    // Already signed in (or just finished): go where they were headed.
     if (token) navigate(next, { replace: true });
   }, [token, navigate, next]);
 
-  const onSubmit = async (values) => {
+  const finish = (session, message) => {
+    startSession(session);
+    if (message) toast.success(message);
+  };
+
+  const onGoogle = async (credential) => {
+    setBusy(true);
     try {
-      await login.mutateAsync(values);
-      // Navigate to a concrete route, never '/' expecting an index redirect to
-      // resolve — that two-hop path had a window where a guard fired before Redux
-      // hydration finished (SESSION_CONTEXT.md §2.2). In v2 '/' IS the map, so
-      // this is a real destination rather than a hop.
-      navigate(next, { replace: true });
-    } catch (_) {
-      /* toast handled in hook */
+      const result = await authApi.google({ idToken: credential });
+      if (result.needsProfile) {
+        setGoogleToken(credential);
+        setMode('google');
+      } else {
+        finish(result, `Welcome back, @${result.user.username}`);
+      }
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Google sign-in failed. Try again.');
+    } finally {
+      setBusy(false);
     }
   };
 
+  const createAccount = async (profile) => {
+    try {
+      const session =
+        mode === 'google'
+          ? await authApi.google({ idToken: googleToken, profile })
+          : await authApi.guest(profile);
+      finish(session, profile.h3Cell ? 'Your dot is claimed ✨' : 'Account created');
+    } catch (err) {
+      // A Google ID token lasts about an hour; ask for a fresh one rather than a dead end.
+      if (mode === 'google' && err?.response?.status === 401) {
+        toast.error('Your Google sign-in expired. Please continue with Google again.');
+        setMode(null);
+        setGoogleToken(null);
+        return;
+      }
+      throw err;
+    }
+  };
+
+  if (mode) {
+    return (
+      <AuthShell
+        title={mode === 'google' ? 'Finish your profile' : 'Make your dot'}
+        wrapClassName="acct-sheet-wrap"
+      >
+        <ProfileWizard
+          onSubmit={createAccount}
+          intro={
+            mode === 'guest' ? (
+              <p className="acct-note">
+                Guest dots live in this browser. Clearing your site data deletes it, so you can save
+                it with Google any time from your account.
+              </p>
+            ) : null
+          }
+        />
+        <SecondaryButton className="w-full" onClick={() => setMode(null)}>
+          Cancel
+        </SecondaryButton>
+      </AuthShell>
+    );
+  }
+
   return (
     <AuthShell
-      title="Welcome back"
-      subtitle="Sign in to save plans and find your people."
-      footer={
-        <>
-          New here?{' '}
-          <Link
-            to="/register"
-            className="text-periwinkle-600 hover:text-periwinkle-700 font-medium"
-          >
-            Create an account
-          </Link>
-        </>
-      }
+      title="Join Shades"
+      subtitle="Find people in Delhi with your kind of taste."
+      wrapClassName="acct-sheet-wrap"
     >
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-        <Controller
-          name="email"
-          control={control}
-          render={({ field }) => (
-            <TextInput
-              {...field}
-              type="email"
-              label="Email"
-              placeholder="you@example.com"
-              autoComplete="email"
-              error={errors.email}
-            />
-          )}
-        />
-        <Controller
-          name="password"
-          control={control}
-          render={({ field }) => (
-            <TextInput
-              {...field}
-              type="password"
-              label="Password"
-              placeholder="••••••••"
-              autoComplete="current-password"
-              error={errors.password}
-            />
-          )}
-        />
-        <PrimaryButton type="submit" className="w-full" disabled={!isValid || login.isPending}>
-          {login.isPending ? 'Signing in…' : 'Sign in'}
-        </PrimaryButton>
-      </form>
+      <div className="space-y-4">
+        <GoogleSignInButton onCredential={onGoogle} oneTap disabled={busy} />
+        <p className="text-xs text-slate-500 text-center">
+          Google accounts can send and receive fist bumps and get email updates.
+        </p>
+        <div className="acct-divider">or</div>
+        <SecondaryButton className="w-full" onClick={() => setMode('guest')} disabled={busy}>
+          Continue as guest
+        </SecondaryButton>
+        <p className="text-xs text-slate-500 text-center">
+          No email needed. You can save your dot with Google later.
+        </p>
+        {import.meta.env.DEV && (
+          <DevLoginPicker onSession={(s) => finish(s, `Signed in as @${s.user.username}`)} />
+        )}
+      </div>
     </AuthShell>
   );
 };

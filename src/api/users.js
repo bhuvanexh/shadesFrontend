@@ -7,15 +7,12 @@ import { updateUser } from '../redux/slices/authSlice';
 export const usersApi = {
   me: () => axiosClient.get('/users/me').then((r) => r.data),
   updateMe: (body) => axiosClient.patch('/users/me', body).then((r) => r.data),
-  updateLocation: (body) => axiosClient.patch('/users/me/location', body).then((r) => r.data),
+  // Only ever a cell id. Raw coordinates must never be sent (spec §4.5).
+  setLocation: (h3Cell) => axiosClient.put('/users/me/location', { h3Cell }).then((r) => r.data),
+  clearLocation: () => axiosClient.delete('/users/me/location').then((r) => r.data),
+  usernameAvailable: (u) =>
+    axiosClient.get('/users/username-available', { params: { u } }).then((r) => r.data),
   publicProfile: (username) => axiosClient.get(`/users/${username}`).then((r) => r.data),
-  uploadAvatar: (file) => {
-    const fd = new FormData();
-    fd.append('avatar', file);
-    return axiosClient
-      .post('/users/me/avatar', fd, { headers: { 'Content-Type': 'multipart/form-data' } })
-      .then((r) => r.data);
-  },
   deleteMe: () => axiosClient.delete('/users/me').then((r) => r.data),
 };
 
@@ -26,32 +23,22 @@ export const useMe = (options = {}) =>
     ...options,
   });
 
-export const useUpdateMe = () => {
+const useMeMutation = (mutationFn, successMessage) => {
   const qc = useQueryClient();
   const dispatch = useDispatch();
   return useMutation({
-    mutationFn: usersApi.updateMe,
+    mutationFn,
     onSuccess: (user) => {
       dispatch(updateUser(user));
-      qc.invalidateQueries({ queryKey: ['me'] });
-      toast.success('Profile updated');
+      qc.setQueryData(['me'], user);
+      if (successMessage) toast.success(successMessage);
     },
   });
 };
 
-export const useUpdateLocation = () => {
-  const qc = useQueryClient();
-  const dispatch = useDispatch();
-  return useMutation({
-    mutationFn: usersApi.updateLocation,
-    onSuccess: (user) => {
-      dispatch(updateUser(user));
-      qc.invalidateQueries({ queryKey: ['me'] });
-      qc.invalidateQueries({ queryKey: ['clusters'] });
-      toast.success('Location updated');
-    },
-  });
-};
+export const useUpdateMe = () => useMeMutation(usersApi.updateMe, 'Saved');
+export const useSetLocation = () => useMeMutation(usersApi.setLocation, 'Location updated');
+export const useClearLocation = () => useMeMutation(usersApi.clearLocation, 'Location removed');
 
 export const usePublicProfile = (username, options = {}) =>
   useQuery({
@@ -60,22 +47,6 @@ export const usePublicProfile = (username, options = {}) =>
     enabled: !!username,
     ...options,
   });
-
-export const useUploadAvatar = () => {
-  const qc = useQueryClient();
-  const dispatch = useDispatch();
-  return useMutation({
-    mutationFn: usersApi.uploadAvatar,
-    onSuccess: (user) => {
-      dispatch(updateUser(user));
-      qc.invalidateQueries({ queryKey: ['me'] });
-      toast.success('Avatar updated');
-    },
-    onError: (err) => {
-      toast.error(err?.response?.data?.message || 'Could not upload avatar');
-    },
-  });
-};
 
 export const useDeleteMe = () => {
   const qc = useQueryClient();

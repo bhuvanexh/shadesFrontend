@@ -1,38 +1,10 @@
-import { useQuery } from '@tanstack/react-query';
 import axiosClient from '../redux/axiosClient';
 
+// Place search for picking a location. Sends TEXT ONLY: no proximity hint and no coordinates,
+// because the user's own position must never reach the server (spec §4.5). The results carry
+// place coordinates, which the client snaps to a ~1 km cell on the device (utils/personCell.js).
+// There is deliberately no reverse-geocode call here: naming a location happens server-side,
+// from the cell centre.
 export const geoApi = {
-  search: (q, proximity) =>
-    axiosClient
-      .get('/geo/search', {
-        params: { q, proximity: proximity ? `${proximity[0]},${proximity[1]}` : undefined },
-      })
-      .then((r) => r.data),
-  reverse: (lng, lat) =>
-    axiosClient.get('/geo/reverse', { params: { lng, lat } }).then((r) => r.data),
+  search: (q) => axiosClient.get('/geo/search', { params: { q } }).then((r) => r.data),
 };
-
-// Forward-search autocomplete for the LocationPicker. Skipped below 2 chars
-// (the backend would return [] anyway and we don't want stray-keystroke cache
-// entries). 1-hour staleTime matches the backend Redis cache.
-export const useGeoSearch = (q, proximity) =>
-  useQuery({
-    queryKey: ['geo-search', q, proximity?.join(',')],
-    queryFn: () => geoApi.search(q, proximity),
-    enabled: typeof q === 'string' && q.length >= 2,
-    staleTime: 60 * 60 * 1000,
-  });
-
-// Reverse on every pin drop. Key is rounded to 3 decimals to match the
-// backend's cache granularity — tiny pin nudges hit the same cache entry.
-export const useGeoReverse = (lng, lat) =>
-  useQuery({
-    queryKey: [
-      'geo-reverse',
-      lng != null ? lng.toFixed(3) : null,
-      lat != null ? lat.toFixed(3) : null,
-    ],
-    queryFn: () => geoApi.reverse(lng, lat),
-    enabled: Number.isFinite(lng) && Number.isFinite(lat),
-    staleTime: 24 * 60 * 60 * 1000,
-  });
