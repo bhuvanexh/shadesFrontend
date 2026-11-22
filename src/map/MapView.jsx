@@ -7,12 +7,28 @@ import buildStyle from './style/buildStyle';
 import paint from './style/paint';
 import addOverlays, { OVERLAY_IDS, eventsToGeoJSON } from './style/overlays';
 import { createMarkerSync } from './markers/signs';
-import { addPlaceLabels } from './markers/places';
-import { addCityPins } from './markers/cities';
 import addTrafficLights from './trafficLights';
 import PALETTES from '../theme/palettes';
 
 export const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN;
+
+// Development-only counters (Phase 3 acceptance): there must be exactly one map per page load,
+// and at most 25 DOM nodes used as map markers (spec §17). Read window.__shadesMap in DevTools.
+const devStats = () => {
+  if (!import.meta.env.DEV || typeof window === 'undefined') return null;
+  window.__shadesMap ||= { instances: 0, loads: 0, domMarkers: 0, maxDomMarkers: 0 };
+  return window.__shadesMap;
+};
+const countDomMarkers = () => {
+  const stats = devStats();
+  if (!stats) return;
+  const n = document.querySelectorAll('.mapboxgl-marker').length;
+  if (n !== stats.domMarkers) {
+    stats.domMarkers = n;
+    stats.maxDomMarkers = Math.max(stats.maxDomMarkers, n);
+    if (n > 25) console.warn(`[map] ${n} DOM markers; the budget is 25 (spec §17)`);
+  }
+};
 
 const hasSeenIntro = () => {
   try {
@@ -60,8 +76,6 @@ const MapView = ({
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const markersRef = useRef(null);
-  const placesRef = useRef(null);
-  const citiesRef = useRef(null);
   const userMarkerRef = useRef(null);
   const trafficCleanupRef = useRef(null);
   const introTimerRef = useRef(null);
@@ -140,6 +154,11 @@ const MapView = ({
     }
 
     mapRef.current = map;
+    const stats = devStats();
+    if (stats) {
+      stats.instances += 1;
+      console.debug(`[map] instance #${stats.instances} created`);
+    }
 
     map.on('error', (e) =>
       console.error('[mapbox]', e?.error?.status ?? '', e?.error?.message || e?.error),
@@ -149,8 +168,6 @@ const MapView = ({
     // DOM class toggles) plus the throttled-by-change threshold report into React.
     const handleZoom = () => {
       const z = map.getZoom();
-      placesRef.current?.onZoom(z);
-      citiesRef.current?.onZoom(z);
 
       const zoomedOut = z < ZOOM.zoomedOut;
       if (zoomedOut !== wasZoomedOutRef.current) {
@@ -159,7 +176,30 @@ const MapView = ({
       }
     };
 
-    const handleClick = () => closeRef.current?.();
+    // Taps on GPU-drawn things (event dots, the Delhi pin) are handled by their layers; any other
+    // tap on the map closes the open card.
+    const TAPPABLE = [OVERLAY_IDS.eventsDots, OVERLAY_IDS.cityDots, OVERLAY_IDS.cityLabels];
+    const handleClick = (e) => {
+      const layers = TAPPABLE.filter((id) => map.getLayer(id));
+      const hit = layers.length ? map.queryRenderedFeatures(e.point, { layers }) : [];
+      if (!hit.length) {
+        closeRef.current?.();
+        return;
+      }
+      const feature = hit[0];
+      if (feature.layer.id === OVERLAY_IDS.eventsDots) {
+        const props = feature.properties;
+        const t = Number(props.effectiveTime);
+        const starts = new Date(props.startsAt).getTime();
+        const ends = new Date(props.endsAt || starts + 10800000).getTime();
+        openRef.current?.({ ...props, isLive: starts <= t && t < ends });
+      } else if (feature.properties.live) {
+        flyToDelhi();
+      }
+    };
+    const pointer = (on) => () => {
+      map.getCanvas().style.cursor = on ? 'pointer' : '';
+    };
 
     map.on('load', () => {
       loadedRef.current = true;
@@ -167,17 +207,38 @@ const MapView = ({
 
       map.setFog(p.fog);
       addOverlays(map, p, eventsToGeoJSON(eventsRef.current || [], effectiveTimeRef.current));
-      paint(map, p, themeRef.current);
+      paint(map, p);
+      if (stats) stats.loads += 1;
 
       markersRef.current = createMarkerSync(map, openRef);
-      placesRef.current = addPlaceLabels(map, eventsRef.current || []);
-      citiesRef.current = addCityPins(map, () => flyToDelhi());
       trafficCleanupRef.current = addTrafficLights(map, containerRef.current, themeRef.current);
       syncUserLocation();
 
-      // 'render' fires whenever tiles or the camera settle — the only reliable
-      // signal that clustered features have changed.
-      map.on('render', markersRef.current.sync);
+      // Spec §17: no per-frame work during camera movement. DOM signs are re-chosen when the
+      // camera settles ('moveend', 'idle') or the events source finishes loading new data;
+      // while moving, existing markers stay attached to the map and the GPU dots stay live.
+      let pending = 0;
+      const syncSoon = () => {
+        if (pending) return;
+        pending = requestAnimationFrame(() => {
+          pending = 0;
+          markersRef.current?.sync();
+        });
+      };
+      // Pause sign animations while the camera moves (spec §17).
+      const root = containerRef.current?.parentElement;
+      map.on('movestart', () => root?.classList.add('is-moving'));
+      map.on('moveend', () => root?.classList.remove('is-moving'));
+      map.on('moveend', syncSoon);
+      map.on('idle', syncSoon);
+      map.on('sourcedata', (e) => {
+        if (e.sourceId === OVERLAY_IDS.events && e.isSourceLoaded) syncSoon();
+      });
+      if (stats) map.on('idle', countDomMarkers);
+      for (const id of [OVERLAY_IDS.eventsDots, OVERLAY_IDS.cityDots, OVERLAY_IDS.cityLabels]) {
+        map.on('mouseenter', id, pointer(true));
+        map.on('mouseleave', id, pointer(false));
+      }
       map.on('zoom', handleZoom);
       map.on('click', handleClick);
 
@@ -199,13 +260,9 @@ const MapView = ({
       window.clearTimeout(introTimerRef.current);
       loadedRef.current = false;
       markersRef.current?.destroy();
-      placesRef.current?.destroy();
-      citiesRef.current?.destroy();
       userMarkerRef.current?.remove();
       trafficCleanupRef.current?.destroy();
       markersRef.current = null;
-      placesRef.current = null;
-      citiesRef.current = null;
       userMarkerRef.current = null;
       trafficCleanupRef.current = null;
       map.remove(); // releases the WebGL context — without this, StrictMode leaks one
@@ -273,7 +330,7 @@ const MapView = ({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !loadedRef.current) return;
-    paint(map, PALETTES[theme], theme);
+    paint(map, PALETTES[theme]);
   }, [theme]);
 
   // ── Events → source data ────────────────────────────────────────────────
@@ -286,14 +343,6 @@ const MapView = ({
     source.setData(eventsToGeoJSON(events || [], effectiveTime));
     markersRef.current?.invalidate();
   }, [events, effectiveTime]);
-
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !loadedRef.current) return;
-    placesRef.current?.destroy();
-    placesRef.current = addPlaceLabels(map, events || []);
-    placesRef.current.onZoom(map.getZoom());
-  }, [events]);
 
   return <div ref={containerRef} className="map-canvas" aria-label="Map of events in Delhi NCR" />;
 };

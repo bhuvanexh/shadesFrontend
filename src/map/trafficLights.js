@@ -73,7 +73,8 @@ export const addTrafficLights = (map, host, initialTheme = 'night') => {
     clear();
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     const elapsed = (time - startedAt) / 1000;
-    const light = theme === 'dusk' ? '255,194,126' : '151,252,255';
+    // Sodium-amber streetlights (Delhi noir, spec §15); a touch warmer at dusk.
+    const light = theme === 'dusk' ? '255,196,120' : '255,181,71';
     ctx.lineCap = 'round';
     routes.forEach((route, i) => {
       const direction = i % 3 === 0 ? -1 : 1;

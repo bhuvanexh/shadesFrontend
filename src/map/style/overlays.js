@@ -7,15 +7,29 @@ import { NCR_RING, CLUSTER } from '../config';
 import { LAYER_IDS } from './buildStyle';
 import { SHADE_IDS } from '../../constants/shadeCatalog';
 import indiaBoundary from '../data/indiaBoundary.json';
+import { placesGeoJSON } from '../markers/places';
+import { citiesGeoJSON } from '../markers/cities';
+import { ZOOM } from '../config';
+
+// Mapbox-hosted glyphs (DECISIONS, Phase 3): GPU map text can't use Rajdhani unless it is
+// uploaded to the Mapbox account. The UI around the map uses Rajdhani.
+export const MAP_FONT = ['DIN Pro Medium', 'Arial Unicode MS Regular'];
 
 export const OVERLAY_IDS = {
   veil: 'veil',
   ring: 'ring',
   events: 'events',
   eventsHit: 'events-hit',
+  eventsDots: 'events-dots',
   indiaGlow: 'india-glow',
   indiaGlowLine: 'india-glow-line',
   indiaBorder: 'india-border',
+  places: 'places',
+  placeCore: 'place-core',
+  placeLabels: 'place-labels',
+  cities: 'cities',
+  cityDots: 'city-dots',
+  cityLabels: 'city-labels',
 };
 
 /**
@@ -109,6 +123,95 @@ export const addOverlays = (map, p, initialData = emptyFeatureCollection) => {
     });
   }
 
+  // ── Locality names (GPU text; not DOM markers) ─────────────────────────
+  if (!map.getSource(OVERLAY_IDS.places)) {
+    map.addSource(OVERLAY_IDS.places, { type: 'geojson', data: placesGeoJSON() });
+    const label = (id, filter, minzoom, size) => ({
+      id,
+      type: 'symbol',
+      source: OVERLAY_IDS.places,
+      filter,
+      minzoom,
+      maxzoom: ZOOM.placesMax,
+      layout: {
+        'text-field': ['upcase', ['get', 'name']],
+        'text-font': MAP_FONT,
+        'text-size': size,
+        'text-letter-spacing': 0.14,
+        'text-max-width': 8,
+        'text-padding': 6,
+      },
+      paint: {
+        'text-color': p.label,
+        'text-halo-color': p.labelHalo,
+        'text-halo-width': 1.4,
+        'text-opacity': 0.82,
+      },
+    });
+    // Delhi, Gurugram, Noida from the city zoom; other localities once you're over the city.
+    map.addLayer(
+      label(OVERLAY_IDS.placeCore, ['==', ['get', 'core'], true], ZOOM.citiesMax, [
+        'interpolate',
+        ['linear'],
+        ['zoom'],
+        5,
+        11,
+        11,
+        15,
+      ]),
+    );
+    map.addLayer(
+      label(OVERLAY_IDS.placeLabels, ['==', ['get', 'core'], false], ZOOM.placesMin, [
+        'interpolate',
+        ['linear'],
+        ['zoom'],
+        11,
+        10,
+        14,
+        13,
+      ]),
+    );
+  }
+
+  // ── Globe-level city pins ──────────────────────────────────────────────
+  if (!map.getSource(OVERLAY_IDS.cities)) {
+    map.addSource(OVERLAY_IDS.cities, { type: 'geojson', data: citiesGeoJSON() });
+    map.addLayer({
+      id: OVERLAY_IDS.cityDots,
+      type: 'circle',
+      source: OVERLAY_IDS.cities,
+      maxzoom: ZOOM.citiesMax,
+      paint: {
+        'circle-radius': ['case', ['get', 'live'], 6, 3.5],
+        'circle-color': ['case', ['get', 'live'], p.ring, '#8a8f9c'],
+        'circle-blur': 0.35,
+        'circle-stroke-width': ['case', ['get', 'live'], 2, 0],
+        'circle-stroke-color': p.ring,
+        'circle-stroke-opacity': 0.35,
+      },
+    });
+    map.addLayer({
+      id: OVERLAY_IDS.cityLabels,
+      type: 'symbol',
+      source: OVERLAY_IDS.cities,
+      maxzoom: ZOOM.citiesMax,
+      layout: {
+        'text-field': ['get', 'name'],
+        'text-font': MAP_FONT,
+        'text-size': ['case', ['get', 'live'], 14, 11],
+        'text-offset': [0, 1.1],
+        'text-anchor': 'top',
+        'text-allow-overlap': false,
+      },
+      paint: {
+        'text-color': p.label,
+        'text-halo-color': p.labelHalo,
+        'text-halo-width': 1.4,
+        'text-opacity': ['case', ['get', 'live'], 1, 0.6],
+      },
+    });
+  }
+
   // ── Events (clustered) ─────────────────────────────────────────────────
   if (!map.getSource(OVERLAY_IDS.events)) {
     map.addSource(OVERLAY_IDS.events, {
@@ -122,6 +225,22 @@ export const addOverlays = (map, p, initialData = emptyFeatureCollection) => {
       clusterProperties: Object.fromEntries(
         SHADE_IDS.map((id) => [id, ['+', ['case', ['==', ['get', 'shade'], id], 1, 0]]]),
       ),
+    });
+
+    // Every unclustered event as a small amber GPU dot: the base of its DOM sign, and the
+    // fallback when signs are capped (markers/signs.js MAX_DOM_SIGNS).
+    map.addLayer({
+      id: OVERLAY_IDS.eventsDots,
+      type: 'circle',
+      source: OVERLAY_IDS.events,
+      filter: ['!', ['has', 'point_count']],
+      paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 2.5, 14, 5],
+        'circle-color': '#ffb547',
+        'circle-blur': 0.2,
+        'circle-stroke-width': 1,
+        'circle-stroke-color': '#1a1208',
+      },
     });
 
     // Invisible, but load-bearing: this is what makes Mapbox fetch tiles for the

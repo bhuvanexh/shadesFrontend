@@ -1,5 +1,4 @@
 import mapboxgl from 'mapbox-gl';
-import { SHADE_GLOW, POP_FILL } from '../../theme/palettes';
 import { OVERLAY_IDS } from '../style/overlays';
 import { ZOOM } from '../config';
 
@@ -24,8 +23,6 @@ const eventEl = (props, onOpen, index, map, coords) => {
   el.className = 'sign-wrap on';
   el.setAttribute('role', 'button');
   el.style.setProperty('--on', `${(index % 12) * 0.06}s`);
-  el.style.setProperty('--c', props.typeColor || POP_FILL[props.shade] || '#ffffff');
-  el.style.setProperty('--glow', props.typeColor || SHADE_GLOW[props.shade] || '#ffffff');
   el.dataset.eventId = props.id;
   const sign = document.createElement('span');
   sign.className = 'sign';
@@ -78,6 +75,19 @@ const bunchEl = (map, props, coords) => {
   return el;
 };
 
+// Spec §17: at most 25 DOM nodes as map markers. Signs and count pills are interactive DOM, so
+// they are capped; every event is also drawn as a GPU dot (overlays.js "events-dots"), so one
+// past the cap stays visible and tappable.
+export const MAX_DOM_SIGNS = 22;
+
+const priority = (props, now) => {
+  if (props.cluster) return 2e15 + props.point_count;
+  const starts = new Date(props.startsAt).getTime();
+  const ends = new Date(props.endsAt || starts + 10800000).getTime();
+  const live = starts <= now && now < ends;
+  return (live ? 1e15 : 0) - starts / 1e3;
+};
+
 export const createMarkerSync = (map, onOpenRef) => {
   let cache = new Map();
   let onScreen = new Map();
@@ -90,12 +100,21 @@ export const createMarkerSync = (map, onOpenRef) => {
     }
     if (!map.getSource(OVERLAY_IDS.events) || !map.isSourceLoaded(OVERLAY_IDS.events)) return;
     const next = new Map();
+    const bounds = map.getBounds();
+    const seen = new Set();
+    const candidates = [];
     for (const feature of map.querySourceFeatures(OVERLAY_IDS.events)) {
       const props = feature.properties;
       const coords = feature.geometry?.coordinates;
-      if (!coords) continue;
+      if (!coords || !bounds.contains(coords)) continue;
       const key = `${props.cluster ? `c${props.cluster_id}` : `e${props.id}`}v${dataVersion}`;
-      if (next.has(key)) continue;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      candidates.push({ key, props, coords });
+    }
+    const now = Date.now();
+    candidates.sort((a, b) => priority(b.props, now) - priority(a.props, now));
+    for (const { key, props, coords } of candidates.slice(0, MAX_DOM_SIGNS)) {
       let marker = cache.get(key);
       if (!marker) {
         const element = props.cluster

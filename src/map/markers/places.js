@@ -1,14 +1,7 @@
-// Curated NCR locality names — the names people actually use, not every
-// administrative ward. Ported from the prototype's PLACES.
-//
-// These are our own HTML markers because the basemap style deliberately carries no
-// place labels (see style/buildStyle.js).
-//
-// NOTE: this is a display list. Phase 5 needs a canonical locality list with stable
-// centroids for positioning people; see ROADMAP.md open question #10.
-
-import mapboxgl from 'mapbox-gl';
-import { ZOOM } from '../config';
+// Curated NCR locality names: the names people actually use, not every ward. Drawn by Mapbox as
+// a symbol layer (map/style/overlays.js), not as DOM markers, so they cost nothing against the
+// 25-DOM-node budget (spec §17) and get Mapbox's label collision for free.
+// The backend keeps the same list for naming people's areas (backend/src/constants/ncr.js).
 
 export const PLACES = [
   ['Delhi', 77.21, 28.61],
@@ -40,48 +33,14 @@ export const PLACES = [
   ['North Campus', 77.21, 28.688],
 ];
 
-/**
- * Adds locality labels and returns a controller.
- * Labels are pointer-events: none (in CSS) so they never eat a sticker click.
- */
-const ALWAYS_VISIBLE = new Set(['Delhi', 'Gurugram', 'Noida']);
-export const addPlaceLabels = (map, events = []) => {
-  const els = [];
-  const markers = [];
+// Shown from the city zoom upward; the rest only once you're looking at the city itself.
+export const CORE_PLACES = new Set(['Delhi', 'Gurugram', 'Noida']);
 
-  const eventAreas = new Set(events.map((event) => String(event.area || '').toLowerCase()));
-  for (const [name, lng, lat] of PLACES) {
-    const relevant = ALWAYS_VISIBLE.has(name) || eventAreas.has(name.toLowerCase());
-    if (!relevant) continue;
-    const el = document.createElement('div');
-    el.className = 'evt-place';
-    el.dataset.core = String(ALWAYS_VISIBLE.has(name));
-    el.textContent = name;
-    const marker = new mapboxgl.Marker({ element: el, anchor: 'center' })
-      .setLngLat([lng, lat])
-      .addTo(map);
-    els.push(el);
-    markers.push(marker);
-  }
-
-  /** Locality names belong to the middle zooms: too far out they clutter, too far
-   *  in the streets themselves carry the context. */
-  const onZoom = (zoom) => {
-    const showLocalities = zoom >= ZOOM.placesMin && zoom < ZOOM.placesMax;
-    for (const el of els)
-      el.classList.toggle(
-        'is-shown',
-        el.dataset.core === 'true' ? zoom > ZOOM.citiesMax : showLocalities,
-      );
-  };
-
-  const destroy = () => {
-    for (const m of markers) m.remove();
-    els.length = 0;
-    markers.length = 0;
-  };
-
-  return { onZoom, destroy };
-};
-
-export default addPlaceLabels;
+export const placesGeoJSON = () => ({
+  type: 'FeatureCollection',
+  features: PLACES.map(([name, lng, lat]) => ({
+    type: 'Feature',
+    properties: { name, core: CORE_PLACES.has(name) },
+    geometry: { type: 'Point', coordinates: [lng, lat] },
+  })),
+});
