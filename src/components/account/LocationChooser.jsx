@@ -90,7 +90,7 @@ const LocationChooser = ({ value, onChange }) => {
           <TextInput
             name="location-search"
             label="Your area"
-            placeholder="e.g. Saket, Indiranagar, Sector 62"
+            placeholder="e.g. Saket, Sector 62 Noida, DLF Phase 3"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             autoComplete="off"
