@@ -6,7 +6,7 @@ export const VIEW_MODES = {
 
 export const VIEW_MODE_VALUES = Object.values(VIEW_MODES);
 
-export const SHADE_IDS = ['music', 'cinema', 'books', 'hobbies', 'mood'];
+export const SHADE_IDS = ['music', 'film', 'books'];
 
 // LOCATION_GRANULARITIES removed in the March 2026 location overhaul — the
 // LocationPicker stores the user's literal pin, so precision is whatever the

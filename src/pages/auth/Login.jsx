@@ -68,11 +68,14 @@ const Login = () => {
   const [mode, setMode] = useState(null);
   const [googleToken, setGoogleToken] = useState(null);
   const [busy, setBusy] = useState(false);
+  // New accounts continue to "fill one shade"; returning users go straight back.
+  const [created, setCreated] = useState(false);
 
   useEffect(() => {
     // Already signed in (or just finished): go where they were headed.
-    if (token) navigate(next, { replace: true });
-  }, [token, navigate, next]);
+    if (!token) return;
+    navigate(created ? `/onboarding?next=${encodeURIComponent(next)}` : next, { replace: true });
+  }, [token, navigate, next, created]);
 
   const finish = (session, message) => {
     startSession(session);
@@ -102,6 +105,7 @@ const Login = () => {
         mode === 'google'
           ? await authApi.google({ idToken: googleToken, profile })
           : await authApi.guest(profile);
+      setCreated(true);
       finish(session, profile.h3Cell ? 'Your dot is claimed ✨' : 'Account created');
     } catch (err) {
       // A Google ID token lasts about an hour; ask for a fresh one rather than a dead end.

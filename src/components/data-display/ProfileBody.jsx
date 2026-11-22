@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { ShieldOff, Flag, UserPlus, MessageCircle, PenLine } from 'lucide-react';
+import { ShieldOff, Flag, UserPlus, MessageCircle } from 'lucide-react';
 import Avatar from './Avatar';
 import LocationLabel from './LocationLabel';
 import SocialsList from './SocialsList';
 import PrimaryButton from '../buttons/PrimaryButton';
 import SecondaryButton from '../buttons/SecondaryButton';
-import { shadeRegistry } from '../../shades/registry';
+import ShadeSummaryCard from '../shades/ShadeSummaryCard';
 import { useSendConnection } from '../../api/connections';
 import { useBlock, useReport } from '../../api/moderation';
 import { useState } from 'react';
@@ -65,26 +65,11 @@ const ProfileBody = ({ profile, onClose, hideActions = false }) => {
 
       <div className="space-y-3">
         {(profile.shades || []).length === 0 ? (
-          <p className="text-sm text-slate-600">No shades unlocked yet.</p>
+          <p className="text-sm text-slate-600">No shades filled yet.</p>
         ) : (
-          (profile.shades || []).map((shadeData) => {
-            const def = shadeRegistry[shadeData.shade];
-            if (!def) return null;
-            const ShadeCard = def.Card;
-            return (
-              <div key={shadeData.shade} className="relative">
-                <ShadeCard data={shadeData.data} />
-                {isSelf && (
-                  <Link
-                    to={`/shades/${shadeData.shade}/edit`}
-                    className="absolute top-3 right-3 btn-ghost text-xs inline-flex items-center gap-1"
-                  >
-                    <PenLine className="w-3 h-3" /> Edit
-                  </Link>
-                )}
-              </div>
-            );
-          })
+          (profile.shades || []).map((shade) => (
+            <ShadeSummaryCard key={shade.shade} shade={shade} editable={isSelf} />
+          ))
         )}
       </div>
 

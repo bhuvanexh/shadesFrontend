@@ -8,7 +8,3 @@ export const isUnlocked = (shadeId, unlockedShades) =>
 
 export const firstUnlockedShade = (unlockedShades) =>
   SHADE_IDS.find((id) => isUnlocked(id, unlockedShades)) || null;
-
-export const supportsAiMatch = (shadeId) => !!getShade(shadeId)?.aiMatchEnabled;
-
-export const supportsExternalLink = (shadeId) => !!getShade(shadeId)?.hasExternalLink;

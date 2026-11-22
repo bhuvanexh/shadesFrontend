@@ -3,18 +3,16 @@ import { persistStore, persistReducer } from 'redux-persist';
 import storage from 'redux-persist/lib/storage';
 import authReducer from './slices/authSlice';
 import uiReducer from './slices/uiSlice';
-import onboardingReducer from './slices/onboardingSlice';
 
 const persistConfig = {
   key: 'shades',
   storage,
-  whitelist: ['auth', 'ui', 'onboarding'],
+  whitelist: ['auth', 'ui'],
 };
 
 const rootReducer = combineReducers({
   auth: authReducer,
   ui: uiReducer,
-  onboarding: onboardingReducer,
 });
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

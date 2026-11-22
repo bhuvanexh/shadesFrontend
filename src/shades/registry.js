@@ -1,72 +1,84 @@
-import * as Music from './music';
-import * as Cinema from './cinema';
-import * as Books from './books';
-import * as Hobbies from './hobbies';
-import * as Mood from './mood';
+// Shades v3 (spec §5.1), mirrored from backend/src/constants/shades.js. A shade is a set of
+// ranked lists (up to 5 each, at least 1 item in total) of catalogue items.
+import { BookOpen, Clapperboard, Music, Sparkles } from 'lucide-react';
+
+export const LIST_MAX = 5;
 
 export const shadeRegistry = {
   music: {
     id: 'music',
     name: 'Music',
-    icon: Music.MusicIcon,
-    FillForm: Music.MusicFillForm,
-    // Manual fill only — Spotify retired access to /v1/playlists/* for new
-    // Client Credentials apps (Nov 2024 / Feb 2026). The fill form uses
-    // Spotify's still-working search endpoint for the "Top artists"
-    // autocomplete instead. See FRONTEND_ARCHITECTURE.md §9.
-    Card: Music.MusicCard,
-    hasExternalLink: false,
-    aiMatchEnabled: true,
+    icon: Music,
     accentColor: 'periwinkle',
+    lists: [
+      {
+        id: 'artists',
+        kind: 'artist',
+        label: 'Artists',
+        singular: 'artist',
+        placeholder: 'Search artists',
+      },
+      {
+        id: 'albums',
+        kind: 'album',
+        label: 'Albums',
+        singular: 'album',
+        placeholder: 'Search albums',
+        hint: 'Tip: add the artist, e.g. “Blonde Frank Ocean”.',
+      },
+      {
+        id: 'songs',
+        kind: 'song',
+        label: 'Songs',
+        singular: 'song',
+        placeholder: 'Search songs',
+        hint: 'Tip: add the artist, e.g. “Holocene Bon Iver”.',
+      },
+    ],
   },
-  cinema: {
-    id: 'cinema',
-    name: 'Cinema',
-    icon: Cinema.CinemaIcon,
-    FillForm: Cinema.CinemaFillForm,
-    LinkInput: Cinema.CinemaLinkInput,
-    Card: Cinema.CinemaCard,
-    // Parked: Letterboxd import is hidden from the UI (docs/v3/DECISIONS.md).
-    hasExternalLink: false,
-    externalLinkLabel: 'Letterboxd username',
-    linkInputField: 'username',
-    aiMatchEnabled: true,
+  film: {
+    id: 'film',
+    name: 'Film',
+    icon: Clapperboard,
     accentColor: 'coral',
+    lists: [
+      { id: 'films', kind: 'film', label: 'Films', singular: 'film', placeholder: 'Search films' },
+      {
+        id: 'directors',
+        kind: 'director',
+        label: 'Directors',
+        singular: 'director',
+        placeholder: 'Search directors',
+      },
+    ],
   },
   books: {
     id: 'books',
     name: 'Books',
-    icon: Books.BooksIcon,
-    FillForm: Books.BooksFillForm,
-    LinkInput: Books.BooksLinkInput,
-    Card: Books.BooksCard,
-    // Parked: Goodreads import is hidden from the UI (docs/v3/DECISIONS.md).
-    hasExternalLink: false,
-    externalLinkLabel: 'Goodreads RSS URL',
-    linkInputField: 'url',
-    aiMatchEnabled: true,
+    icon: BookOpen,
     accentColor: 'sage',
-  },
-  hobbies: {
-    id: 'hobbies',
-    name: 'Hobbies & Travel',
-    icon: Hobbies.HobbiesIcon,
-    FillForm: Hobbies.HobbiesFillForm,
-    Card: Hobbies.HobbiesCard,
-    hasExternalLink: false,
-    aiMatchEnabled: false,
-    accentColor: 'sage',
-  },
-  mood: {
-    id: 'mood',
-    name: 'Mood',
-    icon: Mood.MoodIcon,
-    FillForm: Mood.MoodFillForm,
-    Card: Mood.MoodCard,
-    hasExternalLink: false,
-    aiMatchEnabled: false,
-    accentColor: 'coral',
+    lists: [
+      { id: 'books', kind: 'book', label: 'Books', singular: 'book', placeholder: 'Search books' },
+      {
+        id: 'authors',
+        kind: 'author',
+        label: 'Authors',
+        singular: 'author',
+        placeholder: 'Search authors',
+      },
+    ],
   },
 };
 
 export const SHADE_IDS = Object.keys(shadeRegistry);
+
+// "Other" is a placeholder card only (spec §5.1).
+export const OTHER_SHADE = { id: 'other', name: 'Other', icon: Sparkles, comingSoon: true };
+
+// Where each kind's data comes from, for attribution (spec §5.2).
+export const PROVIDER_CREDIT = {
+  musicbrainz: { name: 'MusicBrainz', url: 'https://musicbrainz.org' },
+  tmdb: { name: 'TMDB', url: 'https://www.themoviedb.org' },
+  openlibrary: { name: 'Open Library', url: 'https://openlibrary.org' },
+};
+export const PROVIDER_FOR_SHADE = { music: 'musicbrainz', film: 'tmdb', books: 'openlibrary' };

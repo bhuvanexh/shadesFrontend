@@ -26,7 +26,7 @@ const ShadeSwitcher = () => {
             type="button"
             onClick={() => {
               if (unlocked) dispatch(setActiveShade(id));
-              else navigate(`/shades/${id}/unlock`);
+              else navigate(`/shades/${id}/edit`);
             }}
             className={clsx(
               'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-pill text-xs font-medium transition-colors',

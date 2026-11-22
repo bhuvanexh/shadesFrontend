@@ -13,6 +13,7 @@ import PrimaryButton from '../../components/buttons/PrimaryButton';
 import CoralButton from '../../components/buttons/CoralButton';
 import SecondaryButton from '../../components/buttons/SecondaryButton';
 import ConfirmDialog from '../../components/feedback/ConfirmDialog';
+import Credits from '../../components/shades/Credits';
 import { normalizeUsername, pronounsError } from '../../utils/profileRules';
 import '../../components/account/account.css';
 
@@ -183,6 +184,13 @@ const Settings = () => {
           </section>
         </>
       )}
+
+      <section className="card-soft space-y-2" aria-labelledby="credits-title">
+        <h2 id="credits-title" className="text-base font-semibold text-slate-800">
+          Credits
+        </h2>
+        <Credits />
+      </section>
 
       <section className="card-soft space-y-3">
         <h2 className="text-base font-semibold text-error">Delete account</h2>

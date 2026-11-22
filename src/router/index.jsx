@@ -1,5 +1,5 @@
 import { Suspense, lazy } from 'react';
-import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { createBrowserRouter, Navigate, useParams } from 'react-router-dom';
 import ProtectedRoute from './ProtectedRoute';
 import OnboardingGate from './OnboardingGate';
 import MainLayout from '../components/layout/MainLayout';
@@ -14,8 +14,7 @@ const Login = lazy(() => import('../pages/auth/Login.jsx'));
 const Onboarding = lazy(() => import('../pages/onboarding/index.jsx'));
 const Me = lazy(() => import('../pages/me/index.jsx'));
 const Settings = lazy(() => import('../pages/me/Settings.jsx'));
-const UnlockShade = lazy(() => import('../pages/shades/UnlockShade.jsx'));
-const EditShade = lazy(() => import('../pages/shades/EditShade.jsx'));
+const ShadeEditor = lazy(() => import('../pages/shades/ShadeEditor.jsx'));
 const PublicProfile = lazy(() => import('../pages/profile/PublicProfile.jsx'));
 const Connections = lazy(() => import('../pages/connections/index.jsx'));
 const Conversations = lazy(() => import('../pages/conversations/index.jsx'));
@@ -23,6 +22,11 @@ const Conversation = lazy(() => import('../pages/conversations/Conversation.jsx'
 const Admin = lazy(() => import('../pages/admin/index.jsx'));
 const SavedEvents = lazy(() => import('../pages/events/Saved.jsx'));
 const PeopleGlobe = lazy(() => import('../pages/people/index.jsx'));
+
+const UnlockRedirect = () => {
+  const { shadeId } = useParams();
+  return <Navigate to={`/shades/${shadeId}/edit`} replace />;
+};
 
 const withSuspense = (Component) => (
   <Suspense
@@ -72,8 +76,9 @@ export const router = createBrowserRouter([
     children: [
       { path: 'me', element: withSuspense(Me) },
       { path: 'me/settings', element: withSuspense(Settings) },
-      { path: 'shades/:shadeId/unlock', element: withSuspense(UnlockShade) },
-      { path: 'shades/:shadeId/edit', element: withSuspense(EditShade) },
+      { path: 'shades/:shadeId/edit', element: withSuspense(ShadeEditor) },
+      // v2 links: filling and editing are one editor now.
+      { path: 'shades/:shadeId/unlock', element: <UnlockRedirect /> },
       { path: 'u/:username', element: withSuspense(PublicProfile) },
       { path: 'connections', element: withSuspense(Connections) },
       { path: 'conversations', element: withSuspense(Conversations) },

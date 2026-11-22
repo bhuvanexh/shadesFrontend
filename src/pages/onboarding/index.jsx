@@ -1,35 +1,59 @@
-import { AnimatePresence, motion } from 'framer-motion';
-import { useSelector } from 'react-redux';
-import { PAGE_TRANSITION } from '../../utils/animationVariants';
-import IdentityStep from './steps/IdentityStep';
-import PickShadeStep from './steps/PickShadeStep';
-import FillShadeStep from './steps/FillShadeStep';
-import AnalyzingStep from './steps/AnalyzingStep';
-import ReviewStep from './steps/ReviewStep';
-import CompleteStep from './steps/CompleteStep';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { OTHER_SHADE, SHADE_IDS, shadeRegistry } from '../../shades/registry';
+import AuthShell from '../auth/AuthShell';
+import '../../components/account/account.css';
 
+const safeNext = (raw) => (raw && raw.startsWith('/') && !raw.startsWith('//') ? raw : '/');
+
+/**
+ * After the profile sheet (spec §5.1, Phase 2): "Fill one shade to open profiles" → choose a
+ * shade → editor → back to where they were. Skippable.
+ */
 const Onboarding = () => {
-  const step = useSelector((s) => s.onboarding.step);
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const next = safeNext(params.get('next'));
 
   return (
-    <main className="min-h-screen bg-cream-50">
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={step}
-          initial={PAGE_TRANSITION.initial}
-          animate={PAGE_TRANSITION.animate}
-          exit={PAGE_TRANSITION.exit}
-          transition={PAGE_TRANSITION.transition}
-        >
-          {step === 'identity' && <IdentityStep />}
-          {step === 'pickShade' && <PickShadeStep />}
-          {step === 'fillShade' && <FillShadeStep />}
-          {step === 'analyzing' && <AnalyzingStep />}
-          {step === 'review' && <ReviewStep />}
-          {step === 'complete' && <CompleteStep />}
-        </motion.div>
-      </AnimatePresence>
-    </main>
+    <AuthShell
+      title="Fill one shade"
+      subtitle="Share a few favourites to open other people’s profiles and see how you match."
+      wrapClassName="acct-sheet-wrap"
+    >
+      <div className="grid gap-2">
+        {SHADE_IDS.map((id) => {
+          const shade = shadeRegistry[id];
+          return (
+            <button
+              key={id}
+              type="button"
+              className="acct-option flex items-center gap-3"
+              onClick={() =>
+                navigate(`/shades/${id}/edit?onboarding=1&next=${encodeURIComponent(next)}`)
+              }
+            >
+              <shade.icon className="w-5 h-5" aria-hidden="true" />
+              <span className="flex-1">
+                <strong>{shade.name}</strong>
+                <span className="block text-xs text-slate-500">
+                  {shade.lists.map((l) => l.label).join(' · ')}
+                </span>
+              </span>
+            </button>
+          );
+        })}
+        <div className="acct-option flex items-center gap-3 opacity-60" aria-disabled="true">
+          <OTHER_SHADE.icon className="w-5 h-5" aria-hidden="true" />
+          <span className="flex-1">
+            <strong>{OTHER_SHADE.name}</strong>
+            <span className="block text-xs text-slate-500">Coming soon</span>
+          </span>
+        </div>
+      </div>
+      <Link to={next} replace className="btn-ghost w-full text-center block text-sm">
+        Later
+      </Link>
+    </AuthShell>
   );
 };
 

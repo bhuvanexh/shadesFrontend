@@ -1,0 +1,210 @@
+/* Shade editor, picker and summary cards. Phase 3 restyles for Delhi noir. */
+
+.shade-list {
+  display: grid;
+  gap: 8px;
+}
+
+.shade-row {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--app-border, #e5e5e5);
+  background: var(--app-surface, #fff);
+  color: var(--app-text, #222);
+  touch-action: manipulation;
+}
+
+.shade-row[data-dragging='true'] {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  position: relative;
+  z-index: 2;
+}
+
+.shade-rank {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  width: 1.5em;
+  text-align: center;
+  color: var(--app-muted, #777);
+}
+
+.shade-handle {
+  cursor: grab;
+  touch-action: none;
+  padding: 6px 2px;
+  color: var(--app-muted, #777);
+  border-radius: 8px;
+}
+
+.shade-handle:active {
+  cursor: grabbing;
+}
+
+.shade-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.shade-thumb {
+  width: 32px;
+  height: 44px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--app-surface-alt, #f4efe6);
+}
+
+.shade-item-text {
+  min-width: 0;
+}
+
+.shade-item-title {
+  font-weight: 600;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shade-item-sub {
+  font-size: 12px;
+  color: var(--app-muted, #777);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shade-row-actions {
+  display: flex;
+  gap: 2px;
+}
+
+.shade-icon-btn {
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--app-muted, #666);
+}
+
+.shade-icon-btn:hover:not(:disabled) {
+  background: var(--app-surface-alt, #f4efe6);
+}
+
+.shade-icon-btn:disabled {
+  opacity: 0.3;
+}
+
+.shade-picker {
+  position: relative;
+}
+
+.shade-options {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 320px;
+  overflow: auto;
+  border-radius: 14px;
+  border: 1px solid var(--app-border, #e5e5e5);
+  background: var(--app-surface, #fff);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+  padding: 4px;
+}
+
+.shade-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  color: var(--app-text, #222);
+}
+
+.shade-option[aria-selected='true'] {
+  background: var(--app-surface-alt, #f4efe6);
+  outline: 2px solid var(--app-pop, #959cd5);
+}
+
+.shade-option-text {
+  font-style: italic;
+}
+
+.shade-picker-status {
+  padding: 8px 10px;
+  font-size: 13px;
+  color: var(--app-muted, #777);
+}
+
+.shade-badge-text {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--app-border, #ddd);
+  color: var(--app-muted, #777);
+  margin-left: 6px;
+}
+
+.shade-credits {
+  font-size: 11px;
+  color: var(--app-muted, #777);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.shade-credits img {
+  height: 12px;
+}
+
+.shade-summary-list {
+  counter-reset: rank;
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shade-summary-list li {
+  display: flex;
+  gap: 8px;
+  font-size: 14px;
+  min-width: 0;
+}
+
+.shade-summary-list li::before {
+  counter-increment: rank;
+  content: counter(rank);
+  font-variant-numeric: tabular-nums;
+  color: var(--app-muted, #777);
+  width: 1em;
+  flex-shrink: 0;
+}
+
+.interlinked-toast {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shade-row,
+  .shade-options {
+    transition: none !important;
+    animation: none !important;
+  }
+}

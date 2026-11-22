@@ -14,19 +14,18 @@ import PALETTES from '../../theme/palettes';
 import useTimeTheme from '../../theme/useTimeTheme';
 import './people.css';
 
+// v3 shades. This v2 page shows no people until Phase 3 removes it (DECISIONS, Phase 1).
 const PEOPLE_SHADES = [
   { id: 'music', name: 'Music', emoji: '🎸', color: '#b9a8ff' },
-  { id: 'cinema', name: 'Cinema', emoji: '🎬', color: '#ff9ccb' },
+  { id: 'film', name: 'Film', emoji: '🎬', color: '#ff9ccb' },
   { id: 'books', name: 'Books', emoji: '📚', color: '#9fe0d6' },
-  { id: 'hobbies', name: 'Hobbies', emoji: '🧭', color: '#8ee8b0' },
-  { id: 'mood', name: 'Current mood', emoji: '☁️', color: '#ff9ccb' },
 ];
 
 export const PeopleGlobe = () => {
   const token = import.meta.env.VITE_MAPBOX_TOKEN;
   const user = useSelector((state) => state.auth.user);
   const { theme, mode, setMode } = useTimeTheme();
-  const [shade, setShade] = useState('mood');
+  const [shade, setShade] = useState('music');
   const [view, setView] = useState(null);
   const [profile, setProfile] = useState(null);
   const [loadingProfile, setLoadingProfile] = useState(false);

@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
-import { Settings as SettingsIcon, PenLine, Lock } from 'lucide-react';
+import { Settings as SettingsIcon } from 'lucide-react';
 import { useMe } from '../../api/users';
 import { useMyShades } from '../../api/shades';
-import { shadeRegistry, SHADE_IDS } from '../../shades/registry';
+import { OTHER_SHADE, shadeRegistry, SHADE_IDS } from '../../shades/registry';
+import ShadeSummaryCard from '../../components/shades/ShadeSummaryCard';
 import Avatar from '../../components/data-display/Avatar';
 import LocationLabel from '../../components/data-display/LocationLabel';
 import SecondaryButton from '../../components/buttons/SecondaryButton';
@@ -64,27 +65,14 @@ const Me = () => {
         <header className="flex items-center justify-between">
           <h2 className="text-base font-semibold text-slate-800">Your shades</h2>
           <span className="text-xs text-slate-400">
-            {myShades.length} of {SHADE_IDS.length} unlocked
+            {myShades.length} of {SHADE_IDS.length} filled
           </span>
         </header>
 
         <div className="space-y-3">
-          {myShades.map((s) => {
-            const def = shadeRegistry[s.shade];
-            if (!def) return null;
-            const Card = def.Card;
-            return (
-              <div key={s.shade} className="relative">
-                <Card data={s.data} />
-                <Link
-                  to={`/shades/${s.shade}/edit`}
-                  className="absolute top-3 right-3 btn-ghost text-xs inline-flex items-center gap-1"
-                >
-                  <PenLine className="w-3 h-3" /> Edit
-                </Link>
-              </div>
-            );
-          })}
+          {myShades.map((shade) => (
+            <ShadeSummaryCard key={shade.shade} shade={shade} editable />
+          ))}
 
           {SHADE_IDS.filter((id) => !unlockedIds.has(id)).map((id) => {
             const def = shadeRegistry[id];
@@ -92,22 +80,32 @@ const Me = () => {
             return (
               <Link
                 key={id}
-                to={`/shades/${id}/unlock`}
-                className="card-soft-sm flex items-center gap-3 hover:shadow-soft-md transition-shadow opacity-80"
+                to={`/shades/${id}/edit`}
+                className="card-soft-sm flex items-center gap-3 hover:shadow-soft-md transition-shadow"
               >
                 <span className="w-10 h-10 rounded-soft-sm bg-cream-100 flex items-center justify-center text-slate-400">
-                  <Icon className="w-5 h-5" />
+                  <Icon className="w-5 h-5" aria-hidden="true" />
                 </span>
                 <div className="flex-1">
                   <h3 className="font-semibold text-slate-800">{def.name}</h3>
-                  <p className="text-xs text-slate-400 inline-flex items-center gap-1">
-                    <Lock className="w-3 h-3" /> Tap to unlock
+                  <p className="text-xs text-slate-500">
+                    {def.lists.map((l) => l.label).join(' · ')}
                   </p>
                 </div>
-                <SecondaryButton className="text-xs py-2 px-4">Unlock</SecondaryButton>
+                <SecondaryButton className="text-xs py-2 px-4">Fill</SecondaryButton>
               </Link>
             );
           })}
+
+          <div className="card-soft-sm flex items-center gap-3 opacity-60" aria-disabled="true">
+            <span className="w-10 h-10 rounded-soft-sm bg-cream-100 flex items-center justify-center text-slate-400">
+              <OTHER_SHADE.icon className="w-5 h-5" aria-hidden="true" />
+            </span>
+            <div className="flex-1">
+              <h3 className="font-semibold text-slate-800">{OTHER_SHADE.name}</h3>
+              <p className="text-xs text-slate-500">Coming soon</p>
+            </div>
+          </div>
         </div>
       </section>
     </div>
