@@ -1,0 +1,47 @@
+import { useQuery } from '@tanstack/react-query';
+import { useSelector } from 'react-redux';
+import axiosClient from '../redux/axiosClient';
+import { decodeAreas, decodeDots } from '../map/people/data';
+
+// The People globe (spec §7.2–7.3). Public endpoints; when signed in, the server leaves out people
+// the viewer blocked or was blocked by, so the viewer id is part of every query key.
+export const peopleApi = {
+  dots: (shade = 'all') =>
+    axiosClient.get('/people/dots', { params: { shade } }).then((r) => r.data),
+  areas: (shade = 'all') =>
+    axiosClient.get('/people/areas', { params: { shade } }).then((r) => r.data),
+  stats: () => axiosClient.get('/people/stats').then((r) => r.data),
+};
+
+const useViewerId = () => useSelector((state) => state.auth.user?._id || 'visitor');
+
+/** Everyone with a dot, decoded once; shade chips filter on the device (DECISIONS, Phase 4). */
+export const usePeopleDots = ({ enabled = true } = {}) => {
+  const viewer = useViewerId();
+  return useQuery({
+    queryKey: ['people', 'dots', viewer],
+    queryFn: () => peopleApi.dots('all').then(decodeDots),
+    staleTime: 60_000,
+    refetchInterval: 2 * 60_000,
+    enabled,
+  });
+};
+
+export const usePeopleAreas = (shade, { enabled = true } = {}) => {
+  const viewer = useViewerId();
+  return useQuery({
+    queryKey: ['people', 'areas', shade, viewer],
+    queryFn: () => peopleApi.areas(shade).then(decodeAreas),
+    staleTime: 5 * 60_000,
+    enabled,
+  });
+};
+
+export const usePeopleStats = ({ enabled = true } = {}) =>
+  useQuery({
+    queryKey: ['people', 'stats'],
+    queryFn: peopleApi.stats,
+    staleTime: 60_000,
+    refetchInterval: 2 * 60_000,
+    enabled,
+  });

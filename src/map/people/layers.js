@@ -1,0 +1,110 @@
+// People mode GPU layers (spec §7.2, §17): every person is a circle drawn by Mapbox, usernames
+// are Mapbox symbols with built-in collision. Nothing here is DOM.
+import { ACCENTS } from '../../theme/noir';
+import { MAP_FONT, emptyFeatureCollection } from '../style/overlays';
+import { PEOPLE } from './config';
+
+export const PEOPLE_IDS = {
+  source: 'people',
+  glow: 'people-glow',
+  dots: 'people-dots',
+  names: 'people-names',
+};
+
+const { tier1Max, tier3Min } = PEOPLE;
+const zoomed = (...stops) => ['interpolate', ['linear'], ['zoom'], ...stops];
+const colour = ['case', ['get', 'self'], ACCENTS.live, ACCENTS.people];
+
+export const addPeopleLayers = (map, p) => {
+  if (map.getSource(PEOPLE_IDS.source)) return;
+  map.addSource(PEOPLE_IDS.source, { type: 'geojson', data: emptyFeatureCollection });
+
+  // A soft neon halo around each dot in the dot cloud and close up.
+  map.addLayer({
+    id: PEOPLE_IDS.glow,
+    type: 'circle',
+    source: PEOPLE_IDS.source,
+    // Not drawn at tier 1: 2,000 blurred circles over the whole city halved the frame rate in
+    // software GL. The taste labels carry tier 1.
+    minzoom: tier1Max - 0.5,
+    paint: {
+      'circle-color': colour,
+      'circle-radius': zoomed(tier1Max - 0.5, 4, tier1Max, 6, tier3Min, 10, PEOPLE.maxZoom, 14),
+      'circle-blur': 1,
+      'circle-opacity': zoomed(tier1Max - 0.5, 0, tier1Max, 0.3),
+      'circle-pitch-alignment': 'map',
+    },
+  });
+  map.addLayer({
+    id: PEOPLE_IDS.dots,
+    type: 'circle',
+    source: PEOPLE_IDS.source,
+    layout: { 'circle-sort-key': ['case', ['get', 'self'], 1, 0] },
+    paint: {
+      'circle-color': colour,
+      'circle-radius': zoomed(8, 1.2, tier1Max, 2.6, tier3Min, 4.5, PEOPLE.maxZoom, 6.5),
+      'circle-opacity': zoomed(8, 0.35, tier1Max - 0.4, 0.45, tier1Max, 0.95),
+      // Founding dots get a faint amber ring; your own dot a white one.
+      // (Mapbox needs the zoom interpolation outermost, with the per-feature case inside.)
+      'circle-stroke-width': zoomed(
+        tier1Max,
+        ['case', ['get', 'self'], 1, ['get', 'founding'], 0.6, 0],
+        tier3Min,
+        ['case', ['get', 'self'], 2, ['get', 'founding'], 1.4, 0],
+      ),
+      'circle-stroke-color': ['case', ['get', 'self'], '#ffffff', ACCENTS.events],
+      'circle-stroke-opacity': zoomed(tier1Max - 0.4, 0, tier1Max, 0.85),
+      'circle-pitch-alignment': 'map',
+    },
+  });
+  // Tier 2: usernames, placed by priority with collision (lower sort key = placed first).
+  map.addLayer({
+    id: PEOPLE_IDS.names,
+    type: 'symbol',
+    source: PEOPLE_IDS.source,
+    minzoom: tier1Max - 0.3,
+    layout: {
+      'text-field': ['get', 'username'],
+      'text-font': MAP_FONT,
+      'text-size': zoomed(tier1Max, 10, tier3Min, 12),
+      'text-offset': [0, 0.9],
+      'text-anchor': 'top',
+      'text-padding': 3,
+      'symbol-sort-key': ['get', 'priority'],
+      'text-optional': true,
+    },
+    paint: {
+      'text-color': ['case', ['get', 'self'], ACCENTS.live, p.label],
+      'text-halo-color': p.labelHalo,
+      'text-halo-width': 1.2,
+      'text-opacity': zoomed(tier1Max - 0.3, 0, tier1Max + 0.2, 0.9),
+    },
+  });
+};
+
+/** Lighting change: repaint in place. */
+export const paintPeople = (map, p) => {
+  if (!map.getLayer(PEOPLE_IDS.names)) return;
+  map.setPaintProperty(PEOPLE_IDS.names, 'text-color', [
+    'case',
+    ['get', 'self'],
+    ACCENTS.live,
+    p.label,
+  ]);
+  map.setPaintProperty(PEOPLE_IDS.names, 'text-halo-color', p.labelHalo);
+};
+
+/** Usernames that already have a tier-3 pill are not drawn twice. */
+// Only touch the filter when the set changes: setFilter re-renders the map, which fires 'idle',
+// which re-syncs the pills; an unconditional call would loop forever.
+const lastHidden = new WeakMap();
+export const hideNamesFor = (map, ids) => {
+  if (!map.getLayer(PEOPLE_IDS.names)) return;
+  const key = [...ids].sort().join(',');
+  if (lastHidden.get(map) === key) return;
+  lastHidden.set(map, key);
+  map.setFilter(
+    PEOPLE_IDS.names,
+    ids.length ? ['!', ['in', ['get', 'id'], ['literal', ids]]] : null,
+  );
+};

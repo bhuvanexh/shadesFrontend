@@ -9,6 +9,11 @@ import addOverlays, { OVERLAY_IDS, eventsToGeoJSON } from './style/overlays';
 import { createMarkerSync } from './markers/signs';
 import addTrafficLights from './trafficLights';
 import PALETTES from '../theme/palettes';
+import { PEOPLE } from './people/config';
+import { PEOPLE_IDS, addPeopleLayers, paintPeople } from './people/layers';
+import { emptyFeatureCollection } from './style/overlays';
+import createTasteLabels from './people/tasteLabels';
+import createPills from './people/pills';
 
 export const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN;
 
@@ -61,7 +66,16 @@ const markIntroSeen = () => {
  *   onIntroPlay — called with the intro's duration when the first-visit intro starts
  *   controlsRef — assigned { flyToDelhi, flyToWorld } so chrome can drive the camera
  *   onZoomedOutChange — called ONLY when the zoomed-out threshold is crossed
+ *   mode        — 'people' | 'events': which layers and DOM markers are live
+ *   peopleData  — GeoJSON for the people dots (people mode)
+ *   people      — decoded people in the active shade, for tier-3 pills
+ *   areas       — decoded area groups, for tier-1 taste labels
+ *   shade, selfId — active shade chip and the viewer's own id (own dot in pink)
+ *   onOpenPerson, onOpenArea — taps on a dot / pill and on a taste label
  */
+const delhiFor = (mode) => (mode === 'people' ? { ...DELHI, zoom: PEOPLE.startZoom } : DELHI);
+const tierOf = (z) => (z < PEOPLE.tier1Max ? 1 : z >= PEOPLE.tier3Min ? 3 : 2);
+const EVENTS_MAX_ZOOM = 18;
 const MapView = ({
   events,
   theme,
@@ -72,6 +86,14 @@ const MapView = ({
   onZoomedOutChange,
   effectiveTime,
   userLocation,
+  mode = 'people',
+  peopleData,
+  people,
+  areas,
+  shade = 'all',
+  selfId = null,
+  onOpenPerson,
+  onOpenArea,
 }) => {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
@@ -91,6 +113,19 @@ const MapView = ({
   zoomedOutRef.current = onZoomedOutChange;
   const introRef = useRef(onIntroPlay);
   introRef.current = onIntroPlay;
+  const openPersonRef = useRef(onOpenPerson);
+  openPersonRef.current = onOpenPerson;
+  const openAreaRef = useRef(onOpenArea);
+  openAreaRef.current = onOpenArea;
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
+  const peopleDataRef = useRef(peopleData);
+  peopleDataRef.current = peopleData;
+  // Latest labels/pills inputs: data can arrive before the map has loaded.
+  const peopleInputsRef = useRef(null);
+  peopleInputsRef.current = { people, areas, shade, selfId };
+  const tasteRef = useRef(null);
+  const pillsRef = useRef(null);
 
   // Last reported threshold state. A flyTo fires 'zoom' on every animation frame,
   // so reporting the raw zoom would re-render the whole page a few hundred times per
@@ -127,6 +162,22 @@ const MapView = ({
     map.flyTo({ center: coordinates, zoom: 11.5, pitch: 45, duration: 1800 });
   };
 
+  // People layers and DOM labels are live only in People mode; Events signs only in Events mode.
+  // Mode changes never rebuild the style.
+  const applyMode = () => {
+    const map = mapRef.current;
+    if (!map || !loadedRef.current) return;
+    const peopleMode = modeRef.current === 'people';
+    map.setMaxZoom(peopleMode ? PEOPLE.maxZoom : EVENTS_MAX_ZOOM);
+    map
+      .getSource(PEOPLE_IDS.source)
+      ?.setData(
+        peopleMode ? peopleDataRef.current || emptyFeatureCollection : emptyFeatureCollection,
+      );
+    tasteRef.current?.setActive(peopleMode);
+    pillsRef.current?.setActive(peopleMode);
+  };
+
   // ── Create the map ONCE. ────────────────────────────────────────────────
   // Empty deps is deliberate and load-bearing: re-running this would leak a WebGL
   // context. StrictMode double-mounts in dev, which the cleanup below handles.
@@ -144,7 +195,7 @@ const MapView = ({
         container: containerRef.current,
         style: buildStyle(PALETTES[startTheme]),
         projection: 'globe',
-        ...(seen ? DELHI : WORLD),
+        ...(seen ? delhiFor(modeRef.current) : WORLD),
         antialias: true,
         attributionControl: true, // ToS — must stay visible
       });
@@ -157,6 +208,7 @@ const MapView = ({
     const stats = devStats();
     if (stats) {
       stats.instances += 1;
+      window.__shadesMapRef = map; // development only: lets acceptance scripts drive the camera
       console.debug(`[map] instance #${stats.instances} created`);
     }
 
@@ -166,8 +218,18 @@ const MapView = ({
 
     // One zoom handler for everything zoom-driven: overlay visibility (cheap, direct
     // DOM class toggles) plus the throttled-by-change threshold report into React.
+    const root = containerRef.current?.parentElement;
+    let tier = null;
     const handleZoom = () => {
       const z = map.getZoom();
+
+      // People tiers: a class on the page when a threshold is crossed, so stale DOM labels fade
+      // out during the zoom instead of waiting for the camera to settle. Not React state.
+      const nextTier = tierOf(z);
+      if (nextTier !== tier) {
+        tier = nextTier;
+        if (root) root.dataset.tier = String(tier);
+      }
 
       const zoomedOut = z < ZOOM.zoomedOut;
       if (zoomedOut !== wasZoomedOutRef.current) {
@@ -178,7 +240,12 @@ const MapView = ({
 
     // Taps on GPU-drawn things (event dots, the Delhi pin) are handled by their layers; any other
     // tap on the map closes the open card.
-    const TAPPABLE = [OVERLAY_IDS.eventsDots, OVERLAY_IDS.cityDots, OVERLAY_IDS.cityLabels];
+    const TAPPABLE = [
+      PEOPLE_IDS.dots,
+      OVERLAY_IDS.eventsDots,
+      OVERLAY_IDS.cityDots,
+      OVERLAY_IDS.cityLabels,
+    ];
     const handleClick = (e) => {
       const layers = TAPPABLE.filter((id) => map.getLayer(id));
       const hit = layers.length ? map.queryRenderedFeatures(e.point, { layers }) : [];
@@ -187,7 +254,9 @@ const MapView = ({
         return;
       }
       const feature = hit[0];
-      if (feature.layer.id === OVERLAY_IDS.eventsDots) {
+      if (feature.layer.id === PEOPLE_IDS.dots) {
+        openPersonRef.current?.(feature.properties.id);
+      } else if (feature.layer.id === OVERLAY_IDS.eventsDots) {
         const props = feature.properties;
         const t = Number(props.effectiveTime);
         const starts = new Date(props.startsAt).getTime();
@@ -207,10 +276,21 @@ const MapView = ({
 
       map.setFog(p.fog);
       addOverlays(map, p, eventsToGeoJSON(eventsRef.current || [], effectiveTimeRef.current));
+      addPeopleLayers(map, p);
       paint(map, p);
       if (stats) stats.loads += 1;
 
       markersRef.current = createMarkerSync(map, openRef);
+      tasteRef.current = createTasteLabels(map, {
+        onOpen: (area) => openAreaRef.current?.(area),
+      });
+      pillsRef.current = createPills(map, {
+        onOpen: (person) => openPersonRef.current?.(person.id),
+      });
+      const latest = peopleInputsRef.current;
+      tasteRef.current.setAreas(latest.areas, latest.shade);
+      pillsRef.current.setPeople(latest.people, latest.shade, latest.selfId);
+      applyMode();
       trafficCleanupRef.current = addTrafficLights(map, containerRef.current, themeRef.current);
       syncUserLocation();
 
@@ -223,10 +303,11 @@ const MapView = ({
         pending = requestAnimationFrame(() => {
           pending = 0;
           markersRef.current?.sync();
+          tasteRef.current?.sync();
+          pillsRef.current?.sync();
         });
       };
       // Pause sign animations while the camera moves (spec §17).
-      const root = containerRef.current?.parentElement;
       map.on('movestart', () => root?.classList.add('is-moving'));
       map.on('moveend', () => root?.classList.remove('is-moving'));
       map.on('moveend', syncSoon);
@@ -235,7 +316,12 @@ const MapView = ({
         if (e.sourceId === OVERLAY_IDS.events && e.isSourceLoaded) syncSoon();
       });
       if (stats) map.on('idle', countDomMarkers);
-      for (const id of [OVERLAY_IDS.eventsDots, OVERLAY_IDS.cityDots, OVERLAY_IDS.cityLabels]) {
+      for (const id of [
+        PEOPLE_IDS.dots,
+        OVERLAY_IDS.eventsDots,
+        OVERLAY_IDS.cityDots,
+        OVERLAY_IDS.cityLabels,
+      ]) {
         map.on('mouseenter', id, pointer(true));
         map.on('mouseleave', id, pointer(false));
       }
@@ -251,7 +337,12 @@ const MapView = ({
         // Let the intro line land before the camera moves, so it reads as a title
         // card rather than something flashing past.
         introTimerRef.current = window.setTimeout(() => {
-          map.flyTo({ ...DELHI, duration: FLY.intro, curve: 1.6, essential: true });
+          map.flyTo({
+            ...delhiFor(modeRef.current),
+            duration: FLY.intro,
+            curve: 1.6,
+            essential: true,
+          });
         }, 1300);
       }
     });
@@ -260,6 +351,10 @@ const MapView = ({
       window.clearTimeout(introTimerRef.current);
       loadedRef.current = false;
       markersRef.current?.destroy();
+      tasteRef.current?.destroy();
+      pillsRef.current?.destroy();
+      tasteRef.current = null;
+      pillsRef.current = null;
       userMarkerRef.current?.remove();
       trafficCleanupRef.current?.destroy();
       markersRef.current = null;
@@ -290,7 +385,12 @@ const MapView = ({
   const flyToDelhi = () => {
     window.clearTimeout(introTimerRef.current);
     closeRef.current?.();
-    mapRef.current?.flyTo({ ...DELHI, duration: FLY.toDelhi, curve: 1.6, essential: true });
+    mapRef.current?.flyTo({
+      ...delhiFor(modeRef.current),
+      duration: FLY.toDelhi,
+      curve: 1.6,
+      essential: true,
+    });
   };
 
   const flyToWorld = () => {
@@ -320,9 +420,31 @@ const MapView = ({
     });
   };
 
+  const flyToArea = (center) =>
+    mapRef.current?.flyTo({
+      center,
+      zoom: Math.max(mapRef.current.getZoom(), PEOPLE.areaZoom),
+      duration: 1400,
+      essential: true,
+    });
+  const flyToPerson = (lngLat) =>
+    mapRef.current?.flyTo({
+      center: lngLat,
+      zoom: Math.max(mapRef.current.getZoom(), PEOPLE.personZoom),
+      duration: 1200,
+      essential: true,
+    });
+
   useEffect(() => {
     if (controlsRef)
-      controlsRef.current = { flyToDelhi, flyToWorld, surprise, flyToLocation: syncUserLocation };
+      controlsRef.current = {
+        flyToDelhi,
+        flyToWorld,
+        surprise,
+        flyToLocation: syncUserLocation,
+        flyToArea,
+        flyToPerson,
+      };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [controlsRef]);
 
@@ -331,7 +453,20 @@ const MapView = ({
     const map = mapRef.current;
     if (!map || !loadedRef.current) return;
     paint(map, PALETTES[theme]);
+    paintPeople(map, PALETTES[theme]);
   }, [theme]);
+
+  // ── People → source data, labels and pills ─────────────────────────────
+  useEffect(() => {
+    applyMode();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- applyMode reads refs only
+  }, [mode, peopleData]);
+  useEffect(() => {
+    tasteRef.current?.setAreas(areas, shade);
+  }, [areas, shade]);
+  useEffect(() => {
+    pillsRef.current?.setPeople(people, shade, selfId);
+  }, [people, shade, selfId]);
 
   // ── Events → source data ────────────────────────────────────────────────
   useEffect(() => {
@@ -344,7 +479,13 @@ const MapView = ({
     markersRef.current?.invalidate();
   }, [events, effectiveTime]);
 
-  return <div ref={containerRef} className="map-canvas" aria-label="Map of events in Delhi NCR" />;
+  return (
+    <div
+      ref={containerRef}
+      className="map-canvas"
+      aria-label={mode === 'people' ? 'Map of people in Delhi NCR' : 'Map of events in Delhi NCR'}
+    />
+  );
 };
 
 export default MapView;
