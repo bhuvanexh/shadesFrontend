@@ -1,54 +1,61 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { eventsApi } from '../../api/events';
-import '../admin/admin.css';
 
+const when = (value) =>
+  new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(new Date(value));
+
+/** Saved events, as a panel over the map. Tapping one opens its card on the map. */
 const SavedEvents = () => {
   const { data: events = [], isLoading } = useQuery({
     queryKey: ['saved-events'],
     queryFn: eventsApi.saved,
   });
   return (
-    <main className="admin-page">
-      <header>
-        <Link to="/">← Back to globe</Link>
-        <div>
-          <p>YOUR WISHLIST</p>
-          <h1>Plans for later.</h1>
-          <span>Events you saved for another time.</span>
-        </div>
+    <div className="panel-page space-y-4 pt-2">
+      <header className="space-y-1">
+        <h1 className="text-3xl font-semibold text-slate-800">Saved plans</h1>
+        <p className="text-sm text-slate-600">Events you kept for later.</p>
       </header>
-      <div className="saved-events">
-        {isLoading ? (
-          'Loading your saved plans…'
-        ) : events.length ? (
-          events.map((event) => (
-            <article className="admin-card" key={event._id}>
-              <p>
-                {event.type?.emoji} {event.type?.name}
-              </p>
-              <h2>{event.title}</h2>
-              <p>
-                {event.venueName} · {event.area}
-              </p>
-              <p>
-                {new Intl.DateTimeFormat('en-IN', {
-                  timeZone: 'Asia/Kolkata',
-                  dateStyle: 'medium',
-                  timeStyle: 'short',
-                }).format(new Date(event.startsAt))}
-              </p>
-            </article>
-          ))
-        ) : (
-          <section className="admin-card">
-            <h2>No saved plans yet</h2>
-            <p>Tap the heart on an event to keep it close.</p>
-            <Link to="/">Explore today’s events →</Link>
-          </section>
-        )}
-      </div>
-    </main>
+      {isLoading ? (
+        <p className="text-sm text-slate-500">Loading your saved plans…</p>
+      ) : events.length ? (
+        <ul className="space-y-2">
+          {events.map((event) => (
+            <li key={event._id}>
+              <Link
+                to={`/?mode=events&event=${event._id}`}
+                className="card-soft-sm block hover:shadow-soft-md transition-shadow"
+              >
+                <p className="text-xs uppercase tracking-wider text-slate-500">
+                  {event.type?.emoji} {event.type?.name} · {when(event.startsAt)}
+                </p>
+                <h2 className="text-lg font-semibold text-slate-800">{event.title}</h2>
+                <p className="text-sm text-slate-600">
+                  {event.venueName} · {event.area}
+                </p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <section className="card-soft-sm space-y-2">
+          <h2 className="font-semibold text-slate-800">No saved plans yet</h2>
+          <p className="text-sm text-slate-600">Tap the heart on an event to keep it close.</p>
+          <Link to="/?mode=events" className="underline text-sm">
+            See what’s on today →
+          </Link>
+        </section>
+      )}
+    </div>
   );
 };
+
 export default SavedEvents;

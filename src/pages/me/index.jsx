@@ -1,5 +1,6 @@
-import { Link } from 'react-router-dom';
-import { Settings as SettingsIcon } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Heart, LogOut, Settings as SettingsIcon, Shield, Users } from 'lucide-react';
+import { useLogout } from '../../api/auth';
 import { useMe } from '../../api/users';
 import { useMyShades } from '../../api/shades';
 import { OTHER_SHADE, shadeRegistry, SHADE_IDS } from '../../shades/registry';
@@ -14,17 +15,19 @@ import SaveDotWithGoogle from '../../components/account/SaveDotWithGoogle';
 const Me = () => {
   const { data: me, isLoading, isError, refetch } = useMe();
   const { data: myShades = [] } = useMyShades();
+  const logout = useLogout();
+  const navigate = useNavigate();
 
   if (isLoading) {
     return (
-      <div className="pt-24 flex justify-center">
+      <div className="panel-page pt-24 flex justify-center">
         <Loader />
       </div>
     );
   }
   if (isError) {
     return (
-      <div className="pt-24 max-w-xl mx-auto">
+      <div className="panel-page pt-24 max-w-xl mx-auto">
         <ErrorState onRetry={refetch} />
       </div>
     );
@@ -34,7 +37,7 @@ const Me = () => {
   const isGuest = me?.role === 'guest';
 
   return (
-    <div className="max-w-2xl mx-auto pt-24 pb-12 px-4 space-y-6">
+    <div className="panel-page max-w-2xl mx-auto pt-24 pb-12 px-4 space-y-6">
       <section className="card-soft flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <Avatar avatarId={me?.avatarId} username={me?.username} size="xl" />
@@ -58,6 +61,30 @@ const Me = () => {
           <SettingsIcon className="w-4 h-4" /> Settings
         </Link>
       </section>
+
+      <nav className="flex flex-wrap gap-2" aria-label="Account">
+        <Link to="/saved" className="pill inline-flex items-center gap-1.5 py-2">
+          <Heart className="w-3.5 h-3.5" aria-hidden="true" /> Saved plans
+        </Link>
+        <Link to="/connections" className="pill inline-flex items-center gap-1.5 py-2">
+          <Users className="w-3.5 h-3.5" aria-hidden="true" /> Connections
+        </Link>
+        {me?.role === 'admin' && (
+          <a href="/admin" className="pill inline-flex items-center gap-1.5 py-2">
+            <Shield className="w-3.5 h-3.5" aria-hidden="true" /> Admin
+          </a>
+        )}
+        <button
+          type="button"
+          className="pill inline-flex items-center gap-1.5 py-2"
+          onClick={async () => {
+            await logout.mutateAsync().catch(() => {});
+            navigate('/', { replace: true });
+          }}
+        >
+          <LogOut className="w-3.5 h-3.5" aria-hidden="true" /> Sign out
+        </button>
+      </nav>
 
       {isGuest && <SaveDotWithGoogle guestUsername={me?.username} />}
 

@@ -32,7 +32,7 @@ const showInterlinked = () =>
   });
 
 const ComingSoon = () => (
-  <div className="max-w-xl mx-auto pt-24 pb-12 px-4">
+  <div className="panel-page max-w-xl mx-auto pt-24 pb-12 px-4">
     <section className="card-soft space-y-2 text-center">
       <OTHER_SHADE.icon className="w-6 h-6 mx-auto" aria-hidden="true" />
       <h1 className="text-xl font-semibold text-slate-800">Other shades are coming soon</h1>
@@ -67,7 +67,7 @@ const ShadeEditor = () => {
   if (!definition) return <Navigate to="/me" replace />;
   if (!state) {
     return (
-      <div className="pt-24 flex justify-center">
+      <div className="panel-page pt-24 flex justify-center">
         <Loader />
       </div>
     );
@@ -87,7 +87,7 @@ const ShadeEditor = () => {
   };
 
   return (
-    <div className="max-w-2xl mx-auto pt-24 pb-16 px-4 space-y-5">
+    <div className="panel-page max-w-2xl mx-auto pt-24 pb-16 px-4 space-y-5">
       <header className="space-y-1">
         {onboarding && (
           <p className="text-xs uppercase tracking-wider text-slate-400">Almost there</p>

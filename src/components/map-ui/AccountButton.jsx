@@ -29,8 +29,8 @@ const AccountButton = () => {
       aria-label={`Your account, @${user.username}${isGuest ? ' (guest)' : ''}`}
     >
       <Avatar avatarId={user.avatarId} username={user.username} size="xs" />
-      {user.username}
-      {isGuest && <span className="text-[10px] opacity-70">guest</span>}
+      <span className="account-name">{user.username}</span>
+      {isGuest && <span className="account-name text-[10px] opacity-70">guest</span>}
     </Link>
   );
 };

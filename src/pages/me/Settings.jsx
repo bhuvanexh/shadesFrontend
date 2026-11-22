@@ -147,7 +147,7 @@ const Settings = () => {
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   return (
-    <div className="max-w-xl mx-auto pt-24 pb-12 px-4 space-y-6">
+    <div className="panel-page max-w-xl mx-auto pt-24 pb-12 px-4 space-y-6">
       <SecondaryButton onClick={() => navigate('/me')} className="text-xs">
         ← Back to your profile
       </SecondaryButton>

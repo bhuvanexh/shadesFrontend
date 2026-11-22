@@ -2,13 +2,14 @@ import { Suspense, lazy } from 'react';
 import { createBrowserRouter, Navigate, useParams } from 'react-router-dom';
 import ProtectedRoute from './ProtectedRoute';
 import OnboardingGate from './OnboardingGate';
-import MainLayout from '../components/layout/MainLayout';
 import Loader from '../components/feedback/Loader';
 import AdminRoute from './AdminRoute';
+import MapShell from '../shell/MapShell';
 
-// The map is the home page and it is PUBLIC — browsing events never requires login
-// (PRODUCT.md §3.1). It sits outside both ProtectedRoute and OnboardingGate.
-const Home = lazy(() => import('../pages/home/index.jsx'));
+// One persistent map for the whole app (spec §7.1). MapShell is the root layout: it owns the
+// single Mapbox instance and renders every route below as a panel over the map, so moving
+// between routes never recreates the map. Browsing needs no account; account pages are guarded
+// per route. /admin is the one separate page (allowed by spec §7.1).
 
 const Login = lazy(() => import('../pages/auth/Login.jsx'));
 const Onboarding = lazy(() => import('../pages/onboarding/index.jsx'));
@@ -21,72 +22,67 @@ const Conversations = lazy(() => import('../pages/conversations/index.jsx'));
 const Conversation = lazy(() => import('../pages/conversations/Conversation.jsx'));
 const Admin = lazy(() => import('../pages/admin/index.jsx'));
 const SavedEvents = lazy(() => import('../pages/events/Saved.jsx'));
-const PeopleGlobe = lazy(() => import('../pages/people/index.jsx'));
 
 const UnlockRedirect = () => {
   const { shadeId } = useParams();
   return <Navigate to={`/shades/${shadeId}/edit`} replace />;
 };
 
-const withSuspense = (Component) => (
-  <Suspense
-    fallback={
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader />
-      </div>
-    }
-  >
+const panelFallback = (
+  <div className="py-10 flex justify-center">
+    <Loader />
+  </div>
+);
+const lazyPanel = (Component) => (
+  <Suspense fallback={panelFallback}>
     <Component />
   </Suspense>
 );
+const signedIn = (Component) => <ProtectedRoute>{lazyPanel(Component)}</ProtectedRoute>;
 
 export const router = createBrowserRouter([
-  // ── Public ──────────────────────────────────────────────────────────────
-  { path: '/', element: withSuspense(Home) },
-  { path: '/login', element: withSuspense(Login) },
-  // v3: one sign-in sheet for Google and guests (spec §4.3). Old links still work.
-  { path: '/register', element: <Navigate to="/login" replace /> },
-  { path: '/admin', element: <AdminRoute>{withSuspense(Admin)}</AdminRoute> },
-  { path: '/saved', element: <ProtectedRoute>{withSuspense(SavedEvents)}</ProtectedRoute> },
-  { path: '/people', element: <ProtectedRoute>{withSuspense(PeopleGlobe)}</ProtectedRoute> },
-
-  // v1's globe lived at /world. Keep the URL working for anyone with a bookmark.
-  { path: '/world', element: <Navigate to="/" replace /> },
-
-  // ── Authenticated, outside the main layout ──────────────────────────────
   {
-    path: '/onboarding',
+    path: '/admin',
     element: (
-      <ProtectedRoute>
-        <OnboardingGate inverse>{withSuspense(Onboarding)}</OnboardingGate>
-      </ProtectedRoute>
+      <AdminRoute>
+        <Suspense fallback={panelFallback}>
+          <Admin />
+        </Suspense>
+      </AdminRoute>
     ),
   },
-
-  // ── Authenticated, inside the main layout ───────────────────────────────
-  // A pathless layout route: MainLayout renders for all of these without owning
-  // '/' itself, which the public map now holds. OnboardingGate is deliberately
-  // NOT here — v2 requires no shade to use the product.
   {
-    element: (
-      <ProtectedRoute>
-        <MainLayout />
-      </ProtectedRoute>
-    ),
+    path: '/',
+    element: <MapShell />,
     children: [
-      { path: 'me', element: withSuspense(Me) },
-      { path: 'me/settings', element: withSuspense(Settings) },
-      { path: 'shades/:shadeId/edit', element: withSuspense(ShadeEditor) },
+      { path: 'login', element: lazyPanel(Login) },
+      // v3: one sign-in sheet for Google and guests (spec §4.3). Old links still work.
+      { path: 'register', element: <Navigate to="/login" replace /> },
+      {
+        path: 'onboarding',
+        element: (
+          <ProtectedRoute>
+            <OnboardingGate inverse>{lazyPanel(Onboarding)}</OnboardingGate>
+          </ProtectedRoute>
+        ),
+      },
+      { path: 'me', element: signedIn(Me) },
+      { path: 'me/settings', element: signedIn(Settings) },
+      { path: 'saved', element: signedIn(SavedEvents) },
+      { path: 'shades/:shadeId/edit', element: signedIn(ShadeEditor) },
       // v2 links: filling and editing are one editor now.
       { path: 'shades/:shadeId/unlock', element: <UnlockRedirect /> },
-      { path: 'u/:username', element: withSuspense(PublicProfile) },
-      { path: 'connections', element: withSuspense(Connections) },
-      { path: 'conversations', element: withSuspense(Conversations) },
-      { path: 'conversations/:id', element: withSuspense(Conversation) },
+      { path: 'u/:username', element: signedIn(PublicProfile) },
+      { path: 'connections', element: signedIn(Connections) },
+      { path: 'conversations', element: signedIn(Conversations) },
+      { path: 'conversations/:id', element: signedIn(Conversation) },
+      // The v2 people page is gone; people are a mode of the one map (spec §7.1).
+      { path: 'people', element: <Navigate to="/" replace /> },
+      // v1's globe lived at /world.
+      { path: 'world', element: <Navigate to="/" replace /> },
       // Parked: AI Match (src/pages/matching) has no route. See docs/v3/DECISIONS.md.
+      // Unknown URL → the map. Nothing here requires an account.
+      { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
-
-  // Unknown URL → the map, not the login form. Nothing here requires an account.
-  { path: '*', element: <Navigate to="/" replace /> },
 ]);

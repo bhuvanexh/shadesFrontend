@@ -11,7 +11,7 @@ const PublicProfile = () => {
   const { data: profile, isLoading, isError, refetch } = usePublicProfile(username);
 
   return (
-    <div className="max-w-2xl mx-auto pt-24 pb-12 px-4 space-y-4">
+    <div className="panel-page max-w-2xl mx-auto pt-24 pb-12 px-4 space-y-4">
       <SecondaryButton onClick={() => navigate(-1)} className="text-xs">
         ← Back
       </SecondaryButton>

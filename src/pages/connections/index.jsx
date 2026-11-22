@@ -42,7 +42,7 @@ const Connections = () => {
   const items = active.data || [];
 
   return (
-    <div className="max-w-2xl mx-auto pt-24 pb-12 px-4 space-y-4">
+    <div className="panel-page max-w-2xl mx-auto pt-24 pb-12 px-4 space-y-4">
       <h1 className="text-2xl font-semibold text-slate-800">Connections</h1>
       <div className="flex gap-2">
         <Tab
