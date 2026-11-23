@@ -29,7 +29,10 @@ const PinMap = forwardRef(function PinMap(_props, ref) {
     map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right');
     mapRef.current = map;
     readyRef.current = new Promise((resolve) => map.once('load', resolve));
+    const observer = new ResizeObserver(() => map.resize());
+    observer.observe(containerRef.current);
     return () => {
+      observer.disconnect();
       map.remove();
       mapRef.current = null;
     };

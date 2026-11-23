@@ -84,7 +84,7 @@
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
-.admin-card button {
+.admin-card button:where(:not(.mapboxgl-ctrl *)) {
   min-height: 46px;
   padding: 10px 16px;
   border: 0;
@@ -94,7 +94,7 @@
   font: 700 14px inherit;
   cursor: pointer;
 }
-.admin-card button:disabled {
+.admin-card button:where(:not(.mapboxgl-ctrl *)):disabled {
   opacity: 0.55;
   cursor: wait;
 }
@@ -424,8 +424,19 @@
 .admin-type-row[data-archived='true'] {
   opacity: 0.55;
 }
+/* The shared venue picker keeps its own look inside the admin card. */
 .admin-card .venue-results button {
   min-height: 0;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--app-text);
+  font: inherit;
+  text-align: left;
+}
+.admin-card .venue-results button:hover,
+.admin-card .venue-results button:focus-visible {
+  background: var(--app-surface-alt);
 }
 .admin-card .venue-pin-btn {
   min-height: 36px;

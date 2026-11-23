@@ -1297,10 +1297,19 @@
   margin-left: auto;
   border-style: dashed;
 }
+.map-when-add-short {
+  display: none;
+}
 @media (max-width: 420px) {
   .map-when-chip {
     padding: 0 11px;
     font-size: 12px;
+  }
+  .map-when-add-long {
+    display: none;
+  }
+  .map-when-add-short {
+    display: inline;
   }
 }
 .map-scrub-days {

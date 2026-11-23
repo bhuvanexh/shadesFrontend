@@ -554,9 +554,12 @@ const MapShell = () => {
                   <button
                     type="button"
                     className="map-when-chip map-when-add surf"
+                    aria-label="Add an event"
                     onClick={() => navigate({ pathname: '/events/submit', search })}
                   >
-                    <Plus size={15} aria-hidden="true" /> Add an event
+                    <Plus size={15} aria-hidden="true" />
+                    <span className="map-when-add-long">Add an event</span>
+                    <span className="map-when-add-short">Add</span>
                   </button>
                 )}
               </div>

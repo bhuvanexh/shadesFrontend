@@ -477,8 +477,22 @@ const MapView = ({
     };
     marker.on('dragend', emit);
     map.on('click', onClick);
+    // The visible part of the map: above a bottom sheet, beside a side panel.
+    const padding = () => {
+      const r = document.querySelector('.shell-panel')?.getBoundingClientRect();
+      const out = { top: 0, bottom: 0, left: 0, right: 0 };
+      if (!r) return out;
+      if (r.width >= window.innerWidth * 0.9) out.bottom = Math.max(0, window.innerHeight - r.top);
+      else if (r.left > window.innerWidth / 2) out.right = window.innerWidth - r.left;
+      else out.left = r.right;
+      return out;
+    };
     const show = (p) => {
-      const camera = { center: [p.lng, p.lat], zoom: Math.max(map.getZoom(), 15) };
+      const camera = {
+        center: [p.lng, p.lat],
+        zoom: Math.max(map.getZoom(), 15),
+        padding: padding(),
+      };
       if (reduced) map.jumpTo(camera);
       else map.flyTo({ ...camera, duration: 1000, essential: true });
     };
