@@ -23,6 +23,7 @@ const Interlinked = lazy(() => import('../pages/interlinked/index.jsx'));
 const Base = lazy(() => import('../pages/base/index.jsx'));
 const Admin = lazy(() => import('../pages/admin/index.jsx'));
 const SavedEvents = lazy(() => import('../pages/events/Saved.jsx'));
+const SubmitEvent = lazy(() => import('../pages/events/Submit.jsx'));
 
 const UnlockRedirect = () => {
   const { shadeId } = useParams();
@@ -75,6 +76,8 @@ export const router = createBrowserRouter([
       { path: 'me', element: signedIn(Me) },
       { path: 'me/settings', element: signedIn(Settings) },
       { path: 'saved', element: signedIn(SavedEvents) },
+      // Open to everyone: visitors and guests see how to submit (spec §13).
+      { path: 'events/submit', element: lazyPanel(SubmitEvent) },
       { path: 'shades/:shadeId/edit', element: signedIn(ShadeEditor) },
       // v2 links: filling and editing are one editor now.
       { path: 'shades/:shadeId/unlock', element: <UnlockRedirect /> },

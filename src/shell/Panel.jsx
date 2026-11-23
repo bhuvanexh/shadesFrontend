@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
+import { PanelContext } from './panelContext';
 
 // Bottom-sheet snap points on phones (spec §7.1), as fractions of the viewport height.
 export const SNAPS = { peek: 0.32, half: 0.6, full: 0.92 };
@@ -94,7 +95,9 @@ const Panel = ({ label, onClose, initialSnap = 'full', children }) => {
           <X className="w-5 h-5" aria-hidden="true" />
         </button>
       </div>
-      <div className="shell-panel-body">{children}</div>
+      <div className="shell-panel-body">
+        <PanelContext.Provider value={{ snap, setSnap }}>{children}</PanelContext.Provider>
+      </div>
     </section>
   );
 };

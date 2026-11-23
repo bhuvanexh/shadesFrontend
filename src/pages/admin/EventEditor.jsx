@@ -1,0 +1,370 @@
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
+import { eventsApi, useEventTypes } from '../../api/events';
+import VenuePicker from '../../components/events/VenuePicker';
+import { venuePayload, venueReady } from '../../events/venue';
+import { WEEKDAYS, dayKey, dayLabel, timesFrom, toIstParts, weekdayOf } from '../../events/time';
+import Duplicates from './Duplicates';
+
+const PinMap = lazy(() => import('./PinMap'));
+
+const EMPTY = {
+  title: '',
+  type: '',
+  description: '',
+  date: dayKey(new Date()),
+  start: '19:00',
+  end: '22:00',
+  repeat: false,
+  weekdays: [],
+  until: '',
+  priceKind: 'unknown',
+  amountInr: '',
+  sourceUrl: '',
+  status: 'published',
+};
+
+const fromEvent = (e) => {
+  const s = toIstParts(e.startsAt);
+  return {
+    title: e.title,
+    type: e.type?._id || '',
+    description: e.description || '',
+    date: s.date,
+    start: s.time,
+    end: toIstParts(e.endsAt).time,
+    repeat: Boolean(e.recurrence?.weekdays?.length),
+    weekdays: e.recurrence?.weekdays || [],
+    until: e.recurrence?.until || '',
+    priceKind: e.price?.kind || 'unknown',
+    amountInr: e.price?.amountInr ?? '',
+    sourceUrl: e.sourceUrl || '',
+    status: e.status,
+  };
+};
+
+const venueOf = (e) => ({
+  ...(e.venue?._id ? { venueId: e.venue._id } : {}),
+  place: {
+    name: e.venueName,
+    area: e.area,
+    address: '',
+    lng: e.location.coordinates[0],
+    lat: e.location.coordinates[1],
+    source: e.venue ? 'saved' : 'pin',
+  },
+});
+
+/** Dates of a weekly event, each cancellable on its own (spec §13 exceptions). */
+const SeriesDates = ({ event, onChange }) => {
+  const act = async (fn, msg) => {
+    try {
+      onChange(await fn());
+      toast.success(msg);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'That didn’t work');
+    }
+  };
+  if (!event.dates?.length) return null;
+  return (
+    <section className="admin-dates" aria-label="Upcoming dates">
+      <h3>Next dates</h3>
+      <ul>
+        {event.dates.map((d) => (
+          <li key={d.date} data-cancelled={d.cancelled}>
+            <span>{dayLabel(d.date)}</span>
+            {d.cancelled ? (
+              <button
+                type="button"
+                onClick={() => act(() => eventsApi.restoreDate(event._id, d.date), 'Date restored')}
+              >
+                Restore
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="admin-cancel"
+                onClick={() =>
+                  act(
+                    () => eventsApi.cancelDate(event._id, d.date),
+                    `${dayLabel(d.date)} cancelled`,
+                  )
+                }
+              >
+                Cancel this date
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+};
+
+/**
+ * Create or edit an event (spec §14): venue search, a draggable pin and the saved venues library
+ * (no typed coordinates), and a weekly repeat. `approving`: a submission being edited before
+ * approval.
+ */
+const EventEditor = ({ id, approving = false, onDone }) => {
+  const qc = useQueryClient();
+  const { data: types = [] } = useEventTypes();
+  const [form, setForm] = useState(EMPTY);
+  const [venue, setVenue] = useState(null);
+  const [venueTouched, setVenueTouched] = useState(false);
+  const [saveVenue, setSaveVenue] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const mapRef = useRef(null);
+  const existing = useQuery({
+    queryKey: ['admin', 'event', id],
+    queryFn: () => eventsApi.adminGet(id),
+    enabled: Boolean(id),
+  });
+  const [detail, setDetail] = useState(null);
+
+  useEffect(() => {
+    if (!existing.data) return;
+    setDetail(existing.data);
+    setForm(fromEvent(existing.data));
+    setVenue(venueOf(existing.data));
+    setSaveVenue(!approving);
+  }, [existing.data, approving]);
+
+  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+  const toggleDay = (d) =>
+    setForm((f) => ({
+      ...f,
+      weekdays: f.weekdays.includes(d) ? f.weekdays.filter((x) => x !== d) : [...f.weekdays, d],
+    }));
+  const pin = useMemo(() => ({ start: (p, onMove) => mapRef.current?.start(p, onMove) }), []);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!venueReady(venue)) {
+      toast.error('Pick a venue: search, choose a saved one, or drop a pin.');
+      return;
+    }
+    if (form.repeat && !form.weekdays.length) {
+      toast.error('Choose the weekdays it repeats on.');
+      return;
+    }
+    const { startsAt, endsAt } = timesFrom(form.date, form.start, form.end);
+    const body = {
+      title: form.title.trim(),
+      type: form.type,
+      description: form.description.trim(),
+      startsAt: startsAt.toISOString(),
+      endsAt: endsAt.toISOString(),
+      recurrence: form.repeat
+        ? { weekdays: [...form.weekdays].sort(), until: form.until || null }
+        : null,
+      price: {
+        kind: form.priceKind,
+        amountInr:
+          form.priceKind === 'paid' && form.amountInr !== '' ? Number(form.amountInr) : null,
+      },
+      sourceUrl: form.sourceUrl.trim(),
+      ...(id && !venueTouched ? {} : venuePayload(venue)),
+      ...(venue?.place && !venue.venueId ? { saveVenue } : {}),
+    };
+    setBusy(true);
+    try {
+      if (approving) {
+        const { saveVenue: sv, ...edits } = body;
+        await eventsApi.approve(id, { edits, saveVenue: Boolean(sv) });
+        toast.success('Approved and on the map. The submitter has been told.');
+      } else if (id) {
+        await eventsApi.update(id, body);
+        toast.success('Changes saved');
+      } else {
+        await eventsApi.create({ ...body, status: form.status });
+        toast.success(form.status === 'draft' ? 'Saved as a draft' : 'Published on the map');
+      }
+      qc.invalidateQueries({ queryKey: ['admin'] });
+      qc.invalidateQueries({ queryKey: ['events'] });
+      onDone();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Couldn’t save the event');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (id && existing.isLoading)
+    return <section className="admin-card admin-wide">Loading…</section>;
+  const firstDay = weekdayOf(form.date);
+
+  return (
+    <section className="admin-card admin-wide">
+      <p className="admin-kicker">{approving ? 'REVIEW' : id ? 'EDIT' : 'PUBLISH'}</p>
+      <h2>{approving ? 'Edit, then approve' : id ? 'Edit this event' : 'Add an event'}</h2>
+      {approving && detail?.submitterNote && (
+        <p className="admin-note">
+          Note from @{detail.submittedBy?.username}: “{detail.submitterNote}”
+        </p>
+      )}
+      {approving && <Duplicates eventId={id} />}
+      <div className="admin-editor">
+        <form onSubmit={submit} className="admin-event-form">
+          <label>
+            Event name
+            <input
+              required
+              minLength={3}
+              maxLength={120}
+              value={form.title}
+              onChange={set('title')}
+            />
+          </label>
+          <label>
+            Type
+            <select required value={form.type} onChange={set('type')}>
+              <option value="">Choose a type</option>
+              {types.map((t) => (
+                <option key={t._id} value={t._id}>
+                  {t.emoji} {t.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            What’s the plan?
+            <textarea
+              rows={3}
+              maxLength={3000}
+              value={form.description}
+              onChange={set('description')}
+            />
+          </label>
+          <div className="admin-inline admin-inline-3">
+            <label>
+              {form.repeat ? 'First date' : 'Date'}
+              <input required type="date" value={form.date} onChange={set('date')} />
+            </label>
+            <label>
+              Starts
+              <input required type="time" value={form.start} onChange={set('start')} />
+            </label>
+            <label>
+              Ends
+              <input required type="time" value={form.end} onChange={set('end')} />
+            </label>
+          </div>
+          <p className="admin-note">India time. An end before the start means after midnight.</p>
+
+          <fieldset className="admin-repeat">
+            <legend>Repeat</legend>
+            <label className="admin-check">
+              <input
+                type="checkbox"
+                checked={form.repeat}
+                onChange={(e) =>
+                  setForm((f) => ({
+                    ...f,
+                    repeat: e.target.checked,
+                    weekdays: e.target.checked && !f.weekdays.length ? [firstDay] : f.weekdays,
+                  }))
+                }
+              />
+              Every week
+            </label>
+            {form.repeat && (
+              <>
+                <div className="admin-weekdays" role="group" aria-label="Repeats on">
+                  {WEEKDAYS.map((name, d) => (
+                    <button
+                      key={name}
+                      type="button"
+                      aria-pressed={form.weekdays.includes(d)}
+                      onClick={() => toggleDay(d)}
+                    >
+                      {name}
+                    </button>
+                  ))}
+                </div>
+                <label>
+                  Ends on (optional)
+                  <input type="date" min={form.date} value={form.until} onChange={set('until')} />
+                </label>
+              </>
+            )}
+          </fieldset>
+
+          <div className="admin-inline">
+            <label>
+              Entry
+              <select value={form.priceKind} onChange={set('priceKind')}>
+                <option value="free">Free</option>
+                <option value="paid">Paid</option>
+                <option value="unknown">Not sure</option>
+              </select>
+            </label>
+            {form.priceKind === 'paid' && (
+              <label>
+                Price in ₹
+                <input type="number" min="0" value={form.amountInr} onChange={set('amountInr')} />
+              </label>
+            )}
+          </div>
+          <label>
+            Event link {approving ? '' : '(optional)'}
+            <input
+              type="url"
+              value={form.sourceUrl}
+              onChange={set('sourceUrl')}
+              placeholder="https://…"
+            />
+          </label>
+          {!id && (
+            <label>
+              Status
+              <select value={form.status} onChange={set('status')}>
+                <option value="published">Publish now</option>
+                <option value="draft">Save as draft</option>
+              </select>
+            </label>
+          )}
+          <button type="submit" disabled={busy || !types.length}>
+            {busy ? 'Saving…' : approving ? 'Approve' : id ? 'Save changes' : 'Save event'}
+          </button>
+        </form>
+
+        <div className="admin-venue">
+          <VenuePicker
+            value={venue}
+            onChange={(v) => {
+              setVenue(v);
+              setVenueTouched(true);
+            }}
+            pin={pin}
+          />
+          {venue?.place && !venue.venueId && (
+            <label className="admin-check">
+              <input
+                type="checkbox"
+                checked={saveVenue}
+                onChange={(e) => setSaveVenue(e.target.checked)}
+              />
+              Save this place to the venues library
+            </label>
+          )}
+          <Suspense fallback={<div className="admin-pin-map" aria-hidden="true" />}>
+            <PinMap ref={mapRef} />
+          </Suspense>
+          {detail?.recurrence && (
+            <SeriesDates
+              event={detail}
+              onChange={(d) => {
+                setDetail(d);
+                qc.invalidateQueries({ queryKey: ['events'] });
+              }}
+            />
+          )}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default EventEditor;
