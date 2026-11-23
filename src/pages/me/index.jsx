@@ -11,12 +11,17 @@ import SecondaryButton from '../../components/buttons/SecondaryButton';
 import Loader from '../../components/feedback/Loader';
 import ErrorState from '../../components/feedback/ErrorState';
 import SaveDotWithGoogle from '../../components/account/SaveDotWithGoogle';
+import ShareCardDialog from '../../components/share/ShareCardDialog';
+import InterlinkedInviteButton from '../../components/share/InterlinkedInviteButton';
+import PrimaryButton from '../../components/buttons/PrimaryButton';
+import { useState } from 'react';
 
 const Me = () => {
   const { data: me, isLoading, isError, refetch } = useMe();
   const { data: myShades = [] } = useMyShades();
   const logout = useLogout();
   const navigate = useNavigate();
+  const [sharing, setSharing] = useState(false);
 
   if (isLoading) {
     return (
@@ -85,6 +90,19 @@ const Me = () => {
           <LogOut className="w-3.5 h-3.5" aria-hidden="true" /> Sign out
         </button>
       </nav>
+
+      {myShades.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          <PrimaryButton onClick={() => setSharing(true)}>Share my card</PrimaryButton>
+          <InterlinkedInviteButton username={me?.username} />
+          <ShareCardDialog
+            open={sharing}
+            onClose={() => setSharing(false)}
+            username={me?.username}
+            shades={myShades.map((s) => s.shade)}
+          />
+        </div>
+      )}
 
       {isGuest && me?.bumpAttemptCount > 0 && (
         <p className="guest-bump-nudge" role="status">

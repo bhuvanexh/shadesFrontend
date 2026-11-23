@@ -91,6 +91,7 @@ const PANEL_LABELS = {
   shades: 'Shade editor',
   connections: 'Connections',
   notifications: 'Notifications',
+  i: 'Interlinked test',
 };
 
 /**

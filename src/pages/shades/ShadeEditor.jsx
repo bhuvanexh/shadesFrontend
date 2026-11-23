@@ -20,6 +20,8 @@ import SecondaryButton from '../../components/buttons/SecondaryButton';
 import ConfirmDialog from '../../components/feedback/ConfirmDialog';
 import Loader from '../../components/feedback/Loader';
 import '../../components/shades/shades.css';
+import ShareCardDialog from '../../components/share/ShareCardDialog';
+import { useSelector } from 'react-redux';
 
 const safeNext = (raw) => (raw && raw.startsWith('/') && !raw.startsWith('//') ? raw : null);
 
@@ -56,6 +58,8 @@ const ShadeEditor = () => {
   const saved = useMemo(() => mine.data?.find((s) => s.shade === shadeId), [mine.data, shadeId]);
   const [state, setState] = useState(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const me = useSelector((s) => s.auth.user);
   const notify = useMemo(() => createInterlinkedNotifier(showInterlinked), []);
 
   useEffect(() => {
@@ -80,7 +84,8 @@ const ShadeEditor = () => {
     try {
       await save.mutateAsync({ shadeId, lists: toPayload(definition, state) });
       toast.success(`${definition.name} shade saved`);
-      navigate(onboarding ? next || '/' : '/me', { replace: onboarding });
+      // Back to where the person came from (onboarding, or the Interlinked test), else the account.
+      navigate(next || (onboarding ? '/' : '/me'), { replace: onboarding || Boolean(next) });
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Couldn’t save your shade. Try again.');
     }
@@ -152,6 +157,16 @@ const ShadeEditor = () => {
         ) : (
           <SecondaryButton onClick={() => navigate('/me')}>Cancel</SecondaryButton>
         )}
+        {saved && !onboarding && (
+          <SecondaryButton onClick={() => setSharing(true)}>Share card</SecondaryButton>
+        )}
+        <ShareCardDialog
+          open={sharing}
+          onClose={() => setSharing(false)}
+          username={me?.username}
+          shades={[shadeId]}
+          initial={shadeId}
+        />
         {total < 1 && (
           <span className="text-xs text-slate-500">Add at least one item to save.</span>
         )}

@@ -19,6 +19,7 @@ const ShadeEditor = lazy(() => import('../pages/shades/ShadeEditor.jsx'));
 const PublicProfile = lazy(() => import('../pages/profile/PublicProfile.jsx'));
 const Connections = lazy(() => import('../pages/connections/index.jsx'));
 const Notifications = lazy(() => import('../pages/notifications/index.jsx'));
+const Interlinked = lazy(() => import('../pages/interlinked/index.jsx'));
 const Admin = lazy(() => import('../pages/admin/index.jsx'));
 const SavedEvents = lazy(() => import('../pages/events/Saved.jsx'));
 
@@ -38,6 +39,11 @@ const lazyPanel = (Component) => (
   </Suspense>
 );
 const signedIn = (Component) => <ProtectedRoute>{lazyPanel(Component)}</ProtectedRoute>;
+
+const EventLink = () => {
+  const { id } = useParams();
+  return <Navigate to={`/?mode=events&event=${encodeURIComponent(id)}`} replace />;
+};
 
 export const router = createBrowserRouter([
   {
@@ -74,6 +80,10 @@ export const router = createBrowserRouter([
       // Public: visitors see the preview; the server applies the full-profile gate (spec §8).
       { path: 'u/:username', element: lazyPanel(PublicProfile) },
       { path: 'notifications', element: signedIn(Notifications) },
+      // The Interlinked test (spec §11.2): public; signing in happens inside the flow.
+      { path: 'i/:code', element: lazyPanel(Interlinked) },
+      // Shared event links (link previews, spec §11.4) open the event card on the map.
+      { path: 'e/:id', element: <EventLink /> },
       { path: 'connections', element: signedIn(Connections) },
       // 1:1 chat is behind FEATURE_CHAT_1TO1 (off): 'Chat · coming soon' (spec §9). The pages are
       // parked in src/pages/conversations.

@@ -991,3 +991,111 @@
   font-size: 12px;
   color: var(--noir-people);
 }
+
+/* ── Phase 6: share dialog and the Interlinked test ────────────────────── */
+.share-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.share-tab {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font: 600 13px var(--font-display);
+  letter-spacing: 0.04em;
+  color: var(--noir-muted);
+  border: 1px solid var(--noir-border);
+}
+.share-tab[aria-selected='true'] {
+  color: var(--noir-text);
+  border-color: var(--noir-people);
+}
+.share-preview {
+  display: grid;
+  place-items: center;
+  min-height: 240px;
+  max-height: 58vh;
+  border-radius: 14px;
+  background: var(--noir-surface-alt);
+  overflow: hidden;
+}
+.share-preview img {
+  max-height: 58vh;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+.il-kicker {
+  font: 500 12px var(--font-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--noir-people);
+}
+.il-shades {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.il-shade {
+  display: grid;
+  place-items: center;
+  gap: 2px;
+  min-height: 64px;
+  border-radius: 14px;
+  border: 1px solid var(--noir-border);
+  font: 700 16px var(--font-display);
+  letter-spacing: 0.04em;
+}
+.il-shade small {
+  font: 500 10px var(--font-mono);
+  text-transform: uppercase;
+  color: var(--noir-people);
+}
+.il-shade--suggested {
+  border-color: var(--noir-people);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--noir-people) 30%, transparent);
+}
+.il-result {
+  text-align: center;
+}
+.il-pair {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font: 600 26px var(--font-display);
+  color: var(--noir-people);
+}
+.il-percent {
+  font: 500 72px/1 var(--font-mono);
+  color: var(--noir-people);
+  text-shadow: 0 0 18px color-mix(in srgb, var(--noir-people) 45%, transparent);
+}
+.il-verdict {
+  font: 700 26px var(--font-display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.verdict--in {
+  color: var(--noir-people);
+}
+.verdict--mid {
+  color: var(--noir-events);
+}
+.verdict--off {
+  color: var(--noir-live);
+}
+.il-reason {
+  font-size: 15px;
+  color: var(--noir-text);
+}
+.il-card {
+  margin: 0 auto;
+  width: min(220px, 60%);
+  border-radius: 14px;
+  border: 1px solid var(--noir-border);
+}
+.il-bump {
+  display: flex;
+  justify-content: center;
+}

@@ -10,6 +10,9 @@ import ConfirmDialog from '../feedback/ConfirmDialog';
 import MatchBlock from '../profile/MatchBlock';
 import FistBumpButton from '../profile/FistBumpButton';
 import { useBlock, useReport } from '../../api/moderation';
+import ShareCardDialog from '../share/ShareCardDialog';
+import InterlinkedInviteButton from '../share/InterlinkedInviteButton';
+import PrimaryButton from '../buttons/PrimaryButton';
 
 const SHADE_LABEL = { music: 'Music', film: 'Film', books: 'Books' };
 
@@ -24,6 +27,7 @@ const ProfileBody = ({ profile, onClose }) => {
   const block = useBlock();
   const report = useReport();
   const [confirmBlock, setConfirmBlock] = useState(false);
+  const [sharing, setSharing] = useState(false);
 
   if (!profile) return null;
   const isSelf = profile.isSelf;
@@ -60,6 +64,19 @@ const ProfileBody = ({ profile, onClose }) => {
           </div>
         </div>
       </header>
+
+      {isSelf && (profile.unlockedShades || []).length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          <PrimaryButton onClick={() => setSharing(true)}>Share my card</PrimaryButton>
+          <InterlinkedInviteButton username={profile.username} />
+          <ShareCardDialog
+            open={sharing}
+            onClose={() => setSharing(false)}
+            username={profile.username}
+            shades={profile.unlockedShades}
+          />
+        </div>
+      )}
 
       {!isSelf && profile.canViewFull && <MatchBlock userId={profile._id} />}
 
