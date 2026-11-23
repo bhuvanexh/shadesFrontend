@@ -33,11 +33,14 @@ axiosClient.interceptors.response.use(
         }
       }
     } else if (status === 403) {
-      toast.error('You do not have permission for that.');
+      // Errors with a code (MUTED, PROFILE_GATE, GOOGLE_REQUIRED…) are explained by the screen.
+      if (!error.response?.data?.code) toast.error('You do not have permission for that.');
     } else if (status === 429) {
       const url = error.config?.url || '';
       if (url.startsWith('/matching/')) {
         toast.error("You've reached this week's limit");
+      } else if (url.startsWith('/base/') || url.startsWith('/fistbumps')) {
+        // These screens explain their own limits (composer countdown, bump messages).
       } else {
         toast.error('Too many requests. Try again shortly.');
       }

@@ -3,44 +3,43 @@ import { useSelector } from 'react-redux';
 import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { notificationText } from '../api/notifications';
+import { connectSocket, disconnectSocket, onSocket } from './socket';
 
-// Live notifications (spec §10). socket.io-client is loaded only once someone is signed in, so
-// visitors never download it. The server authenticates the socket with the same JWT.
-const SOCKET_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1').replace(
-  /\/api\/v1\/?$/,
-  '',
-);
-
+// Live notifications (spec §10) over the shared socket (realtime/socket.js).
 const useLiveNotifications = () => {
   const token = useSelector((state) => state.auth.token);
   const qc = useQueryClient();
 
   useEffect(() => {
-    if (!token) return undefined;
-    let socket;
-    let cancelled = false;
-    import('socket.io-client').then(({ io }) => {
-      if (cancelled) return;
-      socket = io(SOCKET_URL, { auth: { token }, transports: ['websocket'] });
-      socket.on('notification', (n) => {
-        qc.invalidateQueries({ queryKey: ['notifications'] });
-        if (n.type.startsWith('bump')) {
-          qc.invalidateQueries({ queryKey: ['fistbumps'] });
-          qc.invalidateQueries({ queryKey: ['connections'] });
-          qc.invalidateQueries({ queryKey: ['public-profile'] });
-        }
-        toast(notificationText(n), { icon: n.type === 'bump_accepted' ? '🤜' : '✊' });
-      });
-      socket.on('notifications:unread', ({ unread }) =>
-        qc.setQueryData(['notifications'], (old) => (old ? { ...old, unread } : old)),
-      );
-      socket.on('notifications:changed', () =>
-        qc.invalidateQueries({ queryKey: ['notifications'] }),
-      );
+    if (!token) {
+      disconnectSocket();
+      return undefined;
+    }
+    connectSocket(token);
+    const onNotification = (n) => {
+      qc.invalidateQueries({ queryKey: ['notifications'] });
+      if (n.type.startsWith('bump')) {
+        qc.invalidateQueries({ queryKey: ['fistbumps'] });
+        qc.invalidateQueries({ queryKey: ['connections'] });
+        qc.invalidateQueries({ queryKey: ['public-profile'] });
+      }
+      toast(notificationText(n), { icon: n.type === 'bump_accepted' ? '🤜' : '✊' });
+    };
+    const onUnread = ({ unread }) =>
+      qc.setQueryData(['notifications'], (old) => (old ? { ...old, unread } : old));
+    const onChanged = () => qc.invalidateQueries({ queryKey: ['notifications'] });
+    let current = null;
+    const unsubscribe = onSocket((s) => {
+      current = s;
+      s.on('notification', onNotification);
+      s.on('notifications:unread', onUnread);
+      s.on('notifications:changed', onChanged);
     });
     return () => {
-      cancelled = true;
-      socket?.close();
+      unsubscribe();
+      current?.off('notification', onNotification);
+      current?.off('notifications:unread', onUnread);
+      current?.off('notifications:changed', onChanged);
     };
   }, [token, qc]);
 };
