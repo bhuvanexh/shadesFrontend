@@ -20,6 +20,7 @@ const PublicProfile = lazy(() => import('../pages/profile/PublicProfile.jsx'));
 const Connections = lazy(() => import('../pages/connections/index.jsx'));
 const Notifications = lazy(() => import('../pages/notifications/index.jsx'));
 const Interlinked = lazy(() => import('../pages/interlinked/index.jsx'));
+const Base = lazy(() => import('../pages/base/index.jsx'));
 const Admin = lazy(() => import('../pages/admin/index.jsx'));
 const SavedEvents = lazy(() => import('../pages/events/Saved.jsx'));
 
@@ -82,6 +83,8 @@ export const router = createBrowserRouter([
       { path: 'notifications', element: signedIn(Notifications) },
       // The Interlinked test (spec §11.2): public; signing in happens inside the flow.
       { path: 'i/:code', element: lazyPanel(Interlinked) },
+      // Base chat (spec §12): visitors read, accounts post. The server answers 404 while the flag is off.
+      { path: 'base', element: lazyPanel(Base) },
       // Shared event links (link previews, spec §11.4) open the event card on the map.
       { path: 'e/:id', element: <EventLink /> },
       { path: 'connections', element: signedIn(Connections) },

@@ -92,6 +92,7 @@ const PANEL_LABELS = {
   connections: 'Connections',
   notifications: 'Notifications',
   i: 'Interlinked test',
+  base: 'Base',
 };
 
 /**

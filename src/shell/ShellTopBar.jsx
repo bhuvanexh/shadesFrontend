@@ -2,6 +2,7 @@ import ClockHud from '../components/map-ui/ClockHud';
 import ThemeDial from '../components/map-ui/ThemeDial';
 import AccountButton from '../components/map-ui/AccountButton';
 import BellButton from './BellButton';
+import BaseButton from './BaseButton';
 import { OTHER_SHADE, shadeRegistry } from '../shades/registry';
 import { THEME_DIAL } from '../theme/copy';
 
@@ -62,6 +63,7 @@ const ShellTopBar = ({ mode, onMode, shade, onShade, clock, theme, themeMode, on
               </button>
             );
           })()}
+          <BaseButton />
           <BellButton />
           <AccountButton />
         </div>
