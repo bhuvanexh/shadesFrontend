@@ -2,7 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useLocation, useNavigate, useOutlet } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
-import { LocateFixed, MapPin, X } from 'lucide-react';
+import { LocateFixed, MapPin, Plus, X } from 'lucide-react';
 // mapbox-gl (~500 kB gzipped) is its own chunk: the shell and its chrome paint first, and the
 // download starts immediately (spec §17: initial JS before the map ≤ 200 kB gzipped).
 const loadMapView = () => import('../map/MapView');
@@ -10,9 +10,13 @@ const MapView = lazy(loadMapView);
 const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN;
 if (typeof window !== 'undefined' && MAPBOX_TOKEN) loadMapView();
 import useTimeTheme from '../theme/useTimeTheme';
-import { useEventTypes, usePublicEvents, eventsApi } from '../api/events';
+import { eventsApi, useEvent, useEventTypes, useEvents } from '../api/events';
+import { useFeatureFlag } from '../api/config';
+import { WINDOWS, WINDOW_LABELS, dayKey, istMidnight, windowFor } from '../events/time';
+import { MapControlsContext } from './mapControls';
 import VibePicker from '../components/map-ui/VibePicker';
 import TimeScrubber from '../components/map-ui/TimeScrubber';
+import { scrubTime } from '../events/scrub';
 import SurpriseButton from '../components/map-ui/SurpriseButton';
 import GlobeToggle from '../components/map-ui/GlobeToggle';
 import EventCard from '../components/map-ui/EventCard';
@@ -31,9 +35,24 @@ import PersonPreview from './people/PersonPreview';
 // The area list brings a virtualiser; load it when an area is opened.
 const AreaSheet = lazy(() => import('./people/AreaSheet'));
 
-// Event types → shades on the client until Phase 8 adds `shade` to event types (DECISIONS,
-// Phase 3). Other types appear under "All" only.
-export const TYPE_SLUGS_FOR_SHADE = { music: ['music'], film: ['film-art'], books: ['books'] };
+// How the count line names each window.
+const WHEN_TEXT = { today: 'today', tomorrow: 'tomorrow', weekend: 'this weekend' };
+
+/** An API occurrence → what the map, the signs and the card use. */
+const toMapEvent = (event) => ({
+  ...event,
+  id: String(event._id),
+  shade: event.type?.shade || 'other', // spec §13: the type's shade drives the shade chips
+  shortLabel: event.title,
+  typeName: event.type?.name || 'Event',
+  typeEmoji: event.type?.emoji || '✨',
+  typeColor: event.type?.color || '',
+  priceKind: event.price?.kind || 'unknown',
+  priceAmount: event.price?.amountInr ?? -1,
+  lng: event.location?.coordinates?.[0],
+  lat: event.location?.coordinates?.[1],
+  goingCount: event.interestCount || 0,
+});
 
 const wasLocationDismissed = () => {
   try {
@@ -64,23 +83,6 @@ const MissingToken = () => (
     </div>
   </div>
 );
-const todayKey = (date) =>
-  new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Kolkata',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(date);
-const istMidnight = (date) => {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Kolkata',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(date);
-  const get = (key) => Number(parts.find((part) => part.type === key)?.value);
-  return new Date(Date.UTC(get('year'), get('month') - 1, get('day')) - 330 * 60_000);
-};
 
 const PANEL_LABELS = {
   login: 'Sign in',
@@ -93,6 +95,7 @@ const PANEL_LABELS = {
   notifications: 'Notifications',
   i: 'Interlinked test',
   base: 'Base',
+  events: 'Submit an event',
 };
 
 /**
@@ -108,11 +111,13 @@ const MapShell = () => {
     mode,
     shade,
     event: eventId,
+    when,
     person: personId,
     area: areaId,
     setMode,
     setShade,
     setEvent,
+    setWhen,
     setPerson,
     setArea,
     search,
@@ -124,8 +129,8 @@ const MapShell = () => {
   const [now, setNow] = useState(() => new Date());
   const [typeId, setTypeId] = useState(null);
   const [filterOpen, setFilterOpen] = useState(false);
-  const [filterTime, setFilterTime] = useState(null);
   const [filterStep, setFilterStep] = useState(0);
+  const [scrubDay, setScrubDay] = useState(() => dayKey(new Date()));
   const [zoomedOut, setZoomedOut] = useState(false);
   const [introVisible, setIntroVisible] = useState(false);
   const [people, setPeople] = useState(null);
@@ -137,8 +142,19 @@ const MapShell = () => {
   const filtersRef = useRef(null);
   const { theme, mode: themeMode, setMode: setThemeMode, clock, setPreview } = useTimeTheme();
   const eventsMode = mode === 'events';
-  const eventQuery = usePublicEvents();
+  const eventQuery = useEvents(when);
   const typeQuery = useEventTypes();
+  const submissionsOn = useFeatureFlag('eventSubmissions');
+  // The selected window (spec §7.4), recomputed when the IST date rolls over.
+  const todayKey = dayKey(now);
+  const win = useMemo(
+    () => windowFor(when, new Date(`${todayKey}T12:00:00+05:30`)),
+    [when, todayKey],
+  );
+  const filterTime = useMemo(
+    () => (filterOpen ? scrubTime(scrubDay, filterStep) : null),
+    [filterOpen, scrubDay, filterStep],
+  );
 
   // ── People mode (spec §7.2–7.3) ───────────────────────────────────────
   const peopleMode = !eventsMode;
@@ -198,29 +214,11 @@ const MapShell = () => {
     [peopleInShade, areaId, selfId],
   );
 
-  const allEvents = useMemo(
-    () =>
-      (eventQuery.data || []).map((event) => ({
-        ...event,
-        id: String(event._id),
-        shade: event.type?.slug || 'all',
-        shortLabel: event.title,
-        typeName: event.type?.name || 'Event',
-        typeEmoji: event.type?.emoji || '✨',
-        typeColor: event.type?.color || '',
-        priceKind: event.price?.kind || 'unknown',
-        priceAmount: event.price?.amountInr ?? -1,
-        lng: event.location?.coordinates?.[0],
-        lat: event.location?.coordinates?.[1],
-        goingCount: event.interestCount || 0,
-      })),
-    [eventQuery.data],
-  );
+  const allEvents = useMemo(() => (eventQuery.data || []).map(toMapEvent), [eventQuery.data]);
   const events = useMemo(
     () =>
       allEvents.filter((event) => {
-        if (shade !== 'all' && !TYPE_SLUGS_FOR_SHADE[shade]?.includes(event.type?.slug))
-          return false;
+        if (shade !== 'all' && event.shade !== shade) return false;
         if (typeId && String(event.type?._id) !== String(typeId)) return false;
         if (nearbyOnly && geo.coords && !withinRadius(event.location?.coordinates, geo.coords))
           return false;
@@ -233,15 +231,40 @@ const MapShell = () => {
     [allEvents, shade, filterTime, typeId, nearbyOnly, geo.coords],
   );
 
-  // The open card is whatever ?event= points at, so links and Back work.
+  // The open card is whatever ?event= points at, so links and Back work. A link to an event
+  // outside the selected window (/e/:id, a saved plan) is fetched on its own (spec §13).
+  const listed = eventsMode && eventId ? allEvents.find((e) => e.id === eventId) : null;
+  const linked = useEvent(eventId, {
+    enabled: eventsMode && Boolean(eventId) && !listed && !eventQuery.isPending,
+  });
   const openEvent = useMemo(() => {
     if (!eventsMode || !eventId) return null;
-    const found = allEvents.find((e) => e.id === eventId);
+    const found =
+      listed ||
+      (linked.data && String(linked.data._id).startsWith(eventId.split('_')[0])
+        ? toMapEvent(linked.data)
+        : null);
     if (!found) return null;
     const starts = new Date(found.startsAt).getTime();
     const ends = new Date(found.endsAt || starts + 10800000).getTime();
     return { ...found, isLive: starts <= now.getTime() && now.getTime() < ends };
-  }, [eventsMode, eventId, allEvents, now]);
+  }, [eventsMode, eventId, listed, linked.data, now]);
+
+  // Fly to a linked event that isn't on the map in this window.
+  const flownRef = useRef(null);
+  useEffect(() => {
+    if (listed || !linked.data || flownRef.current === eventId) return;
+    flownRef.current = eventId;
+    const coordinates = linked.data.location?.coordinates;
+    if (coordinates) controlsRef.current?.flyToArea(coordinates);
+  }, [listed, linked.data, eventId]);
+  useEffect(() => {
+    if (linked.isError) toast('That event isn’t on the map any more.');
+  }, [linked.isError]);
+  const refetchEvents = useCallback(() => {
+    eventQuery.refetch();
+    if (linked.data) linked.refetch();
+  }, [eventQuery, linked]);
 
   // The scrubber previews the lighting of the time being looked at (spec §15).
   useEffect(() => {
@@ -286,9 +309,10 @@ const MapShell = () => {
     const id = window.setInterval(() => setNow(new Date()), 30_000);
     return () => window.clearInterval(id);
   }, []);
+  // The scrubber stays inside the selected window (also when the IST date rolls over).
   useEffect(() => {
-    if (filterTime && todayKey(filterTime) !== todayKey(now)) setFilterTime(new Date(now));
-  }, [now, filterTime]);
+    if (!win.days.includes(scrubDay)) setScrubDay(win.days[0]);
+  }, [win, scrubDay]);
 
   const dismissLocation = () => {
     setLocationPromptOpen(false);
@@ -349,13 +373,13 @@ const MapShell = () => {
       try {
         const result = await eventsApi.toggleInterest(event.id);
         toast.success(result.interested ? 'You’re on the list ✨' : 'Removed from the list');
-        eventQuery.refetch();
+        refetchEvents();
       } catch {
         toast.error('Could not update your plans. Try again.');
       }
       return undefined;
     },
-    [eventQuery, isAuthed, signIn],
+    [refetchEvents, isAuthed, signIn],
   );
   const handlePeople = useCallback(
     async (event) => {
@@ -374,14 +398,14 @@ const MapShell = () => {
       if (!isAuthed) return signIn();
       try {
         const result = await eventsApi.toggleSave(event.id);
-        await eventQuery.refetch();
+        refetchEvents();
         toast.success(result.saved ? 'Saved for later' : 'Removed from wishlist');
       } catch {
         toast.error('Could not update your wishlist.');
       }
       return undefined;
     },
-    [eventQuery, isAuthed, signIn],
+    [refetchEvents, isAuthed, signIn],
   );
   const surprise = useCallback(() => {
     if (!events.length) {
@@ -514,6 +538,28 @@ const MapShell = () => {
                     </button>
                   </div>
                 )}
+              <div className="map-when" role="group" aria-label="When">
+                {WINDOWS.map((w) => (
+                  <button
+                    key={w}
+                    type="button"
+                    className="map-when-chip surf"
+                    aria-pressed={when === w}
+                    onClick={() => setWhen(w)}
+                  >
+                    {WINDOW_LABELS[w]}
+                  </button>
+                ))}
+                {submissionsOn && (
+                  <button
+                    type="button"
+                    className="map-when-chip map-when-add surf"
+                    onClick={() => navigate({ pathname: '/events/submit', search })}
+                  >
+                    <Plus size={15} aria-hidden="true" /> Add an event
+                  </button>
+                )}
+              </div>
               <VibePicker
                 active={typeId}
                 types={typeQuery.data || []}
@@ -525,12 +571,12 @@ const MapShell = () => {
               {filterOpen && (
                 <TimeScrubber
                   value={filterStep}
-                  onChange={(step) => {
-                    setFilterStep(step);
-                    setFilterTime(new Date(istMidnight(now).getTime() + step * 30 * 60_000));
-                  }}
-                  time={filterTime || now}
+                  onChange={setFilterStep}
+                  day={scrubDay}
+                  days={win.days}
+                  onDay={setScrubDay}
                   count={events.length}
+                  now={now}
                 />
               )}
               <div className="map-action-row">
@@ -542,20 +588,20 @@ const MapShell = () => {
                     const next = !filterOpen;
                     setFilterOpen(next);
                     if (next) {
-                      const step = Math.max(
-                        0,
-                        Math.floor((now.getTime() - istMidnight(now).getTime()) / 1_800_000),
+                      // Start at "now" on today; at 6 pm on another day.
+                      const day = win.days.includes(todayKey) ? todayKey : win.days[0];
+                      setScrubDay(day);
+                      setFilterStep(
+                        day === todayKey ? Math.floor((now - istMidnight(day)) / 1_800_000) : 36,
                       );
-                      setFilterStep(step);
-                      setFilterTime(new Date(istMidnight(now).getTime() + step * 1_800_000));
-                    } else setFilterTime(null);
+                    }
                   }}
                 >
                   ◷ Time filter
                 </button>
                 <span className="map-event-count">
                   {events.length} {events.length === 1 ? 'plan' : 'plans'}{' '}
-                  {nearbyOnly && geo.coords ? 'within 25 km' : 'around today'}
+                  {nearbyOnly && geo.coords ? 'within 25 km' : WHEN_TEXT[when]}
                 </span>
                 {geo.coords && (
                   <button
@@ -589,7 +635,7 @@ const MapShell = () => {
                 >
                   ×
                 </button>
-                <h2>People interested</h2>
+                <h2>Who’s going</h2>
                 {people.length ? (
                   people.map((person) => (
                     <p key={person._id}>
@@ -611,9 +657,17 @@ const MapShell = () => {
       </div>
 
       {outlet ? (
-        <Panel key={section} label={PANEL_LABELS[section] || 'Panel'} onClose={closePanel}>
-          {outlet}
-        </Panel>
+        <MapControlsContext.Provider value={controlsRef}>
+          <Panel
+            key={section}
+            label={PANEL_LABELS[section] || 'Panel'}
+            onClose={closePanel}
+            // The submit form needs the map visible for its venue pin.
+            initialSnap={section === 'events' ? 'half' : 'full'}
+          >
+            {outlet}
+          </Panel>
+        </MapControlsContext.Provider>
       ) : personId ? (
         <Panel
           key="person"

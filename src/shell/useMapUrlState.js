@@ -3,13 +3,15 @@ import { useSearchParams } from 'react-router-dom';
 
 // Map state lives in the URL so every view can be linked and the back button works
 // (spec §7.1): ?mode=people|events&shade=all|music|film|books, plus the open thing:
-// ?event=<id> in Events mode, ?person=<id> or ?area=<cell> in People mode.
+// ?event=<id> and ?when=tomorrow|weekend (default today) in Events mode, ?person=<id> or
+// ?area=<cell> in People mode.
 // Panel routes (/me, /u/:username, …) keep these params, so closing a panel returns to the same
 // map view.
 
 export const MODES = ['people', 'events'];
 export const SHADE_FILTERS = ['all', 'music', 'film', 'books'];
-const ID = /^[A-Za-z0-9_-]{1,40}$/;
+export const WHEN = ['today', 'tomorrow', 'weekend'];
+const ID = /^[A-Za-z0-9_-]{1,40}$/; // event ids may carry a date: <id>_<YYYYMMDD>
 
 export const parseMapState = (params) => {
   const mode = MODES.includes(params.get('mode')) ? params.get('mode') : 'people';
@@ -20,6 +22,7 @@ export const parseMapState = (params) => {
     mode,
     shade,
     event: events ? valid('event') : null,
+    when: events && WHEN.includes(params.get('when')) ? params.get('when') : 'today',
     person: events ? null : valid('person'),
     area: events ? null : valid('area'),
   };
@@ -34,10 +37,14 @@ export const nextSearch = (params, changes) => {
   }
   if (next.get('mode') === 'people') next.delete('mode');
   if (next.get('shade') === 'all') next.delete('shade');
+  if (next.get('when') === 'today') next.delete('when');
   if (next.get('mode') === 'events') {
     next.delete('person');
     next.delete('area');
-  } else next.delete('event');
+  } else {
+    next.delete('event');
+    next.delete('when');
+  }
   const s = next.toString();
   return s ? `?${s}` : '';
 };
@@ -56,11 +63,12 @@ export const useMapUrlState = () => {
   return {
     ...state,
     setMode: useCallback(
-      (mode) => update({ mode, event: null, person: null, area: null }),
+      (mode) => update({ mode, event: null, person: null, area: null, when: null }),
       [update],
     ),
     setShade: useCallback((shade) => update({ shade }), [update]),
     setEvent: useCallback((event) => update({ event }), [update]),
+    setWhen: useCallback((when) => update({ when, event: null }), [update]),
     setPerson: useCallback((person) => update({ person }), [update]),
     setArea: useCallback((area) => update({ area, person: null }), [update]),
     search: nextSearch(params, {}),

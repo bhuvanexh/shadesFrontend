@@ -7,6 +7,7 @@ export const EMAIL_TYPES = [
   { id: 'bump_accepted', label: 'Your fist bump was accepted' },
   { id: 'interlinked_result', label: 'Someone took your Interlinked test' },
   { id: 'submission_decision', label: 'Your event submission was reviewed' },
+  { id: 'submission_new', label: 'New event submissions to review', adminOnly: true },
 ];
 
 /** Per-type email switches. Unsubscribe links in emails turn these off; this turns them back on. */
@@ -24,7 +25,7 @@ const EmailSettings = ({ me }) => {
   };
   return (
     <ul className="space-y-2">
-      {EMAIL_TYPES.map((t) => (
+      {EMAIL_TYPES.filter((t) => !t.adminOnly || me.role === 'admin').map((t) => (
         <li key={t.id}>
           <label className="email-toggle">
             <input

@@ -1,12 +1,17 @@
 import { useEffect } from 'react';
+import toast from 'react-hot-toast';
+import { Share2 } from 'lucide-react';
 import { shadeOf } from '../../constants/shadeCatalog';
+import { shareLink } from '../../api/share';
+import { recurrenceLabel } from '../../events/time';
+import Avatar from '../data-display/Avatar';
 
 /**
  * Event detail. PRODUCT.md §4.4.
  * Bottom sheet on mobile, floating card bottom-right on desktop (CSS decides).
  */
 
-/** "Tonight, 9 PM" / "Tomorrow, 6:15 AM" / "Saturday, 10 AM" — all IST. */
+/** "Tonight, 9 PM" / "Tomorrow, 6:15 AM" / "Saturday, 10 AM" / "Sat 12 Dec, 7 PM" — all IST. */
 const whenLabel = (startsAt, now = new Date()) => {
   const start = new Date(startsAt);
 
@@ -43,11 +48,21 @@ const whenLabel = (startsAt, now = new Date()) => {
   }
   if (key === tomorrow) return `Tomorrow, ${time}`;
 
-  const weekday = new Intl.DateTimeFormat('en-IN', {
+  // Within the coming week the weekday is enough; further out, add the date.
+  if (start - now < 6 * 864e5) {
+    const weekday = new Intl.DateTimeFormat('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      weekday: 'long',
+    }).format(start);
+    return `${weekday}, ${time}`;
+  }
+  const date = new Intl.DateTimeFormat('en-IN', {
     timeZone: 'Asia/Kolkata',
-    weekday: 'long',
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
   }).format(start);
-  return `${weekday}, ${time}`;
+  return `${date}, ${time}`;
 };
 
 const priceLabel = (kind, amount) => {
@@ -78,6 +93,16 @@ const EventCard = ({ event, onClose, onGoing, onPeople, onSave, now }) => {
   const directions = event
     ? `https://www.google.com/maps/dir/?api=1&destination=${event.lat},${event.lng}`
     : '#';
+  const repeats = event?.recurrence ? recurrenceLabel(event.recurrence) : '';
+  const going = event?.going || [];
+  const goingCount = event?.interestCount || 0;
+
+  // Shareable link (spec §13): /e/<id>, or /e/<id>_<YYYYMMDD> for one date of a weekly event.
+  const share = async () => {
+    const url = `${window.location.origin}/e/${encodeURIComponent(event.id)}`;
+    const how = await shareLink({ title: event.title, text: `${event.title} on Shades`, url });
+    if (how === 'copied') toast.success('Link copied');
+  };
 
   return (
     <aside
@@ -109,6 +134,7 @@ const EventCard = ({ event, onClose, onGoing, onPeople, onSave, now }) => {
                 {event.venueName}
                 {event.area ? ` · ${event.area}` : ''}
               </div>
+              {repeats && <div className="map-sheet-repeats">{repeats}</div>}
             </div>
           </div>
 
@@ -124,6 +150,32 @@ const EventCard = ({ event, onClose, onGoing, onPeople, onSave, now }) => {
               <span className="map-sheet-organiser">{event.organiserHandle}</span>
             )}
           </div>
+
+          {/* Who's going (spec §7.4): counts for everyone; faces only for signed-in people,
+              never anyone blocked either way (the server leaves them out). */}
+          <button
+            type="button"
+            className="map-sheet-going"
+            onClick={() => onPeople?.(event)}
+            aria-label={
+              goingCount
+                ? `${goingCount} going. See who’s going`
+                : 'Nobody has said they’re going yet'
+            }
+          >
+            {going.length > 0 && (
+              <span className="map-sheet-faces" aria-hidden="true">
+                {going.map((p) => (
+                  <Avatar key={p._id} avatarId={p.avatarId} username={p.username} size="xs" />
+                ))}
+              </span>
+            )}
+            <span>
+              {goingCount
+                ? `${goingCount} going${going.length ? ` · @${going[0].username}${goingCount > 1 ? ' and others' : ''}` : ''}`
+                : 'Be the first to say you’re in'}
+            </span>
+          </button>
 
           <div className="map-sheet-row">
             <button
@@ -141,8 +193,8 @@ const EventCard = ({ event, onClose, onGoing, onPeople, onSave, now }) => {
             >
               {event.isSaved ? '♥ Saved' : '♡ Save'}
             </button>
-            <button type="button" onClick={() => onPeople?.(event)}>
-              See people
+            <button type="button" onClick={share} aria-label="Share this event">
+              <Share2 size={15} aria-hidden="true" /> Share
             </button>
             <a className="map-sheet-go" href={directions} target="_blank" rel="noreferrer noopener">
               Take me there

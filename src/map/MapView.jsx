@@ -251,6 +251,7 @@ const MapView = ({
       OVERLAY_IDS.cityLabels,
     ];
     const handleClick = (e) => {
+      if (pinRef.current) return; // placing a venue pin: taps move the pin, nothing else
       const layers = TAPPABLE.filter((id) => map.getLayer(id));
       const hit = layers.length ? map.queryRenderedFeatures(e.point, { layers }) : [];
       if (!hit.length) {
@@ -451,6 +452,53 @@ const MapView = ({
       essential: true,
     });
 
+  // Venue pin for "Submit an event" (spec §13): one draggable marker on this map (one DOM node,
+  // well inside the 25-node budget). Tapping the map moves it too. → { move(point), stop() }
+  const pinRef = useRef(null);
+  const pickPlace = (start, onMove) => {
+    const map = mapRef.current;
+    if (!map) return { move: () => {}, stop: () => {} };
+    pinRef.current?.stop();
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const el = document.createElement('div');
+    el.className = 'pick-pin';
+    el.setAttribute('role', 'img');
+    el.setAttribute('aria-label', 'Venue pin. Drag it, or tap the map, to move it.');
+    const marker = new mapboxgl.Marker({ element: el, draggable: true, anchor: 'bottom' })
+      .setLngLat(start ? [start.lng, start.lat] : map.getCenter())
+      .addTo(map);
+    const emit = () => {
+      const p = marker.getLngLat();
+      onMove({ lng: Number(p.lng.toFixed(6)), lat: Number(p.lat.toFixed(6)) });
+    };
+    const onClick = (e) => {
+      marker.setLngLat(e.lngLat);
+      emit();
+    };
+    marker.on('dragend', emit);
+    map.on('click', onClick);
+    const show = (p) => {
+      const camera = { center: [p.lng, p.lat], zoom: Math.max(map.getZoom(), 15) };
+      if (reduced) map.jumpTo(camera);
+      else map.flyTo({ ...camera, duration: 1000, essential: true });
+    };
+    if (start) show(start);
+    else emit();
+    const handle = {
+      move: (p, { fly = true } = {}) => {
+        marker.setLngLat([p.lng, p.lat]);
+        if (fly) show(p);
+      },
+      stop: () => {
+        marker.remove();
+        map.off('click', onClick);
+        if (pinRef.current === handle) pinRef.current = null;
+      },
+    };
+    pinRef.current = handle;
+    return handle;
+  };
+
   useEffect(() => {
     if (controlsRef)
       controlsRef.current = {
@@ -460,6 +508,7 @@ const MapView = ({
         flyToLocation: syncUserLocation,
         flyToArea,
         flyToPerson,
+        pickPlace,
       };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [controlsRef]);

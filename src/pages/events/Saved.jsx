@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { eventsApi } from '../../api/events';
+import { recurrenceLabel } from '../../events/time';
 
 const when = (value) =>
   new Intl.DateTimeFormat('en-IN', {
@@ -12,7 +13,10 @@ const when = (value) =>
     minute: '2-digit',
   }).format(new Date(value));
 
-/** Saved events, as a panel over the map. Tapping one opens its card on the map. */
+/**
+ * Saved events, as a panel over the map. Tapping one opens its card on the map. A saved weekly
+ * event stays saved and shows its next date.
+ */
 const SavedEvents = () => {
   const { data: events = [], isLoading } = useQuery({
     queryKey: ['saved-events'],
@@ -41,6 +45,9 @@ const SavedEvents = () => {
                 <p className="text-sm text-slate-600">
                   {event.venueName} · {event.area}
                 </p>
+                {event.recurrence && (
+                  <p className="text-xs text-slate-500">{recurrenceLabel(event.recurrence)}</p>
+                )}
               </Link>
             </li>
           ))}
@@ -50,7 +57,7 @@ const SavedEvents = () => {
           <h2 className="font-semibold text-slate-800">No saved plans yet</h2>
           <p className="text-sm text-slate-600">Tap the heart on an event to keep it close.</p>
           <Link to="/?mode=events" className="underline text-sm">
-            See what’s on today →
+            See what’s on →
           </Link>
         </section>
       )}

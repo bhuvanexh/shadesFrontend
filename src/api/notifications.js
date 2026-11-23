@@ -47,11 +47,11 @@ export const notificationText = (n) => {
     case 'interlinked_result':
       return `${who} took your Interlinked test`;
     case 'submission_approved':
-      return 'Your event is on the map';
+      return n.data?.title ? `“${n.data.title}” is on the map` : 'Your event is on the map';
     case 'submission_rejected':
-      return 'Your event submission wasn’t approved';
+      return `“${n.data?.title || 'Your event'}” wasn’t approved${n.data?.reason ? `: ${n.data.reason}` : ''}`;
     case 'submission_new':
-      return 'A new event is waiting for review';
+      return `${who} submitted ${n.data?.title ? `“${n.data.title}”` : 'an event'} for review`;
     default:
       return 'Something new';
   }
@@ -66,6 +66,12 @@ export const notificationLink = (n) => {
       return n.actor ? `/u/${n.actor.username}` : '/connections';
     case 'bump_attempt':
       return '/me';
+    case 'submission_approved':
+      return n.data?.eventId ? `/e/${n.data.eventId}` : '/?mode=events';
+    case 'submission_rejected':
+      return '/events/submit'; // lists your submissions with the reason
+    case 'submission_new':
+      return '/admin?tab=queue';
     default:
       return '/';
   }
