@@ -225,7 +225,10 @@
   border-radius: 999px;
   background: transparent;
   color: var(--app-text);
-  font: 600 13px Inter, system-ui, sans-serif;
+  font:
+    600 13px Inter,
+    system-ui,
+    sans-serif;
   cursor: pointer;
 }
 .admin-tabs button[aria-current='page'] {
