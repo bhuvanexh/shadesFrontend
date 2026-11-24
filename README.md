@@ -1,12 +1,13 @@
 # Shades — Frontend
 
-React 19 + Vite client for **Shades**, a social platform that shows the world through category lenses (Music, Cinema, Books, Hobbies & Travel, Mood).
+React 19 + Vite client for **Shades**, a live globe of Delhi NCR where people with niche taste in
+music, films and books find each other.
 
 ## Docs
 
-- [Product specification](../docs/PRODUCT.md)
-- [Frontend architecture](../docs/FRONTEND_ARCHITECTURE.md)
-- [Backend architecture](../docs/BACKEND_ARCHITECTURE.md)
+- [v3 spec (source of truth)](../docs/v3/SHADES_V3_SPEC.md)
+- [Agent rules](../docs/v3/AGENT_RULES.md) · [Decisions](../docs/v3/DECISIONS.md) · [Changelog](../docs/v3/CHANGELOG.md)
+- Older v1/v2 docs are history only: [archive](../docs/archive/)
 
 ## Getting Started
 
@@ -20,7 +21,7 @@ React 19 + Vite client for **Shades**, a social platform that shows the world th
 ```bash
 cd frontend
 npm install
-cp .env.example .env   # adjust if backend lives elsewhere
+cp .env.example .env   # every variable is explained in .env.example
 ```
 
 ### Run
@@ -29,7 +30,15 @@ cp .env.example .env   # adjust if backend lives elsewhere
 npm run dev
 ```
 
-Visit [http://localhost:5173](http://localhost:5173).
+Visit [http://localhost:5173](http://localhost:5173). The first visit plays the intro over the globe;
+replay it from Settings, or open `/?intro=1`. Its copy and art live in `src/intro/introConfig.js`.
+
+### Test and lint
+
+```bash
+npm test
+npm run lint
+```
 
 ### Build
 
@@ -37,3 +46,8 @@ Visit [http://localhost:5173](http://localhost:5173).
 npm run build
 npm run preview
 ```
+
+### Analytics
+
+Off unless `VITE_ANALYTICS_PROVIDER=umami` and the Umami script URL and website id are set
+(`.env.example`). Events are allow-listed in `src/analytics/events.js` and never carry personal data.
