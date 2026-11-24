@@ -1,14 +1,16 @@
 import { useEffect } from 'react';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { notificationText } from '../api/notifications';
+import { updateUser } from '../redux/slices/authSlice';
 import { connectSocket, disconnectSocket, onSocket } from './socket';
 
 // Live notifications (spec §10) over the shared socket (realtime/socket.js).
 const useLiveNotifications = () => {
   const token = useSelector((state) => state.auth.token);
   const qc = useQueryClient();
+  const dispatch = useDispatch();
 
   useEffect(() => {
     if (!token) {
@@ -22,6 +24,10 @@ const useLiveNotifications = () => {
         qc.invalidateQueries({ queryKey: ['fistbumps'] });
         qc.invalidateQueries({ queryKey: ['connections'] });
         qc.invalidateQueries({ queryKey: ['public-profile'] });
+      }
+      if (n.type === 'username_changed' && n.data?.username) {
+        dispatch(updateUser({ username: n.data.username }));
+        qc.invalidateQueries({ queryKey: ['me'] });
       }
       toast(notificationText(n), { icon: n.type === 'bump_accepted' ? '🤜' : '✊' });
     };
@@ -41,7 +47,7 @@ const useLiveNotifications = () => {
       current?.off('notifications:unread', onUnread);
       current?.off('notifications:changed', onChanged);
     };
-  }, [token, qc]);
+  }, [token, qc, dispatch]);
 };
 
 export default useLiveNotifications;

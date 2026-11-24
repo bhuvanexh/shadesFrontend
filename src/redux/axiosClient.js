@@ -1,6 +1,6 @@
 import axios from 'axios';
 import toast from 'react-hot-toast';
-import { store } from './store';
+import { persistor, store } from './store';
 import { logout } from './slices/authSlice';
 
 const axiosClient = axios.create({
@@ -28,8 +28,15 @@ axiosClient.interceptors.response.use(
       const hasToken = Boolean(store.getState().auth.token);
       if (hasToken) {
         store.dispatch(logout());
+        // A banned account (spec §14) is told why, instead of a silent sign-out.
+        const suspended = error.response?.data?.code === 'ACCOUNT_SUSPENDED';
         if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
-          window.location.href = '/login';
+          // Save the sign-out before the page reloads, or the old token comes back with it and
+          // the next request is refused again.
+          const go = () => {
+            window.location.href = suspended ? '/login?suspended=1' : '/login';
+          };
+          persistor.flush().then(go, go);
         }
       }
     } else if (status === 403) {

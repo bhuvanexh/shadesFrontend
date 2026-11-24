@@ -152,6 +152,11 @@ const Login = () => {
       wrapClassName="acct-sheet-wrap"
     >
       <div className="space-y-4">
+        {searchParams.get('suspended') === '1' && (
+          <p className="acct-note" role="alert">
+            This account is suspended, so you’ve been signed out.
+          </p>
+        )}
         <GoogleSignInButton onCredential={onGoogle} oneTap disabled={busy} />
         <p className="text-xs text-slate-500 text-center">
           Google accounts can send and receive fist bumps and get email updates.

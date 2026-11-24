@@ -52,6 +52,8 @@ export const notificationText = (n) => {
       return `“${n.data?.title || 'Your event'}” wasn’t approved${n.data?.reason ? `: ${n.data.reason}` : ''}`;
     case 'submission_new':
       return `${who} submitted ${n.data?.title ? `“${n.data.title}”` : 'an event'} for review`;
+    case 'username_changed':
+      return `An admin changed your username to @${n.data?.username || 'something new'}`;
     default:
       return 'Something new';
   }
@@ -72,6 +74,8 @@ export const notificationLink = (n) => {
       return '/events/submit'; // lists your submissions with the reason
     case 'submission_new':
       return '/admin?tab=queue';
+    case 'username_changed':
+      return '/me/settings';
     default:
       return '/';
   }

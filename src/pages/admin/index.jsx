@@ -1,26 +1,35 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { eventsApi } from '../../api/events';
+import AdminBoard from './AdminBoard';
 import AdminEvents from './AdminEvents';
 import EventEditor from './EventEditor';
 import AdminQueue from './AdminQueue';
+import AdminModeration from './AdminModeration';
+import AdminCharts from './AdminCharts';
 import AdminTypes from './AdminTypes';
 import AdminVenues from './AdminVenues';
+import AdminAudit from './AdminAudit';
 import './admin.css';
 
-// Admin console (spec §14): events, the submissions queue, event types and saved venues.
-// The tab lives in the URL (?tab=…) so email links can open the queue directly.
+// Admin console (spec §14): launch board, events, the submissions queue, moderation, Delhi's
+// shade charts, event types, saved venues and the audit log. The tab lives in the URL (?tab=…)
+// so email links can open the queue directly.
 const TABS = [
+  ['board', 'Launch board'],
   ['events', 'Events'],
   ['editor', 'Add an event'],
   ['queue', 'Queue'],
+  ['moderation', 'Moderation'],
+  ['charts', 'Charts'],
   ['types', 'Event types'],
   ['venues', 'Venues'],
+  ['audit', 'Audit log'],
 ];
 
 const Admin = () => {
   const [params, setParams] = useSearchParams();
-  const tab = TABS.some(([id]) => id === params.get('tab')) ? params.get('tab') : 'events';
+  const tab = TABS.some(([id]) => id === params.get('tab')) ? params.get('tab') : 'board';
   const editId = params.get('id');
   const approveId = params.get('approve');
   const queue = useQuery({ queryKey: ['admin', 'queue'], queryFn: eventsApi.queue });
@@ -29,13 +38,13 @@ const Admin = () => {
   return (
     <main className="admin-page">
       <header>
-        <Link to="/?mode=events" aria-label="Back to the map">
+        <Link to="/" aria-label="Back to the map">
           ← Back to the map
         </Link>
         <div>
           <p>SHADES · ADMIN</p>
-          <h1>Make a plan happen.</h1>
-          <span>Keep the city calendar warm, useful, and up to date.</span>
+          <h1>Keep Delhi lit.</h1>
+          <span>Launch numbers, moderation and the city calendar.</span>
         </div>
       </header>
       <nav className="admin-tabs" aria-label="Admin sections">
@@ -48,11 +57,14 @@ const Admin = () => {
           >
             {id === 'editor' && editId ? 'Edit event' : label}
             {id === 'queue' && queue.data?.length ? (
-              <span className="admin-badge">{queue.data.length}</span>
+              <span className="admin-badge" aria-label={`${queue.data.length} waiting`}>
+                {queue.data.length}
+              </span>
             ) : null}
           </button>
         ))}
       </nav>
+      {tab === 'board' && <AdminBoard />}
       {tab === 'events' && (
         <AdminEvents onEdit={(id) => go('editor', { id })} onCreate={() => go('editor')} />
       )}
@@ -67,8 +79,16 @@ const Admin = () => {
       {tab === 'queue' && (
         <AdminQueue queue={queue} onEdit={(id) => go('editor', { approve: id })} />
       )}
+      {tab === 'moderation' && (
+        <AdminModeration
+          section={params.get('section')}
+          onSection={(section) => go('moderation', { section })}
+        />
+      )}
+      {tab === 'charts' && <AdminCharts />}
       {tab === 'types' && <AdminTypes />}
       {tab === 'venues' && <AdminVenues />}
+      {tab === 'audit' && <AdminAudit />}
     </main>
   );
 };
