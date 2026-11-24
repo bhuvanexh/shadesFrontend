@@ -1,12 +1,13 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useQueryClient } from '@tanstack/react-query';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import toast from 'react-hot-toast';
-import { MoreHorizontal } from 'lucide-react';
+import { MoreHorizontal, SendHorizontal } from 'lucide-react';
 import Avatar from '../../components/data-display/Avatar';
 import Loader from '../../components/feedback/Loader';
+import MessageMenu from './MessageMenu';
 import { onSocket } from '../../realtime/socket';
 import {
   addMessage,
@@ -19,6 +20,14 @@ import {
 } from '../../api/base';
 
 const MAX = 500;
+const RULES_URL = 'https://tvtropes.org/pmwiki/pmwiki.php/Main/RulesOfTheInternet';
+
+// Where you were reading when you opened a profile from the chat (Phase 10, owner). Closing the
+// profile comes back to /b/ and restores it once; after 15 minutes it's stale.
+let returnView = null;
+const RETURN_MS = 15 * 60_000;
+const freshReturnView = () =>
+  returnView && Date.now() - returnView.at < RETURN_MS ? returnView : null;
 const time = (iso) =>
   new Intl.DateTimeFormat('en-IN', {
     timeZone: 'Asia/Kolkata',
@@ -28,6 +37,8 @@ const time = (iso) =>
 
 const MessageRow = ({ m, me, isAdmin, onOpenUser }) => {
   const [menu, setMenu] = useState(false);
+  const moreRef = useRef(null);
+  const closeMenu = useCallback(() => setMenu(false), []);
   const qc = useQueryClient();
   const own = me && m.user?._id === me._id;
   const act = async (fn, done) => {
@@ -53,9 +64,11 @@ const MessageRow = ({ m, me, isAdmin, onOpenUser }) => {
           )}
           {me && (!own || isAdmin) && (
             <button
+              ref={moreRef}
               type="button"
               className="base-msg-more"
               aria-label="Message actions"
+              aria-haspopup="menu"
               aria-expanded={menu}
               onClick={() => setMenu((v) => !v)}
             >
@@ -66,7 +79,7 @@ const MessageRow = ({ m, me, isAdmin, onOpenUser }) => {
         {/* Plain text: links are not turned into links (spec §12). */}
         <p className="base-msg-text">{m.text}</p>
         {menu && (
-          <div className="base-msg-menu" role="menu">
+          <MessageMenu anchor={moreRef.current} onClose={closeMenu}>
             {!own && (
               <button
                 type="button"
@@ -120,7 +133,7 @@ const MessageRow = ({ m, me, isAdmin, onOpenUser }) => {
                 )}
               </>
             )}
-          </div>
+          </MessageMenu>
         )}
       </div>
     </div>
@@ -128,13 +141,14 @@ const MessageRow = ({ m, me, isAdmin, onOpenUser }) => {
 };
 
 /**
- * Base (spec §12): one public room over the map. Visitors read (refreshed every 15 s) and are
+ * /b/ (Base, spec §12): one public room over the map. Visitors read (refreshed every 15 s) and are
  * invited to join; guests and Google users post and get messages live over the socket.
  */
 const Base = () => {
   const me = useSelector((s) => s.auth.user);
   const isAdmin = me?.role === 'admin';
   const navigate = useNavigate();
+  const location = useLocation();
   const qc = useQueryClient();
   const messages = useBaseMessages({ live: Boolean(me) });
   const state = useBaseState();
@@ -143,7 +157,11 @@ const Base = () => {
   const [cooldown, setCooldown] = useState(0);
   const scrollRef = useRef(null);
   const olderRef = useRef(null); // { height } while older messages load at the top
-  const stickRef = useRef(true); // keep the newest message in view
+  const restoreRef = useRef(freshReturnView()); // back from a profile: { id, offset } to restore
+  const stickRef = useRef(!restoreRef.current?.id); // keep the newest message in view
+  useEffect(() => {
+    returnView = null; // used once
+  }, []);
 
   // Oldest first for reading top to bottom.
   const list = useMemo(
@@ -155,6 +173,10 @@ const Base = () => {
     getScrollElement: () => scrollRef.current,
     estimateSize: () => 64,
     overscan: 8,
+    // Rows keyed by message, so measured heights survive older pages loading and a profile visit.
+    getItemKey: (index) => list[index]?._id ?? index,
+    // Back from a profile: the heights measured before, so the old position maps back exactly.
+    initialMeasurementsCache: restoreRef.current?.sizes,
   });
 
   // Live updates while the panel is open (signed in).
@@ -198,6 +220,22 @@ const Base = () => {
   useLayoutEffect(() => {
     const el = scrollRef.current;
     if (!el || !list.length) return;
+    const restore = restoreRef.current;
+    if (restore?.id) {
+      restoreRef.current = null;
+      const index = list.findIndex((m) => m._id === restore.id);
+      if (index >= 0) {
+        // Heights are the ones measured before, so this is the line you were reading.
+        const land = () => {
+          const [start] = virtualizer.getOffsetForIndex(index, 'start') || [];
+          if (start !== undefined) el.scrollTop = start + restore.offset;
+        };
+        land();
+        requestAnimationFrame(land);
+        return;
+      }
+      stickRef.current = true; // that message is gone: start at the newest
+    }
     if (olderRef.current) {
       el.scrollTop += virtualizer.getTotalSize() - olderRef.current.height;
       olderRef.current = null;
@@ -237,6 +275,26 @@ const Base = () => {
     }
   };
 
+  // Open a profile over the map; closing it comes back here (MapShell reads state.backTo).
+  const openUser = (u) => {
+    if (!u) return;
+    const el = scrollRef.current;
+    const top = el && virtualizer.getVirtualItems().find((item) => item.end > el.scrollTop);
+    returnView =
+      stickRef.current || !top
+        ? { at: Date.now() }
+        : {
+            id: list[top.index]._id,
+            offset: el.scrollTop - top.start,
+            sizes: virtualizer.measurementsCache,
+            at: Date.now(),
+          };
+    navigate(
+      { pathname: `/u/${u.username}`, search: location.search },
+      { state: { backTo: 'base' } },
+    );
+  };
+
   const settings = state.data?.settings;
   const mute = state.data?.mute;
   const count = [...text].length;
@@ -245,9 +303,14 @@ const Base = () => {
     <div className="panel-page base-panel">
       <header className="base-head">
         <div>
-          <h1 className="font-display text-2xl leading-none">Base</h1>
-          <p className="text-xs text-slate-500">
-            One room for Delhi. Be kind; messages go after 30 days.
+          <h1 className="base-title">
+            /b/ <span className="base-tagline">GC no one asked for</span>
+          </h1>
+          <p className="base-rules">
+            try to follow the{' '}
+            <a href={RULES_URL} target="_blank" rel="noopener noreferrer">
+              rules of internet
+            </a>
           </p>
         </div>
         {settings?.slowMode && <span className="base-slow">Slow mode · 30 s</span>}
@@ -287,7 +350,7 @@ const Base = () => {
         onScroll={onScroll}
         role="log"
         aria-live="polite"
-        aria-label="Base messages"
+        aria-label="/b/ messages"
       >
         {messages.isLoading && <Loader />}
         {messages.isFetchingNextPage && <p className="base-more">Loading earlier messages…</p>}
@@ -308,12 +371,7 @@ const Base = () => {
                 transform: `translateY(${row.start}px)`,
               }}
             >
-              <MessageRow
-                m={list[row.index]}
-                me={me}
-                isAdmin={isAdmin}
-                onOpenUser={(u) => u && navigate(`/u/${u.username}`)}
-              />
+              <MessageRow m={list[row.index]} me={me} isAdmin={isAdmin} onOpenUser={openUser} />
             </div>
           ))}
         </div>
@@ -323,14 +381,14 @@ const Base = () => {
         <div className="base-join">
           <p>Join as a guest or sign in to post.</p>
           <Link className="person-preview-cta" to={`/login?next=${encodeURIComponent('/base')}`}>
-            Join Base
+            Join /b/
           </Link>
         </div>
       ) : mute?.muted ? (
         <p className="base-muted" role="status">
           {mute.permanent
-            ? 'You’re muted in Base.'
-            : `You’re muted in Base until ${new Date(mute.until).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}.`}
+            ? 'You’re muted in /b/.'
+            : `You’re muted in /b/ until ${new Date(mute.until).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}.`}
         </p>
       ) : (
         <form
@@ -340,35 +398,40 @@ const Base = () => {
             submit();
           }}
         >
-          <textarea
-            value={text}
-            rows={2}
-            maxLength={MAX}
-            aria-label="Message"
-            placeholder="Say something to Delhi…"
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                submit();
-              }
-            }}
-          />
-          <div className="base-composer-row">
-            <span className={count > MAX - 50 ? 'base-count base-count--near' : 'base-count'}>
-              {count}/{MAX}
-            </span>
-            {cooldown > 0 && (
-              <span className="base-cooldown" role="status">
-                {settings?.slowMode ? 'Slow mode: ' : ''}wait {cooldown}s
+          <div className="base-box">
+            <textarea
+              value={text}
+              rows={2}
+              maxLength={MAX}
+              aria-label="Message"
+              placeholder="idk... maybe try saying hi"
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  submit();
+                }
+              }}
+            />
+            {/* Inside the box: count (and any wait) bottom-left, send bottom-right. */}
+            <div className="base-box-foot">
+              <span className={count > MAX - 50 ? 'base-count base-count--near' : 'base-count'}>
+                {count}/{MAX}
               </span>
-            )}
+              {cooldown > 0 && (
+                <span className="base-cooldown" role="status">
+                  {settings?.slowMode ? 'Slow mode: ' : ''}wait {cooldown}s
+                </span>
+              )}
+            </div>
             <button
               type="submit"
               className="base-send"
+              aria-label="Send"
+              title="Send"
               disabled={!text.trim() || cooldown > 0 || send.isPending}
             >
-              Send
+              <SendHorizontal size={16} aria-hidden="true" />
             </button>
           </div>
         </form>

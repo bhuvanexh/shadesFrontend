@@ -1158,6 +1158,34 @@
   gap: 10px;
   justify-content: space-between;
 }
+/* "/b/" is the room's name; the tagline is quieter mono italic (Phase 10, owner). */
+.base-title {
+  font: 700 28px/1 var(--font-display);
+  letter-spacing: 0.02em;
+  color: var(--noir-text);
+}
+.base-tagline {
+  margin-left: 6px;
+  font: italic 500 12px var(--font-mono);
+  letter-spacing: 0.02em;
+  color: var(--noir-muted);
+  vertical-align: middle;
+}
+.base-rules {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--noir-muted);
+}
+.base-rules a {
+  color: var(--noir-people);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+}
+.base-rules a:hover,
+.base-rules a:focus-visible {
+  text-decoration-style: solid;
+}
 .base-slow {
   font: 500 11px var(--font-mono);
   color: var(--noir-events);
@@ -1227,56 +1255,92 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* ⋯ menu: a popover on the button (Phase 10), portalled to <body>. */
 .base-msg-menu {
+  position: fixed;
+  z-index: 1000;
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 6px;
+  flex-direction: column;
+  min-width: 170px;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--noir-border);
+  background: var(--noir-surface);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.45);
+  animation: base-menu-in 120ms ease-out;
+}
+@keyframes base-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
 }
 .base-msg-menu button {
-  font-size: 12.5px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--noir-border);
+  padding: 8px 12px;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 13.5px;
   color: var(--noir-text);
+}
+.base-msg-menu button:hover,
+.base-msg-menu button:focus-visible {
+  background: var(--noir-surface-alt);
+  outline: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .base-msg-menu {
+    animation: none;
+  }
 }
 .base-composer {
   display: grid;
   gap: 6px;
 }
+/* The box holds the count (bottom-left) and the send icon (bottom-right); the bottom padding keeps
+   text clear of both (Phase 10). */
+.base-box {
+  position: relative;
+}
 .base-composer textarea {
+  display: block;
   width: 100%;
   resize: none;
-  padding: 10px 12px;
+  padding: 10px 12px 38px;
   border-radius: 14px;
   background: var(--noir-surface-alt);
   border: 1px solid var(--noir-border);
   color: var(--noir-text);
   font: inherit;
 }
-.base-composer-row {
+.base-box-foot {
+  position: absolute;
+  left: 12px;
+  bottom: 9px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  pointer-events: none;
 }
 .base-count {
-  font: 500 12px var(--font-mono);
+  font: 500 10.5px var(--font-mono);
   color: var(--noir-muted);
 }
 .base-count--near {
   color: var(--noir-events);
 }
 .base-cooldown {
-  font: 500 12px var(--font-mono);
+  font: 500 10.5px var(--font-mono);
   color: var(--noir-live);
 }
 .base-send {
-  margin-left: auto;
-  min-height: 40px;
-  padding: 8px 18px;
-  border-radius: 999px;
-  font: 700 14px var(--font-display);
-  letter-spacing: 0.05em;
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
   color: #061217;
   background: var(--noir-people);
 }

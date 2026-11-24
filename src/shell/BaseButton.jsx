@@ -4,7 +4,7 @@ import { MessagesSquare } from 'lucide-react';
 import { useFeatureFlag } from '../api/config';
 import { getSeenAt, useBaseLatest } from '../api/base';
 
-/** Opens the Base chat (spec §12). The dot means messages arrived since you last looked. */
+/** Opens the /b/ chat (Base, spec §12). The dot means messages arrived since you last looked. */
 const BaseButton = () => {
   const enabled = useFeatureFlag('baseChat');
   const location = useLocation();
@@ -16,7 +16,7 @@ const BaseButton = () => {
   }, [open]);
   if (!enabled) return null;
   const unread = Boolean(data?.latestAt) && (!seenAt || new Date(data.latestAt) > new Date(seenAt));
-  const label = `Base chat${unread && !open ? ', new messages' : ''}`;
+  const label = `/b/ chat${unread && !open ? ', new messages' : ''}`;
   return (
     <Link
       to={{ pathname: '/base', search: location.search }}

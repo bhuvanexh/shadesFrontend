@@ -100,7 +100,7 @@ const PANEL_LABELS = {
   connections: 'Connections',
   notifications: 'Notifications',
   i: 'Interlinked test',
-  base: 'Base',
+  base: '/b/',
   events: 'Submit an event',
 };
 
@@ -504,7 +504,12 @@ const MapShell = () => {
     controlsRef.current?.surprise(selected);
   }, [events]);
 
-  const closePanel = useCallback(() => navigate({ pathname: '/', search }), [navigate, search]);
+  // A panel opened from another panel (a profile from /b/) goes back to it; others close to the map.
+  const backTo = location.state?.backTo;
+  const closePanel = useCallback(
+    () => (backTo ? navigate(-1) : navigate({ pathname: '/', search })),
+    [navigate, search, backTo],
+  );
   const section = location.pathname.split('/')[1];
 
   return (
