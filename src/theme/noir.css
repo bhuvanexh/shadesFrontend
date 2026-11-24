@@ -1158,7 +1158,7 @@
   gap: 10px;
   justify-content: space-between;
 }
-/* "/b/" is the room's name; the tagline is quieter mono italic (Phase 10, owner). */
+/* "/b/" is the room's name; the tagline is quieter body-font italic (Phase 10, owner). */
 .base-title {
   font: 700 28px/1 var(--font-display);
   letter-spacing: 0.02em;
@@ -1166,8 +1166,8 @@
 }
 .base-tagline {
   margin-left: 6px;
-  font: italic 500 12px var(--font-mono);
-  letter-spacing: 0.02em;
+  font: italic 500 13px var(--font-body);
+  letter-spacing: 0;
   color: var(--noir-muted);
   vertical-align: middle;
 }
@@ -1311,6 +1311,9 @@
   border: 1px solid var(--noir-border);
   color: var(--noir-text);
   font: inherit;
+}
+.base-composer textarea::placeholder {
+  font-size: 13px;
 }
 .base-box-foot {
   position: absolute;
