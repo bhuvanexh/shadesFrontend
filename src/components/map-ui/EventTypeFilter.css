@@ -110,7 +110,9 @@
   font-size: 16px;
 }
 .map-type-search input::placeholder {
-  color: var(--soft);
+  color: color-mix(in srgb, var(--soft) 75%, transparent);
+  font-style: italic;
+  font-weight: 400;
   opacity: 1;
 }
 .map-type-option {
@@ -203,10 +205,27 @@
 }
 .map-type-foot {
   flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin-top: 16px;
   font-size: 12px;
   color: var(--soft);
-  text-align: center;
+}
+.map-type-done {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pop);
+  color: var(--pop-ink, #1a1206);
+  font: 700 14px var(--font-body);
+  cursor: pointer;
+  transition: transform 0.15s var(--ease);
+}
+.map-type-done:active {
+  transform: scale(0.97);
 }
 @keyframes type-sheet-in {
   from {

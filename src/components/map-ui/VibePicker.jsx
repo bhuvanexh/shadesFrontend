@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { typesLabel } from './typesLabel';
 import './EventTypeFilter.css';
 
 const FilterIcon = () => (
@@ -14,20 +15,22 @@ const FilterIcon = () => (
   </svg>
 );
 
-const VibePicker = ({ active, onChange, types = [] }) => {
+/** Event type filter (spec §7.4): pick any number of types; none picked means every type. */
+const VibePicker = ({ selected = [], onChange, types = [], count }) => {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
   const dialogRef = useRef(null);
   const triggerRef = useRef(null);
   const headingId = useId();
-  const selected = types.find((type) => String(type._id) === String(active));
+  const picked = new Set(selected.map(String));
+  const chosen = types.filter((type) => picked.has(String(type._id)));
   const visibleTypes = types.filter((type) =>
     type.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
   );
   const close = () => dialogRef.current?.close();
-  const choose = (id) => {
-    onChange(id);
-    close();
+  const toggle = (id) => {
+    const key = String(id);
+    onChange(picked.has(key) ? selected.filter((s) => String(s) !== key) : [...selected, key]);
   };
 
   return (
@@ -38,7 +41,7 @@ const VibePicker = ({ active, onChange, types = [] }) => {
         className="map-type-trigger surf"
         aria-expanded={open}
         aria-haspopup="dialog"
-        aria-label={'Filter event types. Showing ' + (selected?.name || 'All types') + '.'}
+        aria-label={'Filter event types. Showing ' + typesLabel(chosen) + '.'}
         onClick={() => {
           setSearch('');
           setOpen(true);
@@ -47,8 +50,7 @@ const VibePicker = ({ active, onChange, types = [] }) => {
       >
         <FilterIcon />
         <span>
-          Event type{' '}
-          <strong>{selected ? selected.emoji + ' ' + selected.name : 'All types'}</strong>
+          Event type <strong>{typesLabel(chosen)}</strong>
         </span>
         <span aria-hidden="true">⌄</span>
       </button>
@@ -109,8 +111,8 @@ const VibePicker = ({ active, onChange, types = [] }) => {
           <button
             type="button"
             className="map-type-option map-type-all"
-            aria-pressed={!selected}
-            onClick={() => choose(null)}
+            aria-pressed={!chosen.length}
+            onClick={() => onChange([])}
           >
             <span className="map-type-art" aria-hidden="true">
               ✦
@@ -120,7 +122,7 @@ const VibePicker = ({ active, onChange, types = [] }) => {
               <small>A little bit of every kind of plan</small>
             </span>
             <span className="map-type-check" aria-hidden="true">
-              {!selected ? '✓' : ''}
+              {!chosen.length ? '✓' : ''}
             </span>
           </button>
           <div className="map-type-results">
@@ -135,8 +137,8 @@ const VibePicker = ({ active, onChange, types = [] }) => {
                 key={type._id}
                 type="button"
                 className="map-type-option"
-                aria-pressed={String(active) === String(type._id)}
-                onClick={() => choose(type._id)}
+                aria-pressed={picked.has(String(type._id))}
+                onClick={() => toggle(type._id)}
               >
                 <span
                   className="map-type-art"
@@ -147,7 +149,7 @@ const VibePicker = ({ active, onChange, types = [] }) => {
                 </span>
                 <strong>{type.name}</strong>
                 <span className="map-type-check" aria-hidden="true">
-                  {String(active) === String(type._id) ? '✓' : ''}
+                  {picked.has(String(type._id)) ? '✓' : ''}
                 </span>
               </button>
             ))}
@@ -159,7 +161,18 @@ const VibePicker = ({ active, onChange, types = [] }) => {
               </p>
             )}
           </div>
-          <footer className="map-type-foot">Pick a type to see its plans on the map.</footer>
+          <footer className="map-type-foot">
+            <span>
+              {chosen.length
+                ? `${chosen.length} ${chosen.length === 1 ? 'type' : 'types'} picked`
+                : 'Pick as many types as you like.'}
+            </span>
+            <button type="button" className="map-type-done" onClick={close}>
+              {typeof count === 'number'
+                ? `Show ${count} ${count === 1 ? 'plan' : 'plans'}`
+                : 'Done'}
+            </button>
+          </footer>
         </dialog>,
         document.body,
       )}

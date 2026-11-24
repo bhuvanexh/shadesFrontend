@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextSearch, parseMapState } from './useMapUrlState';
+import { nextSearch, parseMapState, parseTypes } from './useMapUrlState';
 
 const p = (s) => new URLSearchParams(s);
 const EMPTY = {
@@ -7,6 +7,7 @@ const EMPTY = {
   shade: 'all',
   event: null,
   when: 'today',
+  types: [],
   person: null,
   area: null,
 };
@@ -51,5 +52,14 @@ describe('map URL state', () => {
     expect(parseMapState(p('mode=events&event=6b059f6878b7885c8205fa35_20261128')).event).toBe(
       '6b059f6878b7885c8205fa35_20261128',
     );
+  });
+
+  it('keeps several event types in Events mode only', () => {
+    expect(parseMapState(p('mode=events&types=a1,b2,a1')).types).toEqual(['a1', 'b2']);
+    expect(parseMapState(p('types=a1')).types).toEqual([]);
+    expect(parseTypes('a1,<x>,,b2')).toEqual(['a1', 'b2']);
+    expect(nextSearch(p('mode=events'), { types: 'a1,b2' })).toBe('?mode=events&types=a1%2Cb2');
+    expect(nextSearch(p('mode=events&types=a1'), { types: null })).toBe('?mode=events');
+    expect(nextSearch(p('mode=events&types=a1'), { mode: 'people' })).toBe('');
   });
 });
