@@ -2,13 +2,12 @@ import mapboxgl from 'mapbox-gl';
 import { PEOPLE } from './config';
 import { pillItem, placeLabels } from './data';
 import { hideNamesFor } from './layers';
-import { AVATAR_SPRITE } from '../../constants/profile';
+import { avatarSrc } from '../../constants/profile';
 
 // Tier 3 close-up pills (spec §7.2): "{username} · {their #1 item}" for at most PEOPLE.maxPills
 // people in view, best priority first (stable random until Phase 5's match score). A fixed pool of
 // DOM markers is reused and re-chosen only when the camera settles.
 
-const SVG_NS = 'http://www.w3.org/2000/svg';
 // Pill size estimate for collision (px): avatar + padding, then ~6.4 px per character.
 const PILL = { base: 40, char: 6.4, maxWidth: 220, height: 30, offset: 8 };
 
@@ -16,18 +15,17 @@ const makeSlot = (onOpen) => {
   const el = document.createElement('button');
   el.type = 'button';
   el.className = 'person-pill';
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 64 64');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.classList.add('person-pill-avatar');
-  const use = document.createElementNS(SVG_NS, 'use');
-  svg.append(use);
+  const avatar = document.createElement('img');
+  avatar.className = 'person-pill-avatar';
+  avatar.alt = '';
+  avatar.decoding = 'async';
+  avatar.draggable = false;
   const name = document.createElement('span');
   name.className = 'person-pill-name';
   const item = document.createElement('span');
   item.className = 'person-pill-item';
-  el.append(svg, name, item);
-  const slot = { el, use, name, item, person: null, marker: null };
+  el.append(avatar, name, item);
+  const slot = { el, avatar, name, item, person: null, marker: null };
   el.addEventListener('click', (event) => {
     event.stopPropagation();
     if (slot.person) onOpen(slot.person);
@@ -106,7 +104,10 @@ export const createPills = (map, { onOpen }) => {
       if (next.has(slot)) {
         const { person } = slot;
         const item = pillItem(person, shade);
-        slot.use.setAttribute('href', `${AVATAR_SPRITE}#${person.avatarId}`);
+        const src = avatarSrc(person.avatarId);
+        if (!src) slot.avatar.removeAttribute('src');
+        else if (slot.avatar.getAttribute('src') !== src) slot.avatar.src = src;
+        slot.avatar.hidden = !src;
         slot.name.textContent = person.username;
         slot.item.textContent = item ? item.title : '';
         slot.el.classList.toggle('is-self', person.id === selfId);

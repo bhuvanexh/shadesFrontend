@@ -393,6 +393,11 @@
   height: 22px;
   border-radius: 50%;
   flex: none;
+  display: block;
+  object-fit: cover;
+}
+.person-pill-avatar[hidden] {
+  display: none;
 }
 .person-pill-name {
   font: 600 13px var(--font-display);

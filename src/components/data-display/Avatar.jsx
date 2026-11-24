@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import { User } from 'lucide-react';
-import { AVATAR_IDS, AVATAR_SPRITE } from '../../constants/profile';
+import { AVATARS, avatarSrc, avatarSrcSet } from '../../constants/profile';
 
 const SIZES = {
   xs: 'w-6 h-6 text-[10px]',
@@ -9,6 +9,8 @@ const SIZES = {
   lg: 'w-16 h-16 text-lg',
   xl: 'w-20 h-20 text-xl',
 };
+// Rendered width in CSS px, so the browser picks the 96 px or 256 px file for the screen density.
+const PX = { xs: 24, sm: 32, md: 40, lg: 64, xl: 80 };
 
 const initialFor = (username) => {
   if (!username) return '';
@@ -16,7 +18,7 @@ const initialFor = (username) => {
 };
 
 /**
- * A preset illustrated avatar (spec §4.4: no photo uploads). Pass `avatarId` (av01–av24);
+ * A preset avatar image (spec §4.4: no photo uploads). Pass `avatarId` (one of AVATAR_IDS);
  * falls back to the username's initial, then a generic icon.
  */
 const Avatar = ({ avatarId, username, size = 'md', className }) => {
@@ -26,17 +28,19 @@ const Avatar = ({ avatarId, username, size = 'md', className }) => {
     className,
   );
 
-  if (AVATAR_IDS.includes(avatarId)) {
+  if (AVATARS[avatarId]) {
     return (
       <span className={cls}>
-        <svg
-          viewBox="0 0 64 64"
-          className="w-full h-full"
-          role="img"
-          aria-label={username ? `@${username}` : 'Avatar'}
-        >
-          <use href={`${AVATAR_SPRITE}#${avatarId}`} />
-        </svg>
+        <img
+          src={avatarSrc(avatarId)}
+          srcSet={avatarSrcSet(avatarId)}
+          sizes={`${PX[size] || PX.md}px`}
+          alt={username ? `@${username}` : 'Avatar'}
+          className="w-full h-full object-cover"
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+        />
       </span>
     );
   }

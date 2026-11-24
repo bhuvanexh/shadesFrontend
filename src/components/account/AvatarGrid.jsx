@@ -1,7 +1,7 @@
 import { useRef } from 'react';
-import { AVATAR_IDS, AVATAR_SPRITE } from '../../constants/profile';
+import { AVATAR_IDS, avatarSrc, avatarSrcSet } from '../../constants/profile';
 
-/** The 24 preset avatars as an accessible radio group (arrow keys move the selection). */
+/** The preset avatars as an accessible radio group (arrow keys move the selection). */
 const AvatarGrid = ({ value, onChange }) => {
   const refs = useRef([]);
   const index = Math.max(0, AVATAR_IDS.indexOf(value));
@@ -41,9 +41,15 @@ const AvatarGrid = ({ value, onChange }) => {
           className="acct-avatar"
           onClick={() => onChange(id)}
         >
-          <svg viewBox="0 0 64 64" aria-hidden="true">
-            <use href={`${AVATAR_SPRITE}#${id}`} />
-          </svg>
+          <img
+            src={avatarSrc(id)}
+            srcSet={avatarSrcSet(id)}
+            sizes="80px"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+          />
         </button>
       ))}
     </div>

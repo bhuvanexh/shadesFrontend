@@ -47,6 +47,22 @@ npm run build
 npm run preview
 ```
 
+### Avatars
+
+The preset avatars are built from the originals in `avatars-src/` (`av01.jpg` … — the file name is
+the id stored on users, so never rename or remove one without a migration). Optional crops go in
+`avatars-src/crops.json`: `{ "av24": { "x": 0.5, "y": 0.65, "zoom": 1.6 } }` (crop centre as a
+fraction of width / height; zoom 1 = the largest square that fits). To swap or add art, drop the
+file in and run:
+
+```bash
+npm run avatars
+```
+
+It writes content-hashed WebP files to `public/avatars/`, `src/constants/avatars.json`, and the
+256 px JPEGs + manifest the backend uses for share cards (`../backend/src/assets/avatars/`). Commit
+both repos.
+
 ### Analytics
 
 Off unless `VITE_ANALYTICS_PROVIDER=umami` and the Umami script URL and website id are set
