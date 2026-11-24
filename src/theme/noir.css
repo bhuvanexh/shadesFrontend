@@ -332,6 +332,25 @@
   color: var(--noir-people);
   transition: opacity 0.26s ease;
 }
+.taste-icon {
+  display: inline-flex;
+  vertical-align: -1px;
+  margin-right: 5px;
+  opacity: 0.9;
+}
+.taste-icon[hidden] {
+  display: none;
+}
+.area-row-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 10px;
+}
+.area-row-item svg {
+  flex: none;
+  opacity: 0.85;
+}
 .taste-label.is-fading .taste-item {
   opacity: 0;
 }

@@ -24,7 +24,7 @@ const ShellTopBar = ({ mode, onMode, shade, onShade, clock, theme, themeMode, on
           <div className="map-clock-slot">
             <ClockHud clock={clock} theme={theme} mode={themeMode} />
           </div>
-          <nav className="shell-mode surf" aria-label="Map mode">
+          <nav className="shell-mode surf" aria-label="Map mode" data-active={mode}>
             {[
               ['people', 'People'],
               ['events', 'Events'],

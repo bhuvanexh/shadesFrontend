@@ -22,6 +22,7 @@ import GlobeToggle from '../components/map-ui/GlobeToggle';
 import EventCard from '../components/map-ui/EventCard';
 import IntroOverlay from '../intro/IntroOverlay';
 import OfflineBanner from '../components/feedback/OfflineBanner';
+import TopProgress from '../components/feedback/TopProgress';
 import { chipForPicks, hasSeenIntro, markIntroSeen, shouldShowIntro } from '../intro/introState';
 import track, { EVENTS } from '../analytics/track';
 import { useGeolocation } from '../hooks/useGeolocation';
@@ -115,12 +116,14 @@ const MapShell = () => {
     shade,
     event: eventId,
     when,
+    types,
     person: personId,
     area: areaId,
     setMode,
     setShade,
     setEvent,
     setWhen,
+    setTypes,
     setPerson,
     setArea,
     finishIntro,
@@ -131,7 +134,6 @@ const MapShell = () => {
   const user = useSelector((state) => state.auth.user);
   const selfId = user?._id || null;
   const [now, setNow] = useState(() => new Date());
-  const [typeId, setTypeId] = useState(null);
   const [filterOpen, setFilterOpen] = useState(false);
   const [filterStep, setFilterStep] = useState(0);
   const [scrubDay, setScrubDay] = useState(() => dayKey(new Date()));
@@ -224,7 +226,7 @@ const MapShell = () => {
     () =>
       allEvents.filter((event) => {
         if (shade !== 'all' && event.shade !== shade) return false;
-        if (typeId && String(event.type?._id) !== String(typeId)) return false;
+        if (types.length && !types.includes(String(event.type?._id))) return false;
         if (nearbyOnly && geo.coords && !withinRadius(event.location?.coordinates, geo.coords))
           return false;
         if (!filterTime) return true;
@@ -233,7 +235,7 @@ const MapShell = () => {
         const end = new Date(event.endsAt).getTime();
         return start <= time + 60 * 60 * 1000 && end >= time;
       }),
-    [allEvents, shade, filterTime, typeId, nearbyOnly, geo.coords],
+    [allEvents, shade, filterTime, types, nearbyOnly, geo.coords],
   );
 
   // The open card is whatever ?event= points at, so links and Back work. A link to an event
@@ -487,6 +489,7 @@ const MapShell = () => {
       <div className="noir-grain" aria-hidden="true" />
       {introOpen && <IntroOverlay onStart={loadMapView} onDone={handleIntroDone} />}
       <OfflineBanner />
+      <TopProgress />
       <div className="map-chrome" inert={introOpen || undefined}>
         <ShellTopBar
           mode={mode}
@@ -602,12 +605,10 @@ const MapShell = () => {
                 )}
               </div>
               <VibePicker
-                active={typeId}
+                selected={types}
                 types={typeQuery.data || []}
-                onChange={(next) => {
-                  setTypeId(next);
-                  setEvent(null);
-                }}
+                count={events.length}
+                onChange={setTypes}
               />
               {filterOpen && (
                 <TimeScrubber
@@ -703,6 +704,10 @@ const MapShell = () => {
             key={section}
             label={PANEL_LABELS[section] || 'Panel'}
             onClose={closePanel}
+            // Desktop: dim and blur the map behind page panels. Not for Submit an event, whose
+            // venue pin needs the map (spec §13).
+            backdrop={section !== 'events'}
+            contentKey={location.pathname}
             // The submit form needs the map visible for its venue pin.
             initialSnap={section === 'events' ? 'half' : 'full'}
           >

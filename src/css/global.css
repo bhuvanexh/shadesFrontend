@@ -107,8 +107,15 @@ body,
   border-color: var(--app-border, #ddd) !important;
   color: var(--app-text, #222) !important;
 }
+/* Placeholders read as hints, not typed text (Phase 10): lighter, softer, slightly italic. */
+input::placeholder,
+textarea::placeholder,
 .input-soft::placeholder {
-  color: var(--app-muted, #777) !important;
+  color: color-mix(in srgb, var(--app-muted, #777) 72%, transparent) !important;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  opacity: 1;
 }
 .btn-primary,
 .btn-coral {
