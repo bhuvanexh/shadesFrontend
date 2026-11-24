@@ -21,6 +21,7 @@ import SurpriseButton from '../components/map-ui/SurpriseButton';
 import GlobeToggle from '../components/map-ui/GlobeToggle';
 import EventCard from '../components/map-ui/EventCard';
 import IntroOverlay from '../intro/IntroOverlay';
+import OfflineBanner from '../components/feedback/OfflineBanner';
 import { chipForPicks, hasSeenIntro, markIntroSeen, shouldShowIntro } from '../intro/introState';
 import track, { EVENTS } from '../analytics/track';
 import { useGeolocation } from '../hooks/useGeolocation';
@@ -485,6 +486,7 @@ const MapShell = () => {
       )}
       <div className="noir-grain" aria-hidden="true" />
       {introOpen && <IntroOverlay onStart={loadMapView} onDone={handleIntroDone} />}
+      <OfflineBanner />
       <div className="map-chrome" inert={introOpen || undefined}>
         <ShellTopBar
           mode={mode}
@@ -560,7 +562,7 @@ const MapShell = () => {
                 )}
               </aside>
             )}
-            <div className="map-filters" ref={filtersRef}>
+            <section className="map-filters" ref={filtersRef} aria-label="Event filters">
               {nearbyOnly &&
                 geo.coords &&
                 !eventQuery.isPending &&
@@ -655,7 +657,7 @@ const MapShell = () => {
                 )}
                 <SurpriseButton onClick={surprise} />
               </div>
-            </div>
+            </section>
             <EventCard
               event={openEvent}
               onClose={handleCloseCard}

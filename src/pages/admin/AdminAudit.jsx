@@ -50,7 +50,7 @@ const AdminAudit = () => {
         />
       </label>
       <AdminState query={audit} isEmpty={!items.length} empty="Nothing recorded yet.">
-        <div className="admin-table-wrap">
+        <div className="admin-table-wrap" tabIndex={0} role="region" aria-label="Audit entries">
           <table className="admin-table">
             <thead>
               <tr>

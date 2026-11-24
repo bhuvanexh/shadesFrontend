@@ -1528,7 +1528,7 @@
   border: 0;
   border-radius: 999px;
   background: var(--noir-events);
-  color: var(--noir-accent-ink, #fff);
+  color: #1a1206;
   font: 700 15px var(--font-body);
   cursor: pointer;
 }
@@ -1596,4 +1596,61 @@
 .submit-status--rejected {
   border-color: var(--noir-events);
   color: var(--noir-events);
+}
+
+/* ── Phase 9: panel skeletons and the offline banner ─────────────────────── */
+.panel-skeleton {
+  display: grid;
+  gap: 12px;
+  padding: 8px 0;
+}
+.panel-skeleton span {
+  display: block;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--noir-muted) 18%, transparent);
+  animation: panel-pulse 1.4s ease-in-out infinite alternate;
+}
+.panel-skeleton-title {
+  width: 55%;
+  height: 28px;
+}
+.panel-skeleton-row {
+  height: 64px;
+}
+/* Opacity only (spec §17). */
+@keyframes panel-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel-skeleton span {
+    animation: none;
+  }
+}
+.offline-banner {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--noir-events, #ffb547) 60%, transparent);
+  border-radius: 14px;
+  background: rgba(12, 10, 8, 0.95);
+  color: #fff4e0;
+  font: 500 13px/1.35 var(--font-body);
+  transform: translateX(-50%);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+.offline-banner svg {
+  flex: none;
+  color: var(--noir-events, #ffb547);
 }

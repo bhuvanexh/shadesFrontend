@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import track, { EVENTS } from '../../analytics/track';
 import { usePublicProfile } from '../../api/users';
-import Loader from '../../components/feedback/Loader';
+import PanelSkeleton from '../../components/feedback/PanelSkeleton';
 import ErrorState from '../../components/feedback/ErrorState';
 import ProfileBody from '../../components/data-display/ProfileBody';
 
@@ -21,11 +21,7 @@ const PublicProfile = () => {
 
   return (
     <div className="panel-page space-y-4 pt-2">
-      {isLoading && (
-        <div className="py-12 flex justify-center">
-          <Loader />
-        </div>
-      )}
+      {isLoading && <PanelSkeleton label="Loading profile" />}
       {isError && <ErrorState onRetry={refetch} title="Couldn’t find that profile" />}
       {profile && <ProfileBody profile={profile} onClose={() => navigate('/')} />}
     </div>

@@ -6,7 +6,7 @@ import Avatar from '../../components/data-display/Avatar';
 import SocialsList from '../../components/data-display/SocialsList';
 import SecondaryButton from '../../components/buttons/SecondaryButton';
 import PrimaryButton from '../../components/buttons/PrimaryButton';
-import Loader from '../../components/feedback/Loader';
+import PanelSkeleton from '../../components/feedback/PanelSkeleton';
 import ConfirmDialog from '../../components/feedback/ConfirmDialog';
 import SaveDotWithGoogle from '../../components/account/SaveDotWithGoogle';
 import FistMoment from '../../components/profile/FistMoment';
@@ -71,7 +71,7 @@ const Connections = () => {
   return (
     <div className="panel-page space-y-6 pt-2">
       <h1 className="font-display text-2xl">Connections</h1>
-      {loading && <Loader />}
+      {loading && <PanelSkeleton label="Loading connections" />}
 
       <section className="space-y-2" aria-labelledby="bumps-in">
         <h2 id="bumps-in" className="conn-heading">

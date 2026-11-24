@@ -562,6 +562,7 @@ const MapView = ({
     <div
       ref={containerRef}
       className="map-canvas"
+      role="region"
       aria-label={mode === 'people' ? 'Map of people in Delhi NCR' : 'Map of events in Delhi NCR'}
     />
   );

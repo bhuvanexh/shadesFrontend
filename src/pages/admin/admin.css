@@ -524,10 +524,17 @@
   gap: 6px;
   margin: 14px 0 4px;
 }
-.admin-subtabs button[aria-current='page'],
+.admin-card .admin-subtabs button[aria-current='page'],
 .admin-card .admin-pill[aria-pressed='true'] {
   border-color: var(--app-pop);
   background: color-mix(in srgb, var(--app-pop) 16%, transparent);
+  color: var(--app-text);
+}
+.admin-card .admin-subtabs button:not([aria-current='page']),
+.admin-card .admin-pill[aria-pressed='false'] {
+  border: 1px solid var(--app-border);
+  background: transparent;
+  color: var(--app-text);
 }
 .admin-filters[role='group'] {
   display: flex;

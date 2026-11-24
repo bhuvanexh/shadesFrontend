@@ -6,6 +6,8 @@ import { logout } from './slices/authSlice';
 const axiosClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1',
   headers: { 'Content-Type': 'application/json' },
+  // A slow network fails with a clear message instead of a spinner that never ends.
+  timeout: 20_000,
 });
 
 axiosClient.interceptors.request.use((config) => {
@@ -53,6 +55,17 @@ axiosClient.interceptors.response.use(
       }
     } else if (status >= 500) {
       toast.error(message);
+    } else if (!error.response && !axios.isCancel(error)) {
+      // No answer at all: offline (the banner explains), a timeout, or the server is down.
+      // One toast at a time (same id), whatever the number of failed requests.
+      if (navigator.onLine !== false) {
+        toast.error(
+          error.code === 'ECONNABORTED'
+            ? 'The network is slow. Try again in a moment.'
+            : 'Couldn’t reach Shades. Check your connection.',
+          { id: 'network' },
+        );
+      }
     }
     return Promise.reject(error);
   },

@@ -26,6 +26,7 @@ const makeSlot = (onOpen) => {
     if (slot.area) onOpen(slot.area);
   });
   slot.marker = new mapboxgl.Marker({ element: el, anchor: 'bottom' });
+  el.removeAttribute('role'); // a button, not an image (Mapbox sets role=img)
   return slot;
 };
 

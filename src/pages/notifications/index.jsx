@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Avatar from '../../components/data-display/Avatar';
-import Loader from '../../components/feedback/Loader';
+import PanelSkeleton from '../../components/feedback/PanelSkeleton';
 import ErrorState from '../../components/feedback/ErrorState';
 import {
   notificationLink,
@@ -32,7 +32,7 @@ const Notifications = () => {
   return (
     <div className="panel-page space-y-4 pt-2">
       <h1 className="font-display text-2xl">Notifications</h1>
-      {isLoading && <Loader />}
+      {isLoading && <PanelSkeleton label="Loading notifications" />}
       {isError && <ErrorState onRetry={refetch} />}
       {data && !data.items.length && (
         <p className="conn-empty">Nothing yet. Fist bumps land here.</p>

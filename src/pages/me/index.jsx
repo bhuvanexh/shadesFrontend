@@ -8,7 +8,7 @@ import ShadeSummaryCard from '../../components/shades/ShadeSummaryCard';
 import Avatar from '../../components/data-display/Avatar';
 import LocationLabel from '../../components/data-display/LocationLabel';
 import SecondaryButton from '../../components/buttons/SecondaryButton';
-import Loader from '../../components/feedback/Loader';
+import PanelSkeleton from '../../components/feedback/PanelSkeleton';
 import ErrorState from '../../components/feedback/ErrorState';
 import SaveDotWithGoogle from '../../components/account/SaveDotWithGoogle';
 import ShareCardDialog from '../../components/share/ShareCardDialog';
@@ -25,8 +25,8 @@ const Me = () => {
 
   if (isLoading) {
     return (
-      <div className="panel-page pt-24 flex justify-center">
-        <Loader />
+      <div className="panel-page pt-2">
+        <PanelSkeleton label="Loading your account" />
       </div>
     );
   }

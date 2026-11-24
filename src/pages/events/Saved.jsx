@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { eventsApi } from '../../api/events';
 import { recurrenceLabel } from '../../events/time';
+import PanelSkeleton from '../../components/feedback/PanelSkeleton';
+import ErrorState from '../../components/feedback/ErrorState';
 
 const when = (value) =>
   new Intl.DateTimeFormat('en-IN', {
@@ -18,7 +20,12 @@ const when = (value) =>
  * event stays saved and shows its next date.
  */
 const SavedEvents = () => {
-  const { data: events = [], isLoading } = useQuery({
+  const {
+    data: events = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ['saved-events'],
     queryFn: eventsApi.saved,
   });
@@ -29,7 +36,9 @@ const SavedEvents = () => {
         <p className="text-sm text-slate-600">Events you kept for later.</p>
       </header>
       {isLoading ? (
-        <p className="text-sm text-slate-500">Loading your saved plans…</p>
+        <PanelSkeleton rows={3} label="Loading your saved plans" />
+      ) : isError ? (
+        <ErrorState title="Couldn’t load your saved plans" onRetry={refetch} />
       ) : events.length ? (
         <ul className="space-y-2">
           {events.map((event) => (

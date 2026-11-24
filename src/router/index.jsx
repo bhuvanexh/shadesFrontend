@@ -2,7 +2,7 @@ import { Suspense, lazy } from 'react';
 import { createBrowserRouter, Navigate, useParams } from 'react-router-dom';
 import ProtectedRoute from './ProtectedRoute';
 import OnboardingGate from './OnboardingGate';
-import Loader from '../components/feedback/Loader';
+import PanelSkeleton from '../components/feedback/PanelSkeleton';
 import AdminRoute from './AdminRoute';
 import MapShell from '../shell/MapShell';
 
@@ -30,11 +30,7 @@ const UnlockRedirect = () => {
   return <Navigate to={`/shades/${shadeId}/edit`} replace />;
 };
 
-const panelFallback = (
-  <div className="py-10 flex justify-center">
-    <Loader />
-  </div>
-);
+const panelFallback = <PanelSkeleton />;
 const lazyPanel = (Component) => (
   <Suspense fallback={panelFallback}>
     <Component />

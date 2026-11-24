@@ -10,6 +10,7 @@ import AdminCharts from './AdminCharts';
 import AdminTypes from './AdminTypes';
 import AdminVenues from './AdminVenues';
 import AdminAudit from './AdminAudit';
+import OfflineBanner from '../../components/feedback/OfflineBanner';
 import './admin.css';
 
 // Admin console (spec §14): launch board, events, the submissions queue, moderation, Delhi's
@@ -37,6 +38,7 @@ const Admin = () => {
 
   return (
     <main className="admin-page">
+      <OfflineBanner />
       <header>
         <Link to="/" aria-label="Back to the map">
           ← Back to the map

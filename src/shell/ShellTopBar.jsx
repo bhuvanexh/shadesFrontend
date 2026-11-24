@@ -19,7 +19,7 @@ const ShellTopBar = ({ mode, onMode, shade, onShade, clock, theme, themeMode, on
   const accent = mode === 'people' ? 'var(--noir-people)' : 'var(--noir-events)';
   return (
     <>
-      <div className="shell-top">
+      <section className="shell-top" aria-label="Map controls">
         <div className="shell-top-left">
           <div className="map-clock-slot">
             <ClockHud clock={clock} theme={theme} mode={themeMode} />
@@ -67,7 +67,7 @@ const ShellTopBar = ({ mode, onMode, shade, onShade, clock, theme, themeMode, on
           <BellButton />
           <AccountButton />
         </div>
-      </div>
+      </section>
       <nav className="shell-chips surf" aria-label="Shades" style={{ '--chip-accent': accent }}>
         {CHIPS.map((chip) => (
           <button
