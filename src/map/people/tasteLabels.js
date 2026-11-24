@@ -1,5 +1,6 @@
 import mapboxgl from 'mapbox-gl';
-import { PEOPLE, SHADE_ICON } from './config';
+import { PEOPLE } from './config';
+import { SHADE_SVG } from './shadeIcons';
 import { placeLabels } from './data';
 
 // Tier 1 taste labels (spec §7.2): one label per area group, cycling through the items that are
@@ -17,10 +18,15 @@ const makeSlot = (onOpen) => {
   el.className = 'taste-label';
   const item = document.createElement('span');
   item.className = 'taste-item';
+  const icon = document.createElement('span');
+  icon.className = 'taste-icon';
+  const title = document.createElement('span');
+  title.className = 'taste-title';
+  item.append(icon, title);
   const sub = document.createElement('span');
   sub.className = 'taste-sub';
   el.append(item, sub);
-  const slot = { el, item, sub, area: null, index: 0, marker: null };
+  const slot = { el, item, icon, title, sub, area: null, index: 0, marker: null };
   el.addEventListener('click', (event) => {
     event.stopPropagation();
     if (slot.area) onOpen(slot.area);
@@ -30,8 +36,16 @@ const makeSlot = (onOpen) => {
   return slot;
 };
 
-const itemText = (item, showIcon) =>
-  item ? `${showIcon ? `${SHADE_ICON[item.shade] || ''} ` : ''}${item.title}` : '';
+/** The cycling item: a shade icon (on the All chip) and the title as plain text. */
+const setItem = (slot, item, showIcon) => {
+  const svg = showIcon && item ? SHADE_SVG[item.shade] || '' : '';
+  if (slot.icon.dataset.shade !== (svg ? item.shade : '')) {
+    slot.icon.innerHTML = svg; // constant markup from shadeIcons.js
+    slot.icon.dataset.shade = svg ? item.shade : '';
+  }
+  slot.icon.hidden = !svg;
+  slot.title.textContent = item ? item.title : '';
+};
 
 export const createTasteLabels = (map, { onOpen }) => {
   let areas = [];
@@ -43,7 +57,7 @@ export const createTasteLabels = (map, { onOpen }) => {
   const render = (slot) => {
     const { area } = slot;
     const item = area.items[slot.index % Math.max(1, area.items.length)];
-    slot.item.textContent = itemText(item, shade === 'all');
+    setItem(slot, item, shade === 'all');
     slot.sub.textContent = `${area.locality} · ${area.count}`;
     slot.el.setAttribute(
       'aria-label',

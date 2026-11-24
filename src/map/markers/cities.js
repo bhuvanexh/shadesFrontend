@@ -15,12 +15,18 @@ export const CITIES = [
   { name: 'Berlin', lng: 13.4, lat: 52.52 },
 ];
 
+/** Zoomed into another city this far, its label adds "soon"; on the zoomed-out globe it's just the name. */
+export const SOON_ZOOM = 3.5;
+/** Other cities' pins stay up to this zoom, so the "soon" label is there once you've zoomed in. */
+export const SOON_MAX_ZOOM = 9;
+
 export const citiesGeoJSON = () => ({
   type: 'FeatureCollection',
   features: CITIES.map((city) => ({
     type: 'Feature',
     properties: {
-      name: city.live ? `${city.name} · live` : `${city.name} · soon`,
+      name: city.live ? `${city.name} · live` : city.name,
+      nameSoon: city.live ? `${city.name} · live` : `${city.name} · soon`,
       live: Boolean(city.live),
     },
     geometry: { type: 'Point', coordinates: [city.lng, city.lat] },

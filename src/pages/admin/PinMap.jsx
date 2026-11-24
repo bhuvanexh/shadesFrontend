@@ -24,10 +24,11 @@ const PinMap = forwardRef(function PinMap(_props, ref) {
       style: buildStyle(PALETTES.night),
       center: DELHI,
       zoom: 10.5,
-      attributionControl: true,
+      attributionControl: false, // compact ⓘ added below (Mapbox terms)
     });
     map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right');
     mapRef.current = map;
+    map.addControl(new mapboxgl.AttributionControl({ compact: true }), 'bottom-right');
     readyRef.current = new Promise((resolve) => map.once('load', resolve));
     const observer = new ResizeObserver(() => map.resize());
     observer.observe(containerRef.current);

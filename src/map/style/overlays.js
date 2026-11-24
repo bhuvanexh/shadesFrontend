@@ -8,7 +8,7 @@ import { LAYER_IDS } from './buildStyle';
 import { SHADE_IDS } from '../../constants/shadeCatalog';
 import indiaBoundary from '../data/indiaBoundary.json';
 import { placesGeoJSON } from '../markers/places';
-import { citiesGeoJSON } from '../markers/cities';
+import { SOON_MAX_ZOOM, SOON_ZOOM, citiesGeoJSON } from '../markers/cities';
 import { ZOOM } from '../config';
 
 // Mapbox-hosted glyphs (DECISIONS, Phase 3): GPU map text can't use Rajdhani unless it is
@@ -176,11 +176,15 @@ export const addOverlays = (map, p, initialData = emptyFeatureCollection) => {
   // ── Globe-level city pins ──────────────────────────────────────────────
   if (!map.getSource(OVERLAY_IDS.cities)) {
     map.addSource(OVERLAY_IDS.cities, { type: 'geojson', data: citiesGeoJSON() });
+    // Delhi's pin hides once its own labels take over (citiesMax); other cities stay until
+    // SOON_MAX_ZOOM so zooming into one shows "· soon".
+    const cityFilter = ['step', ['zoom'], true, ZOOM.citiesMax, ['!', ['get', 'live']]];
     map.addLayer({
       id: OVERLAY_IDS.cityDots,
       type: 'circle',
       source: OVERLAY_IDS.cities,
-      maxzoom: ZOOM.citiesMax,
+      maxzoom: SOON_MAX_ZOOM,
+      filter: cityFilter,
       paint: {
         'circle-radius': ['case', ['get', 'live'], 6, 3.5],
         'circle-color': ['case', ['get', 'live'], p.ring, '#8a8f9c'],
@@ -194,11 +198,21 @@ export const addOverlays = (map, p, initialData = emptyFeatureCollection) => {
       id: OVERLAY_IDS.cityLabels,
       type: 'symbol',
       source: OVERLAY_IDS.cities,
-      maxzoom: ZOOM.citiesMax,
+      maxzoom: SOON_MAX_ZOOM,
+      filter: cityFilter,
       layout: {
-        'text-field': ['get', 'name'],
+        // Zoomed out: just the name. Zoomed into a city: "Mumbai · soon".
+        'text-field': ['step', ['zoom'], ['get', 'name'], SOON_ZOOM, ['get', 'nameSoon']],
         'text-font': MAP_FONT,
-        'text-size': ['case', ['get', 'live'], 14, 11],
+        'text-size': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          SOON_ZOOM,
+          ['case', ['get', 'live'], 14, 11],
+          SOON_MAX_ZOOM,
+          ['case', ['get', 'live'], 14, 16],
+        ],
         'text-offset': [0, 1.1],
         'text-anchor': 'top',
         'text-allow-overlap': false,
@@ -207,7 +221,15 @@ export const addOverlays = (map, p, initialData = emptyFeatureCollection) => {
         'text-color': p.label,
         'text-halo-color': p.labelHalo,
         'text-halo-width': 1.4,
-        'text-opacity': ['case', ['get', 'live'], 1, 0.6],
+        'text-opacity': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          SOON_ZOOM,
+          ['case', ['get', 'live'], 1, 0.6],
+          SOON_ZOOM + 1,
+          ['case', ['get', 'live'], 1, 0.85],
+        ],
       },
     });
   }

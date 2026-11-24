@@ -25,5 +25,4 @@ export const PEOPLE = Object.freeze({
 });
 
 export const SHADE_ORDER = ['music', 'film', 'books'];
-export const SHADE_ICON = { music: '♫', film: '◉', books: '❒' };
 export const SHADE_NOUN = { music: 'music', film: 'film', books: 'book', all: '' };

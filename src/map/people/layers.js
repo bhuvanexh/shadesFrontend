@@ -9,7 +9,11 @@ export const PEOPLE_IDS = {
   glow: 'people-glow',
   dots: 'people-dots',
   names: 'people-names',
+  hit: 'people-hit',
 };
+
+/** Layers a tap or hover on a person can land on: the dot, its wider hit area, the username. */
+export const PERSON_LAYERS = [PEOPLE_IDS.dots, PEOPLE_IDS.hit, PEOPLE_IDS.names];
 
 const { tier1Max, tier3Min } = PEOPLE;
 const zoomed = (...stops) => ['interpolate', ['linear'], ['zoom'], ...stops];
@@ -54,6 +58,19 @@ export const addPeopleLayers = (map, p) => {
       ),
       'circle-stroke-color': ['case', ['get', 'self'], '#ffffff', ACCENTS.events],
       'circle-stroke-opacity': zoomed(tier1Max - 0.4, 0, tier1Max, 0.85),
+      'circle-pitch-alignment': 'map',
+    },
+  });
+  // An invisible, wider circle under each dot so hover and taps don't need precise aim
+  // (about 3× the dot's radius). Transparent circles are still hit-tested by Mapbox.
+  map.addLayer({
+    id: PEOPLE_IDS.hit,
+    type: 'circle',
+    source: PEOPLE_IDS.source,
+    paint: {
+      'circle-color': '#000',
+      'circle-opacity': 0,
+      'circle-radius': zoomed(8, 6, tier1Max, 9, tier3Min, 13, PEOPLE.maxZoom, 16),
       'circle-pitch-alignment': 'map',
     },
   });

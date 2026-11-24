@@ -1,7 +1,10 @@
 import { useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import Avatar from '../../components/data-display/Avatar';
-import { SHADE_ICON, SHADE_ORDER } from '../../map/people/config';
+import { BookOpen, Clapperboard, Music } from 'lucide-react';
+import { SHADE_ORDER } from '../../map/people/config';
+
+const SHADE_ICON = { music: Music, film: Clapperboard, books: BookOpen };
 
 const ROW_HEIGHT = 64;
 
@@ -59,7 +62,15 @@ const AreaSheet = ({ area, people, onOpenPerson }) => {
                     )}
                   </span>
                   <span className="area-row-items">
-                    {tops.map((t) => `${SHADE_ICON[t.s]} ${t.title}`).join('  ')}
+                    {tops.map((t) => {
+                      const Icon = SHADE_ICON[t.s];
+                      return (
+                        <span key={t.s} className="area-row-item">
+                          {Icon && <Icon size={12} aria-label={t.s} />}
+                          {t.title}
+                        </span>
+                      );
+                    })}
                   </span>
                 </span>
               </button>

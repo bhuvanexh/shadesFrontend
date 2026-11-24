@@ -10,7 +10,7 @@ import { createMarkerSync } from './markers/signs';
 import addTrafficLights from './trafficLights';
 import PALETTES from '../theme/palettes';
 import { PEOPLE } from './people/config';
-import { PEOPLE_IDS, addPeopleLayers, paintPeople } from './people/layers';
+import { PEOPLE_IDS, PERSON_LAYERS, addPeopleLayers, paintPeople } from './people/layers';
 import { emptyFeatureCollection } from './style/overlays';
 import createTasteLabels from './people/tasteLabels';
 import createPills from './people/pills';
@@ -189,7 +189,9 @@ const MapView = ({
         projection: 'globe',
         ...(startAtWorld ? WORLD : delhiFor(modeRef.current)),
         antialias: true,
-        attributionControl: true, // ToS — must stay visible
+        // Mapbox terms: the logo and attribution must stay. The attribution is the compact ⓘ
+        // (added below), which expands on tap.
+        attributionControl: false,
       });
     } catch (err) {
       console.error('[map] failed to create:', err);
@@ -197,6 +199,7 @@ const MapView = ({
     }
 
     mapRef.current = map;
+    map.addControl(new mapboxgl.AttributionControl({ compact: true }), 'bottom-left');
     const stats = devStats();
     if (stats) {
       stats.instances += 1;
@@ -233,11 +236,27 @@ const MapView = ({
     // Taps on GPU-drawn things (event dots, the Delhi pin) are handled by their layers; any other
     // tap on the map closes the open card.
     const TAPPABLE = [
-      PEOPLE_IDS.dots,
+      ...PERSON_LAYERS,
       OVERLAY_IDS.eventsDots,
       OVERLAY_IDS.cityDots,
       OVERLAY_IDS.cityLabels,
     ];
+    const isPerson = (f) => PERSON_LAYERS.includes(f.layer.id);
+    // Of the people under the pointer (hit areas overlap), the one whose dot is closest.
+    const nearestPerson = (hits, point) => {
+      let best = null;
+      let bestD = Infinity;
+      for (const f of hits) {
+        if (!isPerson(f) || f.geometry?.type !== 'Point') continue;
+        const p = map.project(f.geometry.coordinates);
+        const d = (p.x - point.x) ** 2 + (p.y - point.y) ** 2;
+        if (d < bestD) {
+          bestD = d;
+          best = f;
+        }
+      }
+      return best;
+    };
     const handleClick = (e) => {
       if (pinRef.current) return; // placing a venue pin: taps move the pin, nothing else
       const layers = TAPPABLE.filter((id) => map.getLayer(id));
@@ -246,9 +265,10 @@ const MapView = ({
         closeRef.current?.();
         return;
       }
-      const feature = hit[0];
-      if (feature.layer.id === PEOPLE_IDS.dots) {
-        openPersonRef.current?.(feature.properties.id);
+      const person = nearestPerson(hit, e.point);
+      const feature = person || hit[0];
+      if (person) {
+        openPersonRef.current?.(person.properties.id);
       } else if (feature.layer.id === OVERLAY_IDS.eventsDots) {
         const props = feature.properties;
         const t = Number(props.effectiveTime);
@@ -321,15 +341,22 @@ const MapView = ({
         if (e.sourceId === OVERLAY_IDS.events && e.isSourceLoaded) syncSoon();
       });
       if (stats) map.on('idle', countDomMarkers);
-      for (const id of [
-        PEOPLE_IDS.dots,
-        OVERLAY_IDS.eventsDots,
-        OVERLAY_IDS.cityDots,
-        OVERLAY_IDS.cityLabels,
-      ]) {
-        map.on('mouseenter', id, pointer(true));
-        map.on('mouseleave', id, pointer(false));
-      }
+      // One hover check per animation frame over everything tappable (overlapping layers made
+      // per-layer enter/leave flicker). Only the cursor style changes: no React state.
+      let hoverFrame = 0;
+      let lastPoint = null;
+      map.on('mousemove', (e) => {
+        lastPoint = e.point;
+        if (hoverFrame || e.originalEvent?.buttons) return;
+        hoverFrame = requestAnimationFrame(() => {
+          hoverFrame = 0;
+          if (!lastPoint || !loadedRef.current) return;
+          const layers = TAPPABLE.filter((id) => map.getLayer(id));
+          const over = layers.length && map.queryRenderedFeatures(lastPoint, { layers }).length > 0;
+          pointer(Boolean(over))();
+        });
+      });
+      map.getCanvas().addEventListener('mouseleave', pointer(false));
       map.on('zoom', handleZoom);
       map.on('click', handleClick);
 
