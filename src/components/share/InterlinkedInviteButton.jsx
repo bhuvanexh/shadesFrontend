@@ -20,7 +20,7 @@ const InterlinkedInviteButton = ({ username }) => {
         text: `How interlinked are you with @${username}? Fill one shade and see.`,
         url,
       });
-      if (how === 'copied') toast.success('Test link copied');
+      if (how === 'copied') toast.success('Test link copied. Go interlink');
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Couldn’t make your test link.');
     }

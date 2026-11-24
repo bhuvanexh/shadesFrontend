@@ -411,7 +411,7 @@ const MapShell = () => {
       if (!isAuthed) return signIn();
       try {
         const result = await eventsApi.toggleInterest(event.id);
-        toast.success(result.interested ? 'You’re on the list ✨' : 'Removed from the list');
+        toast.success(result.interested ? 'You’re in. Interlinked ✨' : 'Removed from the list');
         refetchEvents();
       } catch {
         toast.error('Could not update your plans. Try again.');
@@ -438,7 +438,7 @@ const MapShell = () => {
       try {
         const result = await eventsApi.toggleSave(event.id);
         refetchEvents();
-        toast.success(result.saved ? 'Saved for later' : 'Removed from wishlist');
+        toast.success(result.saved ? 'Saved to your plans' : 'Removed from wishlist');
       } catch {
         toast.error('Could not update your wishlist.');
       }

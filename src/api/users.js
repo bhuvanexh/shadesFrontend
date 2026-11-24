@@ -36,8 +36,8 @@ const useMeMutation = (mutationFn, successMessage) => {
   });
 };
 
-export const useUpdateMe = () => useMeMutation(usersApi.updateMe, 'Saved');
-export const useSetLocation = () => useMeMutation(usersApi.setLocation, 'Location updated');
+export const useUpdateMe = () => useMeMutation(usersApi.updateMe, 'Saved. All interlinked');
+export const useSetLocation = () => useMeMutation(usersApi.setLocation, 'Location interlinked');
 export const useClearLocation = () => useMeMutation(usersApi.clearLocation, 'Location removed');
 
 export const usePublicProfile = (username, options = {}) =>

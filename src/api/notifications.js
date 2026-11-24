@@ -39,7 +39,7 @@ export const notificationText = (n) => {
     case 'bump_received':
       return `${who} fist-bumped you${n.data?.note ? `: “${n.data.note}”` : ''}`;
     case 'bump_accepted':
-      return `${who} fisted your bump. You’re connected.`;
+      return `${who} fisted back. You’re interlinked`;
     case 'bump_attempt': {
       const c = n.data?.count || 1;
       return `${c} ${c === 1 ? 'person' : 'people'} wanted to fist-bump you. Save your dot with Google to receive them.`;

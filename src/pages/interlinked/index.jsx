@@ -46,7 +46,7 @@ const Result = ({ result, code }) => {
       });
       if (how === 'downloaded') {
         await navigator.clipboard?.writeText(`${window.location.origin}/i/${code}`).catch(() => {});
-        toast.success('Card downloaded, link copied');
+        toast.success('Card saved. Go interlink');
       }
       if (how !== 'cancelled') track(EVENTS.CARD_SHARED, { card: 'interlinked', via: how });
     } catch {
@@ -174,7 +174,7 @@ const Interlinked = () => {
                 title: 'The Interlinked test',
                 text: `How interlinked are you with @${owner.username}?`,
                 url: window.location.href,
-              }).then((how) => how === 'copied' && toast.success('Link copied'))
+              }).then((how) => how === 'copied' && toast.success('Test link copied. Go interlink'))
             }
           >
             Share your test

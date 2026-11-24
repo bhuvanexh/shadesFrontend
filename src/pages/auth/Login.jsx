@@ -91,7 +91,7 @@ const Login = () => {
         setGoogleToken(credential);
         setMode('google');
       } else {
-        finish(result, `Welcome back, @${result.user.username}`);
+        finish(result, `Interlinked again, @${result.user.username}`);
       }
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Google sign-in failed. Try again.');
@@ -108,7 +108,7 @@ const Login = () => {
           : await authApi.guest(profile);
       setCreated(true);
       track(EVENTS.ACCOUNT_CREATED, { kind: mode === 'google' ? 'google' : 'guest' });
-      finish(session, profile.h3Cell ? 'Your dot is claimed ✨' : 'Account created');
+      finish(session, profile.h3Cell ? 'Your dot is interlinked ✨' : 'Interlinked. Welcome in');
     } catch (err) {
       // A Google ID token lasts about an hour; ask for a fresh one rather than a dead end.
       if (mode === 'google' && err?.response?.status === 401) {

@@ -85,7 +85,7 @@ const FistBumpButton = ({ profile }) => {
       setOpen(false);
       setNote('');
       if (result.status === 'accepted') setMoment(true);
-      else toast.success(`Fist bump sent to @${profile.username}`);
+      else toast.success('Bump sent. Interlink pending');
     } catch (err) {
       if (bumpErrorCode(err) === 'GUEST_CANNOT_RECEIVE') toast(bumpError(err), { icon: '🫥' });
       else toast.error(bumpError(err));

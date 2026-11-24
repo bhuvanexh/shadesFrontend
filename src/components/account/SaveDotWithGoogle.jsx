@@ -23,8 +23,8 @@ const SaveDotWithGoogle = ({ guestUsername }) => {
       setConflict(null);
       toast.success(
         session.switched
-          ? `Signed in as @${session.user.username}`
-          : 'Your dot is saved with Google ✨',
+          ? `Interlinked as @${session.user.username}`
+          : 'Interlinked with Google ✨',
       );
     } catch (err) {
       const data = err?.response?.data;

@@ -83,7 +83,7 @@ const ShadeEditor = () => {
   const onSave = async () => {
     try {
       await save.mutateAsync({ shadeId, lists: toPayload(definition, state) });
-      toast.success(`${definition.name} shade saved`);
+      toast.success(`${definition.name} interlinked`);
       // Back to where the person came from (onboarding, or the Interlinked test), else the account.
       navigate(next || (onboarding ? '/' : '/me'), { replace: onboarding || Boolean(next) });
     } catch (err) {

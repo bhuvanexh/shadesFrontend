@@ -58,7 +58,7 @@ const ShareCardDialog = ({ open, onClose, username, shades = [], initial = 'all'
       });
       if (how === 'downloaded') {
         await navigator.clipboard?.writeText(profileUrl).catch(() => {});
-        toast.success('Card downloaded, link copied');
+        toast.success('Card saved. Go interlink');
       }
       if (how !== 'cancelled')
         track(EVENTS.CARD_SHARED, { card: shade === 'all' ? 'all' : 'shade', shade, via: how });
@@ -107,7 +107,7 @@ const ShareCardDialog = ({ open, onClose, username, shades = [], initial = 'all'
                 title: `@${username} on Shades`,
                 text: 'My taste on Shades',
                 url: profileUrl,
-              }).then((how) => how === 'copied' && toast.success('Link copied'))
+              }).then((how) => how === 'copied' && toast.success('Link copied. Go interlink'))
             }
           >
             Copy link

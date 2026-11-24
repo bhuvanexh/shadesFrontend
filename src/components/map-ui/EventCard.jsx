@@ -101,7 +101,7 @@ const EventCard = ({ event, onClose, onGoing, onPeople, onSave, now }) => {
   const share = async () => {
     const url = `${window.location.origin}/e/${encodeURIComponent(event.id)}`;
     const how = await shareLink({ title: event.title, text: `${event.title} on Shades`, url });
-    if (how === 'copied') toast.success('Link copied');
+    if (how === 'copied') toast.success('Link copied. Go interlink');
   };
 
   return (
