@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { ShieldOff, Flag } from 'lucide-react';
@@ -13,6 +13,7 @@ import { useBlock, useReport } from '../../api/moderation';
 import ShareCardDialog from '../share/ShareCardDialog';
 import InterlinkedInviteButton from '../share/InterlinkedInviteButton';
 import PrimaryButton from '../buttons/PrimaryButton';
+import track, { EVENTS } from '../../analytics/track';
 
 const SHADE_LABEL = { music: 'Music', film: 'Film', books: 'Books' };
 
@@ -28,6 +29,11 @@ const ProfileBody = ({ profile, onClose }) => {
   const report = useReport();
   const [confirmBlock, setConfirmBlock] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const gated = Boolean(profile) && !profile.canViewFull;
+  useEffect(() => {
+    if (gated) track(EVENTS.GATE_SHOWN, { reason: me ? 'shade' : 'account' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per gated profile
+  }, [gated, profile?.username]);
 
   if (!profile) return null;
   const isSelf = profile.isSelf;

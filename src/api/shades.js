@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useDispatch } from 'react-redux';
 import axiosClient from '../redux/axiosClient';
 import { updateUser } from '../redux/slices/authSlice';
+import track, { EVENTS } from '../analytics/track';
 
 // Shades v3 (spec §5): ranked lists of catalogue items.
 export const shadesApi = {
@@ -36,6 +37,9 @@ export const useSaveShade = () => {
     mutationFn: shadesApi.save,
     onSuccess: (saved) => {
       const current = qc.getQueryData(['my-shades']) || [];
+      // First time this shade is filled (later saves are edits).
+      if (!current.some((s) => s.shade === saved.shade))
+        track(EVENTS.SHADE_FILLED, { shade: saved.shade });
       sync([...current.filter((s) => s.shade !== saved.shade), saved]);
     },
   });

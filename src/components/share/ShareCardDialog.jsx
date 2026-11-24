@@ -60,7 +60,8 @@ const ShareCardDialog = ({ open, onClose, username, shades = [], initial = 'all'
         await navigator.clipboard?.writeText(profileUrl).catch(() => {});
         toast.success('Card downloaded, link copied');
       }
-      if (how !== 'cancelled') track(EVENTS.CARD_SHARED, { shade, method: how });
+      if (how !== 'cancelled')
+        track(EVENTS.CARD_SHARED, { card: shade === 'all' ? 'all' : 'shade', shade, via: how });
     } finally {
       setBusy(false);
     }

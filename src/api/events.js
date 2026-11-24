@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import axiosClient from '../redux/axiosClient';
+import track, { EVENTS } from '../analytics/track';
 
 // Events (spec §7.4, §13, §14). Public list items are occurrences: `_id` is the event id, or
 // '<eventId>_<YYYYMMDD>' for one date of a weekly event.
@@ -13,7 +14,11 @@ export const eventsApi = {
   saved: () => axiosClient.get('/events/saved/mine').then((r) => r.data),
 
   // Submissions (Google users, behind eventSubmissions)
-  submit: (body) => axiosClient.post('/events/submissions', body).then((r) => r.data),
+  submit: (body) =>
+    axiosClient.post('/events/submissions', body).then((r) => {
+      track(EVENTS.SUBMISSION_SENT);
+      return r.data;
+    }),
   mySubmissions: () => axiosClient.get('/events/submissions/mine').then((r) => r.data),
 
   // Admin

@@ -71,7 +71,13 @@ export const useMapUrlState = () => {
     setWhen: useCallback((when) => update({ when, event: null }), [update]),
     setPerson: useCallback((person) => update({ person }), [update]),
     setArea: useCallback((area) => update({ area, person: null }), [update]),
-    search: nextSearch(params, {}),
+    // The intro closed (spec §16): its shade pick preselects the chip; ?intro=1 is dropped.
+    finishIntro: useCallback(
+      (shade) => update({ shade, intro: null }, { replace: true }),
+      [update],
+    ),
+    // Links to panels never carry ?intro=1, so closing a panel doesn't replay the intro.
+    search: nextSearch(params, { intro: null }),
   };
 };
 

@@ -1,14 +1,22 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import axiosClient from '../redux/axiosClient';
+import track, { EVENTS } from '../analytics/track';
 
 // Fist bumps (spec §9). The server enforces every rule (Google only, limits, blocks, expiry);
 // the UI just shows the right state and the server's message when something is refused.
 export const fistBumpsApi = {
   send: ({ toUserId, note }) =>
-    axiosClient.post('/fistbumps', { toUserId, note }).then((r) => r.data),
+    axiosClient.post('/fistbumps', { toUserId, note }).then((r) => {
+      track(EVENTS.FIST_BUMP_SENT);
+      return r.data;
+    }),
   incoming: () => axiosClient.get('/fistbumps/incoming').then((r) => r.data),
   outgoing: () => axiosClient.get('/fistbumps/outgoing').then((r) => r.data),
-  accept: (id) => axiosClient.post(`/fistbumps/${id}/accept`).then((r) => r.data),
+  accept: (id) =>
+    axiosClient.post(`/fistbumps/${id}/accept`).then((r) => {
+      track(EVENTS.FIST_BUMP_ACCEPTED);
+      return r.data;
+    }),
   withdraw: (id) => axiosClient.delete(`/fistbumps/${id}`).then((r) => r.data),
   connections: () => axiosClient.get('/connections').then((r) => r.data),
   removeConnection: (userId) => axiosClient.delete(`/connections/${userId}`).then((r) => r.data),

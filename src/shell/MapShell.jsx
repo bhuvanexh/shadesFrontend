@@ -20,7 +20,9 @@ import { scrubTime } from '../events/scrub';
 import SurpriseButton from '../components/map-ui/SurpriseButton';
 import GlobeToggle from '../components/map-ui/GlobeToggle';
 import EventCard from '../components/map-ui/EventCard';
-import IntroOverlay from '../components/map-ui/IntroOverlay';
+import IntroOverlay from '../intro/IntroOverlay';
+import { chipForPicks, hasSeenIntro, markIntroSeen, shouldShowIntro } from '../intro/introState';
+import track, { EVENTS } from '../analytics/track';
 import { useGeolocation } from '../hooks/useGeolocation';
 import Panel from './Panel';
 import ShellTopBar from './ShellTopBar';
@@ -28,7 +30,7 @@ import useMapUrlState from './useMapUrlState';
 import { usePeopleAreas, usePeopleDots, usePeopleStats } from '../api/people';
 import { inShade, peopleGeoJSON, withMatchPriority } from '../map/people/data';
 import { matchApi } from '../api/match';
-import { canOpenProfiles } from './people/claim';
+import { canOpenProfiles, claimTarget } from './people/claim';
 import useLiveNotifications from '../realtime/useLiveNotifications';
 import PeopleHud from './people/PeopleHud';
 import PersonPreview from './people/PersonPreview';
@@ -120,6 +122,7 @@ const MapShell = () => {
     setWhen,
     setPerson,
     setArea,
+    finishIntro,
     search,
   } = useMapUrlState();
   const isAuthed = useSelector((state) => state.auth.isAuthenticated);
@@ -132,7 +135,8 @@ const MapShell = () => {
   const [filterStep, setFilterStep] = useState(0);
   const [scrubDay, setScrubDay] = useState(() => dayKey(new Date()));
   const [zoomedOut, setZoomedOut] = useState(false);
-  const [introVisible, setIntroVisible] = useState(false);
+  // First-visit intro over the globe (spec §16); replayed from Settings with ?intro=1.
+  const [introOpen, setIntroOpen] = useState(() => shouldShowIntro(location, hasSeenIntro()));
   const [people, setPeople] = useState(null);
   const geo = useGeolocation();
   const [nearbyOnly, setNearbyOnly] = useState(false);
@@ -337,7 +341,29 @@ const MapShell = () => {
     controlsRef.current?.flyToLocation();
   };
 
-  const handleOpenEvent = useCallback((event) => setEvent(event?.id || null), [setEvent]);
+  const handleOpenEvent = useCallback(
+    (event) => {
+      if (event?.id) track(EVENTS.EVENT_OPENED, { from: 'map', mode: 'events' });
+      setEvent(event?.id || null);
+    },
+    [setEvent],
+  );
+  // A visit that starts on an event (a shared /e/ link or ?event=) counts as opened from a link.
+  const initialEventRef = useRef(eventId);
+  useEffect(() => {
+    if (initialEventRef.current) track(EVENTS.EVENT_OPENED, { from: 'link', mode: 'events' });
+  }, []);
+  // "Claim your dot" (spec §7.3): the dot lights once there's a location and a filled shade.
+  const hadDotRef = useRef(user ? claimTarget(user) === null : null);
+  useEffect(() => {
+    if (!user) {
+      hadDotRef.current = null;
+      return;
+    }
+    const hasDot = claimTarget(user) === null;
+    if (hadDotRef.current === false && hasDot) track(EVENTS.DOT_CLAIMED);
+    hadDotRef.current = hasDot;
+  }, [user]);
   const handleOpenPerson = useCallback((id) => setPerson(id), [setPerson]);
   const handleOpenArea = useCallback(
     (area) => {
@@ -359,10 +385,20 @@ const MapShell = () => {
     if (eventId) setEvent(null);
     document.querySelectorAll('.sign-wrap.hot').forEach((node) => node.classList.remove('hot'));
   }, [eventId, setEvent, personId, setPerson, areaId, setArea]);
-  const handleIntroPlay = useCallback((duration) => {
-    setIntroVisible(true);
-    window.setTimeout(() => setIntroVisible(false), 1300 + Math.min(duration, 6000) / 3);
-  }, []);
+  const replayIntro = new URLSearchParams(location.search).get('intro') === '1';
+  useEffect(() => {
+    if (replayIntro) setIntroOpen(true);
+  }, [replayIntro]);
+  const handleIntroDone = useCallback(
+    ({ picks, skipped }) => {
+      markIntroSeen();
+      track(EVENTS.INTRO_COMPLETED, { skipped, picks: picks.length });
+      picks.forEach((pick) => track(EVENTS.SHADE_PICKED, { shade: pick }));
+      setIntroOpen(false);
+      finishIntro(chipForPicks(picks));
+    },
+    [finishIntro],
+  );
   const signIn = useCallback(
     () => navigate(`/login?next=${encodeURIComponent(`/${search}`)}`),
     [navigate, search],
@@ -439,7 +475,7 @@ const MapShell = () => {
             onViewportPeople={fetchScores}
             onOpenEvent={handleOpenEvent}
             onCloseCard={handleCloseCard}
-            onIntroPlay={handleIntroPlay}
+            introPending={introOpen}
             onZoomedOutChange={setZoomedOut}
             controlsRef={controlsRef}
           />
@@ -448,8 +484,8 @@ const MapShell = () => {
         <MissingToken />
       )}
       <div className="noir-grain" aria-hidden="true" />
-      <div className="map-chrome">
-        <IntroOverlay theme={theme} visible={introVisible} />
+      {introOpen && <IntroOverlay onStart={loadMapView} onDone={handleIntroDone} />}
+      <div className="map-chrome" inert={introOpen || undefined}>
         <ShellTopBar
           mode={mode}
           onMode={setMode}

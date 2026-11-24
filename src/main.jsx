@@ -8,6 +8,7 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { store, persistor } from './redux/store';
 import { queryClient } from './api/queryClient';
 import App from './App.jsx';
+import { initAnalytics } from './analytics/track';
 import Loader from './components/feedback/Loader.jsx';
 // Self-hosted fonts, Latin subset only, font-display: swap (spec §15, DECISIONS Phase 3).
 import '@fontsource/rajdhani/latin-600.css';
@@ -19,6 +20,9 @@ import '@fontsource/jetbrains-mono/latin-500.css';
 import './css/global.css';
 import './theme/tokens.css';
 import './theme/noir.css';
+
+// Analytics loads once the page is idle, after the map has painted (off unless configured).
+initAnalytics();
 
 createRoot(document.getElementById('root')).render(
   // <StrictMode>

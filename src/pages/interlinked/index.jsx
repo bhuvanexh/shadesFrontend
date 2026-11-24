@@ -48,7 +48,7 @@ const Result = ({ result, code }) => {
         await navigator.clipboard?.writeText(`${window.location.origin}/i/${code}`).catch(() => {});
         toast.success('Card downloaded, link copied');
       }
-      if (how !== 'cancelled') track(EVENTS.CARD_SHARED, { kind: 'interlinked', method: how });
+      if (how !== 'cancelled') track(EVENTS.CARD_SHARED, { card: 'interlinked', via: how });
     } catch {
       toast.error('Couldn’t get the card. Try again.');
     } finally {
@@ -108,7 +108,7 @@ const Interlinked = () => {
   const here = `${location.pathname}`;
 
   useEffect(() => {
-    if (test.data) track(EVENTS.TEST_OPENED, { isOwner: test.data.isOwner });
+    if (test.data && !test.data.isOwner) track(EVENTS.TEST_OPENED);
   }, [test.data]);
 
   if (test.isLoading) return <Loader />;

@@ -47,8 +47,7 @@ export const FLY = {
   intro: 6000,
 };
 
-/** localStorage key for "has seen the intro". Versioned so it can be replayed. */
-export const INTRO_SEEN_KEY = 'shades_intro_seen_v2';
+// The intro's "seen" key lives in src/intro/introConfig.js (spec §16).
 
 /** Clustering config for the events source. */
 export const CLUSTER = { radius: 55, maxZoom: 13 };

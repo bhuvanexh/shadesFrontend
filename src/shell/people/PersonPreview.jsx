@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import track, { EVENTS } from '../../analytics/track';
 import Avatar from '../../components/data-display/Avatar';
 import { Reason } from '../../components/profile/MatchBlock';
 import { SHADE_ORDER } from '../../map/people/config';
@@ -56,11 +58,15 @@ const GateHint = ({ person }) => {
  * the match line and "View profile", or the gate prompt for viewers who can't open full profiles.
  */
 const PersonPreview = ({ person, user, search }) => {
+  const isSelf = Boolean(person) && user?._id === person.id;
+  const open = isSelf || canOpenProfiles(user);
+  useEffect(() => {
+    if (person && !open) track(EVENTS.GATE_SHOWN, { reason: user ? 'shade' : 'account' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per gated preview
+  }, [open, person?.id]);
   if (!person) {
     return <p className="text-sm text-slate-500">This dot isn’t on the map any more.</p>;
   }
-  const isSelf = user?._id === person.id;
-  const open = isSelf || canOpenProfiles(user);
   const claim = claimTarget(user);
 
   return (

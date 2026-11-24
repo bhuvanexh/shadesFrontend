@@ -1,4 +1,6 @@
-import { useNavigate, useParams } from 'react-router-dom';
+import { useEffect } from 'react';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import track, { EVENTS } from '../../analytics/track';
 import { usePublicProfile } from '../../api/users';
 import Loader from '../../components/feedback/Loader';
 import ErrorState from '../../components/feedback/ErrorState';
@@ -9,6 +11,13 @@ const PublicProfile = () => {
   const { username } = useParams();
   const navigate = useNavigate();
   const { data: profile, isLoading, isError, refetch } = usePublicProfile(username);
+  // The first page of a visit means a shared link; otherwise it was opened inside the app.
+  const firstPage = useLocation().key === 'default';
+  const loaded = Boolean(profile);
+  useEffect(() => {
+    if (loaded) track(EVENTS.PROFILE_OPENED, { from: firstPage ? 'link' : 'map' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per profile shown
+  }, [loaded, username]);
 
   return (
     <div className="panel-page space-y-4 pt-2">

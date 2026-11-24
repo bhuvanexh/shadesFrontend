@@ -1,11 +1,10 @@
-// Mood + intro lines per theme. Mood lines are fixed by PRODUCT.md §2.4;
-// intro lines come from the prototype.
+// Mood lines per lighting. The first-visit intro's copy lives in src/intro/introConfig.js.
 
 export const COPY = {
-  dawn: { mood: "chai o'clock", intro: 'Morning, Delhi.' },
-  day: { mood: 'out and about', intro: "Delhi's up to something." },
-  dusk: { mood: 'lights coming on', intro: 'Plans tonight?' },
-  night: { mood: 'after dark', intro: "Delhi's still awake." },
+  dawn: { mood: "chai o'clock" },
+  day: { mood: 'out and about' },
+  dusk: { mood: 'lights coming on' },
+  night: { mood: 'after dark' },
 };
 
 /** Theme override (spec §15): follow Delhi time, or pin the day or night lighting. */

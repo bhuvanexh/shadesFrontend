@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import axiosClient from '../redux/axiosClient';
+import track, { EVENTS } from '../analytics/track';
 
 // Base chat (spec §12). Reading is public; posting needs an account; the server enforces every rule.
 export const baseApi = {
@@ -7,7 +8,11 @@ export const baseApi = {
     axiosClient.get('/base/messages', { params: before ? { before } : {} }).then((r) => r.data),
   state: () => axiosClient.get('/base/state').then((r) => r.data),
   latest: () => axiosClient.get('/base/latest').then((r) => r.data),
-  post: (text) => axiosClient.post('/base/messages', { text }).then((r) => r.data),
+  post: (text) =>
+    axiosClient.post('/base/messages', { text }).then((r) => {
+      track(EVENTS.CHAT_MESSAGE_SENT, { room: 'base' });
+      return r.data;
+    }),
   report: (id, reason) =>
     axiosClient.post(`/base/messages/${id}/report`, { reason }).then((r) => r.data),
   remove: (id) => axiosClient.delete(`/base/messages/${id}`).then((r) => r.data),

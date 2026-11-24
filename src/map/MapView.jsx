@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 
-import { DELHI, WORLD, FLY, ZOOM, INTRO_SEEN_KEY } from './config';
+import { DELHI, WORLD, FLY, ZOOM } from './config';
 import buildStyle from './style/buildStyle';
 import paint from './style/paint';
 import addOverlays, { OVERLAY_IDS, eventsToGeoJSON } from './style/overlays';
@@ -35,22 +35,6 @@ const countDomMarkers = () => {
   }
 };
 
-const hasSeenIntro = () => {
-  try {
-    return localStorage.getItem(INTRO_SEEN_KEY) === '1';
-  } catch {
-    return false; // private browsing / storage disabled — just play the intro
-  }
-};
-
-const markIntroSeen = () => {
-  try {
-    localStorage.setItem(INTRO_SEEN_KEY, '1');
-  } catch {
-    /* non-fatal */
-  }
-};
-
 /**
  * Owns the single mapboxgl.Map instance.
  *
@@ -63,7 +47,8 @@ const markIntroSeen = () => {
  *   theme       — 'dawn' | 'day' | 'dusk' | 'night'
  *   onOpenEvent — called with an event's properties when a sticker is tapped
  *   onCloseCard — called when the empty map is clicked
- *   onIntroPlay — called with the intro's duration when the first-visit intro starts
+ *   introPending — the first-visit intro is open (spec §16): start on the globe and hold there;
+ *                  when it turns false the camera flies into Delhi
  *   controlsRef — assigned { flyToDelhi, flyToWorld } so chrome can drive the camera
  *   onZoomedOutChange — called ONLY when the zoomed-out threshold is crossed
  *   mode        — 'people' | 'events': which layers and DOM markers are live
@@ -82,7 +67,7 @@ const MapView = ({
   theme,
   onOpenEvent,
   onCloseCard,
-  onIntroPlay,
+  introPending = false,
   controlsRef,
   onZoomedOutChange,
   effectiveTime,
@@ -113,8 +98,10 @@ const MapView = ({
   closeRef.current = onCloseCard;
   const zoomedOutRef = useRef(onZoomedOutChange);
   zoomedOutRef.current = onZoomedOutChange;
-  const introRef = useRef(onIntroPlay);
-  introRef.current = onIntroPlay;
+  const introPendingRef = useRef(introPending);
+  introPendingRef.current = introPending;
+  // The camera is parked on the globe for the intro and still owes the flight into Delhi.
+  const owesIntroFlyRef = useRef(false);
   const openPersonRef = useRef(onOpenPerson);
   openPersonRef.current = onOpenPerson;
   const openAreaRef = useRef(onOpenArea);
@@ -190,7 +177,8 @@ const MapView = ({
 
     mapboxgl.accessToken = MAPBOX_TOKEN;
 
-    const seen = hasSeenIntro();
+    const startAtWorld = introPendingRef.current;
+    owesIntroFlyRef.current = startAtWorld;
     const startTheme = themeRef.current;
 
     let map;
@@ -199,7 +187,7 @@ const MapView = ({
         container: containerRef.current,
         style: buildStyle(PALETTES[startTheme]),
         projection: 'globe',
-        ...(seen ? delhiFor(modeRef.current) : WORLD),
+        ...(startAtWorld ? WORLD : delhiFor(modeRef.current)),
         antialias: true,
         attributionControl: true, // ToS — must stay visible
       });
@@ -348,20 +336,8 @@ const MapView = ({
       // Seed visibility and the threshold for the starting camera.
       handleZoom();
 
-      if (!seen && !userLocationRef.current) {
-        introRef.current?.(FLY.intro);
-        markIntroSeen();
-        // Let the intro line land before the camera moves, so it reads as a title
-        // card rather than something flashing past.
-        introTimerRef.current = window.setTimeout(() => {
-          map.flyTo({
-            ...delhiFor(modeRef.current),
-            duration: FLY.intro,
-            curve: 1.6,
-            essential: true,
-          });
-        }, 1300);
-      }
+      // The intro closed before the map finished loading: fly in now.
+      if (owesIntroFlyRef.current && !introPendingRef.current) introFly();
     });
 
     return () => {
@@ -408,6 +384,16 @@ const MapView = ({
       curve: 1.6,
       essential: true,
     });
+  };
+
+  // Out of the intro and into Delhi (spec §16). Reduced motion: no flight, just the city.
+  const introFly = () => {
+    const map = mapRef.current;
+    if (!map || !loadedRef.current || !owesIntroFlyRef.current) return;
+    owesIntroFlyRef.current = false;
+    const camera = delhiFor(modeRef.current);
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) map.jumpTo(camera);
+    else map.flyTo({ ...camera, duration: FLY.intro, curve: 1.6, essential: true });
   };
 
   const flyToWorld = () => {
@@ -526,6 +512,20 @@ const MapView = ({
       };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [controlsRef]);
+
+  // ── Intro opened (replay) or closed ─────────────────────────────────────
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loadedRef.current) return;
+    if (introPending) {
+      // Replay from Settings: park on the globe behind the overlay.
+      window.clearTimeout(introTimerRef.current);
+      map.stop();
+      map.jumpTo(WORLD);
+      owesIntroFlyRef.current = true;
+    } else introFly();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- introFly reads refs only
+  }, [introPending]);
 
   // ── Theme → paint. NEVER a style rebuild. ───────────────────────────────
   useEffect(() => {

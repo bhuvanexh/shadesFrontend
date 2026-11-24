@@ -193,6 +193,14 @@ const Settings = () => {
         </>
       )}
 
+      <section className="card-soft space-y-3" aria-labelledby="intro-title">
+        <h2 id="intro-title" className="text-base font-semibold text-slate-800">
+          Intro
+        </h2>
+        <p className="text-sm text-slate-600">Watch the welcome again, over the globe.</p>
+        <SecondaryButton onClick={() => navigate('/?intro=1')}>Replay intro</SecondaryButton>
+      </section>
+
       <section className="card-soft space-y-2" aria-labelledby="credits-title">
         <h2 id="credits-title" className="text-base font-semibold text-slate-800">
           Credits

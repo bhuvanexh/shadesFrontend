@@ -8,6 +8,7 @@ import ProfileWizard from '../../components/account/ProfileWizard';
 import Avatar from '../../components/data-display/Avatar';
 import SecondaryButton from '../../components/buttons/SecondaryButton';
 import AuthShell from './AuthShell';
+import track, { EVENTS } from '../../analytics/track';
 import '../../components/account/account.css';
 
 // Same-origin paths only: an absolute URL here would be an open redirect.
@@ -106,6 +107,7 @@ const Login = () => {
           ? await authApi.google({ idToken: googleToken, profile })
           : await authApi.guest(profile);
       setCreated(true);
+      track(EVENTS.ACCOUNT_CREATED, { kind: mode === 'google' ? 'google' : 'guest' });
       finish(session, profile.h3Cell ? 'Your dot is claimed ✨' : 'Account created');
     } catch (err) {
       // A Google ID token lasts about an hour; ask for a fresh one rather than a dead end.
