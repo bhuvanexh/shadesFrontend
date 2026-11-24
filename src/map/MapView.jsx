@@ -14,6 +14,7 @@ import { PEOPLE_IDS, PERSON_LAYERS, addPeopleLayers, paintPeople } from './peopl
 import { emptyFeatureCollection } from './style/overlays';
 import createTasteLabels from './people/tasteLabels';
 import createPills from './people/pills';
+import createCityHint from './markers/cityHint';
 
 export const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN;
 
@@ -242,6 +243,9 @@ const MapView = ({
       OVERLAY_IDS.cityLabels,
     ];
     const isPerson = (f) => PERSON_LAYERS.includes(f.layer.id);
+    const isCity = (f) =>
+      f.layer.id === OVERLAY_IDS.cityDots || f.layer.id === OVERLAY_IDS.cityLabels;
+    let cityHint = null;
     // Of the people under the pointer (hit areas overlap), the one whose dot is closest.
     const nearestPerson = (hits, point) => {
       let best = null;
@@ -277,6 +281,8 @@ const MapView = ({
         openRef.current?.({ ...props, isLive: starts <= t && t < ends });
       } else if (feature.properties.live) {
         flyToDelhi();
+      } else if (isCity(feature)) {
+        cityHint?.tap(feature);
       }
     };
     const pointer = (on) => () => {
@@ -297,6 +303,7 @@ const MapView = ({
       tasteRef.current = createTasteLabels(map, {
         onOpen: (area) => openAreaRef.current?.(area),
       });
+      cityHint = createCityHint(map);
       pillsRef.current = createPills(map, {
         onOpen: (person) => openPersonRef.current?.(person.id),
       });
@@ -352,11 +359,15 @@ const MapView = ({
           hoverFrame = 0;
           if (!lastPoint || !loadedRef.current) return;
           const layers = TAPPABLE.filter((id) => map.getLayer(id));
-          const over = layers.length && map.queryRenderedFeatures(lastPoint, { layers }).length > 0;
-          pointer(Boolean(over))();
+          const hits = layers.length ? map.queryRenderedFeatures(lastPoint, { layers }) : [];
+          pointer(hits.length > 0)();
+          cityHint?.hover(hits.find(isCity) || null);
         });
       });
-      map.getCanvas().addEventListener('mouseleave', pointer(false));
+      map.getCanvas().addEventListener('mouseleave', () => {
+        pointer(false)();
+        cityHint?.hover(null);
+      });
       map.on('zoom', handleZoom);
       map.on('click', handleClick);
 
@@ -373,6 +384,7 @@ const MapView = ({
       markersRef.current?.destroy();
       tasteRef.current?.destroy();
       pillsRef.current?.destroy();
+      cityHint?.destroy();
       tasteRef.current = null;
       pillsRef.current = null;
       userMarkerRef.current?.remove();

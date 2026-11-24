@@ -8,12 +8,14 @@ import { LAYER_IDS } from './buildStyle';
 import { SHADE_IDS } from '../../constants/shadeCatalog';
 import indiaBoundary from '../data/indiaBoundary.json';
 import { placesGeoJSON } from '../markers/places';
-import { SOON_MAX_ZOOM, SOON_ZOOM, citiesGeoJSON } from '../markers/cities';
+import { CITY_MAX_ZOOM, citiesGeoJSON } from '../markers/cities';
 import { ZOOM } from '../config';
 
 // Mapbox-hosted glyphs (DECISIONS, Phase 3): GPU map text can't use Rajdhani unless it is
 // uploaded to the Mapbox account. The UI around the map uses Rajdhani.
 export const MAP_FONT = ['DIN Pro Medium', 'Arial Unicode MS Regular'];
+/** Place names (localities, cities): heavier than usernames so the two never read alike. */
+export const PLACE_FONT = ['DIN Pro Bold', 'Arial Unicode MS Bold'];
 
 export const OVERLAY_IDS = {
   veil: 'veil',
@@ -135,17 +137,17 @@ export const addOverlays = (map, p, initialData = emptyFeatureCollection) => {
       maxzoom: ZOOM.placesMax,
       layout: {
         'text-field': ['upcase', ['get', 'name']],
-        'text-font': MAP_FONT,
+        'text-font': PLACE_FONT,
         'text-size': size,
         'text-letter-spacing': 0.14,
         'text-max-width': 8,
         'text-padding': 6,
       },
       paint: {
-        'text-color': p.label,
+        'text-color': p.place,
         'text-halo-color': p.labelHalo,
         'text-halo-width': 1.4,
-        'text-opacity': 0.82,
+        'text-opacity': 0.9,
       },
     });
     // Delhi, Gurugram, Noida from the city zoom; other localities once you're over the city.
@@ -177,13 +179,13 @@ export const addOverlays = (map, p, initialData = emptyFeatureCollection) => {
   if (!map.getSource(OVERLAY_IDS.cities)) {
     map.addSource(OVERLAY_IDS.cities, { type: 'geojson', data: citiesGeoJSON() });
     // Delhi's pin hides once its own labels take over (citiesMax); other cities stay until
-    // SOON_MAX_ZOOM so zooming into one shows "· soon".
+    // CITY_MAX_ZOOM. Cities that aren't live are faded; hover or tap shows "coming soon".
     const cityFilter = ['step', ['zoom'], true, ZOOM.citiesMax, ['!', ['get', 'live']]];
     map.addLayer({
       id: OVERLAY_IDS.cityDots,
       type: 'circle',
       source: OVERLAY_IDS.cities,
-      maxzoom: SOON_MAX_ZOOM,
+      maxzoom: CITY_MAX_ZOOM,
       filter: cityFilter,
       paint: {
         'circle-radius': ['case', ['get', 'live'], 6, 3.5],
@@ -198,19 +200,18 @@ export const addOverlays = (map, p, initialData = emptyFeatureCollection) => {
       id: OVERLAY_IDS.cityLabels,
       type: 'symbol',
       source: OVERLAY_IDS.cities,
-      maxzoom: SOON_MAX_ZOOM,
+      maxzoom: CITY_MAX_ZOOM,
       filter: cityFilter,
       layout: {
-        // Zoomed out: just the name. Zoomed into a city: "Mumbai · soon".
-        'text-field': ['step', ['zoom'], ['get', 'name'], SOON_ZOOM, ['get', 'nameSoon']],
-        'text-font': MAP_FONT,
+        'text-field': ['get', 'name'],
+        'text-font': PLACE_FONT,
         'text-size': [
           'interpolate',
           ['linear'],
           ['zoom'],
-          SOON_ZOOM,
+          3.5,
           ['case', ['get', 'live'], 14, 11],
-          SOON_MAX_ZOOM,
+          CITY_MAX_ZOOM,
           ['case', ['get', 'live'], 14, 16],
         ],
         'text-offset': [0, 1.1],
@@ -218,18 +219,10 @@ export const addOverlays = (map, p, initialData = emptyFeatureCollection) => {
         'text-allow-overlap': false,
       },
       paint: {
-        'text-color': p.label,
+        'text-color': p.place,
         'text-halo-color': p.labelHalo,
         'text-halo-width': 1.4,
-        'text-opacity': [
-          'interpolate',
-          ['linear'],
-          ['zoom'],
-          SOON_ZOOM,
-          ['case', ['get', 'live'], 1, 0.6],
-          SOON_ZOOM + 1,
-          ['case', ['get', 'live'], 1, 0.85],
-        ],
+        'text-opacity': ['case', ['get', 'live'], 1, 0.45],
       },
     });
   }

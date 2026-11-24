@@ -5,6 +5,7 @@ import BellButton from './BellButton';
 import BaseButton from './BaseButton';
 import { OTHER_SHADE, shadeRegistry } from '../shades/registry';
 import { THEME_DIAL } from '../theme/copy';
+import Soon from '../components/feedback/Soon';
 
 const CHIPS = [
   { id: 'all', name: 'All' },
@@ -12,7 +13,7 @@ const CHIPS = [
 ];
 
 /**
- * Top controls (spec §7.1): People | Events, shade chips (Other disabled, "soon"), notifications
+ * Top controls (spec §7.1): People | Events, shade chips (Other faded, "Coming soon" on hover/tap), notifications
  * bell, theme override and account.
  */
 const ShellTopBar = ({ mode, onMode, shade, onShade, clock, theme, themeMode, onThemeMode }) => {
@@ -80,15 +81,14 @@ const ShellTopBar = ({ mode, onMode, shade, onShade, clock, theme, themeMode, on
             {chip.name}
           </button>
         ))}
-        <button
+        <Soon
+          as="button"
           type="button"
           className="shell-chip"
-          disabled
           aria-label="Other shades, coming soon"
         >
           {OTHER_SHADE.name}
-          <small>soon</small>
-        </button>
+        </Soon>
       </nav>
     </>
   );

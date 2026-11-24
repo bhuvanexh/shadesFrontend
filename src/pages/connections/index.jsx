@@ -19,6 +19,7 @@ import {
   useRemoveConnection,
   useWithdrawBump,
 } from '../../api/fistbumps';
+import Soon from '../../components/feedback/Soon';
 
 const Person = ({ user, children, aside }) => (
   <li className="conn-row">
@@ -142,7 +143,11 @@ const Connections = () => {
               <Person
                 key={c.user._id}
                 user={c.user}
-                aside={<span className="bump-chat-soon">Chat · coming soon</span>}
+                aside={
+                  <Soon className="bump-chat-soon" aria-label="Chat, coming soon">
+                    Chat
+                  </Soon>
+                }
               >
                 <SocialsList socials={c.user.socials} />
                 <button type="button" className="conn-remove" onClick={() => setRemoving(c.user)}>

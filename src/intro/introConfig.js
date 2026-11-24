@@ -21,12 +21,12 @@ const introConfig = {
   pick: {
     title: 'Pick your shade',
     subtitle: 'Music, film, books. Pick as many as you like.',
-    // ids match the shade chips; `soon` options are shown but can't be picked.
+    // ids match the shade chips; `soon` options are shown faded and can't be picked.
     options: [
       { id: 'music', label: 'Music' },
       { id: 'film', label: 'Film' },
       { id: 'books', label: 'Books' },
-      { id: 'other', label: 'Other', soon: true, soonLabel: 'soon' },
+      { id: 'other', label: 'Other', soon: true },
     ],
     continueLabel: 'Show me Delhi',
     skipLabel: 'Skip',

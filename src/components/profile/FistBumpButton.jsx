@@ -16,6 +16,7 @@ import {
   useSendBump,
   useWithdrawBump,
 } from '../../api/fistbumps';
+import Soon from '../feedback/Soon';
 
 const NOTE_MAX = 140;
 const hasSocial = (user) => Object.values(user?.socials || {}).some(Boolean);
@@ -109,7 +110,9 @@ const FistBumpButton = ({ profile }) => {
     return (
       <div className="bump-row">
         <span className="bump-btn bump-btn--done">✊ Connected</span>
-        <span className="bump-chat-soon">Chat · coming soon</span>
+        <Soon className="bump-chat-soon" aria-label="Chat, coming soon">
+          Chat
+        </Soon>
       </div>
     );
   }

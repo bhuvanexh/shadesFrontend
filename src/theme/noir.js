@@ -36,6 +36,7 @@ export const MAP_PALETTES = {
     ring: ACCENTS.events,
     label: '#e8d6c8',
     labelHalo: '#231d20',
+    place: '#f3c793',
     fog: fog('#c48f6a', '#f0c48c', '#1d1519', 0.1, 0.1),
   },
   day: {
@@ -53,6 +54,7 @@ export const MAP_PALETTES = {
     ring: ACCENTS.events,
     label: '#ece2d4',
     labelHalo: '#2a2520',
+    place: '#efca8c',
     fog: fog('#8a7353', '#c9a46b', '#2a221a', 0.12, 0),
   },
   dusk: {
@@ -70,6 +72,7 @@ export const MAP_PALETTES = {
     ring: ACCENTS.live,
     label: '#f0d9e4',
     labelHalo: '#1a1220',
+    place: '#f6c49a',
     fog: fog('#3b1b3d', '#ff7a52', '#0d0612', 0.14, 0.25),
   },
   night: {
@@ -87,6 +90,7 @@ export const MAP_PALETTES = {
     ring: ACCENTS.people,
     label: '#c9d6e8',
     labelHalo: '#0b0f17',
+    place: '#e8ca91',
     fog: fog('#0b1020', '#141b3a', '#010208', 0.08, 0.8),
   },
 };
@@ -186,6 +190,7 @@ export const cssVariables = (lighting) => {
     'noir-live': ACCENTS.live,
     'noir-glass': `color-mix(in srgb, ${t.surface} 93%, transparent)`,
     'noir-land': m.land,
+    'noir-place': m.place,
     // Names read by existing component CSS (tokens.css, global.css)
     ui: `color-mix(in srgb, ${t.surface} 86%, transparent)`,
     ink: t.text,

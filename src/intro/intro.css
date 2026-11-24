@@ -247,12 +247,6 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
-.intro-soon {
-  font: 500 11px var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--intro-muted);
-}
 .intro-actions {
   display: flex;
   flex-direction: column;

@@ -2,6 +2,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { OTHER_SHADE, SHADE_IDS, shadeRegistry } from '../../shades/registry';
 import AuthShell from '../auth/AuthShell';
 import '../../components/account/account.css';
+import Soon from '../../components/feedback/Soon';
 
 const safeNext = (raw) => (raw && raw.startsWith('/') && !raw.startsWith('//') ? raw : '/');
 
@@ -42,13 +43,14 @@ const Onboarding = () => {
             </button>
           );
         })}
-        <div className="acct-option flex items-center gap-3 opacity-60" aria-disabled="true">
+        <Soon
+          as="div"
+          className="acct-option flex items-center gap-3"
+          aria-label={`${OTHER_SHADE.name}, coming soon`}
+        >
           <OTHER_SHADE.icon className="w-5 h-5" aria-hidden="true" />
-          <span className="flex-1">
-            <strong>{OTHER_SHADE.name}</strong>
-            <span className="block text-xs text-slate-500">Coming soon</span>
-          </span>
-        </div>
+          <strong className="flex-1">{OTHER_SHADE.name}</strong>
+        </Soon>
       </div>
       <Link to={next} replace className="btn-ghost w-full text-center block text-sm">
         Later

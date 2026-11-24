@@ -212,11 +212,6 @@
   opacity: 0.55;
   cursor: not-allowed;
 }
-.shell-chip small {
-  font: 500 10px var(--font-mono);
-  margin-left: 4px;
-  text-transform: uppercase;
-}
 .shell-icon-btn {
   width: 40px;
   height: 40px;
@@ -358,6 +353,13 @@
   font: 500 10.5px var(--font-mono);
   color: var(--noir-muted);
   white-space: nowrap;
+}
+/* The area name reads as a place, not a username (Phase 10): display font, place amber. */
+.taste-place {
+  font: 700 11.5px var(--font-display);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--noir-place);
 }
 /* Leaving tier 1: fade the labels during the zoom; they are removed when the camera settles. */
 .map-page:not([data-tier='1']) .taste-label,

@@ -15,6 +15,7 @@ import ShareCardDialog from '../../components/share/ShareCardDialog';
 import InterlinkedInviteButton from '../../components/share/InterlinkedInviteButton';
 import PrimaryButton from '../../components/buttons/PrimaryButton';
 import { useState } from 'react';
+import Soon from '../../components/feedback/Soon';
 
 const Me = () => {
   const { data: me, isLoading, isError, refetch } = useMe();
@@ -148,15 +149,16 @@ const Me = () => {
             );
           })}
 
-          <div className="card-soft-sm flex items-center gap-3 opacity-60" aria-disabled="true">
+          <Soon
+            as="div"
+            className="card-soft-sm flex items-center gap-3"
+            aria-label={`${OTHER_SHADE.name}, coming soon`}
+          >
             <span className="w-10 h-10 rounded-soft-sm bg-cream-100 flex items-center justify-center text-slate-400">
               <OTHER_SHADE.icon className="w-5 h-5" aria-hidden="true" />
             </span>
-            <div className="flex-1">
-              <h3 className="font-semibold text-slate-800">{OTHER_SHADE.name}</h3>
-              <p className="text-xs text-slate-500">Coming soon</p>
-            </div>
-          </div>
+            <h3 className="flex-1 font-semibold text-slate-800">{OTHER_SHADE.name}</h3>
+          </Soon>
         </div>
       </section>
     </div>

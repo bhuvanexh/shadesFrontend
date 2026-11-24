@@ -35,6 +35,11 @@ describe('Delhi noir contrast (WCAG AA)', () => {
         contrast(MAP_PALETTES[lighting].label, MAP_PALETTES[lighting].land),
       ).toBeGreaterThanOrEqual(AA);
     });
+    it(`${lighting}: place names readable on land`, () => {
+      expect(
+        contrast(MAP_PALETTES[lighting].place, MAP_PALETTES[lighting].land),
+      ).toBeGreaterThanOrEqual(AA);
+    });
     it(`${lighting}: amber event signs readable on dark sign plates`, () => {
       expect(contrast(ACCENTS.events, t.surface)).toBeGreaterThanOrEqual(AA);
     });

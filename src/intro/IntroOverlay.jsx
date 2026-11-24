@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import introConfig from './introConfig';
 import './intro.css';
+import Soon from '../components/feedback/Soon';
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
@@ -158,18 +159,28 @@ const IntroOverlay = ({ onStart, onDone }) => {
             <div className="intro-chips" role="group" aria-label={pick.title}>
               {pick.options.map((option, index) => {
                 const on = picks.includes(option.id);
+                if (option.soon)
+                  return (
+                    <Soon
+                      key={option.id}
+                      as="button"
+                      type="button"
+                      className={`intro-chip intro-chip-${option.id}`}
+                      aria-label={`${option.label}, coming soon`}
+                    >
+                      {option.label}
+                    </Soon>
+                  );
                 return (
                   <button
                     key={option.id}
                     ref={index === 0 ? firstChipRef : undefined}
                     type="button"
                     className={`intro-chip intro-chip-${option.id}${on ? ' is-on' : ''}`}
-                    aria-pressed={option.soon ? undefined : on}
-                    disabled={option.soon}
+                    aria-pressed={on}
                     onClick={() => toggle(option.id)}
                   >
                     {option.label}
-                    {option.soon ? <span className="intro-soon">{option.soonLabel}</span> : null}
                   </button>
                 );
               })}

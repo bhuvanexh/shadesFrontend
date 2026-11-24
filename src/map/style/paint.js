@@ -59,11 +59,11 @@ export const paint = (map, p) => {
   set(map, OVERLAY_IDS.indiaGlowLine, 'line-opacity', countryOpacity(0.2));
   set(map, OVERLAY_IDS.indiaBorder, 'line-color', p.ring);
   set(map, OVERLAY_IDS.indiaBorder, 'line-opacity', countryOpacity(0.45));
-  set(map, OVERLAY_IDS.placeCore, 'text-color', p.label);
+  set(map, OVERLAY_IDS.placeCore, 'text-color', p.place);
   set(map, OVERLAY_IDS.placeCore, 'text-halo-color', p.labelHalo);
-  set(map, OVERLAY_IDS.placeLabels, 'text-color', p.label);
+  set(map, OVERLAY_IDS.placeLabels, 'text-color', p.place);
   set(map, OVERLAY_IDS.placeLabels, 'text-halo-color', p.labelHalo);
-  set(map, OVERLAY_IDS.cityLabels, 'text-color', p.label);
+  set(map, OVERLAY_IDS.cityLabels, 'text-color', p.place);
   set(map, OVERLAY_IDS.cityLabels, 'text-halo-color', p.labelHalo);
   set(map, OVERLAY_IDS.cityDots, 'circle-stroke-color', p.ring);
 

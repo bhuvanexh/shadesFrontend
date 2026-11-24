@@ -25,8 +25,13 @@ const makeSlot = (onOpen) => {
   item.append(icon, title);
   const sub = document.createElement('span');
   sub.className = 'taste-sub';
+  const place = document.createElement('span');
+  place.className = 'taste-place';
+  const count = document.createElement('span');
+  count.className = 'taste-count';
+  sub.append(place, count);
   el.append(item, sub);
-  const slot = { el, item, icon, title, sub, area: null, index: 0, marker: null };
+  const slot = { el, item, icon, title, place, count, area: null, index: 0, marker: null };
   el.addEventListener('click', (event) => {
     event.stopPropagation();
     if (slot.area) onOpen(slot.area);
@@ -58,7 +63,8 @@ export const createTasteLabels = (map, { onOpen }) => {
     const { area } = slot;
     const item = area.items[slot.index % Math.max(1, area.items.length)];
     setItem(slot, item, shade === 'all');
-    slot.sub.textContent = `${area.locality} · ${area.count}`;
+    slot.place.textContent = area.locality;
+    slot.count.textContent = ` · ${area.count}`;
     slot.el.setAttribute(
       'aria-label',
       `${area.locality}: ${area.count} ${area.count === 1 ? 'person' : 'people'}${
