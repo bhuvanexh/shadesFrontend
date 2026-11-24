@@ -2,7 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useLocation, useNavigate, useOutlet } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
-import { LocateFixed, MapPin, Plus, X } from 'lucide-react';
+import { List as ListIcon, LocateFixed, MapPin, Plus, X } from 'lucide-react';
 // mapbox-gl (~500 kB gzipped) is its own chunk: the shell and its chrome paint first, and the
 // download starts immediately (spec §17: initial JS before the map ≤ 200 kB gzipped).
 const loadMapView = () => import('../map/MapView');
@@ -31,6 +31,7 @@ import ShellTopBar from './ShellTopBar';
 import useMapUrlState from './useMapUrlState';
 import { usePeopleAreas, usePeopleDots, usePeopleStats } from '../api/people';
 import { inShade, peopleGeoJSON, withMatchPriority } from '../map/people/data';
+import { byPriority, inBounds, nearestTo } from '../map/people/list';
 import { matchApi } from '../api/match';
 import { canOpenProfiles, claimTarget } from './people/claim';
 import useLiveNotifications from '../realtime/useLiveNotifications';
@@ -38,6 +39,7 @@ import PeopleHud from './people/PeopleHud';
 import PersonPreview from './people/PersonPreview';
 // The area list brings a virtualiser; load it when an area is opened.
 const AreaSheet = lazy(() => import('./people/AreaSheet'));
+const ListSheet = lazy(() => import('./people/ListSheet'));
 
 // How the count line names each window.
 const WHEN_TEXT = { today: 'today', tomorrow: 'tomorrow', weekend: 'this weekend' };
@@ -119,6 +121,7 @@ const MapShell = () => {
     types,
     person: personId,
     area: areaId,
+    list,
     setMode,
     setShade,
     setEvent,
@@ -126,6 +129,7 @@ const MapShell = () => {
     setTypes,
     setPerson,
     setArea,
+    setList,
     finishIntro,
     search,
   } = useMapUrlState();
@@ -211,6 +215,45 @@ const MapShell = () => {
     if (areaId) fetchScores(peopleInShade.filter((p) => p.area === areaId).map((p) => p.id));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per opened area
   }, [areaId, fetchScores]);
+  // The "☰ here" list (Phase 10): who's in the settled view; the list keeps the view it was
+  // opened with, so flying to a person from it doesn't reshuffle it.
+  const [viewBounds, setViewBounds] = useState(null);
+  const [listBounds, setListBounds] = useState(null);
+  const handleViewBounds = useCallback(
+    (bounds) =>
+      setViewBounds((prev) =>
+        prev && prev.every((v, i) => Math.abs(v - bounds[i]) < 1e-4) ? prev : bounds,
+      ),
+    [],
+  );
+  const inViewCount = useMemo(
+    () => peopleInShade.filter(inBounds(viewBounds)).length,
+    [peopleInShade, viewBounds],
+  );
+  const listPeople = useMemo(
+    () =>
+      list === 'view'
+        ? peopleInShade.filter(inBounds(listBounds || viewBounds)).sort(byPriority(selfId))
+        : [],
+    [list, peopleInShade, listBounds, viewBounds, selfId],
+  );
+  const selfDot = useMemo(
+    () => (selfId ? (everyone || []).find((p) => p.id === selfId) || null : null),
+    [everyone, selfId],
+  );
+  const nearPeople = useMemo(
+    () => (list === 'near' && selfDot ? nearestTo(peopleInShade, selfDot) : null),
+    [list, selfDot, peopleInShade],
+  );
+  useEffect(() => {
+    if (list) fetchScores((list === 'near' ? nearPeople || [] : listPeople).map((p) => p.id));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- when the list opens or changes tab
+  }, [list, fetchScores]);
+  const openList = useCallback(() => {
+    setListBounds(viewBounds);
+    setList('view');
+  }, [viewBounds, setList]);
+
   const areaPeople = useMemo(
     () =>
       areaId
@@ -385,9 +428,10 @@ const MapShell = () => {
   const handleCloseCard = useCallback(() => {
     if (personId) setPerson(null);
     else if (areaId) setArea(null);
+    else if (list) setList(null);
     if (eventId) setEvent(null);
     document.querySelectorAll('.sign-wrap.hot').forEach((node) => node.classList.remove('hot'));
-  }, [eventId, setEvent, personId, setPerson, areaId, setArea]);
+  }, [eventId, setEvent, personId, setPerson, areaId, setArea, list, setList]);
   const replayIntro = new URLSearchParams(location.search).get('intro') === '1';
   useEffect(() => {
     if (replayIntro) setIntroOpen(true);
@@ -476,6 +520,7 @@ const MapShell = () => {
             onOpenPerson={handleOpenPerson}
             onOpenArea={handleOpenArea}
             onViewportPeople={fetchScores}
+            onViewportBounds={handleViewBounds}
             onOpenEvent={handleOpenEvent}
             onCloseCard={handleCloseCard}
             introPending={introOpen}
@@ -506,6 +551,20 @@ const MapShell = () => {
           onToWorld={() => controlsRef.current?.flyToWorld()}
           onToDelhi={() => controlsRef.current?.flyToDelhi()}
         />
+
+        {peopleMode && inViewCount > 0 && (
+          <button
+            type="button"
+            className="map-list-btn surf"
+            aria-label={`List the ${inViewCount} ${inViewCount === 1 ? 'person' : 'people'} in view`}
+            title="List people here"
+            aria-pressed={Boolean(list)}
+            onClick={list ? () => setList(null) : openList}
+          >
+            <ListIcon size={16} aria-hidden="true" />
+            <span>{inViewCount} here</span>
+          </button>
+        )}
 
         {peopleMode && (
           <PeopleHud
@@ -731,7 +790,27 @@ const MapShell = () => {
           onClose={() => setArea(null)}
         >
           <Suspense fallback={null}>
-            <AreaSheet area={openArea} people={areaPeople} onOpenPerson={openFromArea} />
+            <AreaSheet
+              area={openArea}
+              people={areaPeople}
+              shade={shade}
+              onOpenPerson={openFromArea}
+            />
+          </Suspense>
+        </Panel>
+      ) : list ? (
+        <Panel key="list" label="People list" initialSnap="half" onClose={() => setList(null)}>
+          <Suspense fallback={null}>
+            <ListSheet
+              tab={list}
+              onTab={setList}
+              viewPeople={listPeople}
+              nearPeople={nearPeople}
+              shade={shade}
+              onOpenPerson={openFromArea}
+              claim={claimTarget(user)}
+              search={search}
+            />
           </Suspense>
         </Panel>
       ) : null}

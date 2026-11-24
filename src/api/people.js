@@ -1,7 +1,8 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
 import axiosClient from '../redux/axiosClient';
 import { decodeAreas, decodeDots } from '../map/people/data';
+import { decodePicks } from '../map/people/list';
 
 // The People globe (spec §7.2–7.3). Public endpoints; when signed in, the server leaves out people
 // the viewer blocked or was blocked by, so the viewer id is part of every query key.
@@ -11,6 +12,8 @@ export const peopleApi = {
   areas: (shade = 'all') =>
     axiosClient.get('/people/areas', { params: { shade } }).then((r) => r.data),
   stats: () => axiosClient.get('/people/stats').then((r) => r.data),
+  picks: (shade, ids) =>
+    axiosClient.get('/people/picks', { params: { shade, ids: ids.join(',') } }).then((r) => r.data),
 };
 
 const useViewerId = () => useSelector((state) => state.auth.user?._id || 'visitor');
@@ -45,3 +48,23 @@ export const usePeopleStats = ({ enabled = true } = {}) =>
     refetchInterval: 2 * 60_000,
     enabled,
   });
+
+/**
+ * Richer list rows for one shade (Phase 10): #1 of each list per person, fetched in chunks of up to
+ * 100 ids as the list shows them. Returns { picks: { <id>: [item…] }, pending }.
+ */
+export const usePeoplePicks = (shade, idChunks) => {
+  const viewer = useViewerId();
+  return useQueries({
+    queries: idChunks.map((ids) => ({
+      queryKey: ['people', 'picks', shade, viewer, ids.join(',')],
+      queryFn: () => peopleApi.picks(shade, ids).then(decodePicks),
+      staleTime: 5 * 60_000,
+      enabled: shade !== 'all' && ids.length > 0,
+    })),
+    combine: (results) => ({
+      picks: Object.assign({}, ...results.map((r) => r.data || {})),
+      pending: results.some((r) => r.isPending && r.fetchStatus !== 'idle'),
+    }),
+  });
+};

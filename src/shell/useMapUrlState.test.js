@@ -10,6 +10,7 @@ const EMPTY = {
   types: [],
   person: null,
   area: null,
+  list: null,
 };
 
 describe('map URL state', () => {
@@ -52,6 +53,14 @@ describe('map URL state', () => {
     expect(parseMapState(p('mode=events&event=6b059f6878b7885c8205fa35_20261128')).event).toBe(
       '6b059f6878b7885c8205fa35_20261128',
     );
+  });
+
+  it('keeps the people list (in view / near me) in People mode only', () => {
+    expect(parseMapState(p('list=near')).list).toBe('near');
+    expect(parseMapState(p('list=everyone')).list).toBeNull();
+    expect(parseMapState(p('mode=events&list=view')).list).toBeNull();
+    expect(nextSearch(p('list=view'), { mode: 'events' })).toBe('?mode=events');
+    expect(nextSearch(p('shade=music'), { list: 'view' })).toBe('?shade=music&list=view');
   });
 
   it('keeps several event types in Events mode only', () => {

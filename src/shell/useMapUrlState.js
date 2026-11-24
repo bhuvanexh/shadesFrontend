@@ -3,14 +3,15 @@ import { useSearchParams } from 'react-router-dom';
 
 // Map state lives in the URL so every view can be linked and the back button works
 // (spec §7.1): ?mode=people|events&shade=all|music|film|books, plus the open thing:
-// ?event=<id>, ?when=tomorrow|weekend (default today) and ?types=<id>,<id> in Events mode, ?person=<id> or
-// ?area=<cell> in People mode.
+// ?event=<id>, ?when=tomorrow|weekend (default today) and ?types=<id>,<id> in Events mode, ?person=<id>,
+// ?area=<cell> or ?list=view|near (the people list, Phase 10) in People mode.
 // Panel routes (/me, /u/:username, …) keep these params, so closing a panel returns to the same
 // map view.
 
 export const MODES = ['people', 'events'];
 export const SHADE_FILTERS = ['all', 'music', 'film', 'books'];
 export const WHEN = ['today', 'tomorrow', 'weekend'];
+export const LISTS = ['view', 'near'];
 const ID = /^[A-Za-z0-9_-]{1,40}$/; // event ids may carry a date: <id>_<YYYYMMDD>
 const MAX_TYPES = 20;
 
@@ -31,6 +32,7 @@ export const parseMapState = (params) => {
     types: events ? parseTypes(params.get('types')) : [],
     person: events ? null : valid('person'),
     area: events ? null : valid('area'),
+    list: !events && LISTS.includes(params.get('list')) ? params.get('list') : null,
   };
 };
 
@@ -47,6 +49,7 @@ export const nextSearch = (params, changes) => {
   if (next.get('mode') === 'events') {
     next.delete('person');
     next.delete('area');
+    next.delete('list');
   } else {
     next.delete('event');
     next.delete('when');
@@ -71,7 +74,16 @@ export const useMapUrlState = () => {
   return {
     ...state,
     setMode: useCallback(
-      (mode) => update({ mode, event: null, person: null, area: null, when: null, types: null }),
+      (mode) =>
+        update({
+          mode,
+          event: null,
+          person: null,
+          area: null,
+          list: null,
+          when: null,
+          types: null,
+        }),
       [update],
     ),
     setShade: useCallback((shade) => update({ shade }), [update]),
@@ -83,7 +95,8 @@ export const useMapUrlState = () => {
       [update],
     ),
     setPerson: useCallback((person) => update({ person }), [update]),
-    setArea: useCallback((area) => update({ area, person: null }), [update]),
+    setArea: useCallback((area) => update({ area, person: null, list: null }), [update]),
+    setList: useCallback((list) => update({ list, person: null, area: null }), [update]),
     // The intro closed (spec §16): its shade pick preselects the chip; ?intro=1 is dropped.
     finishIntro: useCallback(
       (shade) => update({ shade, intro: null }, { replace: true }),

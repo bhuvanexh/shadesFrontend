@@ -18,9 +18,11 @@ const Soon = ({ as: Tag = 'span', hint = 'Coming soon', className = '', children
   const show = useCallback(() => {
     const r = ref.current?.getBoundingClientRect();
     if (!r) return;
-    // Above the element, or below it when it sits at the very top of the screen.
-    const below = r.top < 48;
-    setPos({ x: r.left + r.width / 2, y: below ? r.bottom : r.top, below });
+    // Above the element, or below it in the top band of the screen (the map's top bar sits there).
+    const below = r.top < 140;
+    // Keep the hint on screen near the edges.
+    const x = Math.min(Math.max(r.left + r.width / 2, 64), window.innerWidth - 64);
+    setPos({ x, y: below ? r.bottom : r.top, below });
   }, []);
   const hide = useCallback(() => {
     window.clearTimeout(timer.current);

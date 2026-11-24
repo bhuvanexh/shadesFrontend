@@ -59,6 +59,7 @@ const countDomMarkers = () => {
  *   shade, selfId — active shade chip and the viewer's own id (own dot in pink)
  *   onOpenPerson, onOpenArea — taps on a dot / pill and on a taste label
  *   onViewportPeople — ids of people drawn in view, reported when the camera settles
+ *   onViewportBounds — [west, south, east, north] of the view, reported when the camera settles
  */
 const delhiFor = (mode) => (mode === 'people' ? { ...DELHI, zoom: PEOPLE.startZoom } : DELHI);
 const tierOf = (z) => (z < PEOPLE.tier1Max ? 1 : z >= PEOPLE.tier3Min ? 3 : 2);
@@ -82,6 +83,7 @@ const MapView = ({
   onOpenPerson,
   onOpenArea,
   onViewportPeople,
+  onViewportBounds,
 }) => {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
@@ -109,6 +111,8 @@ const MapView = ({
   openAreaRef.current = onOpenArea;
   const viewportPeopleRef = useRef(onViewportPeople);
   viewportPeopleRef.current = onViewportPeople;
+  const viewportBoundsRef = useRef(onViewportBounds);
+  viewportBoundsRef.current = onViewportBounds;
   const modeRef = useRef(mode);
   modeRef.current = mode;
   const peopleDataRef = useRef(peopleData);
@@ -336,6 +340,12 @@ const MapView = ({
             for (const f of map.queryRenderedFeatures({ layers: [PEOPLE_IDS.dots] }))
               ids.add(f.properties.id);
             viewportPeopleRef.current([...ids]);
+          }
+          // The view's bounds, for the "☰ here" count and list (Phase 10). Settled only.
+          if (modeRef.current === 'people' && viewportBoundsRef.current) {
+            const b = map.getBounds();
+            if (b)
+              viewportBoundsRef.current([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]);
           }
         });
       };
