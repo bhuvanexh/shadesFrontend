@@ -226,16 +226,21 @@ const MapShell = () => {
       ),
     [],
   );
+  // Other people only: your own dot isn't listed or counted (owner, Phase 10).
+  const others = useMemo(
+    () => (selfId ? peopleInShade.filter((p) => p.id !== selfId) : peopleInShade),
+    [peopleInShade, selfId],
+  );
   const inViewCount = useMemo(
-    () => peopleInShade.filter(inBounds(viewBounds)).length,
-    [peopleInShade, viewBounds],
+    () => others.filter(inBounds(viewBounds)).length,
+    [others, viewBounds],
   );
   const listPeople = useMemo(
     () =>
       list === 'view'
-        ? peopleInShade.filter(inBounds(listBounds || viewBounds)).sort(byPriority(selfId))
+        ? others.filter(inBounds(listBounds || viewBounds)).sort(byPriority(selfId))
         : [],
-    [list, peopleInShade, listBounds, viewBounds, selfId],
+    [list, others, listBounds, viewBounds, selfId],
   );
   const selfDot = useMemo(
     () => (selfId ? (everyone || []).find((p) => p.id === selfId) || null : null),
