@@ -1,74 +1,347 @@
-/* First-visit intro (spec §16). PLACEHOLDER look; the owner owns the art direction.
+/* First-visit intro (spec §16). Neon-noir: magenta / violet / ice-blue to match the hero art.
    Always the after-dark palette: it sits over the globe as a title card at any hour.
-   Animations use transform and opacity only, and stop with reduced motion (spec §17). */
+   Every animation is transform or opacity only (the map loads underneath), CSS animations pause
+   in hidden tabs, and everything stops with reduced motion (spec §17). */
 
 .intro {
-  --intro-bg: #07090e;
-  --intro-text: #eef1f6;
-  --intro-muted: #9ea7b6;
+  --intro-bg: #07040f;
+  --intro-text: #f2eefc;
+  --intro-muted: #b3abc8;
+  --intro-ice: #cfe2ff;
   --intro-cyan: #3de8ff;
+  --intro-magenta: #ff4fd8;
+  --intro-violet: #8b5cff;
   --intro-pink: #ff4f96;
   --intro-amber: #ffb547;
   position: fixed;
   inset: 0;
   z-index: 60;
   display: grid;
-  place-items: center;
-  padding: 24px 16px;
   overflow: hidden;
   color: var(--intro-text);
-  background: radial-gradient(ellipse at 50% 60%, rgba(7, 9, 14, 0.82), rgba(7, 9, 14, 0.96));
+  background: var(--intro-bg);
   font-family: var(--font-body);
   text-align: center;
   outline: none;
-  transition: opacity 0.5s var(--ease);
+  transition: opacity 0.6s var(--ease);
 }
-.intro.is-out {
+.intro.is-step-out {
   opacity: 0;
   pointer-events: none;
 }
-.intro-art {
+
+/* ---------- Backdrop layers ---------- */
+
+.intro-backdrop,
+.intro-backdrop > * {
   position: absolute;
   inset: 0;
+  pointer-events: none;
+}
+.intro-art-drift {
+  /* Slow push-in, like a camera drifting toward the billboard. */
+  animation: intro-drift 16s cubic-bezier(0.25, 0.1, 0.25, 1) both;
+  will-change: transform;
+}
+@keyframes intro-drift {
+  from {
+    transform: scale(1.14) translate3d(1.5%, 1%, 0);
+  }
+  to {
+    transform: scale(1.03) translate3d(0, 0, 0);
+  }
+}
+.intro-art {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.35;
-  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.4s var(--ease);
 }
-/* Scanlines: a static gradient, no animation. */
-.intro-scan {
+.intro-art.is-loaded {
+  opacity: 0.92;
+}
+/* Neon hum: a magenta wash that flickers like a failing sign. */
+.intro-neon {
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 28%, rgba(255, 79, 216, 0.22), transparent 70%),
+    radial-gradient(ellipse 40% 60% at 18% 40%, rgba(110, 140, 255, 0.16), transparent 70%);
+  opacity: 0.8;
+  animation: intro-flicker 5.2s steps(1, end) infinite;
+}
+@keyframes intro-flicker {
+  0% {
+    opacity: 0.8;
+  }
+  31% {
+    opacity: 0.35;
+  }
+  32% {
+    opacity: 0.85;
+  }
+  33% {
+    opacity: 0.5;
+  }
+  34% {
+    opacity: 0.8;
+  }
+  72% {
+    opacity: 0.65;
+  }
+  73% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0.8;
+  }
+}
+/* Colour grade + a dark floor for the text, + vignette. */
+.intro-grade {
+  background:
+    linear-gradient(
+      to top,
+      rgba(7, 4, 15, 0.96) 0%,
+      rgba(7, 4, 15, 0.78) 24%,
+      rgba(20, 6, 36, 0.25) 52%,
+      rgba(20, 6, 36, 0.1) 70%,
+      rgba(7, 4, 15, 0.55) 100%
+    ),
+    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgba(5, 2, 12, 0.85) 100%);
+}
+/* Rain: two tiled streak layers falling at different speeds (translate only). */
+.intro-rain {
+  overflow: hidden;
+  opacity: 0.55;
+}
+.intro-rain::before,
+.intro-rain::after {
+  content: '';
   position: absolute;
-  inset: 0;
-  pointer-events: none;
+  left: 0;
+  right: 0;
+  will-change: transform;
+}
+.intro-rain::before {
+  top: -360px;
+  bottom: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='360'%3E%3Cg stroke='%23d6dcff' stroke-width='1' stroke-linecap='round'%3E%3Cpath d='M81 202l-3.9 32' stroke-opacity='0.37'/%3E%3Cpath d='M91 211l-2.1 18' stroke-opacity='0.38'/%3E%3Cpath d='M113 285l-1.9 16' stroke-opacity='0.33'/%3E%3Cpath d='M16 291l-3.3 28' stroke-opacity='0.26'/%3E%3Cpath d='M177 347l-3.2 27' stroke-opacity='0.4'/%3E%3Cpath d='M28 5l-2.9 25' stroke-opacity='0.26'/%3E%3Cpath d='M34 87l-1.8 15' stroke-opacity='0.37'/%3E%3Cpath d='M79 303l-2.9 24' stroke-opacity='0.41'/%3E%3Cpath d='M90 238l-2.8 23' stroke-opacity='0.32'/%3E%3Cpath d='M180 358l-3.7 31' stroke-opacity='0.43'/%3E%3Cpath d='M57 83l-2.4 20' stroke-opacity='0.27'/%3E%3Cpath d='M138 144l-3.7 31' stroke-opacity='0.35'/%3E%3Cpath d='M172 305l-1.7 14' stroke-opacity='0.3'/%3E%3Cpath d='M164 169l-4.0 34' stroke-opacity='0.35'/%3E%3C/g%3E%3C/svg%3E")
+    repeat;
+  background-size: 180px 360px;
+  animation: intro-rain-a 0.9s linear infinite;
+}
+.intro-rain::after {
+  top: -520px;
+  bottom: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='520'%3E%3Cg stroke='%23d6dcff' stroke-width='1' stroke-linecap='round'%3E%3Cpath d='M19 327l-6.4 53' stroke-opacity='0.44'/%3E%3Cpath d='M23 173l-7.1 59' stroke-opacity='0.62'/%3E%3Cpath d='M31 128l-4.0 33' stroke-opacity='0.37'/%3E%3Cpath d='M207 92l-5.6 47' stroke-opacity='0.51'/%3E%3Cpath d='M50 381l-4.1 34' stroke-opacity='0.58'/%3E%3Cpath d='M30 219l-4.4 36' stroke-opacity='0.44'/%3E%3Cpath d='M252 418l-4.7 39' stroke-opacity='0.66'/%3E%3Cpath d='M55 205l-6.7 56' stroke-opacity='0.57'/%3E%3Cpath d='M26 514l-4.4 36' stroke-opacity='0.44'/%3E%3C/g%3E%3C/svg%3E")
+    repeat;
+  background-size: 260px 520px;
+  opacity: 0.7;
+  animation: intro-rain-b 0.6s linear infinite;
+}
+@keyframes intro-rain-a {
+  to {
+    transform: translate3d(0, 360px, 0);
+  }
+}
+@keyframes intro-rain-b {
+  to {
+    transform: translate3d(0, 520px, 0);
+  }
+}
+/* Scanlines (static) + a slow magenta band sweeping down the screen. */
+.intro-scan {
+  overflow: hidden;
   background: repeating-linear-gradient(
     to bottom,
-    rgba(255, 255, 255, 0.025) 0 1px,
+    rgba(255, 255, 255, 0.03) 0 1px,
     transparent 1px 3px
   );
 }
+.intro-scan::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -30%;
+  height: 30%;
+  background: linear-gradient(to bottom, transparent, rgba(255, 79, 216, 0.07) 50%, transparent);
+  animation: intro-sweep 7s linear infinite;
+  will-change: transform;
+}
+@keyframes intro-sweep {
+  to {
+    transform: translate3d(0, 440%, 0);
+  }
+}
+/* Darkens the art behind the shade picker. */
+.intro-dim {
+  background: rgba(7, 4, 15, 0.62);
+  opacity: 0;
+  transition: opacity 0.6s var(--ease);
+}
+.intro.is-step-pick .intro-dim,
+.intro.is-step-out .intro-dim {
+  opacity: 1;
+}
+
+/* ---------- Glitch tear between the two frames ---------- */
+
+.intro-flash {
+  background: linear-gradient(90deg, rgba(61, 232, 255, 0.22), rgba(255, 79, 216, 0.3));
+  opacity: 0;
+}
+.intro-flash::before,
+.intro-flash::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 7%;
+  opacity: 0;
+}
+.intro-flash::before {
+  top: 34%;
+  background: rgba(61, 232, 255, 0.5);
+}
+.intro-flash::after {
+  top: 58%;
+  height: 3%;
+  background: rgba(255, 79, 216, 0.6);
+}
+.intro.is-step-glitch .intro-flash {
+  animation: intro-flash 0.75s steps(1, end) both;
+}
+.intro.is-step-glitch .intro-flash::before {
+  animation: intro-slice-a 0.75s steps(1, end) both;
+}
+.intro.is-step-glitch .intro-flash::after {
+  animation: intro-slice-b 0.75s steps(1, end) both;
+}
+.intro.is-step-glitch .intro-art {
+  animation: intro-art-tear 0.75s steps(1, end) both;
+}
+@keyframes intro-flash {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.55;
+  }
+  14% {
+    opacity: 0;
+  }
+  46% {
+    opacity: 0.3;
+  }
+  52% {
+    opacity: 0;
+  }
+  82% {
+    opacity: 0.7;
+  }
+  90%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes intro-slice-a {
+  0% {
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+    transform: translate3d(-6%, 0, 0);
+  }
+  30% {
+    opacity: 1;
+    transform: translate3d(4%, 380%, 0);
+  }
+  55% {
+    opacity: 0;
+  }
+  75% {
+    opacity: 1;
+    transform: translate3d(-3%, -260%, 0);
+  }
+  90%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes intro-slice-b {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+    transform: translate3d(5%, 0, 0);
+  }
+  40% {
+    opacity: 1;
+    transform: translate3d(-7%, -900%, 0);
+  }
+  60% {
+    opacity: 0;
+  }
+  85% {
+    opacity: 1;
+    transform: translate3d(3%, 300%, 0);
+  }
+  95%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes intro-art-tear {
+  0% {
+    transform: none;
+  }
+  10% {
+    transform: translate3d(-14px, 0, 0) skewX(-2deg);
+  }
+  22% {
+    transform: translate3d(10px, 0, 0);
+  }
+  40% {
+    transform: none;
+  }
+  70% {
+    transform: translate3d(18px, 0, 0) scale(1.02);
+  }
+  84% {
+    transform: translate3d(-8px, 0, 0);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* ---------- Stage ---------- */
+
 .intro-stage {
   position: relative;
   display: grid;
-  place-items: center;
-  width: min(560px, 100%);
+  justify-items: center;
+  width: 100%;
+  min-height: 100%;
+  padding: 24px 16px;
 }
 .intro-hero,
 .intro-pick {
   grid-area: 1 / 1;
 }
+/* The hero lines sit low, like subtitles, so the art's subject stays in view. */
 .intro-hero {
+  align-self: end;
   display: grid;
   place-items: center;
+  width: min(760px, 100%);
+  margin-bottom: max(13vh, 72px);
   transition: opacity 0.45s var(--ease);
 }
 .intro-hero.is-hidden {
   opacity: 0;
   pointer-events: none;
-}
-.intro-pick {
-  position: relative;
-  z-index: 1;
 }
 .intro-first,
 .intro-second {
@@ -80,57 +353,98 @@
 .intro-first.is-hidden,
 .intro-second.is-hidden {
   opacity: 0;
-  transform: translateY(8px);
-}
-.intro-line {
-  position: relative;
-  margin: 0;
-  font: 700 clamp(40px, 11vw, 84px) / 0.95 var(--font-display);
-  letter-spacing: 0.01em;
-}
-.intro-first {
-  font-family: var(--font-mono);
-  font-weight: 500;
-  font-size: clamp(22px, 6vw, 40px);
-  color: var(--intro-muted);
-}
-.intro-brand {
-  color: var(--intro-text);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  text-shadow: 0 0 24px rgba(61, 232, 255, 0.35);
-}
-.intro-tagline {
-  margin: 14px auto 0;
-  max-width: 30ch;
-  color: var(--intro-muted);
-  font-size: clamp(15px, 4vw, 18px);
-  line-height: 1.45;
+  transform: translateY(10px);
 }
 
-/* The glitch: two tinted copies of the line jitter sideways (transform + opacity only). */
-.intro-first::before,
+/* Frame 1: "you look lonely." */
+.intro-first {
+  position: relative;
+  max-width: 100%;
+  margin: 0;
+  font: 500 clamp(24px, 6.6vw, 50px) / 1.1 var(--font-mono);
+  letter-spacing: 0;
+  text-align: left;
+  white-space: nowrap;
+}
+.intro-ch {
+  display: inline-block;
+  width: 1ch;
+  text-align: center;
+}
+.intro-ch[hidden] {
+  display: none;
+}
+.intro-lead {
+  color: var(--intro-ice);
+  text-shadow:
+    0 0 14px rgba(120, 170, 255, 0.45),
+    0 0 2px rgba(207, 226, 255, 0.6);
+}
+.intro-word,
+.intro-dot {
+  color: #ffd2f4;
+  text-shadow:
+    -1.5px 0 rgba(61, 232, 255, 0.75),
+    1.5px 0 rgba(255, 40, 140, 0.8),
+    0 0 18px rgba(255, 79, 216, 0.75),
+    0 0 42px rgba(255, 79, 216, 0.35);
+}
+.intro-word:empty + .intro-dot {
+  opacity: 0;
+}
+/* Noise glyphs while a word is scrambling. */
+.intro-ch.is-noise {
+  opacity: 0.9;
+  text-shadow: 0 0 10px currentColor;
+}
+.intro-ch.tone-0 {
+  color: var(--intro-magenta);
+}
+.intro-ch.tone-1 {
+  color: var(--intro-cyan);
+}
+.intro-ch.tone-2 {
+  color: var(--intro-violet);
+}
+.intro-ch.tone-3 {
+  color: var(--intro-ice);
+  opacity: 0.55;
+}
+/* Cursor block after the line while frame 1 plays. */
 .intro-first::after {
+  content: '';
+  position: absolute;
+  top: 0.12em;
+  bottom: 0.12em;
+  right: -0.7ch;
+  width: 0.55ch;
+  background: var(--intro-magenta);
+  box-shadow: 0 0 12px var(--intro-magenta);
+  animation: intro-blink 1s steps(1, end) infinite;
+}
+@keyframes intro-blink {
+  50% {
+    opacity: 0;
+  }
+}
+/* The tear: two tinted copies of the line jitter sideways. */
+.intro-first::before {
   content: attr(data-text);
   position: absolute;
   inset: 0;
+  color: var(--intro-cyan);
   opacity: 0;
   pointer-events: none;
 }
-.intro-first::before {
-  color: var(--intro-cyan);
+.intro.is-step-glitch .intro-first {
+  animation: intro-shake 0.75s steps(2, end) both;
 }
-.intro-first::after {
-  color: var(--intro-pink);
+.intro.is-step-glitch .intro-first::before {
+  animation: intro-split 0.75s steps(3, end) both;
 }
-.intro-first.is-glitching {
-  animation: intro-shake 0.7s steps(2, end) both;
-}
-.intro-first.is-glitching::before {
-  animation: intro-split-a 0.7s steps(3, end) both;
-}
-.intro-first.is-glitching::after {
-  animation: intro-split-b 0.7s steps(3, end) both;
+.intro.is-step-glitch .intro-first::after {
+  animation: none;
+  opacity: 0;
 }
 @keyframes intro-shake {
   0%,
@@ -138,38 +452,24 @@
     transform: translateX(0);
   }
   25% {
-    transform: translateX(-2px) skewX(-4deg);
+    transform: translateX(-3px) skewX(-6deg);
   }
   50% {
-    transform: translateX(3px);
+    transform: translateX(4px);
   }
   75% {
-    transform: translateX(-1px) skewX(3deg);
-    opacity: 0.6;
+    transform: translateX(-2px) skewX(4deg);
+    opacity: 0.5;
   }
 }
-@keyframes intro-split-a {
+@keyframes intro-split {
   0% {
     opacity: 0.9;
-    transform: translate(-4px, -1px);
+    transform: translate(-6px, -2px);
   }
   50% {
     opacity: 0.7;
-    transform: translate(5px, 1px);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(0, 0);
-  }
-}
-@keyframes intro-split-b {
-  0% {
-    opacity: 0.9;
-    transform: translate(4px, 1px);
-  }
-  50% {
-    opacity: 0.7;
-    transform: translate(-5px, -1px);
+    transform: translate(7px, 2px);
   }
   100% {
     opacity: 0;
@@ -177,10 +477,45 @@
   }
 }
 
-/* Pick your shade */
-.intro-pick {
-  width: 100%;
-  animation: intro-rise 0.5s var(--ease) both;
+/* Frame 2: "SHADES can fix that." */
+.intro-brand-line {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  column-gap: 0.32em;
+  row-gap: 4px;
+}
+.intro-brand {
+  font: 700 clamp(56px, 16vw, 124px) / 0.9 var(--font-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow:
+    -2px 0 rgba(61, 232, 255, 0.85),
+    2px 0 rgba(255, 40, 160, 0.85),
+    0 0 26px rgba(255, 79, 216, 0.7),
+    0 0 70px rgba(139, 92, 255, 0.55);
+}
+.intro-brand .intro-ch {
+  width: auto;
+  min-width: 0.5em;
+}
+.intro-fix {
+  flex-basis: 100%;
+  font: 500 clamp(22px, 6vw, 40px) / 1.1 var(--font-mono);
+  color: var(--intro-ice);
+  text-shadow: 0 0 16px rgba(120, 170, 255, 0.5);
+  animation: intro-rise 0.6s var(--ease) 0.5s both;
+}
+.intro-tagline {
+  margin: 18px auto 0;
+  max-width: 32ch;
+  color: var(--intro-muted);
+  font-size: clamp(15px, 4vw, 18px);
+  line-height: 1.45;
+  animation: intro-rise 0.6s var(--ease) 1s both;
 }
 @keyframes intro-rise {
   from {
@@ -192,9 +527,26 @@
     transform: none;
   }
 }
+@media (min-width: 720px) {
+  .intro-fix {
+    flex-basis: auto;
+  }
+}
+
+/* ---------- Pick your shade ---------- */
+
+.intro-pick {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  width: min(560px, 100%);
+  animation: intro-rise 0.5s var(--ease) both;
+}
 .intro-pick h2 {
   margin: 0;
   font: 700 clamp(32px, 9vw, 52px) / 1 var(--font-display);
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 24px rgba(255, 79, 216, 0.45);
 }
 .intro-pick > p {
   margin: 10px 0 22px;
@@ -214,16 +566,17 @@
   gap: 8px;
   min-height: 56px;
   padding: 0 16px;
-  border: 1px solid rgba(238, 241, 246, 0.18);
+  border: 1px solid rgba(242, 238, 252, 0.18);
   border-radius: 16px;
-  background: rgba(16, 20, 28, 0.88);
+  background: rgba(18, 10, 34, 0.86);
   color: var(--intro-text);
   font: 600 19px var(--font-display);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
   cursor: pointer;
   transition:
     border-color 0.2s,
     background-color 0.2s,
+    box-shadow 0.2s,
     transform 0.15s;
 }
 .intro-chip-film {
@@ -240,8 +593,10 @@
 }
 .intro-chip.is-on {
   border-color: var(--chip);
-  background: color-mix(in srgb, var(--chip) 18%, rgba(16, 20, 28, 0.92));
-  box-shadow: inset 0 0 0 1px var(--chip);
+  background: color-mix(in srgb, var(--chip) 18%, rgba(18, 10, 34, 0.92));
+  box-shadow:
+    inset 0 0 0 1px var(--chip),
+    0 0 18px color-mix(in srgb, var(--chip) 45%, transparent);
 }
 .intro-chip:disabled {
   opacity: 0.5;
@@ -259,14 +614,17 @@
   min-height: 52px;
   border: 0;
   border-radius: 999px;
-  background: var(--intro-cyan);
-  color: #031015;
+  /* White on both ends of the gradient stays above 4.5:1. */
+  background: linear-gradient(90deg, #b8288a, #6a35e8);
+  color: #fff;
   font: 700 17px var(--font-body);
+  box-shadow: 0 0 24px rgba(255, 79, 216, 0.35);
   cursor: pointer;
 }
 .intro-go:disabled {
-  background: rgba(238, 241, 246, 0.14);
+  background: rgba(242, 238, 252, 0.14);
   color: var(--intro-muted);
+  box-shadow: none;
   cursor: not-allowed;
 }
 .intro-skip-pick,
@@ -285,6 +643,7 @@
   position: absolute;
   right: 12px;
   bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 2;
 }
 .intro button:focus-visible {
   outline: 2px solid var(--intro-cyan);
@@ -301,11 +660,17 @@
   }
 }
 
-/* Reduced motion: plain fades, no glitch, no rise. */
+/* ---------- Reduced motion: still art, no rain, no scramble, plain fades ---------- */
+
 .intro.is-reduced *,
 .intro.is-reduced *::before,
 .intro.is-reduced *::after {
   animation: none !important;
+}
+.intro.is-reduced .intro-rain,
+.intro.is-reduced .intro-flash,
+.intro.is-reduced .intro-scan::after {
+  display: none;
 }
 .intro.is-reduced .intro-first,
 .intro.is-reduced .intro-second {
@@ -316,5 +681,10 @@
   .intro *::before,
   .intro *::after {
     animation: none !important;
+  }
+  .intro-rain,
+  .intro-flash,
+  .intro-scan::after {
+    display: none;
   }
 }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import introConfig from './introConfig';
 import './intro.css';
 import Soon from '../components/feedback/Soon';
+import { createScrambler } from './scramble';
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
@@ -56,8 +57,12 @@ const useVisibleTimer = () => {
 
 /**
  * First-visit intro (spec §16), drawn over the globe so the map loads behind it.
- * hero ("you look lonely." glitching into the Shades line) → pick your shade (multi-select, Skip)
- * → fade into the globe. All copy, art and timing come from introConfig.
+ *   frame 1: "you look lonely." — the word scrambles between lonely and lost, faster and faster
+ *   glitch:  the frame tears (RGB split, slices, flash)
+ *   frame 2: "SHADES can fix that." + tagline
+ *   pick:    pick your shade (multi-select, Skip) → fade into the globe
+ * All copy, art and timing come from introConfig. Scrambled text is painted straight into the DOM
+ * (scramble.js); screen readers get the plain lines instead.
  *
  *   onStart — called once on mount (the shell prefetches the map chunk here)
  *   onDone({ picks, skipped }) — called after the fade-out
@@ -67,10 +72,21 @@ const IntroOverlay = ({ onStart, onDone }) => {
   const reduced = useRef(prefersReducedMotion()).current;
   const [step, setStep] = useState('first'); // first → glitch → second → pick → out
   const [picks, setPicks] = useState([]);
+  const [artLoaded, setArtLoaded] = useState(false);
+  const [leftFrom, setLeftFrom] = useState(null); // the step Skip / Continue was pressed on
   const after = useVisibleTimer();
   const dialogRef = useRef(null);
   const firstChipRef = useRef(null);
   const doneRef = useRef(false);
+  const leadRef = useRef(null);
+  const wordRef = useRef(null);
+  const brandRef = useRef(null);
+
+  const words = hero.words.map((w) => w.text);
+  const lastWord = words.at(-1) ?? '';
+  const uniqueWords = [...new Set(words)];
+  // Fixed width (in ch) so "you look" never shifts while the word changes length.
+  const cols = hero.lead.length + 1 + Math.max(0, ...words.map((w) => w.length)) + 1;
 
   useEffect(() => {
     onStart?.();
@@ -78,33 +94,80 @@ const IntroOverlay = ({ onStart, onDone }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on mount
   }, []);
 
-  // The hero sequence. With reduced motion the glitch step is skipped (a plain crossfade).
+  // Frame 1: decode "you look", then scramble through the words.
   useEffect(() => {
-    if (step === 'first') {
-      const t = after(timing.firstLine, () => setStep(reduced ? 'second' : 'glitch'));
-      return t.cancel;
-    }
+    if (step !== 'first') return undefined;
+    let cancelled = false;
+    const timers = [];
+    const wait = (ms) =>
+      new Promise((resolve) => {
+        timers.push(after(ms, resolve));
+      });
+    const lead = createScrambler(leadRef.current);
+    const word = createScrambler(wordRef.current);
+
+    const run = async () => {
+      if (reduced) {
+        lead.set(hero.lead);
+        word.set(words[0] ?? '');
+        await wait(timing.reducedHold);
+        if (cancelled) return;
+        word.set(lastWord);
+        await wait(timing.reducedHold);
+        if (!cancelled) setStep('second');
+        return;
+      }
+      await lead.play('', hero.lead, timing.lead);
+      await wait(timing.beforeWord);
+      let previous = '';
+      for (const w of hero.words) {
+        if (cancelled) return;
+        await word.play(previous, w.text, w.scramble);
+        previous = w.text;
+        await wait(w.hold);
+      }
+      if (!cancelled) setStep('glitch');
+    };
+    run();
+    return () => {
+      cancelled = true;
+      timers.forEach((t) => t.cancel());
+      lead.stop();
+      word.stop();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per entry into 'first'
+  }, [step]);
+
+  // Glitch → frame 2 → picker.
+  useEffect(() => {
     if (step === 'glitch') {
       const t = after(timing.glitch, () => setStep('second'));
       return t.cancel;
     }
     if (step === 'second') {
+      const brand = createScrambler(brandRef.current);
+      if (reduced) brand.set(hero.brand);
+      else brand.play('', hero.brand, 620);
       const t = after(timing.secondLine, () => setStep('pick'));
-      return t.cancel;
+      return () => {
+        t.cancel();
+        brand.stop();
+      };
     }
     if (step === 'pick') firstChipRef.current?.focus();
     return undefined;
-  }, [step, after, timing, reduced]);
+  }, [step, after, timing, reduced, hero.brand]);
 
   const finish = useCallback(
     (skipped) => {
       if (doneRef.current) return;
       doneRef.current = true;
+      setLeftFrom(step);
       setStep('out');
       const result = { picks: skipped ? [] : picks, skipped };
       after(reduced ? 0 : timing.outro, () => onDone?.(result));
     },
-    [after, onDone, picks, reduced, timing.outro],
+    [after, onDone, picks, reduced, step, timing.outro],
   );
 
   const onKeyDown = (e) => {
@@ -119,40 +182,72 @@ const IntroOverlay = ({ onStart, onDone }) => {
       current.includes(id) ? current.filter((p) => p !== id) : [...current, id],
     );
 
-  const heroStep = step === 'first' || step === 'glitch' || step === 'second';
+  // While fading out, keep showing whatever was on screen.
+  const shown = step === 'out' ? leftFrom : step;
+  const heroStep = shown === 'first' || shown === 'glitch' || shown === 'second';
+  const frameOne = shown === 'first' || shown === 'glitch';
 
   return (
     <div
       ref={dialogRef}
-      className={`intro${step === 'out' ? ' is-out' : ''}${reduced ? ' is-reduced' : ''}`}
+      className={`intro is-step-${step}${reduced ? ' is-reduced' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-label={introConfig.dialogLabel}
       tabIndex={-1}
       onKeyDown={onKeyDown}
     >
-      {assets.hero ? (
-        <img className="intro-art" src={assets.hero} alt={assets.heroAlt} aria-hidden="true" />
-      ) : null}
-      <div className="intro-scan" aria-hidden="true" />
+      <div className="intro-backdrop" aria-hidden="true">
+        {assets.hero ? (
+          <div className="intro-art-drift">
+            <img
+              className={`intro-art${artLoaded ? ' is-loaded' : ''}`}
+              src={assets.hero}
+              alt=""
+              style={{ objectPosition: assets.focus }}
+              decoding="async"
+              fetchPriority="high"
+              onLoad={() => setArtLoaded(true)}
+            />
+          </div>
+        ) : null}
+        <div className="intro-neon" />
+        <div className="intro-grade" />
+        <div className="intro-rain" />
+        <div className="intro-scan" />
+        <div className="intro-dim" />
+        <div className="intro-flash" />
+      </div>
 
       <div className="intro-stage">
-        <div className={`intro-hero${heroStep ? '' : ' is-hidden'}`} aria-live="polite">
-          <p
-            className={`intro-line intro-first${step === 'first' || step === 'glitch' ? '' : ' is-hidden'}${step === 'glitch' ? ' is-glitching' : ''}`}
-            data-text={hero.first}
-          >
-            {hero.first}
+        <div className={`intro-hero${heroStep ? '' : ' is-hidden'}`}>
+          {/* Screen readers get the plain lines, not the scramble. */}
+          <p className="sr-only" aria-live="polite">
+            {frameOne
+              ? `${hero.lead} ${uniqueWords.join(', or ')}.`
+              : `${hero.brand} ${hero.line} ${hero.tagline}`}
           </p>
-          <div
-            className={`intro-second${step === 'first' || step === 'glitch' ? ' is-hidden' : ''}`}
+          <p
+            className={`intro-first${frameOne ? '' : ' is-hidden'}`}
+            data-text={`${hero.lead} ${lastWord}.`}
+            style={{ width: `${cols}ch` }}
+            aria-hidden="true"
           >
-            <h1 className="intro-line intro-brand">{hero.second}</h1>
-            <p className="intro-tagline">{hero.tagline}</p>
+            <span ref={leadRef} className="intro-lead" />
+            <span className="intro-ch"> </span>
+            <span ref={wordRef} className="intro-word" />
+            <span className="intro-ch intro-dot">.</span>
+          </p>
+          <div className={`intro-second${frameOne ? ' is-hidden' : ''}`} aria-hidden="true">
+            <p className="intro-brand-line">
+              <span ref={brandRef} className="intro-brand" />
+              <span className="intro-fix">{hero.line}</span>
+            </p>
+            {hero.tagline ? <p className="intro-tagline">{hero.tagline}</p> : null}
           </div>
         </div>
 
-        {(step === 'pick' || (step === 'out' && !heroStep)) && (
+        {shown === 'pick' && (
           <section className="intro-pick" aria-labelledby="intro-pick-title">
             <h2 id="intro-pick-title">{pick.title}</h2>
             <p>{pick.subtitle}</p>
@@ -202,7 +297,7 @@ const IntroOverlay = ({ onStart, onDone }) => {
         )}
       </div>
 
-      {heroStep && (
+      {heroStep && step !== 'out' && (
         <button type="button" className="intro-skip" onClick={() => finish(true)}>
           {introConfig.skipIntroLabel}
         </button>
