@@ -1,7 +1,7 @@
 // First-visit intro (spec §16). The owner owns the art direction and copy; everything the intro
 // says or shows lives in this file, so it can be swapped without touching the component.
 //
-// The current hero art is a film still the owner chose as a stand-in (NOTICED N75): it must be
+// The current hero art is a film still the owner chose as a stand-in (NOTICED N80): it must be
 // replaced with art Shades has the rights to before launch.
 const introConfig = {
   // Bump the version to show the intro again to everyone (e.g. after new art lands).

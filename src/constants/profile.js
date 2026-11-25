@@ -19,40 +19,54 @@ export const LOCATION_COPY =
   'Your dot sits within about a kilometre of you, never your exact spot.';
 
 // Socials (visible only to accepted connections). `kind: 'handle'` is stored bare (no @, no URL);
-// `kind: 'url'` is a full https link.
+// `kind: 'url'` is a full https link. `primary` ones are always shown in the form; the rest sit
+// behind an icon. The form shows no hint text, so `placeholder` is the example.
+//
+// The `spotify` key also holds Apple Music links: one music field, so the key is unchanged and no
+// stored data moves. `socialLabel` / `socialIcon` in utils/profileRules.js tell the two apart.
+const SPOTIFY_URL =
+  /^https:\/\/open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(?:user|playlist)\/[A-Za-z0-9._-]+\/?(?:\?[^\s]*)?$/;
+const APPLE_MUSIC_URL =
+  /^https:\/\/music\.apple\.com\/(?:profile\/[A-Za-z0-9._-]+|(?:[a-z]{2}\/)?playlist\/(?:[^\s/?#]+\/)?pl\.[A-Za-z0-9._-]+)\/?(?:\?[^\s]*)?$/;
+
 export const SOCIALS = [
   {
     key: 'instagram',
     label: 'Instagram',
+    icon: 'instagram',
+    primary: true,
     kind: 'handle',
-    placeholder: 'yourhandle',
-    host: 'instagram.com/',
+    placeholder: 'Instagram username',
     pattern: /^[a-zA-Z0-9_.]{1,30}$/,
     url: (h) => `https://instagram.com/${h}`,
   },
   {
+    key: 'spotify',
+    label: 'Music',
+    icon: 'spotify',
+    primary: true,
+    kind: 'url',
+    placeholder: 'Spotify or Apple Music link',
+    error: 'Use a Spotify or Apple Music profile or playlist link.',
+    pattern: new RegExp(`(?:${SPOTIFY_URL.source})|(?:${APPLE_MUSIC_URL.source})`),
+    url: (v) => v,
+  },
+  {
     key: 'letterboxd',
     label: 'Letterboxd',
+    icon: 'letterboxd',
+    primary: true,
     kind: 'handle',
-    placeholder: 'yourhandle',
-    host: 'letterboxd.com/',
+    placeholder: 'Letterboxd username',
     pattern: /^[a-zA-Z0-9_]{2,15}$/,
     url: (h) => `https://letterboxd.com/${h}/`,
   },
   {
-    key: 'spotify',
-    label: 'Spotify',
-    kind: 'url',
-    placeholder: 'https://open.spotify.com/user/… or /playlist/…',
-    pattern:
-      /^https:\/\/open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(?:user|playlist)\/[A-Za-z0-9._-]+\/?(?:\?[^\s]*)?$/,
-    url: (v) => v,
-  },
-  {
     key: 'goodreads',
     label: 'Goodreads',
+    icon: 'goodreads',
     kind: 'url',
-    placeholder: 'https://www.goodreads.com/user/show/…',
+    placeholder: 'Goodreads profile link',
     pattern:
       /^https:\/\/(?:www\.)?goodreads\.com\/(?:user\/show|author\/show)\/\d+[A-Za-z0-9._-]*\/?$/,
     url: (v) => v,
@@ -60,25 +74,27 @@ export const SOCIALS = [
   {
     key: 'discord',
     label: 'Discord',
+    icon: 'discord',
     kind: 'handle',
-    placeholder: 'username',
+    placeholder: 'Discord username',
     pattern: /^[a-z0-9_.]{2,32}$/,
     url: () => null,
   },
   {
     key: 'x',
     label: 'X',
+    icon: 'x',
     kind: 'handle',
-    placeholder: 'yourhandle',
-    host: 'x.com/',
+    placeholder: 'X username',
     pattern: /^[A-Za-z0-9_]{1,15}$/,
     url: (h) => `https://x.com/${h}`,
   },
   {
     key: 'other',
     label: 'Other link',
+    icon: 'other',
     kind: 'url',
-    placeholder: 'https://…',
+    placeholder: 'Any link, https://…',
     pattern: /^https?:\/\/[^\s]{3,190}$/,
     url: (v) => v,
   },

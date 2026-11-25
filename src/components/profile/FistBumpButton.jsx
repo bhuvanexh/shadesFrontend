@@ -176,7 +176,7 @@ const FistBumpButton = ({ profile }) => {
         {needsSocial ? (
           <div className="space-y-3">
             <p className="text-sm text-slate-600">
-              Add at least one social first. @{profile.username} sees it only if they bump back.
+              Add a social first. @{profile.username} sees it only if they bump back.
             </p>
             <SocialsEditor
               initial={me.socials}
@@ -188,21 +188,23 @@ const FistBumpButton = ({ profile }) => {
           </div>
         ) : (
           <div className="space-y-3">
-            <label className="block text-sm text-slate-600" htmlFor="bump-note">
-              Add a note (optional)
-            </label>
+            <div className="flex items-baseline justify-between gap-3">
+              <label className="text-sm text-slate-600" htmlFor="bump-note">
+                Add a note (optional)
+              </label>
+              <span className="text-xs text-slate-500" aria-hidden="true">
+                {note.length}/{NOTE_MAX}
+              </span>
+            </div>
             <textarea
               id="bump-note"
               className="bump-note"
-              rows={3}
+              rows={2}
               maxLength={NOTE_MAX}
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Loved your film picks…"
             />
-            <p className="text-xs text-slate-500 text-right">
-              {note.length}/{NOTE_MAX}
-            </p>
             <PrimaryButton className="w-full" disabled={send.isPending} onClick={doSend}>
               {send.isPending ? 'Sending…' : 'Send fist bump'}
             </PrimaryButton>

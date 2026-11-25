@@ -166,3 +166,96 @@
     padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+/* Socials form: icon inside each field, extra platforms behind icon buttons. Kept short so the
+   settings card and the fist-bump sheet never need to scroll. */
+.acct-social-field {
+  position: relative;
+}
+.acct-social-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  color: var(--app-muted, #777);
+  pointer-events: none;
+  transition: color 0.2s;
+}
+.acct-social-field:focus-within .acct-social-icon {
+  color: var(--app-pop, #959cd5);
+}
+.acct-social-input {
+  padding: 10px 14px 10px 44px !important;
+  min-height: 44px;
+  text-overflow: ellipsis;
+}
+.acct-social-input[data-invalid='true'] {
+  border-color: var(--color-error, #d64545) !important;
+}
+.acct-social-error {
+  margin: 4px 2px 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--color-error, #d64545);
+}
+.acct-social-more {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.acct-social-more-label {
+  margin-right: 2px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--app-muted, #777);
+}
+.acct-social-toggle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--app-border, #ddd);
+  background: var(--app-surface, #fff);
+  color: var(--app-muted, #777);
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background-color 0.2s;
+}
+.acct-social-toggle:hover {
+  color: var(--app-text, #222);
+  border-color: var(--app-pop, #959cd5);
+}
+.acct-social-toggle[aria-pressed='true'] {
+  color: var(--app-pop-ink, #fff);
+  background: var(--app-pop, #959cd5);
+  border-color: var(--app-pop, #959cd5);
+}
+/* A dot says "this one has something in it". */
+.acct-social-toggle[data-filled='true']::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--app-pop, #959cd5);
+  box-shadow: 0 0 0 2px var(--app-surface, #fff);
+}
+.acct-social-toggle[aria-pressed='true'][data-filled='true']::after {
+  background: var(--app-pop-ink, #fff);
+  box-shadow: 0 0 0 2px var(--app-pop, #959cd5);
+}
+.acct-social-toggle[data-invalid='true'] {
+  border-color: var(--color-error, #d64545);
+}
+.acct-social-toggle:focus-visible {
+  outline: 3px solid var(--app-pop, #959cd5);
+  outline-offset: 2px;
+}

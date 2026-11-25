@@ -50,10 +50,24 @@ export const socialError = (key, raw) => {
   if (!def) return 'Unknown social.';
   const value = normalizeSocial(key, raw);
   if (!value) return null;
-  return def.pattern.test(value)
-    ? null
-    : `That ${def.label} ${def.kind === 'url' ? 'link' : 'handle'} doesn’t look right.`;
+  if (def.pattern.test(value)) return null;
+  return (
+    def.error || `That ${def.label} ${def.kind === 'url' ? 'link' : 'username'} doesn’t look right.`
+  );
 };
+
+const isAppleMusic = (key, value) =>
+  key === 'spotify' && /^https:\/\/music\.apple\.com\//i.test(value || '');
+
+/** The name to show for a stored social: the music field is Spotify or Apple Music by its link. */
+export const socialLabel = (key, value) => {
+  if (key === 'spotify') return isAppleMusic(key, value) ? 'Apple Music' : 'Spotify';
+  return SOCIALS.find((s) => s.key === key)?.label || key;
+};
+
+/** Icon name (see SocialIcon) for a field, following what was typed into the music field. */
+export const socialIcon = (key, value) =>
+  isAppleMusic(key, value) ? 'applemusic' : SOCIALS.find((s) => s.key === key)?.icon || 'other';
 
 /** Link for a stored social value, or null when the platform has no public profile URL. */
 export const socialUrl = (key, value) => {

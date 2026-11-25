@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import { SOCIALS } from '../../constants/profile';
-import { socialUrl } from '../../utils/profileRules';
+import { socialLabel, socialUrl } from '../../utils/profileRules';
 
 // Read-only list of someone's socials. The server only sends `socials` to the person themselves
 // and to accepted connections (spec §18 rule 2), so this renders whatever it is given.
@@ -21,7 +21,7 @@ const SocialsList = ({ socials, className }) => {
         const url = socialUrl(def.key, value);
         const body = (
           <span className="inline-flex items-center gap-1.5 text-xs">
-            <span className="font-semibold">{def.label}</span>
+            <span className="font-semibold">{socialLabel(def.key, value)}</span>
             <span className="truncate max-w-[160px]">{display(def, value)}</span>
           </span>
         );
