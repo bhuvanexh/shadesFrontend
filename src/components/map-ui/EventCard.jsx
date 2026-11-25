@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import toast from 'react-hot-toast';
-import { Share2 } from 'lucide-react';
+import { Check, ChevronRight, Heart, MapPin, Navigation, Share2, X } from 'lucide-react';
 import { shadeOf } from '../../constants/shadeCatalog';
 import { shareLink } from '../../api/share';
 import { recurrenceLabel } from '../../events/time';
@@ -97,6 +97,29 @@ const EventCard = ({ event, onClose, onGoing, onPeople, onSave, now }) => {
   const going = event?.going || [];
   const goingCount = event?.interestCount || 0;
 
+  // "11:45am" for the live line.
+  const startedAt = event
+    ? new Intl.DateTimeFormat('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true,
+      })
+        .format(new Date(event.startsAt))
+        .toLowerCase()
+        .replace(/\s/g, '')
+        .replace(':00', '')
+    : '';
+  const typeName = event?.type?.name || event?.typeName;
+  // The venue name often already ends with the area ("Demo Social Space · Hauz Khas").
+  const venue = event
+    ? [event.venueName, event.area && !event.venueName?.includes(event.area) ? event.area : '']
+        .filter(Boolean)
+        .join(' · ')
+    : '';
+  const saved = Boolean(event?.isSaved);
+  const isIn = Boolean(event?.isInterested);
+
   // Shareable link (spec §13): /e/<id>, or /e/<id>_<YYYYMMDD> for one date of a weekly event.
   const share = async () => {
     const url = `${window.location.origin}/e/${encodeURIComponent(event.id)}`;
@@ -106,56 +129,84 @@ const EventCard = ({ event, onClose, onGoing, onPeople, onSave, now }) => {
 
   return (
     <aside
-      className={`map-sheet surf${open ? ' is-open' : ''}`}
+      className={`map-sheet event-card surf${open ? ' is-open' : ''}`}
       aria-hidden={!open}
       aria-label={event ? `Event: ${event.title}` : 'Event details'}
     >
-      <button type="button" className="map-sheet-x" aria-label="Close" onClick={onClose}>
-        ✕
-      </button>
-
       {event && (
         <>
-          <div className="map-sheet-top">
+          {/* Quiet round icons, top right: save, share, close. */}
+          <div className="ec-tools">
+            <button
+              type="button"
+              className={`ec-tool ec-tool--heart${saved ? ' is-on' : ''}`}
+              onClick={() => onSave?.(event)}
+              aria-pressed={saved}
+              aria-label={saved ? 'Remove from saved' : 'Save this event'}
+              title={saved ? 'Saved' : 'Save'}
+            >
+              <Heart size={16} aria-hidden="true" fill={saved ? 'currentColor' : 'none'} />
+            </button>
+            <button
+              type="button"
+              className="ec-tool"
+              onClick={share}
+              aria-label="Share this event"
+              title="Share"
+            >
+              <Share2 size={16} aria-hidden="true" />
+            </button>
+            <button type="button" className="ec-tool" onClick={onClose} aria-label="Close">
+              <X size={17} aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="ec-head">
             <div
-              className="map-sheet-emoji"
+              className="ec-emoji"
               style={{ background: event.type?.color || event.typeColor || shade.color }}
               aria-hidden="true"
             >
               {event.type?.emoji || event.typeEmoji || shade.emoji}
             </div>
-            <div>
-              <div className="map-sheet-when">
-                {isLive
-                  ? `Happening now · started ${new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(event.startsAt)).toLowerCase().replace(/\s/g, '').replace(':00', '')}`
-                  : whenLabel(event.startsAt, now)}
-              </div>
-              <div className="map-sheet-where">
-                {event.venueName}
-                {event.area ? ` · ${event.area}` : ''}
-              </div>
-              {repeats && <div className="map-sheet-repeats">{repeats}</div>}
+            <div className="ec-when-block">
+              {isLive ? (
+                <div className="ec-when ec-when--live">
+                  <span className="ec-live">
+                    <span className="ec-live-dot" aria-hidden="true" />
+                    Live now
+                  </span>
+                  <span className="ec-since">since {startedAt}</span>
+                </div>
+              ) : (
+                <div className="ec-when">{whenLabel(event.startsAt, now)}</div>
+              )}
+              {repeats && <div className="ec-repeats">{repeats}</div>}
             </div>
           </div>
 
-          <h2>{event.title}</h2>
-          {event.description && <p>{event.description}</p>}
+          <h2 className="ec-title">{event.title}</h2>
+          {venue && (
+            <p className="ec-where">
+              <MapPin size={14} aria-hidden="true" />
+              <span>{venue}</span>
+            </p>
+          )}
+          {event.description && <p className="ec-desc">{event.description}</p>}
 
-          <div className="map-sheet-meta">
-            {(event.type?.name || event.typeName) && (
-              <span className="map-sheet-tag">{event.type?.name || event.typeName}</span>
-            )}
-            {price && <span className="map-sheet-tag">{price}</span>}
-            {event.organiserHandle && (
-              <span className="map-sheet-organiser">{event.organiserHandle}</span>
-            )}
-          </div>
+          {(typeName || price || event.organiserHandle) && (
+            <div className="ec-meta">
+              {typeName && <span className="ec-chip ec-chip--type">{typeName}</span>}
+              {price && <span className="ec-chip">{price}</span>}
+              {event.organiserHandle && <span className="ec-by">by {event.organiserHandle}</span>}
+            </div>
+          )}
 
           {/* Who's going (spec §7.4): counts for everyone; faces only for signed-in people,
               never anyone blocked either way (the server leaves them out). */}
           <button
             type="button"
-            className="map-sheet-going"
+            className="ec-going"
             onClick={() => onPeople?.(event)}
             aria-label={
               goingCount
@@ -170,40 +221,39 @@ const EventCard = ({ event, onClose, onGoing, onPeople, onSave, now }) => {
                 ))}
               </span>
             )}
-            <span>
+            <span className="ec-going-text">
               {goingCount
                 ? `${goingCount} going${going.length ? ` · @${going[0].username}${goingCount > 1 ? ' and others' : ''}` : ''}`
                 : 'Be the first to say you’re in'}
             </span>
+            <ChevronRight size={16} aria-hidden="true" />
           </button>
 
-          <div className="map-sheet-row">
+          {/* Two actions: the plan, and the way there. */}
+          <div className="ec-actions">
             <button
               type="button"
+              className={`ec-btn ec-btn--primary${isIn ? ' is-on' : ''}`}
               onClick={() => onGoing(event)}
-              aria-pressed={Boolean(event.isInterested)}
+              aria-pressed={isIn}
             >
-              {event.isInterested ? '✓ You’re in' : 'I’m in'}
-              {event.interestCount ? ` · ${event.interestCount}` : ''}
+              {isIn && <Check size={16} aria-hidden="true" />}
+              {isIn ? 'You’re in' : 'I’m in'}
             </button>
-            <button
-              type="button"
-              onClick={() => onSave?.(event)}
-              aria-pressed={Boolean(event.isSaved)}
+            <a
+              className="ec-btn ec-btn--ghost"
+              href={directions}
+              target="_blank"
+              rel="noreferrer noopener"
             >
-              {event.isSaved ? '♥ Saved' : '♡ Save'}
-            </button>
-            <button type="button" onClick={share} aria-label="Share this event">
-              <Share2 size={15} aria-hidden="true" /> Share
-            </button>
-            <a className="map-sheet-go" href={directions} target="_blank" rel="noreferrer noopener">
+              <Navigation size={15} aria-hidden="true" />
               Take me there
             </a>
           </div>
 
           {event.sourceUrl && (
             <a
-              className="map-sheet-source"
+              className="ec-source"
               href={event.sourceUrl}
               target="_blank"
               rel="noreferrer noopener"

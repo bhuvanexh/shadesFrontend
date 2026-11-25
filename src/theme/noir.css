@@ -633,6 +633,8 @@
   }
   .map-sheet {
     right: 0;
+    /* Sit on the bottom edge and hug the content, not stretch up to the top offset. */
+    top: auto;
   }
 }
 
@@ -1422,26 +1424,6 @@
   color: var(--noir-events);
 }
 
-/* Event card: repeats line, who's going */
-.map-sheet-repeats {
-  margin-top: 2px;
-  font: 500 12px var(--font-mono);
-  color: var(--noir-events);
-}
-.map-sheet-going {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  margin: 4px 0 10px;
-  padding: 6px 0;
-  border: 0;
-  background: transparent;
-  color: var(--noir-muted);
-  font: 500 13px var(--font-body);
-  text-align: left;
-  cursor: pointer;
-}
 .map-sheet-faces {
   display: inline-flex;
 }
@@ -1451,10 +1433,6 @@
 .map-sheet-faces > * {
   box-shadow: 0 0 0 2px var(--noir-surface);
   border-radius: 50%;
-}
-.map-sheet-row button svg {
-  display: inline;
-  vertical-align: -2px;
 }
 
 /* The venue pin on the map */
@@ -1865,5 +1843,256 @@
   }
   .list-tab {
     transition: none;
+  }
+}
+
+/* ── Event card (Phase 10 redesign) ───────────────────────────────────────
+   Icons top right (save, share, close), a status pill and venue line, one soft "who's going"
+   row, and two actions. */
+.event-card {
+  padding: 18px 20px 20px;
+}
+.ec-tools {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 6px;
+}
+.ec-tool {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--noir-border);
+  background: var(--noir-surface-alt);
+  color: var(--noir-muted);
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease,
+    transform 120ms ease;
+}
+.ec-tool:hover,
+.ec-tool:focus-visible {
+  color: var(--noir-text);
+  border-color: var(--noir-muted);
+}
+.ec-tool:active {
+  transform: scale(0.92);
+}
+.ec-tool--heart.is-on {
+  color: var(--noir-live);
+  border-color: color-mix(in srgb, var(--noir-live) 60%, transparent);
+  background: color-mix(in srgb, var(--noir-live) 14%, var(--noir-surface-alt));
+}
+.ec-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  /* Room for the three icons so the status line never runs under them. */
+  padding-right: 108px;
+  min-height: 42px;
+}
+.ec-emoji {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  place-items: center;
+  border-radius: 13px;
+  color: #1b1b1f;
+  font-size: 20px;
+}
+.ec-when-block {
+  min-width: 0;
+}
+.ec-when {
+  font: 700 15px/1.2 var(--font-display);
+  letter-spacing: 0.02em;
+  color: var(--noir-events);
+}
+.ec-when--live {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.ec-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--noir-live) 18%, transparent);
+  color: var(--noir-live);
+  font: 700 12px var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ec-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--noir-live);
+  box-shadow: 0 0 8px var(--noir-live);
+  animation: ec-pulse 1.8s ease-in-out infinite;
+}
+@keyframes ec-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+.ec-since {
+  font: 500 12px var(--font-body);
+  color: var(--noir-muted);
+}
+.ec-repeats {
+  margin-top: 3px;
+  font: 500 11.5px var(--font-mono);
+  color: var(--noir-muted);
+}
+.map-sheet .ec-title {
+  margin: 14px 0 4px;
+  font: 700 22px/1.15 var(--font-display);
+  letter-spacing: 0.01em;
+}
+.map-sheet p.ec-where {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--noir-muted);
+}
+.ec-where svg {
+  flex: none;
+}
+.ec-where span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.map-sheet p.ec-desc {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--noir-text) 84%, var(--noir-surface));
+}
+.ec-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-bottom: 14px;
+}
+.ec-chip {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--noir-border);
+  font: 600 12px var(--font-body);
+  color: var(--noir-text);
+}
+.ec-chip--type {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--noir-events) 16%, transparent);
+  color: var(--noir-events);
+}
+.ec-by {
+  font-size: 12px;
+  color: var(--noir-muted);
+}
+.ec-going {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--noir-surface-alt);
+  color: var(--noir-muted);
+  font: 500 13px var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+.ec-going:hover,
+.ec-going:focus-visible {
+  background: color-mix(in srgb, var(--noir-surface-alt) 80%, var(--noir-text));
+}
+.ec-going-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ec-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.ec-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 14px;
+  font: 700 14.5px var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 120ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+.ec-btn:active {
+  transform: scale(0.97);
+}
+.ec-btn--primary {
+  border: 1px solid var(--pop);
+  background: var(--pop);
+  color: var(--pop-ink);
+}
+.ec-btn--primary.is-on {
+  background: color-mix(in srgb, var(--pop) 16%, transparent);
+  color: var(--noir-live);
+}
+.ec-btn--ghost {
+  border: 1px solid var(--noir-border);
+  background: transparent;
+  color: var(--noir-text);
+}
+.ec-btn--ghost:hover,
+.ec-btn--ghost:focus-visible {
+  border-color: var(--noir-muted);
+}
+.ec-source {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--noir-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ec-live-dot {
+    animation: none;
+  }
+  .ec-tool,
+  .ec-btn,
+  .ec-going {
+    transition: none;
+  }
+  .ec-tool:active,
+  .ec-btn:active {
+    transform: none;
   }
 }
