@@ -112,13 +112,6 @@ export const placeLabels = (candidates, { width, height, gap = 0 }, max) => {
   return placed;
 };
 
-/** Next HUD milestone text. */
-export const milestoneText = (stats) => {
-  if (!stats) return '';
-  const left = stats.nextMilestone - stats.dotsLit;
-  return `${left} more to ${stats.nextMilestone}`;
-};
-
 /**
  * Match scores reorder people (spec §7.2): anyone with a score comes before anyone without, best
  * match first (priority −0.99…0, lower = placed first); the rest keep their stable 0…1 order.

@@ -1,10 +1,9 @@
 import { Link } from 'react-router-dom';
 import { claimTarget } from './claim';
-import { milestoneText } from '../../map/people/data';
 import { SHADE_NOUN } from '../../map/people/config';
 
 /**
- * People mode HUD (spec §7.3): "{n} dots lit in Delhi", the next milestone, and Claim your dot
+ * People mode HUD (spec §7.3): "{n} anons putting Delhi on the map" and Claim your dot
  * for anyone without one. Shows the designed empty state when the active shade has no dots.
  */
 const PeopleHud = ({ stats, user, shade, visibleCount, loading, error, search }) => {
@@ -22,13 +21,13 @@ const PeopleHud = ({ stats, user, shade, visibleCount, loading, error, search })
           </h2>
         </div>
       ) : (
-        <p className="people-hud-line">
+        <p
+          className="people-hud-line"
+          // Development only: the demo people in the count (DECISIONS), kept out of the line itself.
+          title={stats?.demoIncluded ? `dev: includes ${stats.demoIncluded} demo` : undefined}
+        >
           <strong className="people-hud-count">{stats?.dotsLit ?? '–'}</strong>{' '}
-          {stats?.dotsLit === 1 ? 'dot' : 'dots'} lit in Delhi
-          {stats ? <span className="people-hud-next"> · {milestoneText(stats)}</span> : null}
-          {stats?.demoIncluded ? (
-            <span className="people-hud-dev"> (dev: includes {stats.demoIncluded} demo)</span>
-          ) : null}
+          {stats?.dotsLit === 1 ? 'anon' : 'anons'} putting Delhi on the map
         </p>
       )}
       {claim && (

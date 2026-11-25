@@ -268,10 +268,6 @@
   color: var(--noir-people);
   text-shadow: 0 0 10px color-mix(in srgb, var(--noir-people) 45%, transparent);
 }
-.people-hud-dev {
-  font: 500 11px var(--font-mono);
-  color: var(--noir-muted);
-}
 .people-empty h2 {
   font: 700 17px var(--font-display);
   letter-spacing: 0.03em;
@@ -1173,8 +1169,9 @@
 }
 .base-rules {
   margin-top: 6px;
-  font-size: 12.5px;
-  color: var(--noir-muted);
+  font-size: 11.5px;
+  /* A step quieter than the muted text (still AA on the panel): the tagline stays the louder line. */
+  color: color-mix(in srgb, var(--noir-muted) 82%, var(--noir-surface));
 }
 .base-rules a {
   color: var(--noir-people);
