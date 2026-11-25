@@ -472,13 +472,13 @@
   gap: 12px;
 }
 .area-sheet-list {
-  height: calc(var(--sheet-h, 92dvh) - 170px);
+  height: calc(var(--sheet-h, 92dvh) - 224px); /* header + search box */
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 @media (min-width: 768px) {
   .area-sheet-list {
-    height: calc(100dvh - 170px);
+    height: calc(100dvh - 224px);
   }
 }
 .area-row {
@@ -1773,11 +1773,11 @@
   box-shadow: inset 0 0 0 1px var(--noir-people);
 }
 .area-sheet-list.has-tabs {
-  height: calc(var(--sheet-h, 92dvh) - 220px);
+  height: calc(var(--sheet-h, 92dvh) - 276px);
 }
 @media (min-width: 768px) {
   .area-sheet-list.has-tabs {
-    height: calc(100dvh - 220px);
+    height: calc(100dvh - 276px);
   }
 }
 .people-list-empty {
@@ -2094,5 +2094,63 @@
   .ec-tool:active,
   .ec-btn:active {
     transform: none;
+  }
+}
+
+/* People search box (Phase 10) */
+.people-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  min-height: 40px;
+  border-radius: 999px;
+  border: 1px solid var(--noir-border);
+  background: var(--noir-surface-alt);
+  color: var(--noir-muted);
+  transition: border-color 160ms ease;
+}
+.people-search:focus-within {
+  border-color: var(--noir-people);
+}
+.people-search svg {
+  flex: none;
+}
+.people-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--noir-text);
+  font: 500 14px var(--font-body);
+}
+.people-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.people-search-clear {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--noir-muted);
+}
+.people-search-clear:hover,
+.people-search-clear:focus-visible {
+  color: var(--noir-text);
+  background: var(--noir-surface);
+}
+@media (max-width: 720px) {
+  /* 16 px stops iOS zooming into the field. */
+  .people-search input {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .people-search {
+    transition: none;
   }
 }

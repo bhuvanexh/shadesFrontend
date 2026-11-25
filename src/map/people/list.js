@@ -100,6 +100,19 @@ export const nearestTo = (people, origin) =>
 /** "< 1 km", "~3 km", "~12 km". */
 export const distanceText = (km) => (km < 1 ? '< 1 km' : `~${Math.round(km)} km`);
 
+/** A search box value as a plain lowercase name: trimmed, a leading @ dropped. */
+export const normalizeQuery = (raw) =>
+  String(raw || '')
+    .trim()
+    .replace(/^@+/, '')
+    .toLowerCase();
+
+/** People whose username contains the query (case-insensitive, leading @ ignored); no query = all. */
+export const filterByName = (people, raw) => {
+  const q = normalizeQuery(raw);
+  return q ? people.filter((p) => p.username.toLowerCase().includes(q)) : people;
+};
+
 /** Self first, then by match priority (lower first). */
 export const byPriority = (selfId) => (a, b) =>
   a.id === selfId ? -1 : b.id === selfId ? 1 : a.priority - b.priority;

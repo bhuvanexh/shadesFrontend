@@ -1,5 +1,8 @@
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import PeopleList from './PeopleList';
+import PeopleSearch from './PeopleSearch';
+import { byPriority, filterByName, normalizeQuery } from '../../map/people/list';
 
 const TABS = [
   { id: 'view', label: 'In view' },
@@ -8,24 +11,46 @@ const TABS = [
 
 /**
  * The "☰ here" list (Phase 10, owner): everyone in the map view when it was opened, or everyone
- * by distance from your own dot. Rows follow the shade chip like the area sheet.
+ * by distance from your own dot. Rows follow the shade chip like the area sheet. The search box
+ * looks at everyone on the map (not just this view), so a person can be found from anywhere.
  */
-const ListSheet = ({ tab, onTab, viewPeople, nearPeople, shade, onOpenPerson, claim, search }) => {
+const ListSheet = ({
+  tab,
+  onTab,
+  viewPeople,
+  nearPeople,
+  everyone,
+  selfId,
+  shade,
+  onOpenPerson,
+  claim,
+  search,
+}) => {
+  const [query, setQuery] = useState('');
+  const searching = Boolean(normalizeQuery(query));
   const near = tab === 'near';
-  const people = near ? nearPeople || [] : viewPeople;
+  const base = near ? nearPeople || [] : viewPeople;
+
+  // Searching "In view" widens to everyone; "Near me" already holds everyone, nearest first.
+  const people = useMemo(() => {
+    if (!searching) return base;
+    if (near) return filterByName(base, query);
+    return filterByName(everyone, query).sort(byPriority(selfId));
+  }, [searching, base, near, everyone, query, selfId]);
+
+  const sub = searching
+    ? `${people.length} ${people.length === 1 ? 'match' : 'matches'} in Delhi NCR`
+    : near && !nearPeople
+      ? 'Sorted by distance from your dot'
+      : `${people.length} ${people.length === 1 ? 'person' : 'people'}${near ? ', nearest first' : ''}`;
+
   return (
     <div className="area-sheet">
       <header className="area-sheet-head">
         <h2 className="font-display text-2xl leading-tight">
-          {near ? 'Near you' : 'In this view'}
+          {searching ? 'Search' : near ? 'Near you' : 'In this view'}
         </h2>
-        <p className="text-sm text-slate-500">
-          {near && !nearPeople
-            ? 'Sorted by distance from your dot'
-            : `${people.length} ${people.length === 1 ? 'person' : 'people'}${
-                near ? ', nearest first' : ''
-              }`}
-        </p>
+        <p className="text-sm text-slate-500">{sub}</p>
       </header>
       <div className="list-tabs" role="tablist" aria-label="Which people">
         {TABS.map((t) => (
@@ -41,7 +66,8 @@ const ListSheet = ({ tab, onTab, viewPeople, nearPeople, shade, onOpenPerson, cl
           </button>
         ))}
       </div>
-      {near && !nearPeople ? (
+      <PeopleSearch value={query} onChange={setQuery} />
+      {near && !nearPeople && !searching ? (
         <div className="people-list-empty">
           <p>Light your own dot to see who’s near you.</p>
           {claim && (
@@ -52,13 +78,19 @@ const ListSheet = ({ tab, onTab, viewPeople, nearPeople, shade, onOpenPerson, cl
         </div>
       ) : (
         <PeopleList
-          key={tab}
+          key={`${tab}:${query}`}
           people={people}
           shade={shade}
           onOpenPerson={onOpenPerson}
-          label={near ? 'People near you' : 'People in this view'}
-          empty={near ? 'No one else has a dot yet.' : 'No dots in this view. Zoom out a little.'}
-          className="has-tabs"
+          label={searching ? 'Search results' : near ? 'People near you' : 'People in this view'}
+          empty={
+            searching
+              ? `No one called “${query.trim()}”.`
+              : near
+                ? 'No one else has a dot yet.'
+                : 'No dots in this view. Zoom out a little.'
+          }
+          className="has-tabs has-search"
         />
       )}
     </div>

@@ -5,6 +5,7 @@ import {
   decodePicks,
   distanceKm,
   distanceText,
+  filterByName,
   inBounds,
   nearestTo,
   rotationIndex,
@@ -84,6 +85,24 @@ describe('near me', () => {
   it('words distances approximately', () => {
     expect(distanceText(0.4)).toBe('< 1 km');
     expect(distanceText(2.6)).toBe('~3 km');
+  });
+});
+
+describe('search', () => {
+  const people = [
+    { username: 'shades_demo_admin' },
+    { username: 'Aanya.Nights' },
+    { username: 'zoya.reads' },
+  ];
+  it('matches usernames anywhere in the name, ignoring case and a leading @', () => {
+    expect(filterByName(people, 'admin').map((p) => p.username)).toEqual(['shades_demo_admin']);
+    expect(filterByName(people, '@AANYA').map((p) => p.username)).toEqual(['Aanya.Nights']);
+    expect(filterByName(people, 'ya.n').map((p) => p.username)).toEqual(['Aanya.Nights']);
+    expect(filterByName(people, 'nobody')).toEqual([]);
+  });
+  it('treats an empty or blank search as no filter', () => {
+    expect(filterByName(people, '')).toBe(people);
+    expect(filterByName(people, '  @ ')).toBe(people);
   });
 });
 

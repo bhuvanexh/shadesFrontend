@@ -816,6 +816,8 @@ const MapShell = () => {
               onTab={setList}
               viewPeople={listPeople}
               nearPeople={nearPeople}
+              everyone={others}
+              selfId={selfId}
               shade={shade}
               onOpenPerson={openFromArea}
               claim={claimTarget(user)}
