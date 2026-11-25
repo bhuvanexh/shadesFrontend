@@ -7,6 +7,16 @@ export const PEOPLE = Object.freeze({
   maxZoom: 15, // People mode can't zoom past this
   startZoom: 10, // People mode opens on taste labels (DECISIONS, Phase 4)
 
+  // Clusters (Phase 10): at or above localMin every local area shows (Connaught Place, Saket…).
+  // Below it, areas that would collide merge into regions (South Delhi…), and when the biggest
+  // regions can't fit, one Delhi NCR label. Tapping a bigger cluster flies in one step.
+  levels: {
+    localMin: 10,
+    tapLocalZoom: 10.2, // tapping a region lands where its local areas show
+    tapRegionZoom: 9.9, // tapping Delhi NCR lands where the regions show
+    regionLabelHeight: 26, // region / NCR labels are compact: name and count only
+  },
+
   // DOM budgets (spec §17: at most 25 DOM map nodes at any time; tiers 1 and 3 never overlap)
   maxTasteLabels: 20,
   maxPills: 15,

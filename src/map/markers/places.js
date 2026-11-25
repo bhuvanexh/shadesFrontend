@@ -36,11 +36,27 @@ export const PLACES = [
 // Shown from the city zoom upward; the rest only once you're looking at the city itself.
 export const CORE_PLACES = new Set(['Delhi', 'Gurugram', 'Noida']);
 
+// Where most people are: their names show as soon as the dot cloud does (a bit earlier, larger and
+// brighter than the rest), so the globe never shows people without saying where they are.
+export const MAJOR_PLACES = new Set([
+  'Connaught Place',
+  'Hauz Khas',
+  'Saket',
+  'Vasant Kunj',
+  'Nizamuddin',
+  'Majnu ka Tilla',
+  'Chandni Chowk',
+  'Karol Bagh',
+  'Dwarka',
+  'Indirapuram',
+  'Faridabad',
+]);
+
 export const placesGeoJSON = () => ({
   type: 'FeatureCollection',
   features: PLACES.map(([name, lng, lat]) => ({
     type: 'Feature',
-    properties: { name, core: CORE_PLACES.has(name) },
+    properties: { name, core: CORE_PLACES.has(name), major: MAJOR_PLACES.has(name) },
     geometry: { type: 'Point', coordinates: [lng, lat] },
   })),
 });

@@ -94,7 +94,7 @@ export const peopleGeoJSON = (people, { selfId = null } = {}) => ({
 
 /**
  * Greedy placement of label boxes in screen space, highest count first, never overlapping.
- * A candidate may carry its own width (w); boxes sit above their anchor point.
+ * A candidate may carry its own width (w) and height (h); boxes sit above their anchor point.
  */
 export const placeLabels = (candidates, { width, height, gap = 0 }, max) => {
   const placed = [];
@@ -102,7 +102,7 @@ export const placeLabels = (candidates, { width, height, gap = 0 }, max) => {
   for (const c of sorted) {
     if (placed.length >= max) break;
     const w = c.w || width;
-    const box = { x1: c.x - w / 2, x2: c.x + w / 2, y1: c.y - height, y2: c.y };
+    const box = { x1: c.x - w / 2, x2: c.x + w / 2, y1: c.y - (c.h || height), y2: c.y };
     const clash = placed.some(
       ({ box: o }) =>
         box.x1 < o.x2 + gap && o.x1 < box.x2 + gap && box.y1 < o.y2 + gap && o.y1 < box.y2 + gap,

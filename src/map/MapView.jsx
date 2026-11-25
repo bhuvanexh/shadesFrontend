@@ -300,6 +300,11 @@ const MapView = ({
       map.setFog(p.fog);
       addOverlays(map, p, eventsToGeoJSON(eventsRef.current || [], effectiveTimeRef.current));
       addPeopleLayers(map, p);
+      // Mapbox places the top layers' labels first. Locality names go above the usernames so a
+      // crowd of usernames can't push them out (they'd only show when you drag or zoom in).
+      for (const id of [OVERLAY_IDS.placeMajor, OVERLAY_IDS.placeLabels]) {
+        if (map.getLayer(id)) map.moveLayer(id);
+      }
       paint(map, p);
       if (stats) stats.loads += 1;
 
@@ -479,6 +484,14 @@ const MapView = ({
       duration: 1400,
       essential: true,
     });
+  // A merged cluster (region or Delhi NCR): fly in one step to where it splits (Phase 10).
+  const flyToCluster = (cluster) =>
+    mapRef.current?.flyTo({
+      center: cluster.center,
+      zoom: cluster.level === 'region' ? PEOPLE.levels.tapLocalZoom : PEOPLE.levels.tapRegionZoom,
+      duration: 1400,
+      essential: true,
+    });
   const flyToPerson = (lngLat) =>
     mapRef.current?.flyTo({
       center: lngLat,
@@ -556,6 +569,7 @@ const MapView = ({
         surprise,
         flyToLocation: syncUserLocation,
         flyToArea,
+        flyToCluster,
         flyToPerson,
         pickPlace,
       };

@@ -2,12 +2,15 @@ import mapboxgl from 'mapbox-gl';
 import { PEOPLE } from './config';
 import { SHADE_SVG } from './shadeIcons';
 import { placeLabels } from './data';
+import { chooseClusters, mergeAreas } from './regions';
 
 // Tier 1 taste labels (spec §7.2): one label per area group, cycling through the items that are
 // distinctive there. A fixed pool of at most PEOPLE.maxTasteLabels DOM markers is reused; which
 // areas get one is decided only when the camera settles (greedy, biggest groups first, no
 // overlaps). Text cycles on ONE shared timer that pauses while the camera moves, in hidden tabs,
 // and never runs with reduced motion (a static item is shown instead).
+// Zooming out below PEOPLE.levels.localMin, crowded areas merge into regions, and far out into
+// one Delhi NCR label (regions.js).
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -53,7 +56,7 @@ const setItem = (slot, item, showIcon) => {
 };
 
 export const createTasteLabels = (map, { onOpen }) => {
-  let areas = [];
+  let levels = { local: [], region: [], ncr: [] };
   let shade = 'all';
   let active = false;
   const pool = [];
@@ -63,13 +66,15 @@ export const createTasteLabels = (map, { onOpen }) => {
     const { area } = slot;
     const item = area.items[slot.index % Math.max(1, area.items.length)];
     setItem(slot, item, shade === 'all');
+    // Region and NCR labels are compact: name and count only (CSS hides the item line).
+    slot.el.classList.toggle('is-region', Boolean(area.level && area.level !== 'local'));
     slot.place.textContent = area.locality;
     slot.count.textContent = ` · ${area.count}`;
     slot.el.setAttribute(
       'aria-label',
       `${area.locality}: ${area.count} ${area.count === 1 ? 'person' : 'people'}${
         item ? `, loves ${item.title}` : ''
-      }. Open the area`,
+      }. ${area.level && area.level !== 'local' ? 'Zoom in' : 'Open the area'}`,
     );
   };
 
@@ -81,20 +86,54 @@ export const createTasteLabels = (map, { onOpen }) => {
     shown.clear();
   };
 
+  // Mapbox reports both 'moveend' and 'idle' when the camera settles. If nothing a label depends
+  // on changed since the last decision (data, camera, screen size), there is nothing to redo.
+  let lastKey = '';
+  const cameraKey = () => {
+    const c = map.getCenter();
+    const el = map.getContainer();
+    return [
+      active,
+      map.getZoom().toFixed(2),
+      c.lng.toFixed(4),
+      c.lat.toFixed(4),
+      map.getPitch().toFixed(1),
+      map.getBearing().toFixed(1),
+      el.clientWidth,
+      el.clientHeight,
+    ].join('|');
+  };
+
   const sync = () => {
-    if (!active || map.getZoom() >= PEOPLE.tier1Max || !areas.length) {
+    const key = cameraKey();
+    if (key === lastKey) return;
+    lastKey = key;
+    if (!active || map.getZoom() >= PEOPLE.tier1Max || !levels.local.length) {
       hideAll();
       return;
     }
     const bounds = map.getBounds();
     const height = map.getContainer().clientHeight;
+    // Close in, every local area; further out, crowded ones merge (regions.js).
+    const areas =
+      map.getZoom() >= PEOPLE.levels.localMin
+        ? levels.local
+        : chooseClusters(levels, {
+            project: (c) => map.project(c),
+            inView: (c, q) =>
+              bounds.contains(c) &&
+              q.y - PEOPLE.labelBox.height >= PEOPLE.chromeTop &&
+              q.y <= height - PEOPLE.chromeBottom,
+            box: PEOPLE.labelBox,
+          });
     const candidates = [];
     for (const area of areas) {
       if (!bounds.contains(area.center)) continue;
       const { x, y } = map.project(area.center);
       if (y - PEOPLE.labelBox.height < PEOPLE.chromeTop || y > height - PEOPLE.chromeBottom)
         continue;
-      candidates.push({ area, count: area.count, x, y });
+      const h = area.level && area.level !== 'local' ? PEOPLE.levels.regionLabelHeight : undefined;
+      candidates.push({ area, count: area.count, h, x, y });
     }
     const placed = placeLabels(candidates, PEOPLE.labelBox, PEOPLE.maxTasteLabels);
     // Keep a slot on the same area when it stays placed, so its text doesn't jump.
@@ -136,7 +175,7 @@ export const createTasteLabels = (map, { onOpen }) => {
   const timer = window.setInterval(() => {
     if (!shown.size || document.hidden || map.isMoving() || prefersReducedMotion()) return;
     for (const slot of shown) {
-      if (!slot.area || slot.area.items.length < 2) continue;
+      if (!slot.area || slot.area.items.length < 2 || slot.area.level) continue;
       slot.el.classList.add('is-fading');
       window.setTimeout(() => {
         if (!slot.area) return;
@@ -150,10 +189,12 @@ export const createTasteLabels = (map, { onOpen }) => {
   return {
     sync,
     setAreas(next, nextShade) {
-      areas = next || [];
+      const local = next || [];
+      levels = { local, region: mergeAreas(local, 'region'), ncr: mergeAreas(local, 'ncr') };
       shade = nextShade || 'all';
       for (const slot of pool) slot.area = null;
       hideAll();
+      lastKey = ''; // new data: decide again
       sync();
     },
     setActive(on) {
@@ -163,6 +204,7 @@ export const createTasteLabels = (map, { onOpen }) => {
     destroy() {
       window.clearInterval(timer);
       hideAll();
+      lastKey = '';
     },
   };
 };

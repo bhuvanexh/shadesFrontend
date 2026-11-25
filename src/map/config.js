@@ -34,7 +34,8 @@ export const NCR_RING = [
 
 /** Zoom thresholds that drive overlay visibility. */
 export const ZOOM = {
-  placesMin: 11, // locality names fade in
+  majorPlacesMin: 10.5, // names of the busiest places show as soon as the dot cloud does
+  placesMin: 10.9, // the other locality names fade in
   placesMax: 15.5, // …and out again once streets carry the context
   citiesMax: 4.2, // globe-level city pins hide above this
   zoomedOut: 6, // below this, the 🌍 button flips to 📍

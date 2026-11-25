@@ -418,6 +418,11 @@ const MapShell = () => {
   const handleOpenPerson = useCallback((id) => setPerson(id), [setPerson]);
   const handleOpenArea = useCallback(
     (area) => {
+      // A merged cluster (a region or Delhi NCR) zooms in; only local areas open their list.
+      if (area.level && area.level !== 'local') {
+        controlsRef.current?.flyToCluster(area);
+        return;
+      }
       setArea(area.id);
       controlsRef.current?.flyToArea(area.center);
     },

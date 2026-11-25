@@ -29,6 +29,7 @@ export const OVERLAY_IDS = {
   places: 'places',
   placeCore: 'place-core',
   placeLabels: 'place-labels',
+  placeMajor: 'place-major',
   cities: 'cities',
   cityDots: 'city-dots',
   cityLabels: 'city-labels',
@@ -128,7 +129,7 @@ export const addOverlays = (map, p, initialData = emptyFeatureCollection) => {
   // ── Locality names (GPU text; not DOM markers) ─────────────────────────
   if (!map.getSource(OVERLAY_IDS.places)) {
     map.addSource(OVERLAY_IDS.places, { type: 'geojson', data: placesGeoJSON() });
-    const label = (id, filter, minzoom, size) => ({
+    const label = (id, filter, minzoom, size, paint = {}) => ({
       id,
       type: 'symbol',
       source: OVERLAY_IDS.places,
@@ -148,6 +149,7 @@ export const addOverlays = (map, p, initialData = emptyFeatureCollection) => {
         'text-halo-color': p.labelHalo,
         'text-halo-width': 1.4,
         'text-opacity': 0.9,
+        ...paint,
       },
     });
     // Delhi, Gurugram, Noida from the city zoom; other localities once you're over the city.
@@ -162,16 +164,23 @@ export const addOverlays = (map, p, initialData = emptyFeatureCollection) => {
         15,
       ]),
     );
+    // The busiest places: from the moment the dots show, a size up and fully opaque.
     map.addLayer(
-      label(OVERLAY_IDS.placeLabels, ['==', ['get', 'core'], false], ZOOM.placesMin, [
-        'interpolate',
-        ['linear'],
-        ['zoom'],
-        11,
-        10,
-        14,
-        13,
-      ]),
+      label(
+        OVERLAY_IDS.placeMajor,
+        ['all', ['==', ['get', 'core'], false], ['==', ['get', 'major'], true]],
+        ZOOM.majorPlacesMin,
+        ['interpolate', ['linear'], ['zoom'], 10.5, 12, 14, 16],
+        { 'text-opacity': 1, 'text-halo-width': 1.8 },
+      ),
+    );
+    map.addLayer(
+      label(
+        OVERLAY_IDS.placeLabels,
+        ['all', ['==', ['get', 'core'], false], ['==', ['get', 'major'], false]],
+        ZOOM.placesMin,
+        ['interpolate', ['linear'], ['zoom'], 11, 10, 14, 13],
+      ),
     );
   }
 

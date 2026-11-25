@@ -2154,3 +2154,29 @@
     transition: none;
   }
 }
+
+/* Region and Delhi NCR labels (Phase 10): one compact line, name and count. */
+.taste-label.is-region .taste-item {
+  display: none;
+}
+.taste-label.is-region {
+  padding: 5px 12px;
+}
+.taste-label.is-region .taste-place {
+  font-size: 12.5px;
+}
+
+/* Labels fade in when they appear (cluster merges, a new area scrolling in), opacity only. */
+.taste-label {
+  animation: taste-in 0.24s ease-out;
+}
+@keyframes taste-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .taste-label {
+    animation: none;
+  }
+}
