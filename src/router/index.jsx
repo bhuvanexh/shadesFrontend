@@ -24,6 +24,9 @@ const Base = lazy(() => import('../pages/base/index.jsx'));
 const Admin = lazy(() => import('../pages/admin/index.jsx'));
 const SavedEvents = lazy(() => import('../pages/events/Saved.jsx'));
 const SubmitEvent = lazy(() => import('../pages/events/Submit.jsx'));
+const BrowsePlans = lazy(() => import('../pages/events/Browse.jsx'));
+const EventPage = lazy(() => import('../pages/events/EventPage.jsx'));
+const GroupPage = lazy(() => import('../pages/events/GroupPage.jsx'));
 
 const UnlockRedirect = () => {
   const { shadeId } = useParams();
@@ -37,11 +40,6 @@ const lazyPanel = (Component) => (
   </Suspense>
 );
 const signedIn = (Component) => <ProtectedRoute>{lazyPanel(Component)}</ProtectedRoute>;
-
-const EventLink = () => {
-  const { id } = useParams();
-  return <Navigate to={`/?mode=events&event=${encodeURIComponent(id)}`} replace />;
-};
 
 export const router = createBrowserRouter([
   {
@@ -74,6 +72,9 @@ export const router = createBrowserRouter([
       { path: 'saved', element: signedIn(SavedEvents) },
       // Open to everyone: visitors and guests see how to submit (spec §13).
       { path: 'events/submit', element: lazyPanel(SubmitEvent) },
+      // Events (Phase 11): browse and filter, one event (shared /e/ links), an organising group.
+      { path: 'plans', element: lazyPanel(BrowsePlans) },
+      { path: 'g/:slug', element: lazyPanel(GroupPage) },
       { path: 'shades/:shadeId/edit', element: signedIn(ShadeEditor) },
       // v2 links: filling and editing are one editor now.
       { path: 'shades/:shadeId/unlock', element: <UnlockRedirect /> },
@@ -85,7 +86,7 @@ export const router = createBrowserRouter([
       // Base chat (spec §12): visitors read, accounts post. The server answers 404 while the flag is off.
       { path: 'base', element: lazyPanel(Base) },
       // Shared event links (link previews, spec §11.4) open the event card on the map.
-      { path: 'e/:id', element: <EventLink /> },
+      { path: 'e/:id', element: lazyPanel(EventPage) },
       { path: 'connections', element: signedIn(Connections) },
       // 1:1 chat is behind FEATURE_CHAT_1TO1 (off): 'Chat · coming soon' (spec §9). The pages are
       // parked in src/pages/conversations.

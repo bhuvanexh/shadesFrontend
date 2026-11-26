@@ -10,6 +10,7 @@ import { venuePayload, venueReady } from '../../events/venue';
 import { dayKey, dayLabel, timesFrom } from '../../events/time';
 import { useMapControls } from '../../shell/mapControls';
 import { usePanel } from '../../shell/panelContext';
+import { useGroups } from '../../api/groups';
 
 const STATUS = {
   draft: 'Waiting for review',
@@ -64,6 +65,10 @@ const SubmitEvent = () => {
   const panel = usePanel();
   const qc = useQueryClient();
   const { data: types = [] } = useEventTypes();
+  const { data: groups = [] } = useGroups();
+  // The organising group (Phase 11): one from the list, a new one (reviewed with this event), or none.
+  const [groupChoice, setGroupChoice] = useState('');
+  const [newGroup, setNewGroup] = useState({ name: '', instagram: '', whatsapp: '' });
   const today = dayKey(new Date());
   const [form, setForm] = useState({
     title: '',
@@ -140,10 +145,22 @@ const SubmitEvent = () => {
         sourceUrl: form.sourceUrl.trim(),
         description: form.description.trim(),
         note: form.note.trim(),
+        ...(groupChoice === 'new' && newGroup.name.trim()
+          ? {
+              newGroup: {
+                name: newGroup.name.trim(),
+                links: { instagram: newGroup.instagram.trim(), whatsapp: newGroup.whatsapp.trim() },
+              },
+            }
+          : groupChoice && groupChoice !== 'new'
+            ? { group: groupChoice }
+            : {}),
       });
       setSent(true);
       setVenue(null);
       setForm((f) => ({ ...f, title: '', sourceUrl: '', description: '', note: '' }));
+      setGroupChoice('');
+      setNewGroup({ name: '', instagram: '', whatsapp: '' });
       qc.invalidateQueries({ queryKey: ['my-submissions'] });
     } catch (err) {
       const data = err?.response?.data;
@@ -246,6 +263,50 @@ const SubmitEvent = () => {
               placeholder="Instagram post, ticket page…"
             />
           </label>
+          <label>
+            Organising group (optional)
+            <select value={groupChoice} onChange={(e) => setGroupChoice(e.target.value)}>
+              <option value="">Not sure / none</option>
+              {groups.map((g) => (
+                <option key={g.slug} value={g._id}>
+                  {g.emoji} {g.name}
+                </option>
+              ))}
+              <option value="new">+ A group that isn’t listed</option>
+            </select>
+          </label>
+          {groupChoice === 'new' && (
+            <div className="submit-new-group">
+              <label>
+                Group name
+                <input
+                  required
+                  maxLength={80}
+                  value={newGroup.name}
+                  onChange={(e) => setNewGroup((g) => ({ ...g, name: e.target.value }))}
+                  placeholder="e.g. Delhi Run Crew"
+                />
+              </label>
+              <label>
+                Their Instagram (optional)
+                <input
+                  value={newGroup.instagram}
+                  onChange={(e) => setNewGroup((g) => ({ ...g, instagram: e.target.value }))}
+                  placeholder="@handle"
+                />
+              </label>
+              <label>
+                WhatsApp group link (optional)
+                <input
+                  type="url"
+                  value={newGroup.whatsapp}
+                  onChange={(e) => setNewGroup((g) => ({ ...g, whatsapp: e.target.value }))}
+                  placeholder="https://chat.whatsapp.com/…"
+                />
+              </label>
+              <p className="venue-note">Reviewed together with your event.</p>
+            </div>
+          )}
           <label>
             Details (optional)
             <textarea

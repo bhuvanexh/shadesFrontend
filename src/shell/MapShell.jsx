@@ -2,7 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useLocation, useNavigate, useOutlet } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
-import { List as ListIcon, LocateFixed, MapPin, Plus, X } from 'lucide-react';
+import { List as ListIcon, LocateFixed } from 'lucide-react';
 // mapbox-gl (~500 kB gzipped) is its own chunk: the shell and its chrome paint first, and the
 // download starts immediately (spec §17: initial JS before the map ≤ 200 kB gzipped).
 const loadMapView = () => import('../map/MapView');
@@ -12,12 +12,13 @@ if (typeof window !== 'undefined' && MAPBOX_TOKEN) loadMapView();
 import useTimeTheme from '../theme/useTimeTheme';
 import { eventsApi, useEvent, useEventTypes, useEvents } from '../api/events';
 import { useFeatureFlag } from '../api/config';
-import { WINDOWS, WINDOW_LABELS, dayKey, istMidnight, windowFor } from '../events/time';
+import { dayKey, istMidnight, windowFor } from '../events/time';
 import { MapControlsContext } from './mapControls';
-import VibePicker from '../components/map-ui/VibePicker';
-import TimeScrubber from '../components/map-ui/TimeScrubber';
 import { scrubTime } from '../events/scrub';
-import SurpriseButton from '../components/map-ui/SurpriseButton';
+import { nearMeFrame } from '../events/nearby';
+import { EventsContext } from './events/EventsContext';
+import EventsDock from './events/EventsDock';
+import VenueSheet from './events/VenueSheet';
 import GlobeToggle from '../components/map-ui/GlobeToggle';
 import EventCard from '../components/map-ui/EventCard';
 import IntroOverlay from '../intro/IntroOverlay';
@@ -28,7 +29,7 @@ import track, { EVENTS } from '../analytics/track';
 import { useGeolocation } from '../hooks/useGeolocation';
 import Panel from './Panel';
 import ShellTopBar from './ShellTopBar';
-import useMapUrlState from './useMapUrlState';
+import useMapUrlState, { nextSearch } from './useMapUrlState';
 import { usePeopleAreas, usePeopleDots, usePeopleStats } from '../api/people';
 import { inShade, peopleGeoJSON, withMatchPriority } from '../map/people/data';
 import { byPriority, inBounds, nearestTo } from '../map/people/list';
@@ -41,8 +42,9 @@ import PersonPreview from './people/PersonPreview';
 const AreaSheet = lazy(() => import('./people/AreaSheet'));
 const ListSheet = lazy(() => import('./people/ListSheet'));
 
-// How the count line names each window.
-const WHEN_TEXT = { today: 'today', tomorrow: 'tomorrow', weekend: 'this weekend' };
+// Panels that belong to the events globe (Phase 11): they switch the map to Events and keep it
+// visible (no backdrop), since the place matters.
+const EVENT_SECTIONS = ['plans', 'e', 'g'];
 
 /** An API occurrence → what the map, the signs and the card use. */
 const toMapEvent = (event) => ({
@@ -59,25 +61,6 @@ const toMapEvent = (event) => ({
   lat: event.location?.coordinates?.[1],
   goingCount: event.interestCount || 0,
 });
-
-const wasLocationDismissed = () => {
-  try {
-    return sessionStorage.getItem('shades_location_prompt_dismissed') === '1';
-  } catch {
-    return false;
-  }
-};
-const withinRadius = (coordinates, origin, radiusKm = 25) => {
-  const [lng, lat] = coordinates || [];
-  if (!Number.isFinite(lng) || !Number.isFinite(lat)) return false;
-  const radians = (value) => (value * Math.PI) / 180;
-  const a =
-    Math.sin(radians(lat - origin.lat) / 2) ** 2 +
-    Math.cos(radians(origin.lat)) *
-      Math.cos(radians(lat)) *
-      Math.sin(radians(lng - origin.lng) / 2) ** 2;
-  return 6371 * 2 * Math.asin(Math.sqrt(Math.min(1, Math.max(0, a)))) <= radiusKm;
-};
 
 const MissingToken = () => (
   <div className="map-fail">
@@ -102,6 +85,9 @@ const PANEL_LABELS = {
   i: 'Interlinked test',
   base: '/b/',
   events: 'Submit an event',
+  plans: 'Plans',
+  e: 'Event',
+  g: 'Organising group',
 };
 
 /**
@@ -119,6 +105,7 @@ const MapShell = () => {
     event: eventId,
     when,
     types,
+    price,
     person: personId,
     area: areaId,
     list,
@@ -127,6 +114,8 @@ const MapShell = () => {
     setEvent,
     setWhen,
     setTypes,
+    setPrice,
+    clearEventFilters,
     setPerson,
     setArea,
     setList,
@@ -146,8 +135,8 @@ const MapShell = () => {
   const [introOpen, setIntroOpen] = useState(() => shouldShowIntro(location, hasSeenIntro()));
   const [people, setPeople] = useState(null);
   const geo = useGeolocation();
-  const [nearbyOnly, setNearbyOnly] = useState(false);
-  const [locationPromptOpen, setLocationPromptOpen] = useState(() => !wasLocationDismissed());
+  // Several plans at one place: the ids of the venue whose list is open (Phase 11).
+  const [venueIds, setVenueIds] = useState(null);
   const controlsRef = useRef(null);
   const pageRef = useRef(null);
   const filtersRef = useRef(null);
@@ -273,17 +262,16 @@ const MapShell = () => {
   const events = useMemo(
     () =>
       allEvents.filter((event) => {
-        if (shade !== 'all' && event.shade !== shade) return false;
+        // Events are social plans, not shades (Phase 11): no shade filter in Events mode.
         if (types.length && !types.includes(String(event.type?._id))) return false;
-        if (nearbyOnly && geo.coords && !withinRadius(event.location?.coordinates, geo.coords))
-          return false;
+        if (price && (event.price?.kind || 'unknown') !== price) return false;
         if (!filterTime) return true;
         const time = filterTime.getTime();
         const start = new Date(event.startsAt).getTime();
         const end = new Date(event.endsAt).getTime();
         return start <= time + 60 * 60 * 1000 && end >= time;
       }),
-    [allEvents, shade, filterTime, types, nearbyOnly, geo.coords],
+    [allEvents, filterTime, types, price],
   );
 
   // The open card is whatever ?event= points at, so links and Back work. A link to an event
@@ -327,13 +315,6 @@ const MapShell = () => {
     return () => setPreview(null);
   }, [eventsMode, filterTime, setPreview]);
 
-  useEffect(() => {
-    if (geo.coords) {
-      setNearbyOnly(true);
-      setLocationPromptOpen(false);
-    }
-  }, [geo.coords]);
-
   // Previously granted permission can be reused without another browser prompt.
   useEffect(() => {
     let active = true;
@@ -369,36 +350,82 @@ const MapShell = () => {
     if (!win.days.includes(scrubDay)) setScrubDay(win.days[0]);
   }, [win, scrubDay]);
 
-  const dismissLocation = () => {
-    setLocationPromptOpen(false);
-    try {
-      sessionStorage.setItem('shades_location_prompt_dismissed', '1');
-    } catch {
-      /* optional preference */
-    }
-  };
-  const showAllAreas = () => {
-    setNearbyOnly(false);
-    setEvent(null);
-    controlsRef.current?.flyToDelhi();
-  };
-  const showNearby = () => {
-    if (!geo.coords) {
-      setLocationPromptOpen(true);
-      return;
-    }
-    setNearbyOnly(true);
-    setEvent(null);
-    controlsRef.current?.flyToLocation();
-  };
+  // Filters on the globe (Phase 11): the badge on the Plans button counts them.
+  const filterCount =
+    types.length + (price ? 1 : 0) + (filterOpen ? 1 : 0) + (when !== 'today' ? 1 : 0);
+  const clearFilters = useCallback(() => {
+    clearEventFilters();
+    setFilterOpen(false);
+  }, [clearEventFilters]);
+  // Only the kinds of plan that have something coming up (admin-made types; Phase 11). Ones
+  // already picked stay, so they can be turned off.
+  const typeOptions = useMemo(
+    () => (typeQuery.data || []).filter((t) => t.upcoming > 0 || types.includes(String(t._id))),
+    [typeQuery.data, types],
+  );
+  const openPlans = useCallback(
+    (tab) =>
+      navigate({
+        pathname: '/plans',
+        search: `${search}${tab ? `${search ? '&' : '?'}tab=${tab}` : ''}`,
+      }),
+    [navigate, search],
+  );
+  // Near me (Phase 11): ask for the location once, then frame you and the nearest one or two
+  // plans and list them by distance. The location stays on the device.
+  const pendingNearRef = useRef(null);
+  const runNearMe = useCallback(
+    (coords, { openList }) => {
+      setEvent(null);
+      const frame = nearMeFrame(events, coords);
+      if (frame.bounds) controlsRef.current?.fitToBounds(frame.bounds);
+      else controlsRef.current?.flyToLocation();
+      if (openList) openPlans('near');
+    },
+    [events, setEvent, openPlans],
+  );
+  const nearMe = useCallback(
+    ({ openList = true } = {}) => {
+      if (geo.coords) return runNearMe(geo.coords, { openList });
+      pendingNearRef.current = { openList };
+      geo.request();
+      if (openList) openPlans('near');
+      return undefined;
+    },
+    [geo, runNearMe, openPlans],
+  );
+  useEffect(() => {
+    if (!geo.coords || !pendingNearRef.current) return;
+    const pending = pendingNearRef.current;
+    pendingNearRef.current = null;
+    runNearMe(geo.coords, { openList: false });
+    if (pending.openList && location.pathname !== '/plans') openPlans('near');
+  }, [geo.coords, runNearMe, openPlans, location.pathname]);
+  useEffect(() => {
+    if (geo.error) pendingNearRef.current = null;
+  }, [geo.error]);
 
   const handleOpenEvent = useCallback(
     (event) => {
+      // A sign for several plans at one place opens their list (Phase 11).
+      if (Number(event?.venueCount) > 1) {
+        setEvent(null);
+        setVenueIds(String(event.venueIds || '').split(','));
+        return;
+      }
+      setVenueIds(null);
       if (event?.id) track(EVENTS.EVENT_OPENED, { from: 'map', mode: 'events' });
       setEvent(event?.id || null);
     },
     [setEvent],
   );
+  const venueEvents = useMemo(
+    () => (venueIds ? allEvents.filter((e) => venueIds.includes(e.id)) : []),
+    [venueIds, allEvents],
+  );
+  useEffect(() => {
+    if (!eventsMode) setVenueIds(null);
+  }, [eventsMode]);
   // A visit that starts on an event (a shared /e/ link or ?event=) counts as opened from a link.
   const initialEventRef = useRef(eventId);
   useEffect(() => {
@@ -440,6 +467,7 @@ const MapShell = () => {
     else if (areaId) setArea(null);
     else if (list) setList(null);
     if (eventId) setEvent(null);
+    setVenueIds(null);
     document.querySelectorAll('.sign-wrap.hot').forEach((node) => node.classList.remove('hot'));
   }, [eventId, setEvent, personId, setPerson, areaId, setArea, list, setList]);
   const replayIntro = new URLSearchParams(location.search).get('intro') === '1';
@@ -457,8 +485,15 @@ const MapShell = () => {
     [finishIntro],
   );
   const signIn = useCallback(
-    () => navigate(`/login?next=${encodeURIComponent(`/${search}`)}`),
-    [navigate, search],
+    () =>
+      navigate(
+        `/login?next=${encodeURIComponent(
+          EVENT_SECTIONS.includes(location.pathname.split('/')[1])
+            ? `${location.pathname}${search}`
+            : `/${search}`,
+        )}`,
+      ),
+    [navigate, search, location.pathname],
   );
   const handleInterest = useCallback(
     async (event) => {
@@ -516,6 +551,132 @@ const MapShell = () => {
     [navigate, search, backTo],
   );
   const section = location.pathname.split('/')[1];
+  const eventSection = EVENT_SECTIONS.includes(section);
+
+  // Plans, an event and a group page live on the events globe (Phase 11): a shared /e/ link opens
+  // straight into Events (no intro; that waits for People).
+  useEffect(() => {
+    if (eventSection && !eventsMode) setMode('events', { replace: true });
+  }, [eventSection, eventsMode, setMode]);
+
+  // Someone who arrived on an event link sees the intro the first time they switch to People,
+  // then the usual flow (pick shades, claim a dot).
+  useEffect(() => {
+    if (!eventsMode && !introOpen && !eventSection && !hasSeenIntro()) setIntroOpen(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the mode changes
+  }, [eventsMode]);
+
+  // Panels can ask the globe to fly to an event; the map may still be loading, so retry briefly.
+  const flyToEvent = useCallback((event) => {
+    const coordinates = event?.location?.coordinates;
+    if (!coordinates) return;
+    let tries = 0;
+    const go = () => {
+      if (controlsRef.current?.flyToEvent) controlsRef.current.flyToEvent(coordinates);
+      else if (tries++ < 40) window.setTimeout(go, 250);
+    };
+    go();
+  }, []);
+
+  // Leaving Events from an event panel (Plans, an event, a group) closes the panel first; otherwise
+  // the panel would pull the map straight back to Events.
+  const switchMode = useCallback(
+    (next) => {
+      if (next !== 'events' && eventSection) {
+        navigate({
+          pathname: '/',
+          search: nextSearch(new URLSearchParams(search), {
+            mode: next,
+            event: null,
+            when: null,
+            types: null,
+            price: null,
+            tab: null,
+          }),
+        });
+        return;
+      }
+      setMode(next);
+    },
+    [eventSection, navigate, search, setMode],
+  );
+
+  const toggleTime = useCallback(() => {
+    const next = !filterOpen;
+    setFilterOpen(next);
+    if (next) {
+      // Start at "now" on today; at 6 pm on another day.
+      const day = win.days.includes(todayKey) ? todayKey : win.days[0];
+      setScrubDay(day);
+      setFilterStep(day === todayKey ? Math.floor((now - istMidnight(day)) / 1_800_000) : 36);
+    }
+  }, [filterOpen, win, todayKey, now]);
+
+  const eventsShell = useMemo(
+    () => ({
+      events,
+      allEvents,
+      loading: eventQuery.isPending,
+      now,
+      when,
+      setWhen,
+      types,
+      setTypes,
+      price,
+      setPrice,
+      typeOptions,
+      filterCount,
+      clearFilters,
+      time: {
+        open: filterOpen,
+        toggle: toggleTime,
+        scrubber: {
+          value: filterStep,
+          onChange: setFilterStep,
+          day: scrubDay,
+          days: win.days,
+          onDay: setScrubDay,
+          now,
+        },
+      },
+      geo,
+      nearMe,
+      flyToEvent,
+      handleInterest,
+      handleSave,
+      signIn,
+      submissionsOn,
+      search,
+    }),
+    [
+      events,
+      allEvents,
+      eventQuery.isPending,
+      now,
+      when,
+      setWhen,
+      types,
+      setTypes,
+      price,
+      setPrice,
+      typeOptions,
+      filterCount,
+      clearFilters,
+      filterOpen,
+      toggleTime,
+      filterStep,
+      scrubDay,
+      win.days,
+      geo,
+      nearMe,
+      flyToEvent,
+      handleInterest,
+      handleSave,
+      signIn,
+      submissionsOn,
+      search,
+    ],
+  );
 
   return (
     <div className="map-page" ref={pageRef}>
@@ -553,7 +714,7 @@ const MapShell = () => {
       <div className="map-chrome" inert={introOpen || undefined}>
         <ShellTopBar
           mode={mode}
-          onMode={setMode}
+          onMode={switchMode}
           shade={shade}
           onShade={setShade}
           clock={clock}
@@ -598,143 +759,40 @@ const MapShell = () => {
             <button
               className="map-locate surf"
               type="button"
-              aria-label="Show events near me"
-              title="Show events near me"
-              onClick={showNearby}
+              aria-label="Plans near me"
+              title="Plans near me"
+              disabled={geo.loading}
+              onClick={() => nearMe({ openList: true })}
             >
-              <LocateFixed size={20} />
+              <LocateFixed size={20} className={geo.loading ? 'is-locating' : undefined} />
             </button>
-            {!geo.coords && locationPromptOpen && (
-              <aside className="nearby-prompt surf" aria-label="Find events near you">
-                <button
-                  className="nearby-prompt-close"
-                  type="button"
-                  aria-label="Dismiss location prompt"
-                  onClick={dismissLocation}
-                >
-                  <X size={17} />
-                </button>
-                <span className="nearby-prompt-icon">
-                  <MapPin size={20} />
-                </span>
-                <div>
-                  <strong>Find plans around you</strong>
-                  <p>Use your location to show nearby events. Shades won’t save it anywhere.</p>
-                </div>
-                <button
-                  type="button"
-                  className="nearby-prompt-allow"
-                  disabled={geo.loading}
-                  onClick={geo.request}
-                >
-                  <LocateFixed size={16} />
-                  {geo.loading ? 'Finding you…' : 'Use my location'}
-                </button>
-                {geo.error && (
-                  <p className="nearby-prompt-error" role="status">
-                    {geo.errorCode === 1
-                      ? 'Location is blocked. Allow it in your browser’s site settings, then try again. You can also keep browsing.'
-                      : 'Location wasn’t available. You can keep browsing or try again.'}
-                  </p>
-                )}
-              </aside>
-            )}
-            <section className="map-filters" ref={filtersRef} aria-label="Event filters">
-              {nearbyOnly &&
-                geo.coords &&
-                !eventQuery.isPending &&
-                !eventQuery.isError &&
-                !events.length && (
-                  <div className="nearby-empty surf" role="status">
-                    <strong>No matching plans within 25 km.</strong>
-                    <span>Explore the wider Delhi NCR map for more plans.</span>
-                    <button type="button" onClick={showAllAreas}>
-                      Show all Delhi NCR events
-                    </button>
-                  </div>
-                )}
-              <div className="map-when" role="group" aria-label="When">
-                {WINDOWS.map((w) => (
-                  <button
-                    key={w}
-                    type="button"
-                    className="map-when-chip surf"
-                    aria-pressed={when === w}
-                    onClick={() => setWhen(w)}
-                  >
-                    {WINDOW_LABELS[w]}
-                  </button>
-                ))}
-                {submissionsOn && (
-                  <button
-                    type="button"
-                    className="map-when-chip map-when-add surf"
-                    aria-label="Add an event"
-                    onClick={() => navigate({ pathname: '/events/submit', search })}
-                  >
-                    <Plus size={15} aria-hidden="true" />
-                    <span className="map-when-add-long">Add an event</span>
-                    <span className="map-when-add-short">Add</span>
-                  </button>
-                )}
-              </div>
-              <VibePicker
-                selected={types}
-                types={typeQuery.data || []}
-                count={events.length}
-                onChange={setTypes}
-              />
-              {filterOpen && (
-                <TimeScrubber
-                  value={filterStep}
-                  onChange={setFilterStep}
-                  day={scrubDay}
-                  days={win.days}
-                  onDay={setScrubDay}
-                  count={events.length}
-                  now={now}
-                />
-              )}
-              <div className="map-action-row">
-                <button
-                  type="button"
-                  className="map-filter-toggle surf"
-                  aria-expanded={filterOpen}
-                  onClick={() => {
-                    const next = !filterOpen;
-                    setFilterOpen(next);
-                    if (next) {
-                      // Start at "now" on today; at 6 pm on another day.
-                      const day = win.days.includes(todayKey) ? todayKey : win.days[0];
-                      setScrubDay(day);
-                      setFilterStep(
-                        day === todayKey ? Math.floor((now - istMidnight(day)) / 1_800_000) : 36,
-                      );
-                    }
-                  }}
-                >
-                  ◷ Time filter
-                </button>
-                <span className="map-event-count">
-                  {events.length} {events.length === 1 ? 'plan' : 'plans'}{' '}
-                  {nearbyOnly && geo.coords ? 'within 25 km' : WHEN_TEXT[when]}
-                </span>
-                {geo.coords && (
-                  <button
-                    type="button"
-                    className="map-filter-toggle surf"
-                    aria-label={nearbyOnly ? 'Show all Delhi NCR events' : 'Show nearby events'}
-                    aria-pressed={nearbyOnly}
-                    onClick={nearbyOnly ? showAllAreas : showNearby}
-                  >
-                    {nearbyOnly ? 'Near me' : 'Delhi NCR'}
-                  </button>
-                )}
-                <SurpriseButton onClick={surprise} />
-              </div>
-            </section>
+            <EventsDock
+              dockRef={filtersRef}
+              count={events.length}
+              when={when}
+              filterCount={filterCount}
+              loading={eventQuery.isPending}
+              onOpenPlans={() => openPlans()}
+              onSurprise={surprise}
+            />
+            <VenueSheet
+              events={venueEvents}
+              now={now}
+              onOpen={(e) => {
+                setVenueIds(null);
+                track(EVENTS.EVENT_OPENED, { from: 'map', mode: 'events' });
+                setEvent(e.id);
+              }}
+              onClose={() => setVenueIds(null)}
+            />
             <EventCard
               event={openEvent}
+              onMore={(e) =>
+                navigate({
+                  pathname: `/e/${encodeURIComponent(e.id)}`,
+                  search: nextSearch(new URLSearchParams(search), { event: null }),
+                })
+              }
               onClose={handleCloseCard}
               onGoing={handleInterest}
               onPeople={handlePeople}
@@ -774,19 +832,21 @@ const MapShell = () => {
 
       {outlet ? (
         <MapControlsContext.Provider value={controlsRef}>
-          <Panel
-            key={section}
-            label={PANEL_LABELS[section] || 'Panel'}
-            onClose={closePanel}
-            // Desktop: dim and blur the map behind page panels. Not for Submit an event, whose
-            // venue pin needs the map (spec §13).
-            backdrop={section !== 'events'}
-            contentKey={location.pathname}
-            // The submit form needs the map visible for its venue pin.
-            initialSnap={section === 'events' ? 'half' : 'full'}
-          >
-            {outlet}
-          </Panel>
+          <EventsContext.Provider value={eventsShell}>
+            <Panel
+              key={section}
+              label={PANEL_LABELS[section] || 'Panel'}
+              onClose={closePanel}
+              // Desktop: dim and blur the map behind page panels. Not for Submit an event (its
+              // venue pin needs the map) or the events panels (the place matters; Phase 11).
+              backdrop={section !== 'events' && !eventSection}
+              contentKey={location.pathname}
+              // The submit form and the events panels leave the map visible on phones.
+              initialSnap={section === 'events' || eventSection ? 'half' : 'full'}
+            >
+              {outlet}
+            </Panel>
+          </EventsContext.Provider>
         </MapControlsContext.Provider>
       ) : personId ? (
         <Panel

@@ -5,6 +5,7 @@ import { usePublicProfile } from '../../api/users';
 import PanelSkeleton from '../../components/feedback/PanelSkeleton';
 import ErrorState from '../../components/feedback/ErrorState';
 import ProfileBody from '../../components/data-display/ProfileBody';
+import ProfilePlans from '../../components/events/ProfilePlans';
 
 /** /u/:username — a panel over the map (spec §8). Works without an account (preview only). */
 const PublicProfile = () => {
@@ -24,6 +25,7 @@ const PublicProfile = () => {
       {isLoading && <PanelSkeleton label="Loading profile" />}
       {isError && <ErrorState onRetry={refetch} title="Couldn’t find that profile" />}
       {profile && <ProfileBody profile={profile} onClose={() => navigate('/')} />}
+      {profile && <ProfilePlans username={profile.username} />}
     </div>
   );
 };

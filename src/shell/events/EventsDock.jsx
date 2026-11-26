@@ -1,0 +1,49 @@
+import { SlidersHorizontal } from 'lucide-react';
+import SurpriseButton from '../../components/map-ui/SurpriseButton';
+
+const WHEN_TEXT = {
+  today: 'today',
+  tomorrow: 'tomorrow',
+  weekend: 'this weekend',
+  week: 'in the next 7 days',
+};
+
+/**
+ * The Events bottom bar (Phase 11, owner): just the dice, the count, and one Plans button. All
+ * the filters live in the Plans panel; the button shows how many are on.
+ */
+const EventsDock = ({ count, when, filterCount, loading, onOpenPlans, onSurprise, dockRef }) => (
+  <section className="events-dock" ref={dockRef} aria-label="Events">
+    <SurpriseButton onClick={onSurprise} />
+    <p className="events-dock-count surf" aria-live="polite">
+      {loading ? (
+        'Finding plans…'
+      ) : (
+        <>
+          <strong>{count}</strong> {count === 1 ? 'plan' : 'plans'} {WHEN_TEXT[when] || ''}
+          <span className="events-dock-where"> in Delhi NCR</span>
+        </>
+      )}
+    </p>
+    <button
+      type="button"
+      className={`events-dock-plans surf${filterCount ? ' is-filtered' : ''}`}
+      onClick={onOpenPlans}
+      aria-label={
+        filterCount
+          ? `Browse plans, ${filterCount} ${filterCount === 1 ? 'filter' : 'filters'} on`
+          : 'Browse plans and filters'
+      }
+    >
+      <SlidersHorizontal size={17} aria-hidden="true" />
+      <span className="events-dock-plans-label">Plans</span>
+      {filterCount > 0 && (
+        <span className="events-dock-badge" aria-hidden="true">
+          {filterCount}
+        </span>
+      )}
+    </button>
+  </section>
+);
+
+export default EventsDock;

@@ -40,7 +40,10 @@ const AdminTypes = () => {
     <section className="admin-card admin-wide">
       <p className="admin-kicker">MASTER DATA</p>
       <h2>Event types</h2>
-      <p>Each type belongs to a shade; the shade chips on the map filter by it.</p>
+      <p>
+        The kinds of plan people filter by on the events globe. Only types with plans in the next 30
+        days show up as filters there. (The shade is kept for the admin charts.)
+      </p>
       <div className="admin-type-list">
         {types.map((item) => {
           const d = drafts[item._id] || item;

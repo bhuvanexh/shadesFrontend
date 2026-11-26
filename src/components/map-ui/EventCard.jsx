@@ -11,67 +11,9 @@ import Avatar from '../data-display/Avatar';
  * Bottom sheet on mobile, floating card bottom-right on desktop (CSS decides).
  */
 
-/** "Tonight, 9 PM" / "Tomorrow, 6:15 AM" / "Saturday, 10 AM" / "Sat 12 Dec, 7 PM" — all IST. */
-const whenLabel = (startsAt, now = new Date()) => {
-  const start = new Date(startsAt);
+import { priceLabel, whenLabel } from '../../events/format';
 
-  const dayKey = (d) =>
-    new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Kolkata',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).format(d);
-
-  const time = new Intl.DateTimeFormat('en-IN', {
-    timeZone: 'Asia/Kolkata',
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: true,
-  })
-    .format(start)
-    .toUpperCase();
-
-  const today = dayKey(now);
-  const tomorrow = dayKey(new Date(now.getTime() + 864e5));
-  const key = dayKey(start);
-
-  if (key === today) {
-    const hour = Number(
-      new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Asia/Kolkata',
-        hour: '2-digit',
-        hour12: false,
-      }).format(start),
-    );
-    return `${hour >= 17 || hour < 5 ? 'Tonight' : 'Today'}, ${time}`;
-  }
-  if (key === tomorrow) return `Tomorrow, ${time}`;
-
-  // Within the coming week the weekday is enough; further out, add the date.
-  if (start - now < 6 * 864e5) {
-    const weekday = new Intl.DateTimeFormat('en-IN', {
-      timeZone: 'Asia/Kolkata',
-      weekday: 'long',
-    }).format(start);
-    return `${weekday}, ${time}`;
-  }
-  const date = new Intl.DateTimeFormat('en-IN', {
-    timeZone: 'Asia/Kolkata',
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  }).format(start);
-  return `${date}, ${time}`;
-};
-
-const priceLabel = (kind, amount) => {
-  if (kind === 'free') return 'Free';
-  if (kind === 'paid') return amount > 0 ? `₹${Number(amount).toLocaleString('en-IN')}` : 'Paid';
-  return null;
-};
-
-const EventCard = ({ event, onClose, onGoing, onPeople, onSave, now }) => {
+const EventCard = ({ event, onClose, onGoing, onPeople, onSave, onMore, now }) => {
   const open = Boolean(event);
   const isLive = event && new Date(event.startsAt) <= now && new Date(event.endsAt) > now;
 
@@ -251,16 +193,24 @@ const EventCard = ({ event, onClose, onGoing, onPeople, onSave, now }) => {
             </a>
           </div>
 
-          {event.sourceUrl && (
-            <a
-              className="ec-source"
-              href={event.sourceUrl}
-              target="_blank"
-              rel="noreferrer noopener"
-            >
-              View post
-            </a>
-          )}
+          <div className="ec-foot">
+            {onMore && (
+              <button type="button" className="ec-more" onClick={() => onMore(event)}>
+                More details{event.group ? ` · ${event.group.name}` : ''}
+                <ChevronRight size={15} aria-hidden="true" />
+              </button>
+            )}
+            {event.sourceUrl && (
+              <a
+                className="ec-source"
+                href={event.sourceUrl}
+                target="_blank"
+                rel="noreferrer noopener"
+              >
+                View post
+              </a>
+            )}
+          </div>
         </>
       )}
     </aside>

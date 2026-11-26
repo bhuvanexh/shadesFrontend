@@ -8,6 +8,7 @@ import AdminQueue from './AdminQueue';
 import AdminModeration from './AdminModeration';
 import AdminCharts from './AdminCharts';
 import AdminTypes from './AdminTypes';
+import AdminGroups from './AdminGroups';
 import AdminVenues from './AdminVenues';
 import AdminAudit from './AdminAudit';
 import OfflineBanner from '../../components/feedback/OfflineBanner';
@@ -23,6 +24,7 @@ const TABS = [
   ['queue', 'Queue'],
   ['moderation', 'Moderation'],
   ['charts', 'Charts'],
+  ['groups', 'Groups'],
   ['types', 'Event types'],
   ['venues', 'Venues'],
   ['audit', 'Audit log'],
@@ -88,6 +90,7 @@ const Admin = () => {
         />
       )}
       {tab === 'charts' && <AdminCharts />}
+      {tab === 'groups' && <AdminGroups />}
       {tab === 'types' && <AdminTypes />}
       {tab === 'venues' && <AdminVenues />}
       {tab === 'audit' && <AdminAudit />}

@@ -6,6 +6,7 @@ import VenuePicker from '../../components/events/VenuePicker';
 import { venuePayload, venueReady } from '../../events/venue';
 import { WEEKDAYS, dayKey, dayLabel, timesFrom, toIstParts, weekdayOf } from '../../events/time';
 import Duplicates from './Duplicates';
+import { useAdminGroups } from '../../api/groups';
 
 const PinMap = lazy(() => import('./PinMap'));
 
@@ -23,6 +24,7 @@ const EMPTY = {
   amountInr: '',
   sourceUrl: '',
   status: 'published',
+  group: '',
 };
 
 const fromEvent = (e) => {
@@ -41,6 +43,7 @@ const fromEvent = (e) => {
     amountInr: e.price?.amountInr ?? '',
     sourceUrl: e.sourceUrl || '',
     status: e.status,
+    group: e.group?._id || '',
   };
 };
 
@@ -110,6 +113,9 @@ const SeriesDates = ({ event, onChange }) => {
 const EventEditor = ({ id, approving = false, onDone }) => {
   const qc = useQueryClient();
   const { data: types = [] } = useEventTypes();
+  const { data: groups = [] } = useAdminGroups();
+  // A suggested (pending) group rides along with an approval unless the admin changes it.
+  const [groupTouched, setGroupTouched] = useState(false);
   const [form, setForm] = useState(EMPTY);
   const [venue, setVenue] = useState(null);
   const [venueTouched, setVenueTouched] = useState(false);
@@ -165,6 +171,7 @@ const EventEditor = ({ id, approving = false, onDone }) => {
           form.priceKind === 'paid' && form.amountInr !== '' ? Number(form.amountInr) : null,
       },
       sourceUrl: form.sourceUrl.trim(),
+      ...(!id || groupTouched ? { group: form.group || null } : {}),
       ...(id && !venueTouched ? {} : venuePayload(venue)),
       ...(venue?.place && !venue.venueId ? { saveVenue } : {}),
     };
@@ -226,6 +233,26 @@ const EventEditor = ({ id, approving = false, onDone }) => {
                   {t.emoji} {t.name}
                 </option>
               ))}
+            </select>
+          </label>
+          <label>
+            Organising group
+            <select
+              value={form.group}
+              onChange={(e) => {
+                setGroupTouched(true);
+                setForm((f) => ({ ...f, group: e.target.value }));
+              }}
+            >
+              <option value="">No group</option>
+              {groups
+                .filter((g) => g.status === 'active' || g._id === form.group)
+                .map((g) => (
+                  <option key={g._id} value={g._id}>
+                    {g.emoji} {g.name}
+                    {g.status === 'pending' ? ' (suggested, goes live on approval)' : ''}
+                  </option>
+                ))}
             </select>
           </label>
           <label>

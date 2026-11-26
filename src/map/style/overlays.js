@@ -10,6 +10,7 @@ import indiaBoundary from '../data/indiaBoundary.json';
 import { placesGeoJSON } from '../markers/places';
 import { CITY_MAX_ZOOM, citiesGeoJSON } from '../markers/cities';
 import { ZOOM } from '../config';
+import { groupByVenue } from '../../events/venues';
 
 // Mapbox-hosted glyphs (DECISIONS, Phase 3): GPU map text can't use Rajdhani unless it is
 // uploaded to the Mapbox account. The UI around the map uses Rajdhani.
@@ -246,9 +247,13 @@ export const addOverlays = (map, p, initialData = emptyFeatureCollection) => {
       clusterMaxZoom: CLUSTER.maxZoom,
       // Count events per shade within each cluster, so a bubble can show its top
       // 1–3 shade emojis without having to fetch the cluster's leaves.
-      clusterProperties: Object.fromEntries(
-        SHADE_IDS.map((id) => [id, ['+', ['case', ['==', ['get', 'shade'], id], 1, 0]]]),
-      ),
+      clusterProperties: {
+        ...Object.fromEntries(
+          SHADE_IDS.map((id) => [id, ['+', ['case', ['==', ['get', 'shade'], id], 1, 0]]]),
+        ),
+        // Plans, not points: one point can be a venue with several plans (Phase 11).
+        plans: ['+', ['get', 'venueCount']],
+      },
     });
 
     // Every unclustered event as a small amber GPU dot: the base of its DOM sign, and the
@@ -279,43 +284,54 @@ export const addOverlays = (map, p, initialData = emptyFeatureCollection) => {
   }
 };
 
-/** Events → GeoJSON. Keeps only what a marker or the card needs. */
+/**
+ * Events → GeoJSON. Keeps only what a marker or the card needs. Plans at the same place (within
+ * 30 m) become ONE point (Phase 11): it carries the first plan's fields (live first, then soonest)
+ * plus venueCount and venueIds, so the sign reads "Depot48 · 2 plans" and opens a short list.
+ */
 export const eventsToGeoJSON = (events = [], effectiveTime = Date.now()) => ({
   type: 'FeatureCollection',
-  features: events.map((e) => ({
-    type: 'Feature',
-    id: e.id,
-    geometry: e.location,
-    properties: {
-      // Flat scalars only: Mapbox serialises feature properties across a worker
-      // boundary, so nested objects come back as JSON strings. `price` is flattened
-      // into two fields for that reason.
-      id: e.id,
-      title: e.title,
-      shortLabel: e.shortLabel || String(e.title || '').slice(0, 12),
-      effectiveTime,
-      shade: e.shade,
-      typeName: e.type?.name || e.typeName || 'Event',
-      typeEmoji: e.type?.emoji || e.typeEmoji || '✨',
-      typeColor: e.type?.color || e.typeColor || '',
-      typeSlug: e.type?.slug || e.typeSlug || '',
-      description: e.description || '',
-      startsAt: e.startsAt,
-      endsAt: e.endsAt || '',
-      venueName: e.venueName,
-      area: e.area || '',
-      priceKind: e.price?.kind || 'unknown',
-      priceAmount: e.price?.amountInr ?? -1,
-      organiserHandle: e.organiserHandle || '',
-      sourceUrl: e.sourceUrl || '',
-      goingCount: e.goingCount ?? 0,
-      interestCount: e.interestCount ?? 0,
-      isSaved: Boolean(e.isSaved),
-      isInterested: Boolean(e.isInterested),
-      lng: e.location?.coordinates?.[0] ?? 0,
-      lat: e.location?.coordinates?.[1] ?? 0,
+  features: groupByVenue(events, { now: new Date(effectiveTime) }).map(
+    ({ coords, events: here }) => {
+      const e = here[0];
+      return {
+        type: 'Feature',
+        id: e.id,
+        geometry: { type: 'Point', coordinates: coords },
+        properties: {
+          venueCount: here.length,
+          venueIds: here.map((x) => x.id).join(','),
+          // Flat scalars only: Mapbox serialises feature properties across a worker
+          // boundary, so nested objects come back as JSON strings. `price` is flattened
+          // into two fields for that reason.
+          id: e.id,
+          title: e.title,
+          shortLabel: e.shortLabel || String(e.title || '').slice(0, 12),
+          effectiveTime,
+          shade: e.shade,
+          typeName: e.type?.name || e.typeName || 'Event',
+          typeEmoji: e.type?.emoji || e.typeEmoji || '✨',
+          typeColor: e.type?.color || e.typeColor || '',
+          typeSlug: e.type?.slug || e.typeSlug || '',
+          description: e.description || '',
+          startsAt: e.startsAt,
+          endsAt: e.endsAt || '',
+          venueName: e.venueName,
+          area: e.area || '',
+          priceKind: e.price?.kind || 'unknown',
+          priceAmount: e.price?.amountInr ?? -1,
+          organiserHandle: e.organiserHandle || '',
+          sourceUrl: e.sourceUrl || '',
+          goingCount: e.goingCount ?? 0,
+          interestCount: e.interestCount ?? 0,
+          isSaved: Boolean(e.isSaved),
+          isInterested: Boolean(e.isInterested),
+          lng: e.location?.coordinates?.[0] ?? 0,
+          lat: e.location?.coordinates?.[1] ?? 0,
+        },
+      };
     },
-  })),
+  ),
 });
 
 export default addOverlays;

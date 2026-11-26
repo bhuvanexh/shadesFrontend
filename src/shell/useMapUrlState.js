@@ -3,15 +3,17 @@ import { useSearchParams } from 'react-router-dom';
 
 // Map state lives in the URL so every view can be linked and the back button works
 // (spec §7.1): ?mode=people|events&shade=all|music|film|books, plus the open thing:
-// ?event=<id>, ?when=tomorrow|weekend (default today) and ?types=<id>,<id> in Events mode, ?person=<id>,
+// ?event=<id>, ?when=tomorrow|weekend|week (default today), ?types=<id>,<id> and ?price=free|paid in
+// Events mode, ?person=<id>,
 // ?area=<cell> or ?list=view|near (the people list, Phase 10) in People mode.
 // Panel routes (/me, /u/:username, …) keep these params, so closing a panel returns to the same
 // map view.
 
 export const MODES = ['people', 'events'];
 export const SHADE_FILTERS = ['all', 'music', 'film', 'books'];
-export const WHEN = ['today', 'tomorrow', 'weekend'];
+export const WHEN = ['today', 'tomorrow', 'weekend', 'week'];
 export const LISTS = ['view', 'near'];
+export const PRICES = ['free', 'paid'];
 const ID = /^[A-Za-z0-9_-]{1,40}$/; // event ids may carry a date: <id>_<YYYYMMDD>
 const MAX_TYPES = 20;
 
@@ -30,6 +32,7 @@ export const parseMapState = (params) => {
     event: events ? valid('event') : null,
     when: events && WHEN.includes(params.get('when')) ? params.get('when') : 'today',
     types: events ? parseTypes(params.get('types')) : [],
+    price: events && PRICES.includes(params.get('price')) ? params.get('price') : null,
     person: events ? null : valid('person'),
     area: events ? null : valid('area'),
     list: !events && LISTS.includes(params.get('list')) ? params.get('list') : null,
@@ -54,6 +57,7 @@ export const nextSearch = (params, changes) => {
     next.delete('event');
     next.delete('when');
     next.delete('types');
+    next.delete('price');
   }
   if (next.get('types') === '') next.delete('types');
   const s = next.toString();
@@ -74,16 +78,20 @@ export const useMapUrlState = () => {
   return {
     ...state,
     setMode: useCallback(
-      (mode) =>
-        update({
-          mode,
-          event: null,
-          person: null,
-          area: null,
-          list: null,
-          when: null,
-          types: null,
-        }),
+      (mode, { replace = false } = {}) =>
+        update(
+          {
+            mode,
+            event: null,
+            person: null,
+            area: null,
+            list: null,
+            when: null,
+            types: null,
+            price: null,
+          },
+          { replace },
+        ),
       [update],
     ),
     setShade: useCallback((shade) => update({ shade }), [update]),
@@ -92,6 +100,12 @@ export const useMapUrlState = () => {
     // Several event types at once; an empty list means every type.
     setTypes: useCallback(
       (types) => update({ types: types.length ? types.join(',') : null, event: null }),
+      [update],
+    ),
+    setPrice: useCallback((price) => update({ price, event: null }), [update]),
+    // Every events filter back to its default in one history step (Phase 11).
+    clearEventFilters: useCallback(
+      () => update({ types: null, price: null, when: null, event: null }),
       [update],
     ),
     setPerson: useCallback((person) => update({ person }), [update]),

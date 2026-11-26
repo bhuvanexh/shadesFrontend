@@ -69,27 +69,30 @@ const ShellTopBar = ({ mode, onMode, shade, onShade, clock, theme, themeMode, on
           <AccountButton />
         </div>
       </section>
-      <nav className="shell-chips surf" aria-label="Shades" style={{ '--chip-accent': accent }}>
-        {CHIPS.map((chip) => (
-          <button
-            key={chip.id}
+      {/* Shades describe people; events are social plans with their own kinds (Phase 11). */}
+      {mode !== 'events' && (
+        <nav className="shell-chips surf" aria-label="Shades" style={{ '--chip-accent': accent }}>
+          {CHIPS.map((chip) => (
+            <button
+              key={chip.id}
+              type="button"
+              className="shell-chip"
+              aria-pressed={shade === chip.id}
+              onClick={() => shade !== chip.id && onShade(chip.id)}
+            >
+              {chip.name}
+            </button>
+          ))}
+          <Soon
+            as="button"
             type="button"
             className="shell-chip"
-            aria-pressed={shade === chip.id}
-            onClick={() => shade !== chip.id && onShade(chip.id)}
+            aria-label="Other shades, coming soon"
           >
-            {chip.name}
-          </button>
-        ))}
-        <Soon
-          as="button"
-          type="button"
-          className="shell-chip"
-          aria-label="Other shades, coming soon"
-        >
-          {OTHER_SHADE.name}
-        </Soon>
-      </nav>
+            {OTHER_SHADE.name}
+          </Soon>
+        </nav>
+      )}
     </>
   );
 };

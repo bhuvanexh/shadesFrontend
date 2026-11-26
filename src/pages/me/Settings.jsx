@@ -184,6 +184,30 @@ const Settings = () => {
             />
           </section>
 
+          <section className="card-soft space-y-3" aria-labelledby="plans-pref-title">
+            <h2 id="plans-pref-title" className="text-base font-semibold text-slate-800">
+              Plans
+            </h2>
+            <label className="flex items-start gap-3 text-sm text-slate-700">
+              <input
+                type="checkbox"
+                className="mt-1"
+                checked={me.showPlans !== false}
+                onChange={(e) =>
+                  update
+                    .mutateAsync({ showPlans: e.target.checked })
+                    .catch((err) => toast.error(errorMessage(err, 'Couldn’t save that.')))
+                }
+              />
+              <span>
+                Show the events I’m in on my profile
+                <span className="block text-xs text-slate-500">
+                  Only signed-in people see them, never anyone you’ve blocked.
+                </span>
+              </span>
+            </label>
+          </section>
+
           <section className="card-soft space-y-3" aria-labelledby="email-title">
             <h2 id="email-title" className="text-base font-semibold text-slate-800">
               Emails

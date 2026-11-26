@@ -3,8 +3,13 @@
 
 export const IST_OFFSET_MS = 330 * 60 * 1000;
 export const DAY_MS = 24 * 60 * 60 * 1000;
-export const WINDOWS = ['today', 'tomorrow', 'weekend'];
-export const WINDOW_LABELS = { today: 'Today', tomorrow: 'Tomorrow', weekend: 'This weekend' };
+export const WINDOWS = ['today', 'tomorrow', 'weekend', 'week'];
+export const WINDOW_LABELS = {
+  today: 'Today',
+  tomorrow: 'Tomorrow',
+  weekend: 'This weekend',
+  week: 'Next 7 days',
+};
 export const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 const ms = (v) => (v instanceof Date ? v.getTime() : new Date(v).getTime());
@@ -37,7 +42,7 @@ export const windowFor = (name, now = new Date()) => {
       start = addDays(today, 6 - wd);
       length = 2;
     }
-  }
+  } else if (name === 'week') length = 7;
   const days = Array.from({ length }, (_, i) => addDays(start, i));
   return { from: istMidnight(start), to: istMidnight(addDays(start, length)), days };
 };

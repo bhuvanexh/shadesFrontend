@@ -33,28 +33,32 @@ const eventEl = (props, onOpen, index, map, coords) => {
     dot.title = 'Happening now';
     sign.append(dot);
   }
+  const many = Number(props.venueCount) > 1;
+  const venue = String(props.venueName || '').split(' · ')[0];
   const word = document.createElement('span');
   word.className = 'w';
-  word.textContent = String(props.shortLabel || props.title || 'Event').slice(0, 12);
+  word.textContent = String(many ? venue : props.shortLabel || props.title || 'Event').slice(0, 12);
   const sep = document.createElement('span');
   sep.className = 'sep';
   const time = document.createElement('span');
   time.className = 't';
-  time.textContent = formatTime(props.startsAt);
+  time.textContent = many ? `${props.venueCount} plans` : formatTime(props.startsAt);
   sign.append(word, sep, time);
   const tip = document.createElement('span');
   tip.className = 'pt';
   el.append(sign, tip);
   el.setAttribute(
     'aria-label',
-    `${live ? 'Happening now, ' : ''}${props.shortLabel || props.title}, ${props.venueName}, ${formatTime(props.startsAt)}`,
+    many
+      ? `${props.venueName}: ${props.venueCount} plans here. Open the list`
+      : `${live ? 'Happening now, ' : ''}${props.shortLabel || props.title}, ${props.venueName}, ${formatTime(props.startsAt)}`,
   );
   el.addEventListener('click', (event) => {
     event.stopPropagation();
     document.querySelectorAll('.sign-wrap.hot').forEach((node) => node.classList.remove('hot'));
     el.classList.add('hot');
     onOpen({ ...props, isLive: live });
-    map.easeTo({ center: coords, zoom: Math.max(map.getZoom(), 14), duration: 1000 });
+    if (!many) map.easeTo({ center: coords, zoom: Math.max(map.getZoom(), 14), duration: 1000 });
   });
   return el;
 };
@@ -64,8 +68,9 @@ const bunchEl = (map, props, coords) => {
   el.type = 'button';
   el.className = 'bunch-sign';
   el.setAttribute('role', 'button');
-  el.textContent = `${props.point_count} on`;
-  el.setAttribute('aria-label', `${props.point_count} events here, zoom in`);
+  const plans = props.plans || props.point_count;
+  el.textContent = `${plans} on`;
+  el.setAttribute('aria-label', `${plans} events here, zoom in`);
   el.addEventListener('click', (event) => {
     event.stopPropagation();
     map.getSource(OVERLAY_IDS.events)?.getClusterExpansionZoom(props.cluster_id, (err, zoom) => {
@@ -81,7 +86,7 @@ const bunchEl = (map, props, coords) => {
 export const MAX_DOM_SIGNS = 22;
 
 const priority = (props, now) => {
-  if (props.cluster) return 2e15 + props.point_count;
+  if (props.cluster) return 2e15 + (props.plans || props.point_count);
   const starts = new Date(props.startsAt).getTime();
   const ends = new Date(props.endsAt || starts + 10800000).getTime();
   const live = starts <= now && now < ends;

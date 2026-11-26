@@ -8,6 +8,7 @@ const EMPTY = {
   event: null,
   when: 'today',
   types: [],
+  price: null,
   person: null,
   area: null,
   list: null,
@@ -61,6 +62,14 @@ describe('map URL state', () => {
     expect(parseMapState(p('mode=events&list=view')).list).toBeNull();
     expect(nextSearch(p('list=view'), { mode: 'events' })).toBe('?mode=events');
     expect(nextSearch(p('shade=music'), { list: 'view' })).toBe('?shade=music&list=view');
+  });
+
+  it('keeps the price filter and the 7-day window in Events mode only (Phase 11)', () => {
+    expect(parseMapState(p('mode=events&price=free')).price).toBe('free');
+    expect(parseMapState(p('mode=events&price=cheap')).price).toBeNull();
+    expect(parseMapState(p('price=free')).price).toBeNull();
+    expect(parseMapState(p('mode=events&when=week')).when).toBe('week');
+    expect(nextSearch(p('mode=events&price=paid'), { mode: 'people' })).toBe('');
   });
 
   it('keeps several event types in Events mode only', () => {

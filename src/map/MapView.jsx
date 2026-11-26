@@ -140,11 +140,12 @@ const MapView = ({
   const userLocationRef = useRef(userLocation);
   userLocationRef.current = userLocation;
 
-  const syncUserLocation = () => {
+  // The 'you are here' dot. Placing it never moves the camera: a location that arrives on its own
+  // (permission granted earlier) must not yank the map away (Phase 11).
+  const placeUserMarker = () => {
     const map = mapRef.current;
     const location = userLocationRef.current;
-    if (!map || !loadedRef.current || !location) return;
-    window.clearTimeout(introTimerRef.current);
+    if (!map || !loadedRef.current || !location) return null;
     const coordinates = [location.lng, location.lat];
     if (!userMarkerRef.current) {
       const element = document.createElement('div');
@@ -155,7 +156,44 @@ const MapView = ({
         .setLngLat(coordinates)
         .addTo(map);
     } else userMarkerRef.current.setLngLat(coordinates);
-    map.flyTo({ center: coordinates, zoom: 11.5, pitch: 45, duration: 1800 });
+    return coordinates;
+  };
+  const syncUserLocation = () => {
+    const coordinates = placeUserMarker();
+    if (!coordinates) return;
+    window.clearTimeout(introTimerRef.current);
+    mapRef.current.flyTo({ center: coordinates, zoom: 13, pitch: 45, duration: 1800 });
+  };
+  // Frame a box (you and the nearest plans) clear of the panel and the bottom bar.
+  const fitToBounds = (bounds) => {
+    const map = mapRef.current;
+    if (!map || !bounds) return;
+    placeUserMarker();
+    window.clearTimeout(introTimerRef.current);
+    const wide = window.innerWidth >= 768;
+    map.fitBounds(bounds, {
+      padding: { top: 150, bottom: wide ? 140 : 360, left: 50, right: wide ? 480 : 50 },
+      maxZoom: 14.5,
+      pitch: 45,
+      duration: 1700,
+      essential: true,
+    });
+  };
+  // One event, from a list or a shared link: fly there, leaving room for the panel.
+  const flyToEvent = (coordinates) => {
+    const map = mapRef.current;
+    if (!map || !coordinates) return;
+    window.clearTimeout(introTimerRef.current);
+    owesIntroFlyRef.current = false;
+    const wide = window.innerWidth >= 768;
+    map.flyTo({
+      center: coordinates,
+      zoom: Math.max(map.getZoom(), 14),
+      pitch: 50,
+      padding: { top: 0, bottom: wide ? 0 : 320, left: 0, right: wide ? 420 : 0 },
+      duration: 2000,
+      essential: true,
+    });
   };
 
   // People layers and DOM labels are live only in People mode; Events signs only in Events mode.
@@ -321,7 +359,7 @@ const MapView = ({
       pillsRef.current.setPeople(latest.people, latest.shade, latest.selfId);
       applyMode();
       trafficCleanupRef.current = addTrafficLights(map, containerRef.current, themeRef.current);
-      syncUserLocation();
+      placeUserMarker();
 
       // Spec §17: no per-frame work during camera movement. DOM signs are re-chosen when the
       // camera settles ('moveend', 'idle') or the events source finishes loading new data;
@@ -421,7 +459,7 @@ const MapView = ({
       userMarkerRef.current = null;
       return;
     }
-    syncUserLocation();
+    placeUserMarker();
   }, [userLocation?.lat, userLocation?.lng]);
 
   useEffect(() => {
@@ -568,6 +606,8 @@ const MapView = ({
         flyToWorld,
         surprise,
         flyToLocation: syncUserLocation,
+        fitToBounds,
+        flyToEvent,
         flyToArea,
         flyToCluster,
         flyToPerson,
