@@ -17,9 +17,10 @@ const introConfig = {
   },
 
   hero: {
-    // Frame 1: one short line, "{lead} {accent}". `accent` is the neon part.
-    lead: 'you look',
-    accent: 'lost cuh',
+    // Frame 1: one short line, "{lead} {accent}". `accent` is the punchline: shown in capitals, in
+    // the display font, in neon.
+    lead: 'you look lost',
+    accent: 'cuh',
     // Frame 2: "{brand} {line}", with the tagline underneath (set it to '' to drop it).
     brand: 'Shades',
     line: 'can fix that.',
@@ -49,12 +50,12 @@ const introConfig = {
 
   // Milliseconds. With reduced motion there is no scramble or glitch: the line simply appears.
   timing: {
-    decode: 420, // frame 1 decoding in
-    hold: 650, // frame 1 readable before the glitch
-    glitch: 420, // frame 1 tearing into frame 2
-    brand: 360, // SHADES decoding in
-    secondLine: 1500, // frame 2 on screen before the shade picker
-    outro: 450, // the overlay's fade into the globe
+    decode: 600, // frame 1 decoding in
+    hold: 1100, // frame 1 readable before the glitch
+    glitch: 500, // frame 1 tearing into frame 2
+    brand: 450, // SHADES decoding in
+    secondLine: 2100, // frame 2 on screen before the shade picker
+    outro: 500, // the overlay's fade into the globe
     reducedHold: 1200, // reduced motion: how long each frame stays
     toast: 1300, // the "{label}, interlinked!" toast
   },

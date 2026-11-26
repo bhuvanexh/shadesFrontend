@@ -85,9 +85,6 @@ const IntroOverlay = ({ onStart, onDone }) => {
   const accentRef = useRef(null);
   const brandRef = useRef(null);
 
-  // Fixed width (in ch) so the line never shifts while it decodes.
-  const cols = hero.lead.length + 1 + hero.accent.length + 1;
-
   useEffect(() => {
     onStart?.();
     dialogRef.current?.focus();
@@ -234,15 +231,18 @@ const IntroOverlay = ({ onStart, onDone }) => {
               ? `${hero.lead} ${hero.accent}`
               : `${hero.brand} ${hero.line} ${hero.tagline}`}
           </p>
-          <p
-            className={`intro-first${frameOne ? '' : ' is-hidden'}`}
-            data-text={`${hero.lead} ${hero.accent}`}
-            style={{ width: `${cols}ch` }}
-            aria-hidden="true"
-          >
-            <span ref={leadRef} className="intro-lead" />
-            <span className="intro-ch"> </span>
-            <span ref={accentRef} className="intro-word" />
+          <p className={`intro-first${frameOne ? '' : ' is-hidden'}`} aria-hidden="true">
+            {/* Each part holds an invisible copy of its final text, so the line keeps its size
+                while the live text decodes. */}
+            <span className="intro-part intro-lead">
+              <span className="intro-sizer">{hero.lead}</span>
+              <span ref={leadRef} className="intro-live" />
+            </span>
+            <span className="intro-gap"> </span>
+            <span className="intro-part intro-word">
+              <span className="intro-sizer">{hero.accent}</span>
+              <span ref={accentRef} className="intro-live" />
+            </span>
           </p>
           <div className={`intro-second${frameOne ? ' is-hidden' : ''}`} aria-hidden="true">
             <p className="intro-brand-line">
