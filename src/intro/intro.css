@@ -23,7 +23,7 @@
   font-family: var(--font-body);
   text-align: center;
   outline: none;
-  transition: opacity 0.6s var(--ease);
+  transition: opacity 0.45s var(--ease);
 }
 .intro.is-step-out {
   opacity: 0;
@@ -209,16 +209,16 @@
   background: rgba(255, 79, 216, 0.6);
 }
 .intro.is-step-glitch .intro-flash {
-  animation: intro-flash 0.75s steps(1, end) both;
+  animation: intro-flash var(--intro-glitch, 0.45s) steps(1, end) both;
 }
 .intro.is-step-glitch .intro-flash::before {
-  animation: intro-slice-a 0.75s steps(1, end) both;
+  animation: intro-slice-a var(--intro-glitch, 0.45s) steps(1, end) both;
 }
 .intro.is-step-glitch .intro-flash::after {
-  animation: intro-slice-b 0.75s steps(1, end) both;
+  animation: intro-slice-b var(--intro-glitch, 0.45s) steps(1, end) both;
 }
 .intro.is-step-glitch .intro-art {
-  animation: intro-art-tear 0.75s steps(1, end) both;
+  animation: intro-art-tear var(--intro-glitch, 0.45s) steps(1, end) both;
 }
 @keyframes intro-flash {
   0% {
@@ -337,7 +337,7 @@
   place-items: center;
   width: min(760px, 100%);
   margin-bottom: max(13vh, 72px);
-  transition: opacity 0.45s var(--ease);
+  transition: opacity 0.3s var(--ease);
 }
 .intro-hero.is-hidden {
   opacity: 0;
@@ -347,8 +347,8 @@
 .intro-second {
   grid-area: 1 / 1;
   transition:
-    opacity 0.45s var(--ease),
-    transform 0.6s var(--ease);
+    opacity 0.3s var(--ease),
+    transform 0.4s var(--ease);
 }
 .intro-first.is-hidden,
 .intro-second.is-hidden {
@@ -380,17 +380,13 @@
     0 0 14px rgba(120, 170, 255, 0.45),
     0 0 2px rgba(207, 226, 255, 0.6);
 }
-.intro-word,
-.intro-dot {
+.intro-word {
   color: #ffd2f4;
   text-shadow:
     -1.5px 0 rgba(61, 232, 255, 0.75),
     1.5px 0 rgba(255, 40, 140, 0.8),
     0 0 18px rgba(255, 79, 216, 0.75),
     0 0 42px rgba(255, 79, 216, 0.35);
-}
-.intro-word:empty + .intro-dot {
-  opacity: 0;
 }
 /* Noise glyphs while a word is scrambling. */
 .intro-ch.is-noise {
@@ -437,10 +433,10 @@
   pointer-events: none;
 }
 .intro.is-step-glitch .intro-first {
-  animation: intro-shake 0.75s steps(2, end) both;
+  animation: intro-shake var(--intro-glitch, 0.45s) steps(2, end) both;
 }
 .intro.is-step-glitch .intro-first::before {
-  animation: intro-split 0.75s steps(3, end) both;
+  animation: intro-split var(--intro-glitch, 0.45s) steps(3, end) both;
 }
 .intro.is-step-glitch .intro-first::after {
   animation: none;
@@ -507,7 +503,7 @@
   font: 500 clamp(22px, 6vw, 40px) / 1.1 var(--font-mono);
   color: var(--intro-ice);
   text-shadow: 0 0 16px rgba(120, 170, 255, 0.5);
-  animation: intro-rise 0.6s var(--ease) 0.5s both;
+  animation: intro-rise 0.35s var(--ease) 0.2s both;
 }
 .intro-tagline {
   margin: 18px auto 0;
@@ -515,7 +511,7 @@
   color: var(--intro-muted);
   font-size: clamp(15px, 4vw, 18px);
   line-height: 1.45;
-  animation: intro-rise 0.6s var(--ease) 1s both;
+  animation: intro-rise 0.35s var(--ease) 0.4s both;
 }
 @keyframes intro-rise {
   from {
@@ -540,13 +536,22 @@
   z-index: 1;
   align-self: center;
   width: min(560px, 100%);
-  animation: intro-rise 0.5s var(--ease) both;
+  animation: intro-rise 0.35s var(--ease) both;
 }
 .intro-pick h2 {
   margin: 0;
   font: 700 clamp(32px, 9vw, 52px) / 1 var(--font-display);
   letter-spacing: 0.04em;
   text-shadow: 0 0 24px rgba(255, 79, 216, 0.45);
+}
+/* "shade" is the platform's name: neon, with the same RGB-split fringe as the SHADES title. */
+.intro-shade-word {
+  color: #ff7be5;
+  text-shadow:
+    -2px 0 rgba(61, 232, 255, 0.85),
+    2px 0 rgba(255, 40, 160, 0.85),
+    0 0 18px rgba(255, 79, 216, 0.75),
+    0 0 46px rgba(139, 92, 255, 0.6);
 }
 .intro-pick > p {
   margin: 10px 0 22px;

@@ -17,18 +17,9 @@ const introConfig = {
   },
 
   hero: {
-    // Frame 1: "{lead} {word}." The word scrambles from one entry to the next; the switches get
-    // faster (the stutter) and it settles on the last one.
-    //   scramble = ms spent morphing into this word, hold = ms it then stays on screen
+    // Frame 1: one short line, "{lead} {accent}". `accent` is the neon part.
     lead: 'you look',
-    words: [
-      { text: 'lonely', scramble: 700, hold: 1100 },
-      { text: 'lost', scramble: 460, hold: 650 },
-      { text: 'lonely', scramble: 280, hold: 260 },
-      { text: 'lost', scramble: 200, hold: 170 },
-      { text: 'lonely', scramble: 170, hold: 130 },
-      { text: 'lost', scramble: 420, hold: 1300 },
-    ],
+    accent: 'lost cuh',
     // Frame 2: "{brand} {line}", with the tagline underneath (set it to '' to drop it).
     brand: 'Shades',
     line: 'can fix that.',
@@ -37,6 +28,8 @@ const introConfig = {
 
   pick: {
     title: 'Pick your shade',
+    // The word in the title that is the platform's name; it gets the neon highlight.
+    highlight: 'shade',
     subtitle: 'Music, film, books. Pick as many as you like.',
     // ids match the shade chips; `soon` options are shown faded and can't be picked.
     options: [
@@ -45,6 +38,8 @@ const introConfig = {
       { id: 'books', label: 'Books' },
       { id: 'other', label: 'Other', soon: true },
     ],
+    // Shown each time a shade is picked ({label} = the option's label).
+    pickedToast: '{label}, interlinked!',
     continueLabel: 'Show me Delhi',
     skipLabel: 'Skip',
   },
@@ -52,14 +47,16 @@ const introConfig = {
   skipIntroLabel: 'Skip intro',
   dialogLabel: 'Welcome to Shades',
 
-  // Milliseconds. With reduced motion there is no scramble or glitch: the words simply swap.
+  // Milliseconds. With reduced motion there is no scramble or glitch: the line simply appears.
   timing: {
-    lead: 650, // "you look" decoding in
-    beforeWord: 250, // pause before the first word
-    glitch: 750, // frame 1 tearing into frame 2
-    secondLine: 2600, // frame 2 on screen before the shade picker
-    outro: 600, // the overlay's fade into the globe
-    reducedHold: 1400, // reduced motion: how long each of the two words stays
+    decode: 420, // frame 1 decoding in
+    hold: 650, // frame 1 readable before the glitch
+    glitch: 420, // frame 1 tearing into frame 2
+    brand: 360, // SHADES decoding in
+    secondLine: 1500, // frame 2 on screen before the shade picker
+    outro: 450, // the overlay's fade into the globe
+    reducedHold: 1200, // reduced motion: how long each frame stays
+    toast: 1300, // the "{label}, interlinked!" toast
   },
 };
 

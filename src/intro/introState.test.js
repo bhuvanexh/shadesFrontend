@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { chipForPicks, shouldShowIntro } from './introState';
+import introConfig from './introConfig';
+import { chipForPicks, shouldShowIntro, splitHighlight } from './introState';
 
 describe('shouldShowIntro', () => {
   const at = (pathname, search = '') => ({ pathname, search });
@@ -31,5 +32,28 @@ describe('chipForPicks', () => {
     expect(chipForPicks(['music', 'books'])).toBe('all');
     expect(chipForPicks(['other'])).toBe('all');
     expect(chipForPicks(['other', 'books'])).toBe('books');
+  });
+});
+
+describe('splitHighlight', () => {
+  it('marks the platform word, whatever its case', () => {
+    expect(splitHighlight('Pick your shade', 'shade')).toEqual([
+      { text: 'Pick your ', hot: false },
+      { text: 'shade', hot: true },
+    ]);
+    expect(splitHighlight('Shade first', 'shade').map((p) => p.hot)).toEqual([true, false]);
+  });
+  it('leaves the title alone with no word, no match, or a regex-looking word', () => {
+    expect(splitHighlight('Pick', '')).toEqual([{ text: 'Pick', hot: false }]);
+    expect(splitHighlight('Pick', 'shade')).toEqual([{ text: 'Pick', hot: false }]);
+    expect(splitHighlight('a (b) c', '(b)').map((p) => p.hot)).toEqual([false, true, false]);
+  });
+});
+
+describe('introConfig', () => {
+  it('highlights a word that is in the title, and the toast names the shade', () => {
+    expect(introConfig.pick.title.toLowerCase()).toContain(introConfig.pick.highlight);
+    expect(introConfig.pick.pickedToast).toContain('{label}');
+    expect(introConfig.pick.pickedToast.replace('{label}', 'Music')).toBe('Music, interlinked!');
   });
 });

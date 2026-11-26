@@ -2,7 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import introConfig from './introConfig';
 import './intro.css';
 import Soon from '../components/feedback/Soon';
+import toast from 'react-hot-toast';
 import { createScrambler } from './scramble';
+import { splitHighlight } from './introState';
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
@@ -57,10 +59,11 @@ const useVisibleTimer = () => {
 
 /**
  * First-visit intro (spec §16), drawn over the globe so the map loads behind it.
- *   frame 1: "you look lonely." — the word scrambles between lonely and lost, faster and faster
+ *   frame 1: "you look lost cuh" — decodes in, one quick scramble
  *   glitch:  the frame tears (RGB split, slices, flash)
  *   frame 2: "SHADES can fix that." + tagline
- *   pick:    pick your shade (multi-select, Skip) → fade into the globe
+ *   pick:    pick your shade (multi-select, Skip; each pick shows an "interlinked" toast) → fade
+ *            into the globe
  * All copy, art and timing come from introConfig. Scrambled text is painted straight into the DOM
  * (scramble.js); screen readers get the plain lines instead.
  *
@@ -79,14 +82,11 @@ const IntroOverlay = ({ onStart, onDone }) => {
   const firstChipRef = useRef(null);
   const doneRef = useRef(false);
   const leadRef = useRef(null);
-  const wordRef = useRef(null);
+  const accentRef = useRef(null);
   const brandRef = useRef(null);
 
-  const words = hero.words.map((w) => w.text);
-  const lastWord = words.at(-1) ?? '';
-  const uniqueWords = [...new Set(words)];
-  // Fixed width (in ch) so "you look" never shifts while the word changes length.
-  const cols = hero.lead.length + 1 + Math.max(0, ...words.map((w) => w.length)) + 1;
+  // Fixed width (in ch) so the line never shifts while it decodes.
+  const cols = hero.lead.length + 1 + hero.accent.length + 1;
 
   useEffect(() => {
     onStart?.();
@@ -94,7 +94,7 @@ const IntroOverlay = ({ onStart, onDone }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on mount
   }, []);
 
-  // Frame 1: decode "you look", then scramble through the words.
+  // Frame 1: decode the line, hold, then glitch.
   useEffect(() => {
     if (step !== 'first') return undefined;
     let cancelled = false;
@@ -104,28 +104,22 @@ const IntroOverlay = ({ onStart, onDone }) => {
         timers.push(after(ms, resolve));
       });
     const lead = createScrambler(leadRef.current);
-    const word = createScrambler(wordRef.current);
+    const accent = createScrambler(accentRef.current);
 
     const run = async () => {
       if (reduced) {
         lead.set(hero.lead);
-        word.set(words[0] ?? '');
-        await wait(timing.reducedHold);
-        if (cancelled) return;
-        word.set(lastWord);
+        accent.set(hero.accent);
         await wait(timing.reducedHold);
         if (!cancelled) setStep('second');
         return;
       }
-      await lead.play('', hero.lead, timing.lead);
-      await wait(timing.beforeWord);
-      let previous = '';
-      for (const w of hero.words) {
-        if (cancelled) return;
-        await word.play(previous, w.text, w.scramble);
-        previous = w.text;
-        await wait(w.hold);
-      }
+      // The neon part lands a beat after the lead, so it reads as the punchline.
+      await Promise.all([
+        lead.play('', hero.lead, timing.decode * 0.7),
+        accent.play('', hero.accent, timing.decode),
+      ]);
+      await wait(timing.hold);
       if (!cancelled) setStep('glitch');
     };
     run();
@@ -133,7 +127,7 @@ const IntroOverlay = ({ onStart, onDone }) => {
       cancelled = true;
       timers.forEach((t) => t.cancel());
       lead.stop();
-      word.stop();
+      accent.stop();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per entry into 'first'
   }, [step]);
@@ -147,7 +141,7 @@ const IntroOverlay = ({ onStart, onDone }) => {
     if (step === 'second') {
       const brand = createScrambler(brandRef.current);
       if (reduced) brand.set(hero.brand);
-      else brand.play('', hero.brand, 620);
+      else brand.play('', hero.brand, timing.brand);
       const t = after(timing.secondLine, () => setStep('pick'));
       return () => {
         t.cancel();
@@ -177,10 +171,22 @@ const IntroOverlay = ({ onStart, onDone }) => {
     }
   };
 
-  const toggle = (id) =>
+  // Picking a shade shows a quick "Music, interlinked!" toast (one at a time, so fast taps replace
+  // it instead of stacking). Un-picking is silent.
+  const toggle = (option) => {
+    const adding = !picks.includes(option.id);
     setPicks((current) =>
-      current.includes(id) ? current.filter((p) => p !== id) : [...current, id],
+      adding ? [...current, option.id] : current.filter((p) => p !== option.id),
     );
+    if (adding) {
+      toast(pick.pickedToast.replace('{label}', option.label), {
+        icon: '✦',
+        className: 'interlinked-toast',
+        duration: timing.toast,
+        id: 'intro-interlinked',
+      });
+    }
+  };
 
   // While fading out, keep showing whatever was on screen.
   const shown = step === 'out' ? leftFrom : step;
@@ -191,6 +197,7 @@ const IntroOverlay = ({ onStart, onDone }) => {
     <div
       ref={dialogRef}
       className={`intro is-step-${step}${reduced ? ' is-reduced' : ''}`}
+      style={{ '--intro-glitch': `${timing.glitch}ms` }}
       role="dialog"
       aria-modal="true"
       aria-label={introConfig.dialogLabel}
@@ -224,19 +231,18 @@ const IntroOverlay = ({ onStart, onDone }) => {
           {/* Screen readers get the plain lines, not the scramble. */}
           <p className="sr-only" aria-live="polite">
             {frameOne
-              ? `${hero.lead} ${uniqueWords.join(', or ')}.`
+              ? `${hero.lead} ${hero.accent}`
               : `${hero.brand} ${hero.line} ${hero.tagline}`}
           </p>
           <p
             className={`intro-first${frameOne ? '' : ' is-hidden'}`}
-            data-text={`${hero.lead} ${lastWord}.`}
+            data-text={`${hero.lead} ${hero.accent}`}
             style={{ width: `${cols}ch` }}
             aria-hidden="true"
           >
             <span ref={leadRef} className="intro-lead" />
             <span className="intro-ch"> </span>
-            <span ref={wordRef} className="intro-word" />
-            <span className="intro-ch intro-dot">.</span>
+            <span ref={accentRef} className="intro-word" />
           </p>
           <div className={`intro-second${frameOne ? ' is-hidden' : ''}`} aria-hidden="true">
             <p className="intro-brand-line">
@@ -249,7 +255,17 @@ const IntroOverlay = ({ onStart, onDone }) => {
 
         {shown === 'pick' && (
           <section className="intro-pick" aria-labelledby="intro-pick-title">
-            <h2 id="intro-pick-title">{pick.title}</h2>
+            <h2 id="intro-pick-title">
+              {splitHighlight(pick.title, pick.highlight).map((part, i) =>
+                part.hot ? (
+                  <span key={i} className="intro-shade-word">
+                    {part.text}
+                  </span>
+                ) : (
+                  part.text
+                ),
+              )}
+            </h2>
             <p>{pick.subtitle}</p>
             <div className="intro-chips" role="group" aria-label={pick.title}>
               {pick.options.map((option, index) => {
@@ -273,7 +289,7 @@ const IntroOverlay = ({ onStart, onDone }) => {
                     type="button"
                     className={`intro-chip intro-chip-${option.id}${on ? ' is-on' : ''}`}
                     aria-pressed={on}
-                    onClick={() => toggle(option.id)}
+                    onClick={() => toggle(option)}
                   >
                     {option.label}
                   </button>

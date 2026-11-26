@@ -38,3 +38,17 @@ export const chipForPicks = (picks = []) => {
   const valid = [...new Set(picks)].filter((id) => SHADE_CHIPS.includes(id));
   return valid.length === 1 ? valid[0] : 'all';
 };
+
+/**
+ * Pure. Splits a title around the word to highlight (case-insensitive, every occurrence):
+ * ("Pick your shade", "shade") → [{ text: "Pick your ", hot: false }, { text: "shade", hot: true }].
+ */
+export const splitHighlight = (title, word) => {
+  const text = String(title ?? '');
+  if (!word) return [{ text, hot: false }];
+  const escaped = String(word).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return text
+    .split(new RegExp(`(${escaped})`, 'i'))
+    .filter(Boolean)
+    .map((part) => ({ text: part, hot: part.toLowerCase() === String(word).toLowerCase() }));
+};
