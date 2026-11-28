@@ -461,6 +461,7 @@
 /* Stranger-safety reminder (Phase 11): fills the space a short preview leaves below the CTA. */
 .person-preview-safety {
   display: flex;
+  align-items: center;
   gap: 10px;
   padding: 12px;
   border: 1px solid color-mix(in srgb, var(--noir-events) 45%, transparent);
@@ -469,9 +470,8 @@
 }
 .person-preview-safety-icon {
   flex: none;
-  width: 18px;
-  height: 18px;
-  margin-top: 1px;
+  width: 22px;
+  height: 22px;
   color: var(--noir-events);
 }
 .person-preview-safety-title {
@@ -482,6 +482,8 @@
 .person-preview-safety-body {
   margin-top: 2px;
   font-size: 12.5px;
+  font-style: italic;
+  font-weight: 300;
   line-height: 1.45;
   color: var(--noir-muted);
 }
