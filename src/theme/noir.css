@@ -475,7 +475,7 @@
   color: var(--noir-events);
 }
 .person-preview-safety-title {
-  font: 700 13px var(--font-display);
+  font: 700 17px var(--font-display);
   letter-spacing: 0.02em;
   color: var(--noir-text);
 }
