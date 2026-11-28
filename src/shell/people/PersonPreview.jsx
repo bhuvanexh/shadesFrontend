@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ShieldAlert } from 'lucide-react';
+import { CalendarDays, ChevronRight, ShieldAlert } from 'lucide-react';
 import track, { EVENTS } from '../../analytics/track';
 import Avatar from '../../components/data-display/Avatar';
 import { Reason } from '../../components/profile/MatchBlock';
@@ -9,6 +9,8 @@ import { flatTops } from '../../map/people/list';
 import { useMatch } from '../../api/match';
 import { usePersonTops } from '../../api/people';
 import { usePublicProfile } from '../../api/users';
+import { useUserPlans } from '../../api/groups';
+import { planTeaser } from '../../events/profilePlans';
 import { canOpenProfiles, claimTarget } from './claim';
 
 const SHADE_LABEL = { music: 'Music', film: 'Film', books: 'Books' };
@@ -36,6 +38,29 @@ const MatchLine = ({ personId }) => {
         </>
       )}
     </p>
+  );
+};
+
+/**
+ * One quiet line — "2 going · 5 been to" — that opens the profile on its Events tab. Only for
+ * signed-in viewers who may open profiles; nothing renders while loading, when the person keeps
+ * their events private, or when there's nothing to say, so the sheet never jumps for no reason.
+ */
+const PlansTeaser = ({ username, search }) => {
+  const { data } = useUserPlans(username);
+  const text = planTeaser(data);
+  if (!text) return null;
+  return (
+    <Link
+      className="person-preview-plans"
+      to={{ pathname: `/u/${username}`, search }}
+      state={{ tab: 'events' }}
+      aria-label={`@${username}'s events: ${text}`}
+    >
+      <CalendarDays size={15} aria-hidden="true" />
+      <span>{text}</span>
+      <ChevronRight size={15} aria-hidden="true" />
+    </Link>
   );
 };
 
@@ -126,6 +151,8 @@ const PersonPreview = ({ person, user, search }) => {
           );
         })}
       </ul>
+
+      {open && user && <PlansTeaser username={person.username} search={search} />}
 
       {open ? (
         <Link

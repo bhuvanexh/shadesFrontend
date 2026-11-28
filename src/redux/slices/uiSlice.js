@@ -5,6 +5,8 @@ const initialState = {
   // Theme override: 'day' or 'night' (spec §15). Persisted via redux-persist, so a
   // choice survives reloads. Night is the default.
   themeMode: 'night',
+  // Which half of a profile is open: 'shades' or 'events' (remembered per device).
+  profileTab: 'shades',
   profileDrawer: { open: false, userId: null, username: null },
   shadeSwitcherOpen: false,
 };
@@ -18,6 +20,9 @@ const uiSlice = createSlice({
     },
     setThemeMode: (state, action) => {
       state.themeMode = action.payload;
+    },
+    setProfileTab: (state, action) => {
+      state.profileTab = action.payload === 'events' ? 'events' : 'shades';
     },
     openProfileDrawer: (state, action) => {
       const payload = action.payload || {};
@@ -37,6 +42,7 @@ const uiSlice = createSlice({
 export const {
   setActiveShade,
   setThemeMode,
+  setProfileTab,
   openProfileDrawer,
   closeProfileDrawer,
   setShadeSwitcherOpen,

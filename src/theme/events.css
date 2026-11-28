@@ -670,14 +670,130 @@
   color: var(--noir-text);
 }
 
-/* Someone's plans on their profile */
-.profile-plans {
+/* Shades | Events on a profile, and the events half (Phase 11). The pill slides between the two
+   (motion.css); it wears the People cyan on Shades and the Events amber on Events, like the map's
+   own mode switch. */
+.profile-tabs-wrap {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 14px;
 }
-.profile-plans-note {
-  font-size: 13px;
+.profile-tabs {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: 14px;
+}
+.profile-tabs::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  border-radius: 11px;
+  background: var(--noir-people);
+}
+.profile-tabs[data-active='events']::before {
+  transform: translateX(100%);
+  background: var(--noir-events);
+}
+.profile-tabs button {
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 11px;
+  font: 600 14px var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--noir-muted);
+}
+.profile-tabs button[aria-selected='true'] {
+  color: #061217;
+}
+.profile-tabs[data-active='events'] button[aria-selected='true'] {
+  color: #1a1208;
+}
+.profile-tabs button:focus-visible {
+  outline: 2px solid var(--noir-text);
+  outline-offset: 1px;
+}
+.profile-events {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.profile-events-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 4px;
+  font: 600 12px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--noir-muted);
+}
+.profile-events-count {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--noir-surface-alt);
+  color: var(--noir-text);
+}
+.profile-events-past .ev-row {
+  opacity: 0.78;
+}
+.profile-events-past .ev-row-when {
+  color: var(--noir-muted);
+}
+.profile-events-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 4px;
+  font-size: 13.5px;
+  color: var(--noir-muted);
+}
+.profile-events-note a,
+.profile-events-retry {
+  color: var(--noir-events);
+  text-decoration: underline;
+}
+.profile-events-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.profile-events-skeleton span {
+  height: 62px;
+  border-radius: 13px;
+  background: var(--noir-surface-alt);
+}
+/* The dot preview's one-line teaser. */
+.person-preview-plans {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--noir-events) 40%, transparent);
+  background: var(--noir-surface-alt);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--noir-text);
+}
+.person-preview-plans svg:first-child {
+  color: var(--noir-events);
+}
+.person-preview-plans span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.person-preview-plans svg:last-child {
   color: var(--noir-muted);
 }
 

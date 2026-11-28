@@ -9,6 +9,8 @@ import ShadeSummaryCard from '../shades/ShadeSummaryCard';
 import ConfirmDialog from '../feedback/ConfirmDialog';
 import MatchBlock from '../profile/MatchBlock';
 import FistBumpButton from '../profile/FistBumpButton';
+import ProfileTabs from '../profile/ProfileTabs';
+import ProfileEvents from '../events/ProfileEvents';
 import { useBlock, useReport } from '../../api/moderation';
 import ShareCardDialog from '../share/ShareCardDialog';
 import InterlinkedInviteButton from '../share/InterlinkedInviteButton';
@@ -102,39 +104,44 @@ const ProfileBody = ({ profile, onClose }) => {
         </section>
       )}
 
-      {profile.canViewFull ? (
-        <div className="space-y-3">
-          {(profile.shades || []).length === 0 ? (
-            <p className="text-sm text-slate-500">No shades filled yet.</p>
+      <ProfileTabs
+        shades={
+          profile.canViewFull ? (
+            <div className="space-y-3">
+              {(profile.shades || []).length === 0 ? (
+                <p className="text-sm text-slate-500">No shades filled yet.</p>
+              ) : (
+                profile.shades.map((shade) => (
+                  <ShadeSummaryCard key={shade.shade} shade={shade} editable={isSelf} />
+                ))
+              )}
+            </div>
           ) : (
-            profile.shades.map((shade) => (
-              <ShadeSummaryCard key={shade.shade} shade={shade} editable={isSelf} />
-            ))
-          )}
-        </div>
-      ) : (
-        <section className="profile-gate space-y-3">
-          <ul className="person-preview-tops">
-            {Object.entries(profile.topItems || {})
-              .filter(([, item]) => item)
-              .map(([shade, item]) => (
-                <li key={shade}>
-                  <span className="person-preview-shade">{SHADE_LABEL[shade]}</span>
-                  <span className="person-preview-item">{item.title}</span>
-                </li>
-              ))}
-          </ul>
-          <p className="text-sm text-slate-500">
-            Fill any shade to see @{profile.username}’s full lists and what you share.
-          </p>
-          <Link
-            className="person-preview-cta"
-            to={{ pathname: me ? '/onboarding' : '/login', search: location.search }}
-          >
-            Fill a shade
-          </Link>
-        </section>
-      )}
+            <section className="profile-gate space-y-3">
+              <ul className="person-preview-tops">
+                {Object.entries(profile.topItems || {})
+                  .filter(([, item]) => item)
+                  .map(([shade, item]) => (
+                    <li key={shade}>
+                      <span className="person-preview-shade">{SHADE_LABEL[shade]}</span>
+                      <span className="person-preview-item">{item.title}</span>
+                    </li>
+                  ))}
+              </ul>
+              <p className="text-sm text-slate-500">
+                Fill any shade to see @{profile.username}’s full lists and what you share.
+              </p>
+              <Link
+                className="person-preview-cta"
+                to={{ pathname: me ? '/onboarding' : '/login', search: location.search }}
+              >
+                Fill a shade
+              </Link>
+            </section>
+          )
+        }
+        events={<ProfileEvents username={profile.username} />}
+      />
 
       {!isSelf && (
         <div className="flex flex-wrap gap-2 pt-1">

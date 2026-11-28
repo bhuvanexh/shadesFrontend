@@ -200,9 +200,10 @@ const Settings = () => {
                 }
               />
               <span>
-                Show the events I’m in on my profile
+                Show my events on my profile
                 <span className="block text-xs text-slate-500">
-                  Only signed-in people see them, never anyone you’ve blocked.
+                  What I’m going to, events I’ve saved and ones I’ve been to. Only signed-in people
+                  see them, never anyone you’ve blocked.
                 </span>
               </span>
             </label>

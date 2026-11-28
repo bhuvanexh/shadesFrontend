@@ -291,8 +291,42 @@
   }
 }
 
+/* ── Profile tabs: the pill slides, the panel fades up, event rows shimmer while loading ── */
+.profile-tabs::before {
+  transition:
+    transform 0.34s var(--ease-out),
+    background-color 0.34s ease;
+}
+.profile-tabpanel {
+  animation: profile-tab-in 0.26s var(--ease-out) both;
+}
+@keyframes profile-tab-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.profile-events-skeleton span {
+  position: relative;
+  overflow: hidden;
+}
+.profile-events-skeleton span::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+  transform: translateX(-100%);
+  animation: shimmer 1.3s ease-in-out infinite;
+}
+
 /* ── Reduced motion: none of the above ─────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
+  .profile-tabpanel,
+  .profile-events-skeleton span::after,
+  .profile-tabs::before {
+    animation: none !important;
+    transition: none !important;
+  }
   .bright-toast,
   .bright-toast[data-visible='false'] {
     animation: none !important;
