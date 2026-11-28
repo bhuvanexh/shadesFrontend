@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { LocateFixed, Plus, Search, X } from 'lucide-react';
+import { ChevronDown, LocateFixed, Plus, Search, SlidersHorizontal, X } from 'lucide-react';
 import EventRow from '../../components/events/EventRow';
+import WhenMenu from '../../components/events/WhenMenu';
 import TimeScrubber from '../../components/map-ui/TimeScrubber';
 import PanelSkeleton from '../../components/feedback/PanelSkeleton';
 import { useEventsShell } from '../../shell/events/EventsContext';
 import { useGroups } from '../../api/groups';
 import { useEvents } from '../../api/events';
-import { WINDOWS, WINDOW_LABELS } from '../../events/time';
+import { windowCounts } from '../../events/counts';
 import { byDistance } from '../../events/nearby';
 import { venueLine } from '../../events/format';
 
@@ -16,7 +17,7 @@ const PRICES = [
   { id: 'free', label: 'Free' },
   { id: 'paid', label: 'Paid' },
 ];
-const SORTS = { soon: 'Soonest', popular: 'Popular', near: 'Nearest' };
+const SORTS = { popular: 'Popular', soon: 'Soonest', near: 'Nearest' };
 
 const matches = (event, q) => {
   if (!q) return true;
@@ -27,9 +28,10 @@ const matches = (event, q) => {
 };
 
 /**
- * Plans (Phase 11, owner): every filter for the events globe in one panel, the list of what
- * matches, what's popular this week, and the groups that keep hosting. Filters here are the
- * globe's filters (they live in the URL); search and sort only change this list.
+ * Plans (Phase 11, owner): the filters for the events globe, and the list of what matches. The
+ * top stays calm: a When pill with counts and one Filters button (kinds, price, a time) that
+ * opens inline. Filters are the globe's filters (they live in the URL); search and sort only
+ * change this list, which is most popular first by default.
  */
 const Browse = () => {
   const ctx = useEventsShell();
@@ -38,30 +40,37 @@ const Browse = () => {
   const params = new URLSearchParams(location.search);
   const [tab, setTab] = useState(params.get('tab') === 'near' ? 'near' : 'all');
   const [query, setQuery] = useState('');
-  const [sort, setSort] = useState(params.get('tab') === 'near' ? 'near' : 'soon');
+  const [sort, setSort] = useState(params.get('tab') === 'near' ? 'near' : 'popular');
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const groups = useGroups();
   const week = useEvents('week');
   const q = query.trim().toLowerCase();
   const near = tab === 'near';
   const coords = ctx.geo.coords;
 
+  // "Today (18)": the four windows, following the kind and price filters.
+  const counts = useMemo(
+    () =>
+      week.data
+        ? windowCounts(week.data, { types: ctx.types, price: ctx.price, now: ctx.now })
+        : null,
+    [week.data, ctx.types, ctx.price, ctx.now],
+  );
+  // What's inside the Filters section (the When pill shows its own choice).
+  const inFilters = ctx.types.length + (ctx.price ? 1 : 0) + (ctx.time.open ? 1 : 0);
+
   const list = useMemo(() => {
     let items = ctx.events.filter((e) => matches(e, q));
     if (coords) items = byDistance(items, coords);
     if (near || sort === 'near') return coords ? items : [];
+    const soonest = (a, b) => new Date(a.startsAt) - new Date(b.startsAt);
     if (sort === 'popular')
-      return [...items].sort((a, b) => (b.interestCount || 0) - (a.interestCount || 0));
-    return [...items].sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt));
+      return [...items].sort(
+        (a, b) => (b.interestCount || 0) - (a.interestCount || 0) || soonest(a, b),
+      );
+    return [...items].sort(soonest);
   }, [ctx.events, q, coords, near, sort]);
 
-  const popular = useMemo(
-    () =>
-      (week.data || [])
-        .filter((e) => (e.interestCount || 0) > 0 && new Date(e.endsAt) > ctx.now)
-        .sort((a, b) => b.interestCount - a.interestCount)
-        .slice(0, 3),
-    [week.data, ctx.now],
-  );
   const hosts = (groups.data || []).filter((g) => g.upcoming > 0).slice(0, 8);
   const showDiscovery = !near && !q && !ctx.filterCount;
 
@@ -78,13 +87,29 @@ const Browse = () => {
     <div className="panel-page plans">
       <header className="plans-head">
         <h1 className="plans-title">Plans</h1>
-        <p className="plans-sub">
-          {ctx.loading
-            ? 'Finding plans…'
-            : `${ctx.events.length} ${ctx.events.length === 1 ? 'plan' : 'plans'} ${
-                WINDOW_LABELS[ctx.when]?.toLowerCase() || ''
-              } in Delhi NCR`}
-        </p>
+        <div className="list-tabs" role="tablist" aria-label="Which plans">
+          {[
+            ['all', 'All plans'],
+            ['near', 'Near me'],
+          ].map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              className="list-tab"
+              onClick={() => {
+                setTab(id);
+                if (id === 'near') {
+                  setSort('near');
+                  ctx.nearMe({ openList: false });
+                } else if (sort === 'near') setSort('popular');
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </header>
 
       <div className="people-search plans-search">
@@ -115,112 +140,81 @@ const Browse = () => {
         )}
       </div>
 
-      <div className="list-tabs" role="tablist" aria-label="Which plans">
-        {[
-          ['all', 'All plans'],
-          ['near', 'Near me'],
-        ].map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={tab === id}
-            className="list-tab"
-            onClick={() => {
-              setTab(id);
-              if (id === 'near') {
-                setSort('near');
-                ctx.nearMe({ openList: false });
-              } else if (sort === 'near') setSort('soon');
-            }}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="plans-controls">
+        <WhenMenu value={ctx.when} counts={counts} onChange={ctx.setWhen} />
+        <button
+          type="button"
+          className={`plans-pill${inFilters ? ' is-on' : ''}`}
+          aria-expanded={filtersOpen}
+          aria-controls="plans-filters"
+          onClick={() => setFiltersOpen((v) => !v)}
+        >
+          <SlidersHorizontal size={15} aria-hidden="true" />
+          Filters
+          {inFilters > 0 && <span className="plans-pill-badge">{inFilters}</span>}
+          <ChevronDown
+            size={15}
+            aria-hidden="true"
+            className={`plans-pill-caret${filtersOpen ? ' is-open' : ''}`}
+          />
+        </button>
       </div>
 
-      <section className="plans-filters" aria-label="Filters">
-        <div className="plans-chips" role="group" aria-label="When">
-          {WINDOWS.map((w) => (
-            <button
-              key={w}
-              type="button"
-              className="plans-chip"
-              aria-pressed={ctx.when === w}
-              onClick={() => ctx.setWhen(w)}
-            >
-              {WINDOW_LABELS[w]}
-            </button>
-          ))}
-        </div>
-        {ctx.typeOptions.length > 0 && (
-          <div className="plans-chips" role="group" aria-label="Kind of plan">
-            {ctx.typeOptions.map((t) => (
+      {filtersOpen && (
+        <section id="plans-filters" className="plans-filters" aria-label="Filters">
+          {ctx.typeOptions.length > 0 && (
+            <div className="plans-filter-group">
+              <h3 className="plans-h3">Kind of plan</h3>
+              <div className="plans-chips" role="group" aria-label="Kind of plan">
+                {ctx.typeOptions.map((t) => (
+                  <button
+                    key={t._id}
+                    type="button"
+                    className="plans-chip"
+                    aria-pressed={ctx.types.includes(String(t._id))}
+                    onClick={() => toggleType(String(t._id))}
+                  >
+                    <span aria-hidden="true">{t.emoji}</span> {t.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          <div className="plans-filter-group">
+            <h3 className="plans-h3">Price</h3>
+            <div className="plans-chips" role="group" aria-label="Price">
+              {PRICES.map((p) => (
+                <button
+                  key={p.label}
+                  type="button"
+                  className="plans-chip"
+                  aria-pressed={ctx.price === p.id}
+                  onClick={() => ctx.setPrice(p.id)}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="plans-filter-group">
+            <h3 className="plans-h3">Time of day</h3>
+            <div className="plans-chips">
               <button
-                key={t._id}
                 type="button"
                 className="plans-chip"
-                aria-pressed={ctx.types.includes(String(t._id))}
-                onClick={() => toggleType(String(t._id))}
+                aria-pressed={ctx.time.open}
+                onClick={ctx.time.toggle}
               >
-                <span aria-hidden="true">{t.emoji}</span> {t.name}
+                ◷ At a time
               </button>
-            ))}
+            </div>
+            {ctx.time.open && <TimeScrubber {...ctx.time.scrubber} count={ctx.events.length} />}
           </div>
-        )}
-        <div className="plans-chips" role="group" aria-label="Price">
-          {PRICES.map((p) => (
-            <button
-              key={p.label}
-              type="button"
-              className="plans-chip"
-              aria-pressed={ctx.price === p.id}
-              onClick={() => ctx.setPrice(p.id)}
-            >
-              {p.label}
-            </button>
-          ))}
-          <button
-            type="button"
-            className="plans-chip"
-            aria-pressed={ctx.time.open}
-            onClick={ctx.time.toggle}
-          >
-            ◷ At a time
-          </button>
-        </div>
-        {ctx.time.open && <TimeScrubber {...ctx.time.scrubber} count={ctx.events.length} />}
-        <div className="plans-row">
-          {!near && (
-            <label className="plans-sort">
-              Sort
-              <select value={sort} onChange={(e) => setSort(e.target.value)}>
-                {Object.entries(SORTS)
-                  .filter(([id]) => id !== 'near' || coords)
-                  .map(([id, label]) => (
-                    <option key={id} value={id}>
-                      {label}
-                    </option>
-                  ))}
-              </select>
-            </label>
-          )}
           {ctx.filterCount > 0 && (
             <button type="button" className="plans-clear" onClick={ctx.clearFilters}>
               Clear filters ({ctx.filterCount})
             </button>
           )}
-        </div>
-      </section>
-
-      {showDiscovery && popular.length > 0 && (
-        <section className="plans-section" aria-labelledby="plans-popular">
-          <h2 id="plans-popular" className="plans-h2">
-            Popular this week
-          </h2>
-          {popular.map((e) => (
-            <EventRow key={e._id} event={e} now={ctx.now} onOpen={open} />
-          ))}
         </section>
       )}
 
@@ -260,9 +254,29 @@ const Browse = () => {
       )}
 
       <section className="plans-section" aria-labelledby="plans-list">
-        <h2 id="plans-list" className="plans-h2">
-          {near ? 'Nearest first' : q ? 'Matching plans' : 'All plans'}
-        </h2>
+        <div className="plans-listhead">
+          <h2 id="plans-list" className="plans-h2">
+            {ctx.loading || (near && !coords)
+              ? near
+                ? 'Nearest first'
+                : 'Plans'
+              : `${list.length} ${list.length === 1 ? 'plan' : 'plans'}${near ? ' · nearest first' : ''}`}
+          </h2>
+          {!near && (
+            <label className="plans-sort">
+              Sort
+              <select value={sort} onChange={(e) => setSort(e.target.value)}>
+                {Object.entries(SORTS)
+                  .filter(([id]) => id !== 'near' || coords)
+                  .map(([id, label]) => (
+                    <option key={id} value={id}>
+                      {label}
+                    </option>
+                  ))}
+              </select>
+            </label>
+          )}
+        </div>
         {near && !coords ? (
           <div className="plans-empty">
             <p>See what’s closest to you. Your location stays on your phone.</p>

@@ -225,15 +225,132 @@
   font: 700 26px/1.1 var(--font-display);
   color: var(--noir-text);
 }
-.plans-sub {
-  margin-top: 2px;
-  font-size: 13.5px;
+/* Title on the left, the All plans | Near me switch on the right (Phase 11). */
+.plans-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-right: 44px; /* clear the panel's close button */
+}
+.plans-head .list-tabs {
+  flex: none;
+}
+.plans-controls {
+  display: flex;
+  gap: 8px;
+}
+.plans-when {
+  position: relative;
+}
+.plans-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--noir-border);
+  background: var(--noir-surface-alt);
+  font: 600 13.5px var(--font-body);
+  color: var(--noir-text);
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+.plans-pill:hover,
+.plans-pill:focus-visible,
+.plans-pill[aria-expanded='true'] {
+  border-color: var(--noir-events);
+}
+.plans-pill.is-on {
+  border-color: var(--noir-events);
+  color: var(--noir-events);
+}
+.plans-pill-badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--noir-events);
+  color: #1a1208;
+  font: 700 11px var(--font-mono);
+}
+.plans-pill-caret {
+  color: var(--noir-muted);
+  transition: transform 160ms ease;
+}
+.plans-pill-caret.is-open,
+.plans-pill[aria-expanded='true'] .plans-pill-caret {
+  transform: rotate(180deg);
+}
+.plans-when-menu {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 210px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border-radius: 14px;
+  border: 1px solid var(--noir-border);
+  background: var(--noir-surface);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.45);
+  animation: base-menu-in 120ms ease-out;
+}
+.plans-when-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  text-align: left;
+  font: 600 14px var(--font-body);
+  color: var(--noir-text);
+}
+.plans-when-option:hover,
+.plans-when-option:focus-visible {
+  background: var(--noir-surface-alt);
+  outline: none;
+}
+.plans-when-option[aria-selected='true'] {
+  color: var(--noir-events);
+}
+.plans-listhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.plans-listhead .plans-h2 {
+  margin: 0;
+}
+.plans-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.plans-h3 {
+  font: 600 11px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--noir-muted);
 }
 .plans-filters {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--noir-border);
+  background: color-mix(in srgb, var(--noir-surface-alt) 60%, transparent);
+  animation: base-menu-in 140ms ease-out;
 }
 .plans-chips {
   display: flex;
@@ -255,12 +372,6 @@
   border-color: var(--noir-events);
   background: color-mix(in srgb, var(--noir-events) 14%, transparent);
   color: var(--noir-text);
-}
-.plans-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
 }
 .plans-sort {
   display: inline-flex;
@@ -576,7 +687,13 @@
     animation: none;
   }
   .ev-row,
-  .plans-chip {
+  .plans-chip,
+  .plans-pill,
+  .plans-pill-caret {
     transition: none;
+  }
+  .plans-when-menu,
+  .plans-filters {
+    animation: none;
   }
 }
