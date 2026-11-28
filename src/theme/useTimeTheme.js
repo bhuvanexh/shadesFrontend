@@ -10,10 +10,20 @@ import {
 } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { setThemeMode } from '../redux/slices/uiSlice';
+import toast from 'react-hot-toast';
+import BrightModeToast from '../components/feedback/BrightModeToast';
 import { DEFAULT_THEME_MODE, THEME_MODES, ist } from './bands';
 import { cssVariables } from './noir';
 
 const ThemeContext = createContext(null);
+
+// A fixed id means flicking the toggle back and forth replaces the toast instead of stacking them.
+const showBrightModeToast = () =>
+  toast.custom((t) => createElement(BrightModeToast, { visible: t.visible }), {
+    id: 'bright-mode',
+    duration: 2200,
+    position: 'top-center',
+  });
 
 // Low-end devices skip decorative texture (spec §15). Read once.
 const lowEnd = (() => {
@@ -56,8 +66,13 @@ export const TimeThemeProvider = ({ children }) => {
   }, [theme]);
 
   const setMode = useCallback(
-    (next) => dispatch(setThemeMode(THEME_MODES.includes(next) ? next : DEFAULT_THEME_MODE)),
-    [dispatch],
+    (next) => {
+      const mode = THEME_MODES.includes(next) ? next : DEFAULT_THEME_MODE;
+      // Only a real switch to Day gets the toast, not re-tapping the already-active Day button.
+      if (mode === 'day' && theme !== 'day') showBrightModeToast();
+      dispatch(setThemeMode(mode));
+    },
+    [dispatch, theme],
   );
   const value = useMemo(
     () => ({ theme, mode: theme, setMode, clock: ist(now), lowEnd }),
