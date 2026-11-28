@@ -59,7 +59,7 @@ const countDomMarkers = () => {
  *   shade, selfId — active shade chip and the viewer's own id (own dot in pink)
  *   onOpenPerson, onOpenArea — taps on a dot / pill and on a taste label
  *   onViewportPeople — ids of people drawn in view, reported when the camera settles
- *   onViewportBounds — [west, south, east, north] of the view, reported when the camera settles
+ *   onViewportBounds — [west, south, east, north, bearing] of the view, reported when the camera settles
  */
 const delhiFor = (mode) => (mode === 'people' ? { ...DELHI, zoom: PEOPLE.startZoom } : DELHI);
 const tierOf = (z) => (z < PEOPLE.tier1Max ? 1 : z >= PEOPLE.tier3Min ? 3 : 2);
@@ -384,11 +384,18 @@ const MapView = ({
               ids.add(f.properties.id);
             viewportPeopleRef.current([...ids]);
           }
-          // The view's bounds, for the "☰ here" count and list (Phase 10). Settled only.
-          if (modeRef.current === 'people' && viewportBoundsRef.current) {
+          // The view, for the "☰ here" count and list and the "Quiet here" pill (Phase 10), in
+          // both modes: [w, s, e, n, bearing]. Settled only.
+          if (viewportBoundsRef.current) {
             const b = map.getBounds();
             if (b)
-              viewportBoundsRef.current([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]);
+              viewportBoundsRef.current([
+                b.getWest(),
+                b.getSouth(),
+                b.getEast(),
+                b.getNorth(),
+                map.getBearing(),
+              ]);
           }
         });
       };
@@ -522,6 +529,32 @@ const MapView = ({
       duration: 1400,
       essential: true,
     });
+  // "Quiet here" / "No plans here" pill (Phase 10): to the nearest people (a point) or plans (a
+  // box), clear of an open side panel. Reduced motion jumps instead of flying.
+  const recenter = (target) => {
+    const map = mapRef.current;
+    if (!map || !target) return;
+    window.clearTimeout(introTimerRef.current);
+    owesIntroFlyRef.current = false;
+    const still = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+    if (target.bounds) {
+      const wide = window.innerWidth >= 768;
+      const panel = wide && Boolean(document.querySelector('.shell-panel'));
+      map.fitBounds(target.bounds, {
+        padding: { top: 160, bottom: wide ? 140 : 240, left: 60, right: panel ? 480 : 60 },
+        maxZoom: 14.5,
+        duration: still ? 0 : 1600,
+        essential: true,
+      });
+      return;
+    }
+    const camera = {
+      center: [target.center.lng, target.center.lat],
+      zoom: Math.max(map.getZoom(), PEOPLE.areaZoom),
+    };
+    if (still) map.jumpTo(camera);
+    else map.flyTo({ ...camera, duration: 1500, essential: true });
+  };
   // A merged cluster (region or Delhi NCR): fly in one step to where it splits (Phase 10).
   const flyToCluster = (cluster) =>
     mapRef.current?.flyTo({
@@ -611,6 +644,7 @@ const MapView = ({
         flyToArea,
         flyToCluster,
         flyToPerson,
+        recenter,
         pickPlace,
       };
     // eslint-disable-next-line react-hooks/exhaustive-deps

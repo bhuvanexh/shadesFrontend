@@ -123,7 +123,7 @@ const GroupPage = () => {
 
       <div className="list-tabs" role="tablist" aria-label="Events">
         {[
-          ['upcoming', `Upcoming (${upcoming.length})`],
+          ['upcoming', `Upcoming (${stats.upcoming})`],
           ['past', `Past (${past.length})`],
         ].map(([id, label]) => (
           <button

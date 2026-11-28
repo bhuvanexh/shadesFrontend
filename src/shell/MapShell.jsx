@@ -2,7 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useLocation, useNavigate, useOutlet } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
-import { List as ListIcon, LocateFixed } from 'lucide-react';
+import { List as ListIcon, LocateFixed, Navigation2 } from 'lucide-react';
 // mapbox-gl (~500 kB gzipped) is its own chunk: the shell and its chrome paint first, and the
 // download starts immediately (spec §17: initial JS before the map ≤ 200 kB gzipped).
 const loadMapView = () => import('../map/MapView');
@@ -33,6 +33,7 @@ import useMapUrlState, { nextSearch } from './useMapUrlState';
 import { usePeopleAreas, usePeopleDots, usePeopleStats } from '../api/people';
 import { inShade, peopleGeoJSON, withMatchPriority } from '../map/people/data';
 import { byPriority, inBounds, nearestTo } from '../map/people/list';
+import { nearestPeople, nearestPlans, recenterText, viewCenter } from '../map/recenter';
 import { matchApi } from '../api/match';
 import { canOpenProfiles, claimTarget } from './people/claim';
 import useLiveNotifications from '../realtime/useLiveNotifications';
@@ -276,6 +277,51 @@ const MapShell = () => {
 
   // The open card is whatever ?event= points at, so links and Back work. A link to an event
   // outside the selected window (/e/:id, a saved plan) is fetched on its own (spec §13).
+  // "Quiet here" / "No plans here" (Phase 10): when the settled view at city zoom has nobody (other
+  // than you) or no plan matching the filters, a pill names the nearest ones and takes you there.
+  // Worked out when the camera settles or the filters change, never during movement (spec §17);
+  // nothing when there is nowhere to go (the empty-state messages cover that), at globe zoom (the
+  // Delhi button covers that) or while a sheet, card or list is open.
+  const recenterTarget = useMemo(() => {
+    if (!viewBounds || zoomedOut || introOpen) return null;
+    if (personId || areaId || list || eventId || venueIds) return null;
+    const center = viewCenter(viewBounds);
+    if (peopleMode) {
+      if (!others.length || others.some(inBounds(viewBounds))) return null;
+      return nearestPeople(others, center);
+    }
+    if (eventsMode) {
+      if (!events.length || events.some(inBounds(viewBounds))) return null;
+      return nearestPlans(events, center);
+    }
+    return null;
+  }, [
+    viewBounds,
+    zoomedOut,
+    introOpen,
+    personId,
+    areaId,
+    list,
+    eventId,
+    venueIds,
+    peopleMode,
+    eventsMode,
+    others,
+    events,
+  ]);
+  // Appear only after a short quiet moment, so panning across a gap doesn't flash it; go at once.
+  const [recenterShown, setRecenterShown] = useState(null);
+  useEffect(() => {
+    if (!recenterTarget) {
+      setRecenterShown(null);
+      return undefined;
+    }
+    // Already showing (still panning through empty space): update its words and arrow at once.
+    setRecenterShown((shown) => (shown ? recenterTarget : shown));
+    const timer = window.setTimeout(() => setRecenterShown(recenterTarget), 500);
+    return () => window.clearTimeout(timer);
+  }, [recenterTarget]);
+
   const listed = eventsMode && eventId ? allEvents.find((e) => e.id === eventId) : null;
   const linked = useEvent(eventId, {
     enabled: eventsMode && Boolean(eventId) && !listed && !eventQuery.isPending,
@@ -727,6 +773,35 @@ const MapShell = () => {
           onToWorld={() => controlsRef.current?.flyToWorld()}
           onToDelhi={() => controlsRef.current?.flyToDelhi()}
         />
+
+        {recenterShown &&
+          (() => {
+            const words = recenterText(recenterShown);
+            // The arrow points at the target on screen: its compass bearing minus the map's.
+            const turn = recenterShown.bearing - (viewBounds?.[4] || 0);
+            return (
+              <button
+                type="button"
+                className={`map-recenter surf is-${recenterShown.kind}`}
+                aria-label={words.aria}
+                title={words.aria}
+                onClick={() => controlsRef.current?.recenter?.(recenterShown)}
+              >
+                <span className="map-recenter-lead">{words.lead}</span>
+                <span className="map-recenter-dot" aria-hidden="true">
+                  ·
+                </span>
+                <span className="map-recenter-what">{words.what}</span>
+                <Navigation2
+                  className="map-recenter-arrow"
+                  size={14}
+                  aria-hidden="true"
+                  style={{ transform: `rotate(${turn}deg)` }}
+                />
+                <span className="map-recenter-far">{words.far}</span>
+              </button>
+            );
+          })()}
 
         {peopleMode && inViewCount > 0 && (
           <button

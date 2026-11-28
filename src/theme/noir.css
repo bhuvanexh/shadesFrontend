@@ -2180,3 +2180,116 @@
     animation: none;
   }
 }
+
+/* "Quiet here" / "No plans here" pill (Phase 10): only when the settled view is empty. People: the
+   "☰ N here" slot (never shown together). Events: beside the locate button. */
+.map-recenter {
+  position: fixed;
+  z-index: 5;
+  top: calc(168px + env(safe-area-inset-top, 0px));
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100vw - 24px);
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font: 600 14px var(--font-display);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  color: var(--noir-text);
+  cursor: pointer;
+  animation: recenter-in 0.25s var(--ease-out, ease) both;
+}
+.map-recenter.is-plans {
+  right: 64px;
+  max-width: calc(100vw - 76px);
+}
+.map-recenter:hover {
+  border-color: var(--noir-people);
+}
+.map-recenter.is-plans:hover {
+  border-color: var(--noir-events);
+}
+.map-recenter-lead,
+.map-recenter-dot {
+  color: var(--noir-muted);
+}
+.map-recenter-what {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--noir-people);
+}
+.map-recenter.is-plans .map-recenter-what {
+  color: var(--noir-events);
+}
+.map-recenter-arrow {
+  flex: none;
+  fill: currentColor;
+  color: var(--noir-text);
+}
+.map-recenter-far {
+  flex: none;
+  font: 500 12.5px var(--font-mono);
+  color: var(--noir-muted);
+}
+@keyframes recenter-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 420px) {
+  /* Phones: the place and distance matter more than the lead-in. */
+  .map-recenter-lead,
+  .map-recenter-dot {
+    display: none;
+  }
+}
+@media (min-width: 768px) {
+  .map-page:has(.shell-panel) .map-recenter {
+    right: 432px;
+  }
+  .map-page:has(.shell-panel) .map-recenter.is-plans {
+    right: 484px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-recenter {
+    animation: none;
+  }
+}
+
+/* ── Scrollbars (Phase 11): thin, rounded, quiet until you reach for them ───────────────────
+   Chromium and Safari get a 5 px rounded thumb that brightens on hover; Firefox gets its thin
+   scrollbar in the same colours. Elements that hide theirs (scrollbar-width: none) keep doing so. */
+@supports (-moz-appearance: none) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--noir-muted, #9ea7b6) 45%, transparent) transparent;
+  }
+}
+*::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgb(158 167 182 / 0.5);
+  background: color-mix(in srgb, var(--noir-muted, #9ea7b6) 50%, transparent);
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover,
+*::-webkit-scrollbar-thumb:active {
+  background: rgb(158 167 182 / 0.85);
+  background: color-mix(in srgb, var(--noir-muted, #9ea7b6) 85%, transparent);
+}
