@@ -141,7 +141,7 @@ const MapShell = () => {
   const controlsRef = useRef(null);
   const pageRef = useRef(null);
   const filtersRef = useRef(null);
-  const { theme, mode: themeMode, setMode: setThemeMode, clock, setPreview } = useTimeTheme();
+  const { theme, mode: themeMode, setMode: setThemeMode, clock } = useTimeTheme();
   const eventsMode = mode === 'events';
   const eventQuery = useEvents(when);
   const typeQuery = useEventTypes();
@@ -354,12 +354,6 @@ const MapShell = () => {
     eventQuery.refetch();
     if (linked.data) linked.refetch();
   }, [eventQuery, linked]);
-
-  // The scrubber previews the lighting of the time being looked at (spec §15).
-  useEffect(() => {
-    setPreview(eventsMode ? filterTime : null);
-    return () => setPreview(null);
-  }, [eventsMode, filterTime, setPreview]);
 
   // Previously granted permission can be reused without another browser prompt.
   useEffect(() => {

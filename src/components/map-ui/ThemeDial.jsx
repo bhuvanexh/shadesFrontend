@@ -1,7 +1,7 @@
 import { THEME_DIAL } from '../../theme/copy';
 
 /**
- * Two theme choices: follow local Delhi time or pin the shared night palette.
+ * Two theme choices: the day lighting, or the night lighting (default) of the one dark palette.
  * Real buttons with aria-pressed so the active mode is announced, not just coloured.
  */
 const ThemeDial = ({ mode, onChange, inline = false }) => (

@@ -1,21 +1,12 @@
-// Lighting bands (spec §15): FIXED IST hours, deliberately not real sunrise/sunset. They change
-// the lighting of the one Delhi noir palette, never its identity.
+// Theme override (spec §15): pin the Day or Night lighting of the one Delhi noir palette. Night is
+// the default. There is no time-of-day auto-follow: the lighting is a plain user choice.
 
-export const THEMES = ['dawn', 'day', 'dusk', 'night'];
-
-// Override (spec §15): follow Delhi time, or pin day or night lighting.
-export const THEME_MODES = ['auto', 'day', 'night'];
-
-/** IST hour (0–23) → theme id. */
-export const bandFor = (hour) => {
-  if (hour >= 5 && hour < 8) return 'dawn';
-  if (hour >= 8 && hour < 17) return 'day';
-  if (hour >= 17 && hour < 20) return 'dusk';
-  return 'night'; // 20:00–04:59
-};
+export const THEME_MODES = ['day', 'night'];
+export const DEFAULT_THEME_MODE = 'night';
 
 /**
- * Current time in Delhi, regardless of the viewer's own timezone.
+ * Current time in Delhi, regardless of the viewer's own timezone, for the clock display only
+ * (spec §15's lighting no longer follows it).
  *
  * Intl with an explicit timeZone is the only reliable way to do this without a
  * date library — reading local hours and applying an offset breaks for anyone
@@ -46,7 +37,3 @@ export const ist = (now = new Date()) => {
     ap: part('dayPeriod').toLowerCase(),
   };
 };
-
-/** Resolve a mode ('auto' or a theme id) to a concrete theme. */
-export const resolveTheme = (mode, now = new Date()) =>
-  mode === 'day' || mode === 'night' ? mode : bandFor(ist(now).hour);

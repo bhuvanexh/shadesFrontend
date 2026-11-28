@@ -1,8 +1,8 @@
-// Delhi noir (spec §15): ONE dark-leaning palette family. Delhi time changes the lighting, never
-// the identity. This file is the single source for UI tokens (CSS custom properties), the map
-// palettes and the contrast test.
+// Delhi noir (spec §15): ONE dark-leaning palette family, two lightings — Night (the default, the
+// deep dark palette) and Day (the same family, a little lighter, never white). This file is the
+// single source for UI tokens (CSS custom properties), the map palettes and the contrast test.
 
-export const LIGHTINGS = ['dawn', 'day', 'dusk', 'night'];
+export const LIGHTINGS = ['day', 'night'];
 
 // Accents are the same in every lighting (spec §15).
 export const ACCENTS = {
@@ -21,24 +21,6 @@ const fog = (color, high, space, blend, stars) => ({
 
 /** Map paint per lighting. Keys are addressed by map/style/paint.js. */
 export const MAP_PALETTES = {
-  dawn: {
-    land: '#231d20',
-    water: '#1f2a36',
-    park: '#232923',
-    road: '#5c4c44',
-    roadMinor: '#332a2a',
-    roadGlow: ACCENTS.events,
-    roadGlowOpacity: 0.12,
-    building: '#2d2528',
-    border: '#54454a',
-    veil: '#0d0a0c',
-    veilOp: 0.66,
-    ring: ACCENTS.events,
-    label: '#e8d6c8',
-    labelHalo: '#231d20',
-    place: '#f3c793',
-    fog: fog('#c48f6a', '#f0c48c', '#1d1519', 0.1, 0.1),
-  },
   day: {
     land: '#2a2520',
     water: '#24323b',
@@ -56,24 +38,6 @@ export const MAP_PALETTES = {
     labelHalo: '#2a2520',
     place: '#efca8c',
     fog: fog('#8a7353', '#c9a46b', '#2a221a', 0.12, 0),
-  },
-  dusk: {
-    land: '#1a1220',
-    water: '#1d1a33',
-    park: '#1c1a22',
-    road: '#6a4560',
-    roadMinor: '#2a1f2e',
-    roadGlow: ACCENTS.live,
-    roadGlowOpacity: 0.28,
-    building: '#241a2a',
-    border: '#4a3550',
-    veil: '#07040a',
-    veilOp: 0.7,
-    ring: ACCENTS.live,
-    label: '#f0d9e4',
-    labelHalo: '#1a1220',
-    place: '#f6c49a',
-    fog: fog('#3b1b3d', '#ff7a52', '#0d0612', 0.14, 0.25),
   },
   night: {
     land: '#0b0f17',
@@ -97,22 +61,6 @@ export const MAP_PALETTES = {
 
 /** UI surfaces and text per lighting. Day is a little lighter, never white (spec §15). */
 export const UI_TOKENS = {
-  dawn: {
-    page: '#141015',
-    surface: '#1e181d',
-    surfaceAlt: '#2a2129',
-    surfaceAlt2: '#352a33',
-    input: '#18131a',
-    border: '#4a3c46',
-    text: '#f7ede6',
-    text2: '#dccfc6',
-    muted: '#b3a49f',
-    muted2: '#a3948f',
-    accent: ACCENTS.live,
-    accentText: '#ff8ab9',
-    accentInk: '#1a0710',
-    accentSoft: '#3a2030',
-  },
   day: {
     page: '#16130f',
     surface: '#211c17',
@@ -128,22 +76,6 @@ export const UI_TOKENS = {
     accentText: '#ff8ab9',
     accentInk: '#1a0710',
     accentSoft: '#3d2531',
-  },
-  dusk: {
-    page: '#110b14',
-    surface: '#1b1221',
-    surfaceAlt: '#261a2d',
-    surfaceAlt2: '#32233a',
-    input: '#150e19',
-    border: '#463350',
-    text: '#f7ecf0',
-    text2: '#dccbd5',
-    muted: '#b39fae',
-    muted2: '#a3909e',
-    accent: ACCENTS.live,
-    accentText: '#ff8ab9',
-    accentInk: '#1a0710',
-    accentSoft: '#3a1d33',
   },
   night: {
     page: '#07090e',

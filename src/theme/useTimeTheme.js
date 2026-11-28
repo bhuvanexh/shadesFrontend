@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { setThemeMode } from '../redux/slices/uiSlice';
-import { THEME_MODES, resolveTheme, ist } from './bands';
+import { DEFAULT_THEME_MODE, THEME_MODES, ist } from './bands';
 import { cssVariables } from './noir';
 
 const ThemeContext = createContext(null);
@@ -24,19 +24,16 @@ const lowEnd = (() => {
 })();
 
 /**
- * One clock and one root writer for the whole app (spec §15). The lighting follows Delhi time
- * unless pinned to day or night. Tokens are written as CSS custom properties on <html>, so a
- * lighting change re-themes every page and never touches the map style (paint.js repaints it).
- * `preview` lets the time scrubber show the lighting of the time being previewed.
+ * One clock and one root writer for the whole app (spec §15). The lighting is a plain pinned
+ * choice — Day or Night, Night by default — never time-of-day. Tokens are written as CSS custom
+ * properties on <html>, so a lighting change re-themes every page and never touches the map style
+ * (paint.js repaints it).
  */
 export const TimeThemeProvider = ({ children }) => {
   const dispatch = useDispatch();
   const storedMode = useSelector((state) => state.ui.themeMode);
-  const mode = THEME_MODES.includes(storedMode) ? storedMode : 'auto';
+  const theme = THEME_MODES.includes(storedMode) ? storedMode : DEFAULT_THEME_MODE;
   const [now, setNow] = useState(() => new Date());
-  const [preview, setPreview] = useState(null);
-  const theme =
-    preview && mode === 'auto' ? resolveTheme('auto', preview) : resolveTheme(mode, now);
 
   useEffect(() => {
     const tick = () => setNow(new Date());
@@ -51,7 +48,6 @@ export const TimeThemeProvider = ({ children }) => {
   useLayoutEffect(() => {
     const root = document.documentElement;
     root.dataset.theme = theme;
-    root.dataset.band = theme;
     root.dataset.lit = 'dark'; // Delhi noir is dark-leaning in every lighting
     root.dataset.lowend = String(lowEnd);
     Object.entries(cssVariables(theme)).forEach(([key, value]) =>
@@ -60,12 +56,12 @@ export const TimeThemeProvider = ({ children }) => {
   }, [theme]);
 
   const setMode = useCallback(
-    (next) => dispatch(setThemeMode(THEME_MODES.includes(next) ? next : 'auto')),
+    (next) => dispatch(setThemeMode(THEME_MODES.includes(next) ? next : DEFAULT_THEME_MODE)),
     [dispatch],
   );
   const value = useMemo(
-    () => ({ theme, mode, setMode, clock: ist(now), setPreview, lowEnd }),
-    [theme, mode, setMode, now],
+    () => ({ theme, mode: theme, setMode, clock: ist(now), lowEnd }),
+    [theme, setMode, now],
   );
   return createElement(ThemeContext.Provider, { value }, children);
 };

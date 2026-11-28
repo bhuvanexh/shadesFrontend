@@ -23,7 +23,7 @@ const ShellTopBar = ({ mode, onMode, shade, onShade, clock, theme, themeMode, on
       <section className="shell-top" aria-label="Map controls">
         <div className="shell-top-left">
           <div className="map-clock-slot">
-            <ClockHud clock={clock} theme={theme} mode={themeMode} />
+            <ClockHud clock={clock} theme={theme} />
           </div>
           <nav className="shell-mode surf" aria-label="Map mode" data-active={mode}>
             {[
@@ -45,7 +45,7 @@ const ShellTopBar = ({ mode, onMode, shade, onShade, clock, theme, themeMode, on
         <div className="shell-top-right">
           <ThemeDial mode={themeMode} onChange={onThemeMode} inline />
           {(() => {
-            // Phones: one button that cycles Auto → Day → Night.
+            // Phones: one button that toggles Day ↔ Night.
             const i = Math.max(
               0,
               THEME_DIAL.findIndex((d) => d.mode === themeMode),

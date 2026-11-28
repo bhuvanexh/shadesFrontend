@@ -45,7 +45,7 @@ const countDomMarkers = () => {
  *
  * Props:
  *   events      — already filtered; becomes the clustered source's data
- *   theme       — 'dawn' | 'day' | 'dusk' | 'night'
+ *   theme       — 'day' | 'night'
  *   onOpenEvent — called with an event's properties when a sticker is tapped
  *   onCloseCard — called when the empty map is clicked
  *   introPending — the first-visit intro is open (spec §16): start on the globe and hold there;

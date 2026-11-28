@@ -2,10 +2,9 @@ import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
   activeShade: null,
-  // Theme override for the time-of-day palette. 'auto' follows the current IST
-  // band; any other value pins that theme. Persisted via redux-persist, so a
-  // choice survives reloads (PRODUCT.md §2.4).
-  themeMode: 'auto',
+  // Theme override: 'day' or 'night' (spec §15). Persisted via redux-persist, so a
+  // choice survives reloads. Night is the default.
+  themeMode: 'night',
   profileDrawer: { open: false, userId: null, username: null },
   shadeSwitcherOpen: false,
 };
