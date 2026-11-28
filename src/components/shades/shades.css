@@ -191,9 +191,66 @@
   counter-increment: rank;
   content: counter(rank);
   font-variant-numeric: tabular-nums;
-  color: var(--app-muted, #777);
+  color: var(--shade-accent, var(--app-muted, #777));
   width: 1em;
   flex-shrink: 0;
+}
+
+/* One accent per shade (Phase 11), matching the share cards and the intro's shade chips: a
+   stripe down the card's edge, a tinted icon badge, and the rank numbers pick it up too.
+   A pseudo-element rather than `border`/`box-shadow` (both set with !important by .card-soft
+   for the theme, in global.css), so this never fights that rule. */
+.shade-summary-card {
+  position: relative;
+  overflow: hidden;
+  --shade-accent: var(--app-muted, #8f96a8);
+}
+.shade-summary-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--shade-accent);
+}
+.shade-summary-card--music {
+  --shade-accent: var(--noir-people, #3de8ff);
+}
+.shade-summary-card--film {
+  --shade-accent: var(--noir-live, #ff4f96);
+}
+.shade-summary-card--books {
+  --shade-accent: var(--noir-events, #ffb347);
+}
+.shade-summary-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  color: var(--shade-accent);
+  background: color-mix(in srgb, var(--shade-accent) 16%, transparent);
+}
+/* The locked-shade rows on /me use a bigger badge: it's the only visual on an otherwise plain
+   row, rather than sitting inline next to a heading. */
+.shade-summary-icon--lg {
+  width: 40px;
+  height: 40px;
+}
+.shade-summary-edit {
+  color: var(--app-muted, #777);
+  transition: color 0.2s;
+}
+.shade-summary-edit:hover {
+  color: var(--shade-accent);
+}
+.shade-summary-label {
+  margin-bottom: 4px;
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--app-muted, #8f96a8);
 }
 
 .interlinked-toast {

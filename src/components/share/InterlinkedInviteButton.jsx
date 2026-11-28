@@ -4,7 +4,10 @@ import { shareLink, useCreateTest } from '../../api/share';
 import { useFeatureFlag } from '../../api/config';
 import track, { EVENTS } from '../../analytics/track';
 
-/** "Take the Interlinked test with me" (spec §8, §11.2): shares or copies your test link. */
+/**
+ * "Interlinked test" (spec §8, §11.2): shares or copies your test link, "Take the Interlinked test
+ * with me" (Phase 11: shortened so it sits on one line next to "Share my card").
+ */
 const InterlinkedInviteButton = ({ username }) => {
   const enabled = useFeatureFlag('interlinkedTest');
   const create = useCreateTest();
@@ -28,7 +31,7 @@ const InterlinkedInviteButton = ({ username }) => {
 
   return (
     <SecondaryButton onClick={invite} disabled={create.isPending}>
-      Take the Interlinked test with me
+      Interlinked test
     </SecondaryButton>
   );
 };

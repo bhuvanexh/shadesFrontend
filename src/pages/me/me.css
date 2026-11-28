@@ -1,0 +1,29 @@
+/* Your account panel (Phase 11: Settings moved out of the identity row so the username can use
+   the full width; a slight visual pass on an otherwise plain page). */
+
+.me-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* A thin footer strip inside the header card, right-aligned: reads as "bottom-right of the box"
+   without absolutely positioning anything over text whose height can vary (pronouns, the no-
+   location warning, guest vs. email). */
+.me-header-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 8px;
+  border-top: 1px solid var(--app-border, #e5e5e5);
+}
+
+.me-shades-count {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font: 600 11px var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--app-muted, #777);
+  background: var(--app-surface-alt, #f4efe6);
+}

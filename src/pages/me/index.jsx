@@ -16,6 +16,7 @@ import InterlinkedInviteButton from '../../components/share/InterlinkedInviteBut
 import PrimaryButton from '../../components/buttons/PrimaryButton';
 import { useState } from 'react';
 import Soon from '../../components/feedback/Soon';
+import './me.css';
 
 const Me = () => {
   const { data: me, isLoading, isError, refetch } = useMe();
@@ -44,10 +45,12 @@ const Me = () => {
 
   return (
     <div className="panel-page max-w-2xl mx-auto pt-24 pb-12 px-4 space-y-6">
-      <section className="card-soft flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3 min-w-0">
+      <section className="card-soft me-header">
+        <div className="flex items-center gap-3.5 min-w-0">
           <Avatar avatarId={me?.avatarId} username={me?.username} size="xl" />
-          <div className="min-w-0 space-y-0.5">
+          {/* flex-1 + no sibling fighting for width (Settings moved below): the username gets the
+              whole row, so it only truncates when it genuinely has to. */}
+          <div className="min-w-0 flex-1 space-y-0.5">
             <h1 className="text-xl font-semibold text-slate-800 truncate">@{me?.username}</h1>
             {me?.pronouns && <p className="text-xs text-slate-500">{me.pronouns}</p>}
             {me?.location?.localityName ? (
@@ -63,9 +66,19 @@ const Me = () => {
             <p className="text-xs text-slate-400">{isGuest ? 'Guest dot' : me?.email}</p>
           </div>
         </div>
-        <Link to="/me/settings" className="btn-ghost inline-flex items-center gap-1 text-sm">
-          <SettingsIcon className="w-4 h-4" /> Settings
-        </Link>
+        {/* An icon on its own, right-aligned, below the identity row: the gear is unambiguous
+            here (it's the only control in its row), and it no longer eats into the username's
+            width by sitting beside it. */}
+        <div className="me-header-foot">
+          <Link
+            to="/me/settings"
+            aria-label="Settings"
+            title="Settings"
+            className="inline-flex items-center justify-center w-10 h-10 rounded-pill text-slate-600 hover:text-slate-800 hover:bg-cream-100 transition-colors duration-200"
+          >
+            <SettingsIcon className="w-[18px] h-[18px]" aria-hidden="true" />
+          </Link>
+        </div>
       </section>
 
       <nav className="flex flex-wrap gap-2" aria-label="Account">
@@ -116,7 +129,7 @@ const Me = () => {
       <section className="space-y-3">
         <header className="flex items-center justify-between">
           <h2 className="text-base font-semibold text-slate-800">Your shades</h2>
-          <span className="text-xs text-slate-400">
+          <span className="me-shades-count">
             {myShades.length} of {SHADE_IDS.length} filled
           </span>
         </header>
@@ -133,12 +146,12 @@ const Me = () => {
               <Link
                 key={id}
                 to={`/shades/${id}/edit`}
-                className="card-soft-sm flex items-center gap-3 hover:shadow-soft-md transition-shadow"
+                className={`card-soft-sm shade-summary-card shade-summary-card--${id} flex items-center gap-3 hover:shadow-soft-md transition-shadow`}
               >
-                <span className="w-10 h-10 rounded-soft-sm bg-cream-100 flex items-center justify-center text-slate-400">
-                  <Icon className="w-5 h-5" aria-hidden="true" />
+                <span className="shade-summary-icon shade-summary-icon--lg" aria-hidden="true">
+                  <Icon className="w-5 h-5" />
                 </span>
-                <div className="flex-1">
+                <div className="flex-1 min-w-0">
                   <h3 className="font-semibold text-slate-800">{def.name}</h3>
                   <p className="text-xs text-slate-500">
                     {def.lists.map((l) => l.label).join(' · ')}
@@ -151,11 +164,11 @@ const Me = () => {
 
           <Soon
             as="div"
-            className="card-soft-sm flex items-center gap-3"
+            className="card-soft-sm shade-summary-card flex items-center gap-3"
             aria-label={`${OTHER_SHADE.name}, coming soon`}
           >
-            <span className="w-10 h-10 rounded-soft-sm bg-cream-100 flex items-center justify-center text-slate-400">
-              <OTHER_SHADE.icon className="w-5 h-5" aria-hidden="true" />
+            <span className="shade-summary-icon shade-summary-icon--lg" aria-hidden="true">
+              <OTHER_SHADE.icon className="w-5 h-5" />
             </span>
             <h3 className="flex-1 font-semibold text-slate-800">{OTHER_SHADE.name}</h3>
           </Soon>
