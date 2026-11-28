@@ -48,14 +48,17 @@ const Me = () => {
       <section className="card-soft me-header">
         <div className="flex items-center gap-3.5 min-w-0">
           <Avatar avatarId={me?.avatarId} username={me?.username} size="xl" />
-          {/* flex-1: the username gets the whole row (Settings sits lower, by the location line,
-              not beside it), so it only truncates when it genuinely has to. */}
-          <div className="min-w-0 flex-1 space-y-0.5">
+          {/* A touch of top padding settles the text block a little lower than dead-centre on the
+              avatar, which otherwise reads as the text sitting too high. */}
+          <div className="min-w-0 flex-1 pt-1">
             <h1 className="text-xl font-semibold text-slate-800 truncate">@{me?.username}</h1>
-            {me?.pronouns && <p className="text-xs text-slate-500">{me.pronouns}</p>}
+            {me?.pronouns && <p className="text-xs text-slate-500 mt-0.5">{me.pronouns}</p>}
             {/* Settings sits at the right edge of this row, by the location (or the prompt to add
-                one): close to where it's most useful, not off on its own. */}
-            <div className="flex items-start justify-between gap-3">
+                one). Absolutely positioned and vertically centred on the row (me.css), so the
+                44px button never forces this row — and the stack below it — taller than the text
+                actually needs; a touch more space than usual above it, since pronouns sit right
+                above. */}
+            <div className="relative pr-11 mt-1.5">
               {me?.location?.localityName ? (
                 <LocationLabel placeName={me.location.localityName} />
               ) : (
@@ -75,7 +78,7 @@ const Me = () => {
                 <SettingsIcon aria-hidden="true" />
               </Link>
             </div>
-            <p className="text-xs text-slate-400">{isGuest ? 'Guest dot' : me?.email}</p>
+            <p className="text-xs text-slate-400 mt-1">{isGuest ? 'Guest dot' : me?.email}</p>
           </div>
         </div>
       </section>

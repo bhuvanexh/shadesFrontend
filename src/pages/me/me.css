@@ -8,10 +8,15 @@
 }
 
 /* Settings, by the location line: a bit bigger than a typical inline icon button, since it's the
-   one control in the whole header and deserves to read as a deliberate button, not a stray glyph. */
+   one control in the whole header and deserves to read as a deliberate button, not a stray glyph.
+   Absolutely positioned against the location row and centred on it, so its 44px box never forces
+   that row (and the username/pronouns/email stack around it) to grow to fit it. */
 .me-settings-btn {
+  position: absolute;
+  top: 50%;
+  right: -10px; /* sits past the row's own content edge, at the card's right edge */
+  transform: translateY(-50%);
   display: inline-flex;
-  flex: none;
   align-items: center;
   justify-content: center;
   width: 44px;
