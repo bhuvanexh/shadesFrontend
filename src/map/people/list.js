@@ -49,6 +49,14 @@ export const rowLists = (picks, shade) =>
   (ROTATION[shade] || []).filter((kind) => picks?.[kind]?.length);
 
 /**
+ * Every title /people/picks returned for a shade, flattened in ROTATION order (Phase 11: the
+ * preview sheet shows more than one pick per shade on a single truncated line). Up to
+ * PICKS_PER_LIST (3) titles per list, so at most 9 for Music, 6 for Film/Books.
+ */
+export const flatTops = (picks, shade) =>
+  (ROTATION[shade] || []).flatMap((kind) => picks?.[kind] || []);
+
+/**
  * Stable value in [0, 1) per id, well mixed: ids made one after another (same prefix, last
  * characters differ) land far apart. stablePriority alone keeps those close together.
  */

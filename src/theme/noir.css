@@ -430,6 +430,10 @@
 }
 .person-preview-tops {
   display: grid;
+  /* minmax(0, 1fr), not the implicit auto-sized column: otherwise the track grows to fit the row's
+     unshrunk content (a long comma list) instead of the row shrinking to the panel, and the
+     ellipsis below never gets a chance to apply. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
 .person-preview-tops li {
@@ -448,7 +452,38 @@
   color: var(--noir-muted);
 }
 .person-preview-item {
+  min-width: 0;
+  overflow: hidden;
   font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* Stranger-safety reminder (Phase 11): fills the space a short preview leaves below the CTA. */
+.person-preview-safety {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--noir-events) 45%, transparent);
+  border-radius: 12px;
+  background: var(--noir-surface-alt);
+}
+.person-preview-safety-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  color: var(--noir-events);
+}
+.person-preview-safety-title {
+  font: 700 13px var(--font-display);
+  letter-spacing: 0.02em;
+  color: var(--noir-text);
+}
+.person-preview-safety-body {
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--noir-muted);
 }
 .person-preview-gate p {
   margin-bottom: 10px;

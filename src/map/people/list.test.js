@@ -6,6 +6,7 @@ import {
   distanceKm,
   distanceText,
   filterByName,
+  flatTops,
   inBounds,
   nearestTo,
   rotationIndex,
@@ -36,6 +37,16 @@ describe('rotating rows', () => {
       'artist',
     ]);
     expect(rowLists(undefined, 'music')).toEqual([]);
+  });
+  it('flattens every list into one ordered array, for a one-line preview summary', () => {
+    expect(flatTops({ artist: ['FKJ', 'Mitski'], album: ['Blonde'], song: [] }, 'music')).toEqual([
+      'Blonde',
+      'FKJ',
+      'Mitski',
+    ]);
+    expect(flatTops({ film: ['Paris, Texas'], director: [] }, 'film')).toEqual(['Paris, Texas']);
+    expect(flatTops(undefined, 'music')).toEqual([]);
+    expect(flatTops({ book: ['Dune'] }, 'unknown-shade')).toEqual([]);
   });
   it('starts each person at a stable random list, then steps in order', () => {
     const start = rotationIndex('person-1', 0, 3);

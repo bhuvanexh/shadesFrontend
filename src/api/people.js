@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux';
 import axiosClient from '../redux/axiosClient';
 import { decodeAreas, decodeDots } from '../map/people/data';
 import { decodePicks } from '../map/people/list';
+import { SHADE_ORDER } from '../map/people/config';
 
 // The People globe (spec §7.2–7.3). Public endpoints; when signed in, the server leaves out people
 // the viewer blocked or was blocked by, so the viewer id is part of every query key.
@@ -66,5 +67,27 @@ export const usePeoplePicks = (shade, idChunks) => {
       picks: Object.assign({}, ...results.map((r) => r.data || {})),
       pending: results.some((r) => r.isPending && r.fetchStatus !== 'idle'),
     }),
+  });
+};
+
+/**
+ * Up to 3 titles per list for one person, across every shade they filled (Phase 11: the preview
+ * sheet shows more than their single #1 item). One query per shade in SHADE_ORDER, enabled only
+ * for shades they filled; shares its cache with usePeoplePicks (same endpoint and key shape).
+ * → { music: { artist: [...], album: [...], song: [...] } | null, film: …, books: … }
+ */
+export const usePersonTops = (person) => {
+  const viewer = useViewerId();
+  const id = person?.id;
+  const filled = person?.shades || [];
+  return useQueries({
+    queries: SHADE_ORDER.map((shade) => ({
+      queryKey: ['people', 'picks', shade, viewer, id],
+      queryFn: () => peopleApi.picks(shade, [id]).then(decodePicks),
+      staleTime: 5 * 60_000,
+      enabled: Boolean(id) && filled.includes(shade),
+    })),
+    combine: (results) =>
+      Object.fromEntries(SHADE_ORDER.map((shade, i) => [shade, results[i].data?.[id] || null])),
   });
 };

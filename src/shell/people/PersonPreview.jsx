@@ -1,10 +1,13 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { ShieldAlert } from 'lucide-react';
 import track, { EVENTS } from '../../analytics/track';
 import Avatar from '../../components/data-display/Avatar';
 import { Reason } from '../../components/profile/MatchBlock';
 import { SHADE_ORDER } from '../../map/people/config';
+import { flatTops } from '../../map/people/list';
 import { useMatch } from '../../api/match';
+import { usePersonTops } from '../../api/people';
 import { usePublicProfile } from '../../api/users';
 import { canOpenProfiles, claimTarget } from './claim';
 
@@ -54,12 +57,30 @@ const GateHint = ({ person }) => {
 };
 
 /**
- * Tapping a dot (spec §7.2): avatar, username, pronouns, locality, top item per shade, then
+ * "don't trust strangers on the internet" (owner, Phase 11): a static reminder, not a judgement of
+ * this particular person, shown on every preview regardless of the gate state. It also fills the
+ * empty space a short preview otherwise leaves in the sheet.
+ */
+const SafetyNote = () => (
+  <div className="person-preview-safety">
+    <ShieldAlert className="person-preview-safety-icon" aria-hidden="true" />
+    <div>
+      <p className="person-preview-safety-title">Trust, trust who ??</p>
+      <p className="person-preview-safety-body">
+        don’t forget what ur parents told u about trusting strangers on internet…
+      </p>
+    </div>
+  </div>
+);
+
+/**
+ * Tapping a dot (spec §7.2): avatar, username, pronouns, locality, top picks per shade, then
  * the match line and "View profile", or the gate prompt for viewers who can't open full profiles.
  */
 const PersonPreview = ({ person, user, search }) => {
   const isSelf = Boolean(person) && user?._id === person.id;
   const open = isSelf || canOpenProfiles(user);
+  const tops = usePersonTops(person);
   useEffect(() => {
     if (person && !open) track(EVENTS.GATE_SHOWN, { reason: user ? 'shade' : 'account' });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per gated preview
@@ -90,12 +111,20 @@ const PersonPreview = ({ person, user, search }) => {
       {open && !isSelf && <MatchLine personId={person.id} />}
 
       <ul className="person-preview-tops">
-        {SHADE_ORDER.filter((s) => person.shades.includes(s)).map((s) => (
-          <li key={s}>
-            <span className="person-preview-shade">{SHADE_LABEL[s]}</span>
-            <span className="person-preview-item">{person.tops[s]?.title || '—'}</span>
-          </li>
-        ))}
+        {SHADE_ORDER.filter((s) => person.shades.includes(s)).map((s) => {
+          // One line per shade, every top pick comma-joined (fewer picks or still loading: fall
+          // back to the single #1 item that came with the dot). CSS truncates with an ellipsis.
+          const list = flatTops(tops[s], s);
+          const text = list.length ? list.join(', ') : person.tops[s]?.title || '—';
+          return (
+            <li key={s}>
+              <span className="person-preview-shade">{SHADE_LABEL[s]}</span>
+              <span className="person-preview-item" title={text}>
+                {text}
+              </span>
+            </li>
+          );
+        })}
       </ul>
 
       {open ? (
@@ -118,6 +147,9 @@ const PersonPreview = ({ person, user, search }) => {
           </Link>
         </div>
       )}
+
+      {/* A reminder about strangers doesn't belong on your own preview. */}
+      {!isSelf && <SafetyNote />}
     </div>
   );
 };
