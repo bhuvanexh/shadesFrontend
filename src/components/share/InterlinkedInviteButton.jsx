@@ -1,4 +1,5 @@
 import toast from 'react-hot-toast';
+import { Link2 } from 'lucide-react';
 import SecondaryButton from '../buttons/SecondaryButton';
 import { shareLink, useCreateTest } from '../../api/share';
 import { useFeatureFlag } from '../../api/config';
@@ -30,8 +31,12 @@ const InterlinkedInviteButton = ({ username }) => {
   };
 
   return (
-    <SecondaryButton onClick={invite} disabled={create.isPending}>
-      Interlinked test
+    <SecondaryButton
+      onClick={invite}
+      disabled={create.isPending}
+      className="inline-flex items-center gap-2 px-4"
+    >
+      <Link2 size={16} aria-hidden="true" /> Interlinked test
     </SecondaryButton>
   );
 };

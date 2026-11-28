@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { Heart, LogOut, Settings as SettingsIcon, Shield, Users } from 'lucide-react';
+import { Heart, LogOut, Settings as SettingsIcon, Share2, Shield, Users } from 'lucide-react';
 import { useLogout } from '../../api/auth';
 import { useMe } from '../../api/users';
 import { useMyShades } from '../../api/shades';
@@ -109,7 +109,12 @@ const Me = () => {
 
       {myShades.length > 0 && (
         <div className="flex flex-wrap gap-2">
-          <PrimaryButton onClick={() => setSharing(true)}>Share my card</PrimaryButton>
+          <PrimaryButton
+            onClick={() => setSharing(true)}
+            className="inline-flex items-center gap-2 px-4"
+          >
+            <Share2 size={16} aria-hidden="true" /> Share my card
+          </PrimaryButton>
           <InterlinkedInviteButton username={me?.username} />
           <ShareCardDialog
             open={sharing}

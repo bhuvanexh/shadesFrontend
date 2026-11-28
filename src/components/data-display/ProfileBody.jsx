@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { ShieldOff, Flag } from 'lucide-react';
+import { Flag, Share2, ShieldOff } from 'lucide-react';
 import Avatar from './Avatar';
 import SocialsList from './SocialsList';
 import SecondaryButton from '../buttons/SecondaryButton';
@@ -73,7 +73,12 @@ const ProfileBody = ({ profile, onClose }) => {
 
       {isSelf && (profile.unlockedShades || []).length > 0 && (
         <div className="flex flex-wrap gap-2">
-          <PrimaryButton onClick={() => setSharing(true)}>Share my card</PrimaryButton>
+          <PrimaryButton
+            onClick={() => setSharing(true)}
+            className="inline-flex items-center gap-2 px-4"
+          >
+            <Share2 size={16} aria-hidden="true" /> Share my card
+          </PrimaryButton>
           <InterlinkedInviteButton username={profile.username} />
           <ShareCardDialog
             open={sharing}
