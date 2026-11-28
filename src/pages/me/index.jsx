@@ -48,36 +48,35 @@ const Me = () => {
       <section className="card-soft me-header">
         <div className="flex items-center gap-3.5 min-w-0">
           <Avatar avatarId={me?.avatarId} username={me?.username} size="xl" />
-          {/* flex-1 + no sibling fighting for width (Settings moved below): the username gets the
-              whole row, so it only truncates when it genuinely has to. */}
+          {/* flex-1: the username gets the whole row (Settings sits lower, by the location line,
+              not beside it), so it only truncates when it genuinely has to. */}
           <div className="min-w-0 flex-1 space-y-0.5">
             <h1 className="text-xl font-semibold text-slate-800 truncate">@{me?.username}</h1>
             {me?.pronouns && <p className="text-xs text-slate-500">{me.pronouns}</p>}
-            {me?.location?.localityName ? (
-              <LocationLabel placeName={me.location.localityName} />
-            ) : (
-              <p className="text-xs text-slate-500">
-                No location yet, so your dot isn’t on the globe.{' '}
-                <Link to="/me/settings" className="underline">
-                  Add one
-                </Link>
-              </p>
-            )}
+            {/* Settings sits at the right edge of this row, by the location (or the prompt to add
+                one): close to where it's most useful, not off on its own. */}
+            <div className="flex items-start justify-between gap-3">
+              {me?.location?.localityName ? (
+                <LocationLabel placeName={me.location.localityName} />
+              ) : (
+                <p className="text-xs text-slate-500">
+                  No location yet, so your dot isn’t on the globe.{' '}
+                  <Link to="/me/settings" className="underline">
+                    Add one
+                  </Link>
+                </p>
+              )}
+              <Link
+                to="/me/settings"
+                aria-label="Settings"
+                title="Settings"
+                className="me-settings-btn"
+              >
+                <SettingsIcon aria-hidden="true" />
+              </Link>
+            </div>
             <p className="text-xs text-slate-400">{isGuest ? 'Guest dot' : me?.email}</p>
           </div>
-        </div>
-        {/* An icon on its own, right-aligned, below the identity row: the gear is unambiguous
-            here (it's the only control in its row), and it no longer eats into the username's
-            width by sitting beside it. */}
-        <div className="me-header-foot">
-          <Link
-            to="/me/settings"
-            aria-label="Settings"
-            title="Settings"
-            className="inline-flex items-center justify-center w-10 h-10 rounded-pill text-slate-600 hover:text-slate-800 hover:bg-cream-100 transition-colors duration-200"
-          >
-            <SettingsIcon className="w-[18px] h-[18px]" aria-hidden="true" />
-          </Link>
         </div>
       </section>
 

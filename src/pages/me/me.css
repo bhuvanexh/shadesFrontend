@@ -1,4 +1,4 @@
-/* Your account panel (Phase 11: Settings moved out of the identity row so the username can use
+/* Your account panel (Phase 11: Settings moved beside the location line so the username row gets
    the full width; a slight visual pass on an otherwise plain page). */
 
 .me-header {
@@ -7,23 +7,37 @@
   gap: 10px;
 }
 
-/* A thin footer strip inside the header card, right-aligned: reads as "bottom-right of the box"
-   without absolutely positioning anything over text whose height can vary (pronouns, the no-
-   location warning, guest vs. email). */
-.me-header-foot {
-  display: flex;
-  justify-content: flex-end;
-  padding-top: 8px;
-  border-top: 1px solid var(--app-border, #e5e5e5);
+/* Settings, by the location line: a bit bigger than a typical inline icon button, since it's the
+   one control in the whole header and deserves to read as a deliberate button, not a stray glyph. */
+.me-settings-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  color: var(--app-muted, #777);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.me-settings-btn svg {
+  width: 22px;
+  height: 22px;
+}
+.me-settings-btn:hover {
+  color: var(--app-pop, #959cd5);
+  background: var(--app-accent-soft);
 }
 
 .me-shades-count {
   display: inline-flex;
   align-items: center;
-  padding: 3px 10px;
+  padding: 4px 11px;
   border-radius: 999px;
-  font: 600 11px var(--font-mono);
-  letter-spacing: 0.04em;
-  color: var(--app-muted, #777);
+  font: 600 12.5px var(--font-body);
+  letter-spacing: 0.01em;
+  color: var(--app-text, #2c3344);
   background: var(--app-surface-alt, #f4efe6);
 }
