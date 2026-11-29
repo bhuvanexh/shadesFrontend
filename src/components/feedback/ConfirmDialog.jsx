@@ -16,9 +16,9 @@ const ConfirmDialog = ({
 }) => {
   return (
     <Modal open={open} onClose={onCancel} title={title} maxWidth="max-w-md">
-      <div className="space-y-4">
+      <div className="space-y-5">
         {description && <p className="text-sm text-slate-600">{description}</p>}
-        <div className="flex justify-end gap-2 pt-1">
+        <div className="flex justify-end gap-2">
           <SecondaryButton className="btn-sm" onClick={onCancel} disabled={loading}>
             {cancelLabel}
           </SecondaryButton>

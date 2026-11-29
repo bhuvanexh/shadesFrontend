@@ -46,7 +46,7 @@ const Modal = ({
             className={clsx(
               // Never taller than the screen: if a modal's content ever outgrows it, it scrolls inside
               // instead of pushing the title and close button off-screen.
-              'relative bg-white rounded-soft shadow-soft-lg p-6 w-full max-h-[calc(100dvh-2rem)] overflow-y-auto',
+              'relative bg-white rounded-soft shadow-soft-lg p-7 w-full max-h-[calc(100dvh-2rem)] overflow-y-auto',
               maxWidth,
             )}
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
@@ -58,7 +58,7 @@ const Modal = ({
             aria-label={title}
           >
             {(title || !hideCloseButton) && (
-              <header className="flex items-start justify-between gap-3 mb-3">
+              <header className="flex items-start justify-between gap-3 mb-5">
                 {title ? (
                   <h2 className="text-lg font-semibold text-slate-800 leading-snug">{title}</h2>
                 ) : (
