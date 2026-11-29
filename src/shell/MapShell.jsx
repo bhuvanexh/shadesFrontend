@@ -585,11 +585,18 @@ const MapShell = () => {
   }, [events]);
 
   // A panel opened from another panel (a profile from /b/) goes back to it; others close to the map.
+  // Editing a shade is opened from the account page, so its cross goes back there, like Cancel did
+  // (during onboarding there is no account page to return to, so it closes to the map).
   const backTo = location.state?.backTo;
-  const closePanel = useCallback(
-    () => (backTo ? navigate(-1) : navigate({ pathname: '/', search })),
-    [navigate, search, backTo],
-  );
+  const editingShade =
+    location.pathname.startsWith('/shades/') &&
+    location.pathname.endsWith('/edit') &&
+    !location.search.includes('onboarding=1');
+  const closePanel = useCallback(() => {
+    if (backTo) navigate(-1);
+    else if (editingShade) navigate('/me');
+    else navigate({ pathname: '/', search });
+  }, [navigate, search, backTo, editingShade]);
   const section = location.pathname.split('/')[1];
   const eventSection = EVENT_SECTIONS.includes(section);
 
