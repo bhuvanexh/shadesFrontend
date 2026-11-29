@@ -377,7 +377,7 @@ const ItemPicker = ({ list, onPick, disabled }) => {
           </>
         ) : (
           <>
-            <Cover url={option.thumbUrl} kind={option.kind} title={option.title} size={40} />
+            <Cover url={option.thumbUrl} kind={option.kind} size={40} />
             <span className="shade-item-text">
               <span className="shade-item-title block">{option.title}</span>
               {option.subtitle && <span className="shade-item-sub block">{option.subtitle}</span>}

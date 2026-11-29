@@ -439,7 +439,7 @@
 .person-preview-tops li {
   display: flex;
   gap: 10px;
-  align-items: flex-start;
+  align-items: center;
   padding: 10px 12px;
   border-radius: 12px;
   background: var(--noir-surface-alt);
@@ -481,6 +481,8 @@
 .person-preview-item {
   min-width: 0;
   overflow: hidden;
+  font-size: 13px;
+  line-height: 1.35;
   font-weight: 600;
   white-space: nowrap;
   text-overflow: ellipsis;

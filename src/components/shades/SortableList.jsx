@@ -43,7 +43,7 @@ const Row = ({ entry, index, count, onMove, onRemove }) => {
         <GripVertical className="w-4 h-4" aria-hidden="true" />
       </button>
       <span className="shade-item">
-        <Cover url={item.thumbUrl} kind={item.kind} title={item.title} size={44} />
+        <Cover url={item.thumbUrl} kind={item.kind} size={44} />
         <span className="shade-item-text">
           <span className="shade-item-title block">
             {item.title}

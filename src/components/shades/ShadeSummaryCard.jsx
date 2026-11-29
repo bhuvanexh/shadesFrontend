@@ -46,7 +46,7 @@ const ShadeSummaryCard = ({ shade, editable = false }) => {
               <ol className="shade-summary-list">
                 {entries.map(({ rank, item }) => (
                   <li key={rank}>
-                    <Cover url={item.thumbUrl} kind={item.kind} title={item.title} size={44} />
+                    <Cover url={item.thumbUrl} kind={item.kind} size={44} />
                     <span
                       className="shade-summary-text"
                       title={item.subtitle ? `${item.title} · ${item.subtitle}` : item.title}
