@@ -30,10 +30,16 @@ const REVIEW_STATUS = [
   ['', 'All'],
 ];
 const JOB_LABEL = {
-  import: ['Import', 'Adds the most popular artists, albums and songs, in the background.'],
+  import: ['Old import', 'The retired ListenBrainz import (archived; leave off).'],
   reconcile: ['Match typed items', 'Merges typed items with the real catalogue item (nightly).'],
   trending: ['Trending counts', 'Picks in the last 7 days (nightly).'],
   refresh: ['Listener refresh', 'Updates listener counts (weekly).'],
+  charts: ['India chart', 'Apple’s most-played songs and albums in India (daily).'],
+  core: [
+    'Core artists',
+    'Imports the listed artists from Apple’s catalogue; the full run is `npm run catalog:core`.',
+  ],
+  'core-refresh': ['New releases (core)', 'New singles and albums by the core artists (weekly).'],
   releases: ['New releases', 'Looks for releases in the last 14 days (weekly).'],
 };
 const REASON = {
