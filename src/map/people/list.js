@@ -44,6 +44,27 @@ export const decodePicks = (payload) => {
   );
 };
 
+/**
+ * /people/picks?covers=1 → { <id>: { album: [{ title, kind, cover }…], … } }. `cover` is the image
+ * URL, or null when the item has none.
+ */
+export const decodePickItems = (payload) => {
+  if (!payload?.people) return {};
+  const kinds = (payload.lists || []).map((id) => LIST_KIND[id]);
+  const items = (payload.items || []).map(([title, , cover]) => ({ title, cover: cover || null }));
+  return Object.fromEntries(
+    Object.entries(payload.people).map(([id, lists]) => [
+      id,
+      Object.fromEntries(
+        lists.map((list, i) => [
+          kinds[i],
+          list.map((t) => items[t] && { ...items[t], kind: kinds[i] }).filter(Boolean),
+        ]),
+      ),
+    ]),
+  );
+};
+
 /** The lists a row can show: ROTATION order, only lists with titles. */
 export const rowLists = (picks, shade) =>
   (ROTATION[shade] || []).filter((kind) => picks?.[kind]?.length);

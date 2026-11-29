@@ -451,6 +451,18 @@
   text-transform: uppercase;
   color: var(--noir-muted);
 }
+.person-preview-body {
+  display: grid;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+}
+/* Cover strip under a shade's top picks (Phase 12b). Fixed-size tiles, so the sheet doesn't jump
+   as images arrive. */
+.person-preview-covers {
+  display: flex;
+  gap: 6px;
+}
 .person-preview-item {
   min-width: 0;
   overflow: hidden;

@@ -2,7 +2,7 @@ import { useQueries, useQuery } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
 import axiosClient from '../redux/axiosClient';
 import { decodeAreas, decodeDots } from '../map/people/data';
-import { decodePicks } from '../map/people/list';
+import { decodePickItems, decodePicks } from '../map/people/list';
 import { SHADE_ORDER } from '../map/people/config';
 
 // The People globe (spec §7.2–7.3). Public endpoints; when signed in, the server leaves out people
@@ -13,8 +13,13 @@ export const peopleApi = {
   areas: (shade = 'all') =>
     axiosClient.get('/people/areas', { params: { shade } }).then((r) => r.data),
   stats: () => axiosClient.get('/people/stats').then((r) => r.data),
-  picks: (shade, ids) =>
-    axiosClient.get('/people/picks', { params: { shade, ids: ids.join(',') } }).then((r) => r.data),
+  // `covers` (the person preview only) adds cover image URLs to each item.
+  picks: (shade, ids, { covers = false } = {}) =>
+    axiosClient
+      .get('/people/picks', {
+        params: { shade, ids: ids.join(','), ...(covers && { covers: 1 }) },
+      })
+      .then((r) => r.data),
 };
 
 const useViewerId = () => useSelector((state) => state.auth.user?._id || 'visitor');
@@ -74,7 +79,8 @@ export const usePeoplePicks = (shade, idChunks) => {
  * Up to 3 titles per list for one person, across every shade they filled (Phase 11: the preview
  * sheet shows more than their single #1 item). One query per shade in SHADE_ORDER, enabled only
  * for shades they filled; shares its cache with usePeoplePicks (same endpoint and key shape).
- * → { music: { artist: [...], album: [...], song: [...] } | null, film: …, books: … }
+ * → { music: { artist: [{ title, kind, cover }…], album: […], song: […] } | null, film: …, books: … }
+ * Covers come with it (`covers=1`), so this has its own cache key.
  */
 export const usePersonTops = (person) => {
   const viewer = useViewerId();
@@ -82,8 +88,8 @@ export const usePersonTops = (person) => {
   const filled = person?.shades || [];
   return useQueries({
     queries: SHADE_ORDER.map((shade) => ({
-      queryKey: ['people', 'picks', shade, viewer, id],
-      queryFn: () => peopleApi.picks(shade, [id]).then(decodePicks),
+      queryKey: ['people', 'picks', 'covers', shade, viewer, id],
+      queryFn: () => peopleApi.picks(shade, [id], { covers: true }).then(decodePickItems),
       staleTime: 5 * 60_000,
       enabled: Boolean(id) && filled.includes(shade),
     })),

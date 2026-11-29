@@ -5,6 +5,7 @@ import track, { EVENTS } from '../../analytics/track';
 import Avatar from '../../components/data-display/Avatar';
 import { Reason } from '../../components/profile/MatchBlock';
 import { SHADE_ORDER } from '../../map/people/config';
+import Cover from '../../components/shades/Cover';
 import { flatTops } from '../../map/people/list';
 import { useMatch } from '../../api/match';
 import { usePersonTops } from '../../api/people';
@@ -140,12 +141,25 @@ const PersonPreview = ({ person, user, search }) => {
           // One line per shade, every top pick comma-joined (fewer picks or still loading: fall
           // back to the single #1 item that came with the dot). CSS truncates with an ellipsis.
           const list = flatTops(tops[s], s);
-          const text = list.length ? list.join(', ') : person.tops[s]?.title || '—';
+          const text = list.length
+            ? list.map((e) => e.title).join(', ')
+            : person.tops[s]?.title || '—';
+          // A strip of the covers they have (up to 5); artists, directors and authors have none.
+          const covers = list.filter((e) => e.cover).slice(0, 5);
           return (
             <li key={s}>
               <span className="person-preview-shade">{SHADE_LABEL[s]}</span>
-              <span className="person-preview-item" title={text}>
-                {text}
+              <span className="person-preview-body">
+                <span className="person-preview-item" title={text}>
+                  {text}
+                </span>
+                {covers.length > 0 && (
+                  <span className="person-preview-covers">
+                    {covers.map((e) => (
+                      <Cover key={`${e.kind}:${e.title}`} url={e.cover} kind={e.kind} size={40} />
+                    ))}
+                  </span>
+                )}
               </span>
             </li>
           );

@@ -51,6 +51,24 @@
   min-width: 0;
 }
 
+.cover-tile {
+  display: inline-block;
+  flex: none;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--app-surface-alt, #f4efe6);
+}
+.cover-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* A missing cover leaves a gap of the same size, so rows stay aligned. */
+.cover-tile--empty {
+  background: transparent;
+}
+
 .shade-thumb {
   width: 32px;
   height: 44px;
@@ -185,6 +203,11 @@
   gap: 8px;
   font-size: 14px;
   min-width: 0;
+}
+
+.shade-summary-list--covers li {
+  align-items: center;
+  min-height: 36px;
 }
 
 .shade-summary-list li::before {

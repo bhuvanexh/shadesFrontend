@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   byPriority,
   chunksFor,
+  decodePickItems,
   decodePicks,
   distanceKm,
   distanceText,
@@ -27,6 +28,37 @@ describe('decodePicks', () => {
     expect(picks.a).toEqual({ artist: ['Frank Ocean', 'Mitski'], album: ['Blonde'], song: [] });
     expect(picks.b.artist).toEqual([]);
     expect(decodePicks(null)).toEqual({});
+  });
+});
+
+describe('decodePickItems (person preview, with covers)', () => {
+  it('keeps each title with its kind and cover URL (null when it has none)', () => {
+    const picks = decodePickItems({
+      lists: ['artists', 'albums', 'songs'],
+      items: [
+        ['Frank Ocean', 'artist'],
+        ['Blonde', 'album', 'https://coverartarchive.org/release/x/1-250.jpg'],
+      ],
+      people: { a: [[0], [1], []] },
+    });
+    expect(picks.a.album).toEqual([
+      { title: 'Blonde', kind: 'album', cover: 'https://coverartarchive.org/release/x/1-250.jpg' },
+    ]);
+    expect(picks.a.artist).toEqual([{ title: 'Frank Ocean', kind: 'artist', cover: null }]);
+    expect(picks.a.song).toEqual([]);
+    expect(decodePickItems(undefined)).toEqual({});
+  });
+
+  it('flattens in rotation order like plain titles do', () => {
+    const picks = decodePickItems({
+      lists: ['artists', 'albums', 'songs'],
+      items: [
+        ['FKJ', 'artist'],
+        ['Blonde', 'album', 'u'],
+      ],
+      people: { a: [[0], [1], []] },
+    });
+    expect(flatTops(picks.a, 'music').map((e) => e.title)).toEqual(['Blonde', 'FKJ']);
   });
 });
 
