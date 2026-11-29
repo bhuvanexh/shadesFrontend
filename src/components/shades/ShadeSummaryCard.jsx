@@ -6,9 +6,8 @@ import Cover from './Cover';
 import './shades.css';
 
 /**
- * Read-only view of one filled shade: each list's ranked items (spec §8), with a cover tile where
- * the list's items have one (albums, songs, films, books; artists, directors and authors stay
- * name-only). Tinted by the shade's own accent (Phase 11: the same cyan/pink/amber
+ * Read-only view of one filled shade: each list's ranked items (spec §8), each with a tile
+ * (cover, or a stand-in; artists, directors and authors get initials) and its subtitle. Tinted by the shade's own accent (Phase 11: the same cyan/pink/amber
  * as the share cards and the intro's shade chips), so a glance tells Music from Film from Books.
  */
 const ShadeSummaryCard = ({ shade, editable = false }) => {
@@ -38,23 +37,22 @@ const ShadeSummaryCard = ({ shade, editable = false }) => {
           </Link>
         )}
       </header>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
         {lists.map((list) => {
           const entries = shade.lists[list.id];
-          // Only some items may have a cover: they all get the gutter so the titles line up.
-          const covered = entries.some(({ item }) => item.thumbUrl);
           return (
             <div key={list.id} className="min-w-0">
               <p className="shade-summary-label">{list.label}</p>
-              <ol className={`shade-summary-list${covered ? ' shade-summary-list--covers' : ''}`}>
+              <ol className="shade-summary-list">
                 {entries.map(({ rank, item }) => (
                   <li key={rank}>
-                    {covered && <Cover url={item.thumbUrl} kind={item.kind} size={32} />}
+                    <Cover url={item.thumbUrl} kind={item.kind} title={item.title} size={44} />
                     <span
-                      className="truncate"
+                      className="shade-summary-text"
                       title={item.subtitle ? `${item.title} · ${item.subtitle}` : item.title}
                     >
-                      {item.title}
+                      <span className="shade-summary-title">{item.title}</span>
+                      {item.subtitle && <span className="shade-summary-sub">{item.subtitle}</span>}
                     </span>
                     {appleMusicUrl(item) && (
                       <a

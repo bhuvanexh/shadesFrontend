@@ -136,9 +136,6 @@ export const defaultIndex = (options) => {
   return typed >= 0 ? typed : 0;
 };
 
-/** Does any suggestion carry a cover? Then every row gets the gutter, so titles line up. */
-export const anyCover = (options) => options.some((o) => !o.addAsText && o.thumbUrl);
-
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 
 /**

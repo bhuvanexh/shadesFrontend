@@ -439,7 +439,7 @@
 .person-preview-tops li {
   display: flex;
   gap: 10px;
-  align-items: baseline;
+  align-items: flex-start;
   padding: 10px 12px;
   border-radius: 12px;
   background: var(--noir-surface-alt);
@@ -461,7 +461,22 @@
    as images arrive. */
 .person-preview-covers {
   display: flex;
+  align-items: center;
   gap: 6px;
+  min-height: 40px;
+}
+.person-preview-more {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font: 600 12px var(--font-mono);
+  color: var(--noir-muted);
+  background: color-mix(in srgb, var(--shade-accent, var(--noir-muted)) 12%, transparent);
 }
 .person-preview-item {
   min-width: 0;

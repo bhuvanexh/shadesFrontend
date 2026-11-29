@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   LIVE_BELOW,
-  anyCover,
   buildOptions,
   defaultIndex,
   dropdownMaxHeight,
@@ -66,12 +65,6 @@ describe('small helpers', () => {
     expect(LIVE_BELOW).toBe(3);
     expect(minQueryLength('song')).toBe(1);
     expect(minQueryLength('film')).toBe(2);
-  });
-
-  it('adds a cover gutter only when some suggestion has a cover', () => {
-    expect(anyCover([item('1', 'A'), { addAsText: true, title: 'x' }])).toBe(false);
-    expect(anyCover([item('1', 'A', { thumbUrl: 'https://x/y.jpg' })])).toBe(true);
-    expect(anyCover([{ addAsText: true, thumbUrl: 'ignored' }])).toBe(false);
   });
 });
 

@@ -6,7 +6,6 @@ import { searchItunes } from '../../api/itunes';
 import useDebounce from '../../hooks/useDebounce';
 import {
   LIVE_BELOW,
-  anyCover,
   buildOptions,
   defaultIndex,
   dropdownMaxHeight,
@@ -149,7 +148,6 @@ const ItemPicker = ({ list, onPick, disabled }) => {
     external: searching ? appleHits : [],
     live: liveHits,
   });
-  const covered = anyCover(options);
   const first = defaultIndex(options); // the row Enter takes at first: best real answer
   const topKey = options[first] ? optionKey(options[first]) : '';
   const latest = useRef({ options, first });
@@ -379,7 +377,7 @@ const ItemPicker = ({ list, onPick, disabled }) => {
           </>
         ) : (
           <>
-            {covered && <Cover url={option.thumbUrl} kind={option.kind} size={40} />}
+            <Cover url={option.thumbUrl} kind={option.kind} title={option.title} size={40} />
             <span className="shade-item-text">
               <span className="shade-item-title block">{option.title}</span>
               {option.subtitle && <span className="shade-item-sub block">{option.subtitle}</span>}

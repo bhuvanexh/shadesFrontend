@@ -94,7 +94,9 @@ const ShadeEditor = () => {
   };
 
   return (
-    <div className="panel-page max-w-2xl mx-auto pt-24 pb-16 px-4 space-y-5">
+    <div
+      className={`panel-page shade-accent--${shadeId} max-w-2xl mx-auto pt-24 pb-16 px-4 space-y-5`}
+    >
       <header className="space-y-1">
         {onboarding && (
           <p className="text-xs uppercase tracking-wider text-slate-400">Almost there</p>

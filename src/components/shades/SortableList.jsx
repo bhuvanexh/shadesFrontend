@@ -13,6 +13,7 @@ import {
   useSortable,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
+import Cover from './Cover';
 import { CSS } from '@dnd-kit/utilities';
 import { ArrowDown, ArrowUp, GripVertical, X } from 'lucide-react';
 import './shades.css';
@@ -42,9 +43,7 @@ const Row = ({ entry, index, count, onMove, onRemove }) => {
         <GripVertical className="w-4 h-4" aria-hidden="true" />
       </button>
       <span className="shade-item">
-        {item.thumbUrl ? (
-          <img className="shade-thumb" src={item.thumbUrl} alt="" loading="lazy" />
-        ) : null}
+        <Cover url={item.thumbUrl} kind={item.kind} title={item.title} size={44} />
         <span className="shade-item-text">
           <span className="shade-item-title block">
             {item.title}

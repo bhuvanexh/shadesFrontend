@@ -15,6 +15,8 @@ import { planTeaser } from '../../events/profilePlans';
 import { canOpenProfiles, claimTarget } from './claim';
 
 const SHADE_LABEL = { music: 'Music', film: 'Film', books: 'Books' };
+// Most tiles in a shade's strip: five fit beside the label at phone width (390 px).
+const SHELF_MAX = 5;
 const KIND_WORD = {
   artist: 'artist',
   album: 'album',
@@ -144,20 +146,34 @@ const PersonPreview = ({ person, user, search }) => {
           const text = list.length
             ? list.map((e) => e.title).join(', ')
             : person.tops[s]?.title || '—';
-          // A strip of the covers they have (up to 5); artists, directors and authors have none.
-          const covers = list.filter((e) => e.cover).slice(0, 5);
+          // One tile per pick, in the same order as the names (a cover, or the kind's stand-in;
+          // people get initials). Up to SHELF_MAX; the rest show as "+n".
+          const fits = list.length <= SHELF_MAX ? list.length : SHELF_MAX - 1;
+          const more = list.length - fits;
           return (
-            <li key={s}>
+            <li key={s} className={`shade-accent--${s}`}>
               <span className="person-preview-shade">{SHADE_LABEL[s]}</span>
               <span className="person-preview-body">
                 <span className="person-preview-item" title={text}>
                   {text}
                 </span>
-                {covers.length > 0 && (
+                {list.length > 0 && (
                   <span className="person-preview-covers">
-                    {covers.map((e) => (
-                      <Cover key={`${e.kind}:${e.title}`} url={e.cover} kind={e.kind} size={40} />
+                    {list.slice(0, fits).map((e) => (
+                      <Cover
+                        key={`${e.kind}:${e.title}`}
+                        url={e.cover}
+                        kind={e.kind}
+                        title={e.title}
+                        size={40}
+                        slot={false}
+                      />
                     ))}
+                    {more > 0 && (
+                      <span className="person-preview-more" aria-hidden="true">
+                        +{more}
+                      </span>
+                    )}
                   </span>
                 )}
               </span>
