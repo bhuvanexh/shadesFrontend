@@ -800,3 +800,134 @@
 .admin-queue-group a {
   color: var(--noir-people);
 }
+
+/* ── Phase 12b: Catalogue tab ─────────────────────────────────────────── */
+.admin-cat-sections {
+  flex-wrap: wrap;
+  margin: 14px 0 12px;
+}
+.admin-cat-jobs {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-cat-jobs li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+}
+.admin-cat-job-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+.admin-cat-job-text small,
+.admin-cat-job-text span {
+  font-size: 12px;
+  color: var(--app-muted);
+}
+.admin-cat-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 8px 0 14px;
+}
+.admin-cat-stat {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+}
+.admin-cat-stat span {
+  font-size: 12px;
+  color: var(--app-muted);
+}
+.admin-cat-stat strong {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.admin-cat-stat small {
+  font-size: 12px;
+  color: var(--app-muted);
+}
+.admin-cat-h {
+  margin: 18px 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.admin-cat-reviews {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.admin-cat-review {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+}
+.admin-cat-review > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.admin-cat-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.admin-cat-item-text {
+  display: grid;
+  min-width: 0;
+}
+.admin-cat-item-text span,
+.admin-cat-item-text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--app-muted);
+  font-size: 13px;
+}
+.admin-cat-item-text small {
+  font-size: 12px;
+}
+.admin-cat-candidates {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-cat-candidates li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--app-pop) 8%, transparent);
+}
+.admin-cat-boost {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+@media (max-width: 640px) {
+  .admin-cat-candidates li,
+  .admin-cat-review > header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

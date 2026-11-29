@@ -11,11 +11,12 @@ import AdminTypes from './AdminTypes';
 import AdminGroups from './AdminGroups';
 import AdminVenues from './AdminVenues';
 import AdminAudit from './AdminAudit';
+import AdminCatalogue from './AdminCatalogue';
 import OfflineBanner from '../../components/feedback/OfflineBanner';
 import './admin.css';
 
 // Admin console (spec §14): launch board, events, the submissions queue, moderation, Delhi's
-// shade charts, event types, saved venues and the audit log. The tab lives in the URL (?tab=…)
+// shade charts, event types, saved venues, the music catalogue and the audit log. The tab lives in the URL (?tab=…)
 // so email links can open the queue directly.
 const TABS = [
   ['board', 'Launch board'],
@@ -27,6 +28,7 @@ const TABS = [
   ['groups', 'Groups'],
   ['types', 'Event types'],
   ['venues', 'Venues'],
+  ['catalogue', 'Catalogue'],
   ['audit', 'Audit log'],
 ];
 
@@ -93,6 +95,7 @@ const Admin = () => {
       {tab === 'groups' && <AdminGroups />}
       {tab === 'types' && <AdminTypes />}
       {tab === 'venues' && <AdminVenues />}
+      {tab === 'catalogue' && <AdminCatalogue />}
       {tab === 'audit' && <AdminAudit />}
     </main>
   );
