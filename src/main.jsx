@@ -23,6 +23,7 @@ import './theme/tokens.css';
 import './theme/noir.css';
 import './theme/motion.css';
 import './theme/events.css';
+import './theme/interactions.css';
 
 // Analytics loads once the page is idle, after the map has painted (off unless configured).
 initAnalytics();

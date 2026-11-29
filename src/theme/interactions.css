@@ -1,0 +1,226 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Hover, focus and press feedback for buttons and links (Phase 12e).
+   Loaded last. Every rule here is wrapped in :where() so it has the lowest possible weight: a
+   control's own hover rule (a border colour, a selected state) always wins, and this layer only fills
+   in what was missing. Colour, border, shadow and a 1px lift only; nothing moves layout, nothing runs
+   on touch screens (hover is guarded), and prefers-reduced-motion drops the movement.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── One transition for every control, so a change eases instead of snapping ── */
+:where(
+    .person-preview-cta,
+    .bump-btn,
+    .ec-btn,
+    .ec-tool,
+    .event-pill,
+    .plans-pill,
+    .plans-chip,
+    .share-tab,
+    .list-tab,
+    .acct-chip,
+    .acct-social-toggle,
+    .map-list-btn,
+    .map-globe-btn,
+    .map-locate,
+    .map-account,
+    .map-filter-toggle,
+    .map-saved-link,
+    .map-admin-link,
+    .bell-btn,
+    .base-btn,
+    .shell-chip,
+    .shell-icon-btn,
+    .shade-icon-btn,
+    .shade-summary-edit,
+    .conn-action,
+    .conn-remove,
+    .ec-source,
+    .notif-link,
+    .intro-chip,
+    .admin-tab,
+    .admin-subtab,
+    .btn-secondary,
+    .btn-ghost,
+    .btn-danger
+  ) {
+  transition:
+    color 0.18s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.22s ease,
+    filter 0.18s ease,
+    transform 0.14s ease;
+}
+
+:where(button, [role='button'], [role='tab'], summary, a[href]):where(:not(:disabled, [aria-disabled='true'])) {
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* Solid, bright actions: rise a pixel and glow in their own colour. */
+  :where(.person-preview-cta, .bump-btn--done, .ec-btn--primary:not(.is-on)):hover {
+    transform: translateY(-1px);
+    filter: brightness(1.08) saturate(1.05);
+    box-shadow: 0 8px 22px -10px color-mix(in srgb, var(--noir-people) 80%, transparent);
+  }
+  :where(.ec-btn--primary:not(.is-on)):hover {
+    box-shadow: 0 8px 22px -10px color-mix(in srgb, var(--pop, var(--noir-people)) 80%, transparent);
+  }
+
+  /* Outlined and quiet actions: the border takes the accent, the fill warms a little. */
+  :where(
+      .bump-btn--quiet,
+      .bump-btn--guest,
+      .bump-btn--waiting,
+      .ec-btn--ghost,
+      .event-pill,
+      .share-tab,
+      .plans-chip,
+      .acct-chip,
+      .acct-social-toggle,
+      .shell-chip,
+      .intro-chip,
+      .conn-action
+    ):hover {
+    color: var(--noir-text);
+    border-color: color-mix(in srgb, var(--noir-people) 60%, var(--noir-border));
+    background-color: color-mix(in srgb, var(--noir-people) 9%, transparent);
+  }
+  :where(.event-pill--share):hover {
+    background-color: color-mix(in srgb, var(--noir-people) 14%, transparent);
+  }
+
+  /* Tabs: the label brightens, the unselected pill gets a faint fill. */
+  :where(.list-tab, .admin-tab, .admin-subtab):hover {
+    color: var(--noir-text);
+    background-color: color-mix(in srgb, var(--noir-text) 7%, transparent);
+  }
+
+  /* Controls floating over the map already have a frosted fill (.surf), so they brighten and ring
+     instead of changing fill. */
+  :where(.map-list-btn, .map-account, .map-filter-toggle, .map-globe-btn, .map-locate, .map-when-chip):hover {
+    filter: brightness(1.14);
+    border-color: color-mix(in srgb, var(--noir-people) 70%, transparent);
+    box-shadow: 0 0 16px -2px color-mix(in srgb, var(--noir-people) 35%, transparent);
+  }
+
+  /* Round icon buttons: a soft fill and a hairline ring; the icon grows a touch. */
+  :where(.shell-icon-btn, .shade-icon-btn, .bell-btn, .base-btn):hover {
+    background-color: color-mix(in srgb, var(--noir-text) 10%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--noir-people) 45%, transparent);
+  }
+  :where(.shell-icon-btn, .shade-icon-btn, .bell-btn, .base-btn, .map-globe-btn, .map-locate) svg {
+    transition: transform 0.18s var(--ease-out, ease);
+  }
+  :where(.shell-icon-btn, .shade-icon-btn, .bell-btn, .base-btn, .map-globe-btn, .map-locate):hover svg {
+    transform: scale(1.1);
+  }
+
+  /* Rows that open something. */
+  :where(.shade-summary-edit):hover {
+    color: var(--noir-text);
+  }
+  :where(.notif-link):hover {
+    background-color: color-mix(in srgb, var(--noir-text) 6%, transparent);
+  }
+
+  /* Text links: they brighten and the underline eases out. */
+  :where(.conn-remove, .ec-source, .map-saved-link, .map-admin-link):hover {
+    color: var(--noir-text);
+    text-underline-offset: 4px;
+  }
+
+  /* The shared .btn-* buttons (global.css): a stronger glow on the main action, a lifted quiet one. */
+  :where(.btn-primary, .btn-coral):hover:not(:disabled) {
+    box-shadow:
+      0 10px 26px -8px color-mix(in srgb, var(--app-pop, #959cd5) 85%, transparent),
+      inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  }
+  :where(.btn-secondary):hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--app-pop, #959cd5) 10%, var(--app-surface-alt, #f4efe6)) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px -10px color-mix(in srgb, var(--app-pop, #959cd5) 70%, transparent);
+  }
+  :where(.btn-danger):hover:not(:disabled),
+  :where(.btn-danger-solid):hover:not(:disabled) {
+    box-shadow: 0 8px 22px -10px rgba(239, 68, 68, 0.75);
+  }
+  :where(.btn-danger):hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+  :where(.btn-ghost):hover:not(:disabled) {
+    color: var(--app-text, #222) !important;
+  }
+}
+
+/* Pressing: a small dip, for the controls motion.css does not already cover. */
+:where(
+    .bump-btn,
+    .ec-btn,
+    .event-pill,
+    .plans-pill,
+    .plans-chip,
+    .share-tab,
+    .list-tab,
+    .acct-chip,
+    .map-list-btn,
+    .map-globe-btn,
+    .map-locate,
+    .bell-btn,
+    .base-btn,
+    .intro-chip,
+    .btn-ghost
+  ):active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: 70ms;
+}
+
+/* Keyboard focus gets the same attention as hover: a ring in the accent, not just the outline. */
+:where(
+    .person-preview-cta,
+    .bump-btn,
+    .ec-btn,
+    .event-pill,
+    .share-tab,
+    .list-tab,
+    .acct-chip,
+    .map-list-btn,
+    .map-globe-btn,
+    .map-locate,
+    .shell-icon-btn,
+    .shell-chip
+  ):focus-visible {
+  outline: 2px solid var(--noir-people);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(
+      .person-preview-cta,
+      .bump-btn,
+      .ec-btn,
+      .event-pill,
+      .plans-pill,
+      .plans-chip,
+      .share-tab,
+      .list-tab,
+      .acct-chip,
+      .map-list-btn,
+      .map-globe-btn,
+      .map-locate,
+      .map-account,
+      .bell-btn,
+      .base-btn,
+      .shell-icon-btn,
+      .shade-icon-btn,
+      .intro-chip,
+      .btn-secondary,
+      .btn-ghost,
+      .btn-danger,
+      .btn-danger-solid
+    ),
+  :where(.shell-icon-btn, .shade-icon-btn, .bell-btn, .base-btn, .map-globe-btn, .map-locate) svg {
+    transform: none !important;
+    transition-property: color, background-color, border-color, box-shadow !important;
+  }
+}
