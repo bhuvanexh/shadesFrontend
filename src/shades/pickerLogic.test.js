@@ -3,10 +3,13 @@ import {
   LIVE_BELOW,
   anyCover,
   buildOptions,
+  defaultIndex,
   dropdownMaxHeight,
   isMusicKind,
+  matchStrength,
   minQueryLength,
   scrollNeeded,
+  strongCount,
 } from './pickerLogic';
 
 const item = (providerId, title, extra = {}) => ({
@@ -101,5 +104,85 @@ describe('dropdownMaxHeight', () => {
     expect(dropdownMaxHeight({ inputBottom: 300, visibleBottom: 800 })).toBe(340);
     expect(dropdownMaxHeight({ inputBottom: 500, visibleBottom: 800 })).toBe(280);
     expect(dropdownMaxHeight({ inputBottom: 700, visibleBottom: 800 })).toBe(180);
+  });
+});
+
+describe('matchStrength', () => {
+  const song = (title, subtitle) => item(title, title, { subtitle });
+  const drake = song('Not You Too', 'Drake feat. Chris Brown · 2020');
+  const junk = song('A Little Too Not Over You', 'David Archuleta');
+
+  it('puts the typed words in order inside the title on top', () => {
+    expect(matchStrength(drake, 'not you too')).toBe(3);
+    expect(matchStrength(drake, 'Not You')).toBe(3);
+  });
+
+  it('understands title plus artist, in either order', () => {
+    expect(matchStrength(drake, 'not you too drake')).toBe(2);
+    expect(matchStrength(drake, 'drake not you too')).toBe(2);
+    expect(matchStrength(song('Marvins Room', 'Drake'), 'drake')).toBe(2);
+  });
+
+  it('keeps words scattered through the title below real answers', () => {
+    expect(matchStrength(junk, 'not you too')).toBe(1);
+    expect(matchStrength(song('Pink Moon', 'Nick Drake'), 'not you too')).toBe(0);
+  });
+
+  it('ignores accents and punctuation', () => {
+    expect(matchStrength(song('Déjà Vu', 'Beyoncé'), 'deja vu beyonce')).toBe(2);
+    expect(matchStrength(song('Karma Police', 'Radiohead'), 'karma-police')).toBe(3);
+  });
+});
+
+describe('ordering and the row Enter takes', () => {
+  const song = (id, title, subtitle) => item(id, title, { subtitle });
+
+  it('shows the real answer above loose matches, even if it came from the live search', () => {
+    const options = buildOptions({
+      typed: 'not you too',
+      suggestions: [song('1', 'A Little Too Not Over You', 'David Archuleta')],
+      live: [song('2', 'Not You Too', 'Drake feat. Chris Brown')],
+    });
+    expect(options.map((o) => o.title)).toEqual([
+      'Not You Too',
+      'A Little Too Not Over You',
+      'not you too',
+    ]);
+    expect(defaultIndex(options)).toBe(0);
+  });
+
+  it('never makes a loose match the default: with no real answer, Enter takes the typed text', () => {
+    const options = buildOptions({
+      typed: 'not you too',
+      suggestions: [song('1', 'A Little Too Not Over You', 'David Archuleta')],
+    });
+    expect(options.at(defaultIndex(options)).addAsText).toBe(true);
+  });
+
+  it('keeps the server order among equally good answers', () => {
+    const options = buildOptions({
+      typed: 'kasoor',
+      suggestions: [
+        song('1', 'Kasoor', 'Prateek Kuhad'),
+        song('2', 'Kasoor (Live)', 'Prateek Kuhad'),
+      ],
+    });
+    expect(options.slice(0, 2).map((o) => o.providerId)).toEqual(['1', '2']);
+    expect(defaultIndex(options)).toBe(0);
+  });
+
+  it('counts only real answers when deciding to ask the live search', () => {
+    const loose = [song('1', 'A Little Too Not Over You', 'David Archuleta')];
+    expect(strongCount(loose, 'not you too')).toBe(0);
+    expect(strongCount([song('2', 'Not You Too', 'Drake')], 'not you too')).toBe(1);
+  });
+
+  it('with nothing typed (browsing popular) leaves the order alone and picks the first', () => {
+    const options = buildOptions({
+      typed: '',
+      suggestions: [song('1', 'B', 'x'), song('2', 'A', 'y')],
+    });
+    expect(options.map((o) => o.title)).toEqual(['B', 'A']);
+    expect(defaultIndex(options)).toBe(0);
   });
 });

@@ -12,11 +12,45 @@ export const minQueryLength = (kind) => (isMusicKind(kind) ? 1 : 2);
 export const optionKey = (option) =>
   option.addAsText ? 'text' : `${option.provider}:${option.providerId}`;
 
+const words = (text) =>
+  String(text ?? '')
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .split(/[^\p{L}\p{M}\p{N}]+/u)
+    .filter(Boolean);
+
+/** A result that is a real answer to what was typed (see matchStrength). */
+export const STRONG = 2;
+
 /**
- * The rows under the input, in order: suggestions exactly as the server ranked them (most picked
- * on Shades, then most listened), then live results not already shown, then, when something is
- * typed, a final "use what I typed" row. Row 0 is what Enter picks: the best suggestion, or the
- * typed text when nothing was found.
+ * How well a result answers what was typed, from the words alone:
+ *   3  the typed words are, in order, inside the title ("not you too" in "Not You Too")
+ *   2  the words not already in the artist's name are inside the title ("not you too drake" for
+ *      "Not You Too" by Drake, or just "drake" for any Drake song)
+ *   1  every typed word appears somewhere in the title or artist, but scattered
+ *      ("not you too" in "A Little Too Not Over You")
+ *   0  anything else
+ * The index finds words by prefix, so a scattered match is common; this keeps those below the
+ * real answers and stops Enter from picking one of them.
+ */
+export const matchStrength = (option, typed) => {
+  const typedWords = words(typed);
+  if (!typedWords.length || option.addAsText) return STRONG + 1;
+  const title = words(option.title);
+  const byArtist = words(option.subtitle);
+  const inTitle = (needle) => ` ${title.join(' ')}`.includes(` ${needle}`);
+  if (inTitle(typedWords.join(' '))) return 3;
+  const rest = typedWords.filter((w) => !byArtist.some((a) => a.startsWith(w)));
+  if (!rest.length || inTitle(rest.join(' '))) return 2;
+  const all = [...title, ...byArtist];
+  return typedWords.every((w) => all.some((a) => a.startsWith(w))) ? 1 : 0;
+};
+
+/**
+ * The rows under the input, in order: real answers first (best match first, then the server's
+ * order: most picked on Shades, then most listened), then weaker ones, live results after local
+ * ones of the same strength, and, when something is typed, a final "use what I typed" row.
  */
 export const buildOptions = ({ typed = '', suggestions = [], live = [] }) => {
   const seen = new Set();
@@ -26,13 +60,30 @@ export const buildOptions = ({ typed = '', suggestions = [], live = [] }) => {
       const key = optionKey(item);
       if (seen.has(key)) continue;
       seen.add(key);
-      options.push({ ...item, section });
+      options.push({ ...item, section, strength: matchStrength(item, typed) });
     }
   };
   add(suggestions, 'suggestions');
   add(live, 'live');
+  // Array.sort is stable: equal strengths keep the order above.
+  options.sort((a, b) => b.strength - a.strength);
   if (typed) options.push({ addAsText: true, section: 'text', title: typed });
   return options;
+};
+
+/** How many suggestions are real answers: fewer than LIVE_BELOW means live results are fetched. */
+export const strongCount = (items, typed) =>
+  items.filter((item) => matchStrength(item, typed) >= STRONG).length;
+
+/**
+ * The row Enter takes and the one highlighted at first: the best real answer, else the text as
+ * typed (never a weak match, which would put the wrong song in someone's list).
+ */
+export const defaultIndex = (options) => {
+  const best = options.findIndex((o) => !o.addAsText && (o.strength ?? STRONG) >= STRONG);
+  if (best >= 0) return best;
+  const typed = options.findIndex((o) => o.addAsText);
+  return typed >= 0 ? typed : 0;
 };
 
 /** Does any suggestion carry a cover? Then every row gets the gutter, so titles line up. */

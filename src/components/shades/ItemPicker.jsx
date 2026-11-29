@@ -7,23 +7,27 @@ import {
   LIVE_BELOW,
   anyCover,
   buildOptions,
+  defaultIndex,
   dropdownMaxHeight,
   isMusicKind,
   minQueryLength,
   optionKey,
   scrollNeeded,
+  strongCount,
 } from '../../shades/pickerLogic';
 import Cover from './Cover';
 import './shades.css';
 
 /**
- * Adding an item to a list (spec §5.2). It is a text box first: type whatever you like and press
- * Enter. Suggestions only help, and are never in the way:
- *   - nothing typed: "Popular on Shades"; typing: our own index answers in milliseconds, and live
- *     MusicBrainz results join below, quietly, only when the index finds fewer than 3.
- *   - the best suggestion is highlighted and is what Enter takes (with a short press animation).
- *     Arrow keys move; the last row always offers the text exactly as typed.
- *   - focusing the box scrolls its panel just enough for the whole dropdown to be on screen.
+ * Adding an item to a list (spec §5.2). It is a plain text box until you type, and then
+ * suggestions only help:
+ *   - nothing typed: nothing opens (ArrowDown on the empty box browses "Popular on Shades");
+ *     typing: our own index answers in milliseconds, and live MusicBrainz results join below,
+ *     quietly, only when the index finds fewer than 3 real answers.
+ *   - results are ordered by how well they answer what was typed. The best real answer is
+ *     highlighted and is what Enter takes (with a short press animation); if there is none,
+ *     Enter takes the text as typed. Arrow keys move; the last row always offers the typed text.
+ *   - the panel scrolls just enough for the whole dropdown to be on screen once it opens.
  * onPick(item) receives a catalogue item or { provider: 'text', title, kind, verified: false }.
  */
 
@@ -70,6 +74,7 @@ const ItemPicker = ({ list, onPick, disabled }) => {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
+  const [browse, setBrowse] = useState(false); // ArrowDown on an empty box: show what's popular
   const [chosen, setChosen] = useState(null);
   const [waiting, setWaiting] = useState(false);
   const [maxHeight, setMaxHeight] = useState(DROPDOWN_MAX);
@@ -89,7 +94,7 @@ const ItemPicker = ({ list, onPick, disabled }) => {
   const popular = useQuery({
     queryKey: ['catalog-popular', list.kind],
     queryFn: () => shadesApi.popular({ kind: list.kind }),
-    enabled: open && !typed,
+    enabled: open && !typed && browse,
     staleTime: 10 * 60 * 1000,
     retry: false,
   });
@@ -105,7 +110,7 @@ const ItemPicker = ({ list, onPick, disabled }) => {
   const localHits = local.data || [];
   const liveWanted =
     music && debounced.length >= 2 && local.isSuccess && !local.isPlaceholderData
-      ? localHits.length < LIVE_BELOW
+      ? strongCount(localHits, debounced) < LIVE_BELOW // loose matches don't count as answers
       : false;
   const live = useQuery({
     queryKey: ['catalog-search', 'live', list.kind, debounced.toLowerCase()],
@@ -115,26 +120,28 @@ const ItemPicker = ({ list, onPick, disabled }) => {
     retry: false, // a live failure is silent: the typed row is always there
   });
 
-  const suggestions = searching ? localHits : popular.data || [];
+  const suggestions = searching ? localHits : browse ? popular.data || [] : [];
   const liveHits = searching && liveWanted && live.data ? live.data : [];
   const options = buildOptions({ typed: searching ? typed : '', suggestions, live: liveHits });
   const covered = anyCover(options);
-  const topKey = options[0] ? optionKey(options[0]) : '';
+  const first = defaultIndex(options); // the row Enter takes at first: best real answer
+  const topKey = options[first] ? optionKey(options[first]) : '';
 
-  // Settled = what the top row would be is final: the index answered for exactly this text, and
-  // if it found nothing, live results (when asked for) have come back too.
+  // Settled = what Enter would take is final. A real answer already on screen is final at once; if
+  // there is none yet, live results (when asked for) must come back first, so Enter never saves a
+  // typed duplicate of something the live search is about to find.
+  const hasAnswer = Boolean(options[first]) && !options[first].addAsText;
   const fresh = debounced === typed && !local.isPlaceholderData && !local.isFetching;
-  const settled =
-    !searching || (fresh && (localHits.length > 0 || !liveWanted || !live.isFetching));
+  const settled = !searching || (fresh && (hasAnswer || !liveWanted || !live.isFetching));
 
   // ── what to show ───────────────────────────────────────────────────────────
   const busy = local.error?.response?.data?.code === 'CATALOG_BUSY';
   const loadingFirst = searching && !localHits.length && (local.isFetching || !fresh);
   const showList = open && !disabled && (options.length > 0 || loadingFirst);
-  const header = !searching && options.length > 0;
+  const header = !searching && browse && options.length > 0;
   const noMatches = searching && fresh && !localHits.length && !liveHits.length && !live.isFetching;
   const liveLoading = liveWanted && live.isFetching;
-  const topTitle = options[0] && !options[0].addAsText ? options[0].title : null;
+  const topTitle = options[first] && !options[first].addAsText ? options[first].title : null;
 
   // ── choosing ───────────────────────────────────────────────────────────────
   const finish = useCallback(
@@ -146,6 +153,7 @@ const ItemPicker = ({ list, onPick, disabled }) => {
       );
       setQuery('');
       setOpen(false);
+      setBrowse(false);
       setChosen(null);
       setWaiting(false);
       inputRef.current?.focus();
@@ -174,9 +182,9 @@ const ItemPicker = ({ list, onPick, disabled }) => {
       enterWhenReady.current = false;
       window.clearTimeout(waitTimer.current);
       setWaiting(false);
-      choose(options[0]);
+      choose(options[first]);
     }
-  }, [settled, options, choose]);
+  }, [settled, options, first, choose]);
   useEffect(
     () => () => {
       window.clearTimeout(pickTimer.current);
@@ -186,9 +194,9 @@ const ItemPicker = ({ list, onPick, disabled }) => {
   );
 
   useEffect(() => {
-    // New text or a new top suggestion: the highlight goes back to the top row.
-    setActive(0);
-  }, [debounced, searching, topKey]);
+    // New text or a new best answer: the highlight goes to the row Enter would take.
+    setActive(first);
+  }, [debounced, searching, topKey, first]);
   useEffect(() => {
     // The person kept typing: a pending Enter was for text that no longer exists.
     enterWhenReady.current = false;
@@ -277,6 +285,13 @@ const ItemPicker = ({ list, onPick, disabled }) => {
       choose(options[Math.min(active, options.length - 1)]);
       return;
     }
+    if (e.key === 'ArrowDown' && !typed && !browse) {
+      // The box is a plain input until you type. ArrowDown on an empty one browses what's popular.
+      e.preventDefault();
+      setBrowse(true);
+      setOpen(true);
+      return;
+    }
     if (!options.length) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
@@ -295,7 +310,8 @@ const ItemPicker = ({ list, onPick, disabled }) => {
 
   const row = (option, index) => {
     const key = optionKey(option);
-    const isActive = index === active;
+    // While the answer is still being looked for, no row looks chosen.
+    const isActive = index === active && !(searching && !settled && !hasAnswer);
     const picked = chosen === key;
     return (
       <li
@@ -337,8 +353,7 @@ const ItemPicker = ({ list, onPick, disabled }) => {
         {picked ? (
           <Check className="shade-option-mark" aria-hidden="true" />
         ) : (
-          isActive &&
-          index === 0 && (
+          isActive && (
             <kbd className="shade-option-enter" aria-hidden="true">
               <CornerDownLeft className="w-3 h-3" /> Enter
             </kbd>
@@ -348,7 +363,6 @@ const ItemPicker = ({ list, onPick, disabled }) => {
     );
   };
 
-  const firstLive = options.findIndex((o) => o.section === 'live');
   const textIndex = options.findIndex((o) => o.addAsText);
 
   return (
@@ -373,11 +387,17 @@ const ItemPicker = ({ list, onPick, disabled }) => {
         enterKeyHint="go"
         onChange={(e) => {
           setQuery(e.target.value);
+          setBrowse(false);
           setOpen(true);
         }}
         onFocus={() => setOpen(true)}
         onClick={() => setOpen(true)}
-        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        onBlur={() =>
+          setTimeout(() => {
+            setOpen(false);
+            setBrowse(false);
+          }, 150)
+        }
         onKeyDown={onKeyDown}
       />
       {list.hint && !showList && <p className="text-xs text-slate-500 mt-1">{list.hint}</p>}
@@ -430,14 +450,9 @@ const ItemPicker = ({ list, onPick, disabled }) => {
             <FragmentRow
               key={optionKey(option)}
               before={
-                i === firstLive ? (
-                  <li role="presentation" className="shade-picker-divider">
-                    More matches
-                    {liveLoading && (
-                      <LoaderCircle className="shade-spin w-3.5 h-3.5" aria-hidden="true" />
-                    )}
-                  </li>
-                ) : i === textIndex && liveLoading && firstLive === -1 ? (
+                // Live results are mixed in by relevance, so there is no "more" heading, only a
+                // quiet line above the typed-text row while they are still coming.
+                i === textIndex && liveLoading ? (
                   <li role="presentation" className="shade-picker-divider">
                     Checking for more
                     <LoaderCircle className="shade-spin w-3.5 h-3.5" aria-hidden="true" />
