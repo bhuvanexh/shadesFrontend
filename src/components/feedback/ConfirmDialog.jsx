@@ -15,20 +15,19 @@ const ConfirmDialog = ({
   loading = false,
 }) => {
   return (
-    <Modal open={open} onClose={onCancel} maxWidth="max-w-md">
+    <Modal open={open} onClose={onCancel} title={title} maxWidth="max-w-md">
       <div className="space-y-4">
-        <h2 className="text-xl font-semibold text-slate-800">{title}</h2>
         {description && <p className="text-sm text-slate-600">{description}</p>}
-        <div className="flex justify-end gap-2 pt-2">
-          <SecondaryButton onClick={onCancel} disabled={loading}>
+        <div className="flex justify-end gap-2 pt-1">
+          <SecondaryButton className="btn-sm" onClick={onCancel} disabled={loading}>
             {cancelLabel}
           </SecondaryButton>
           {destructive ? (
-            <DangerButton solid onClick={onConfirm} disabled={loading}>
+            <DangerButton solid className="btn-sm" onClick={onConfirm} disabled={loading}>
               {loading ? 'Working…' : confirmLabel}
             </DangerButton>
           ) : (
-            <PrimaryButton onClick={onConfirm} disabled={loading}>
+            <PrimaryButton className="btn-sm" onClick={onConfirm} disabled={loading}>
               {loading ? 'Working…' : confirmLabel}
             </PrimaryButton>
           )}

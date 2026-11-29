@@ -58,14 +58,18 @@ const Modal = ({
             aria-label={title}
           >
             {(title || !hideCloseButton) && (
-              <header className="flex items-center justify-between mb-4">
+              <header className="flex items-start justify-between gap-3 mb-3">
                 {title ? (
-                  <h2 className="text-lg font-semibold text-slate-800">{title}</h2>
+                  <h2 className="text-lg font-semibold text-slate-800 leading-snug">{title}</h2>
                 ) : (
                   <span />
                 )}
                 {!hideCloseButton && (
-                  <IconButton onClick={onClose} label="Close">
+                  <IconButton
+                    onClick={onClose}
+                    label="Close"
+                    className="!w-8 !h-8 -mt-1 -mr-2 shrink-0"
+                  >
                     <X className="w-4 h-4" />
                   </IconButton>
                 )}
