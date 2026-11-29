@@ -9,28 +9,38 @@
 }
 
 @layer components {
-  /* Buttons */
+  /* Buttons: icon + short label sit on one line; .btn-sm is the compact size. */
   .btn-primary {
-    @apply bg-periwinkle-400 text-white font-semibold px-6 py-3 rounded-pill
-           shadow-soft hover:bg-periwinkle-500 active:scale-95
+    @apply inline-flex items-center justify-center gap-2 bg-periwinkle-400 text-white font-semibold
+           px-6 py-3 rounded-pill shadow-soft hover:bg-periwinkle-500
            transition-all duration-200
            disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-periwinkle-400;
   }
 
   .btn-secondary {
-    @apply bg-cream-100 text-slate-800 font-medium px-6 py-3 rounded-pill
-           hover:bg-cream-200 active:scale-95 transition-all duration-200
+    @apply inline-flex items-center justify-center gap-2 bg-cream-100 text-slate-800 font-medium
+           px-6 py-3 rounded-pill hover:bg-cream-200 transition-all duration-200
            disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .btn-coral {
-    @apply bg-coral-400 text-white font-semibold px-6 py-3 rounded-pill
-           shadow-coral hover:bg-coral-500 active:scale-95 transition-all duration-200;
+    @apply inline-flex items-center justify-center gap-2 bg-coral-400 text-white font-semibold
+           px-6 py-3 rounded-pill shadow-coral hover:bg-coral-500 transition-all duration-200;
+  }
+
+  .btn-danger,
+  .btn-danger-solid {
+    @apply inline-flex items-center justify-center gap-2 font-semibold px-6 py-3 rounded-pill
+           transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .btn-ghost {
-    @apply text-slate-600 font-medium px-4 py-2 rounded-soft-sm
-           hover:bg-cream-100 transition-colors duration-200;
+    @apply inline-flex items-center justify-center gap-2 text-slate-600 font-medium px-4 py-2
+           rounded-soft-sm hover:bg-cream-100 transition-colors duration-200;
+  }
+
+  .btn-sm {
+    @apply px-4 py-2 text-sm gap-1.5 min-h-[2.375rem];
   }
 
   /* Cards */
@@ -117,15 +127,64 @@ textarea::placeholder,
   letter-spacing: 0.01em;
   opacity: 1;
 }
+/* Buttons (Phase 12c): a soft top-lit gradient and glow on the main action, a hairline border on the
+   quiet one, red for anything that deletes. Colours come from the theme tokens, so every lighting
+   follows. */
 .btn-primary,
 .btn-coral {
-  background: var(--app-pop, #959cd5) !important;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--app-pop, #959cd5) 80%, #fff) 0%,
+    var(--app-pop, #959cd5) 100%
+  ) !important;
   color: var(--app-pop-ink, #fff) !important;
-  box-shadow: none;
+  border: 1px solid color-mix(in srgb, var(--app-pop, #959cd5) 70%, #fff);
+  box-shadow:
+    0 8px 20px -8px color-mix(in srgb, var(--app-pop, #959cd5) 75%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 .btn-secondary {
   background: var(--app-surface-alt, #f4efe6) !important;
   color: var(--app-text, #222) !important;
+  border: 1px solid var(--app-border, #eae1cf);
+}
+.btn-secondary:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--app-pop, #959cd5) 55%, var(--app-border, #eae1cf));
+}
+.btn-danger {
+  background: color-mix(in srgb, #ef4444 13%, var(--app-surface, #211c17)) !important;
+  color: #ff8f8f !important;
+  border: 1px solid color-mix(in srgb, #ef4444 42%, transparent);
+}
+.btn-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, #ef4444 24%, var(--app-surface, #211c17)) !important;
+  border-color: color-mix(in srgb, #ef4444 70%, transparent);
+}
+.btn-danger-solid {
+  background: linear-gradient(180deg, #e04a4a 0%, #c42b2b 100%) !important;
+  color: #fff !important;
+  border: 1px solid #ee6a6a;
+  box-shadow:
+    0 8px 20px -8px rgba(239, 68, 68, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.btn-primary:hover:not(:disabled),
+.btn-coral:hover:not(:disabled),
+.btn-danger-solid:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.btn-primary:active:not(:disabled),
+.btn-coral:active:not(:disabled),
+.btn-secondary:active:not(:disabled),
+.btn-danger:active:not(:disabled),
+.btn-danger-solid:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+  transition-duration: 80ms;
+}
+.btn-primary:disabled,
+.btn-coral:disabled,
+.btn-danger-solid:disabled {
+  box-shadow: none;
 }
 .btn-ghost {
   color: var(--app-muted, #515a75) !important;
@@ -206,9 +265,9 @@ textarea::placeholder,
 .bg-coral-400 .text-white {
   color: var(--app-pop-ink) !important;
 }
-.btn-primary:hover,
-.btn-coral:hover {
-  filter: brightness(1.08);
+.btn-primary:hover:not(:disabled),
+.btn-coral:hover:not(:disabled) {
+  filter: brightness(1.07);
 }
 .btn-ghost:hover {
   background: var(--app-surface-alt);
@@ -226,5 +285,12 @@ a:focus-visible {
   *::before,
   *::after {
     scroll-behavior: auto !important;
+  }
+  .btn-primary,
+  .btn-coral,
+  .btn-secondary,
+  .btn-danger,
+  .btn-danger-solid {
+    transform: none !important;
   }
 }

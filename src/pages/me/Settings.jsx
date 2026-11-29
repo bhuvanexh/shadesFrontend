@@ -11,7 +11,7 @@ import LocationChooser from '../../components/account/LocationChooser';
 import SocialsEditor from '../../components/account/SocialsEditor';
 import EmailSettings from '../../components/account/EmailSettings';
 import PrimaryButton from '../../components/buttons/PrimaryButton';
-import CoralButton from '../../components/buttons/CoralButton';
+import DangerButton from '../../components/buttons/DangerButton';
 import SecondaryButton from '../../components/buttons/SecondaryButton';
 import ConfirmDialog from '../../components/feedback/ConfirmDialog';
 import Credits from '../../components/shades/Credits';
@@ -238,7 +238,7 @@ const Settings = () => {
         <p className="text-sm text-slate-600">
           Permanently removes your account, shades, fist bumps and connections.
         </p>
-        <CoralButton onClick={() => setConfirmDelete(true)}>Delete my account</CoralButton>
+        <DangerButton onClick={() => setConfirmDelete(true)}>Delete my account</DangerButton>
       </section>
 
       <ConfirmDialog

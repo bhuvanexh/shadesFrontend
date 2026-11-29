@@ -1,7 +1,7 @@
 import Modal from '../modal/Modal';
 import PrimaryButton from '../buttons/PrimaryButton';
 import SecondaryButton from '../buttons/SecondaryButton';
-import CoralButton from '../buttons/CoralButton';
+import DangerButton from '../buttons/DangerButton';
 
 const ConfirmDialog = ({
   open,
@@ -14,8 +14,6 @@ const ConfirmDialog = ({
   onCancel,
   loading = false,
 }) => {
-  const ConfirmButton = destructive ? CoralButton : PrimaryButton;
-
   return (
     <Modal open={open} onClose={onCancel} maxWidth="max-w-md">
       <div className="space-y-4">
@@ -25,9 +23,15 @@ const ConfirmDialog = ({
           <SecondaryButton onClick={onCancel} disabled={loading}>
             {cancelLabel}
           </SecondaryButton>
-          <ConfirmButton onClick={onConfirm} disabled={loading}>
-            {loading ? 'Working…' : confirmLabel}
-          </ConfirmButton>
+          {destructive ? (
+            <DangerButton solid onClick={onConfirm} disabled={loading}>
+              {loading ? 'Working…' : confirmLabel}
+            </DangerButton>
+          ) : (
+            <PrimaryButton onClick={onConfirm} disabled={loading}>
+              {loading ? 'Working…' : confirmLabel}
+            </PrimaryButton>
+          )}
         </div>
       </div>
     </Modal>

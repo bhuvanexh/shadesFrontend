@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { ArrowRight, Check, Loader2, Share2, Trash2, X } from 'lucide-react';
 import { useDeleteShade, useMyShades, useSaveShade } from '../../api/shades';
 import { LIST_MAX, OTHER_SHADE, PROVIDER_FOR_SHADE, shadeRegistry } from '../../shades/registry';
 import {
@@ -17,6 +18,7 @@ import SortableList from '../../components/shades/SortableList';
 import Credits from '../../components/shades/Credits';
 import PrimaryButton from '../../components/buttons/PrimaryButton';
 import SecondaryButton from '../../components/buttons/SecondaryButton';
+import DangerButton from '../../components/buttons/DangerButton';
 import ConfirmDialog from '../../components/feedback/ConfirmDialog';
 import Loader from '../../components/feedback/Loader';
 import '../../components/shades/shades.css';
@@ -146,20 +148,49 @@ const ShadeEditor = () => {
 
       <Credits provider={PROVIDER_FOR_SHADE[shadeId]} />
 
-      <div className="flex flex-wrap gap-2 items-center">
-        <PrimaryButton onClick={onSave} disabled={total < 1 || save.isPending}>
-          {save.isPending ? 'Saving…' : 'Save shade'}
-        </PrimaryButton>
-        {onboarding ? (
-          <SecondaryButton onClick={() => navigate(next || '/', { replace: true })}>
-            Later
-          </SecondaryButton>
-        ) : (
-          <SecondaryButton onClick={() => navigate('/me')}>Cancel</SecondaryButton>
-        )}
-        {saved && !onboarding && (
-          <SecondaryButton onClick={() => setSharing(true)}>Share card</SecondaryButton>
-        )}
+      <div className="space-y-2">
+        <div className="flex items-center gap-2">
+          <PrimaryButton className="btn-sm" onClick={onSave} disabled={total < 1 || save.isPending}>
+            {save.isPending ? (
+              <Loader2
+                className="w-4 h-4 animate-spin motion-reduce:animate-none"
+                aria-hidden="true"
+              />
+            ) : (
+              <Check className="w-4 h-4" aria-hidden="true" />
+            )}
+            {save.isPending ? 'Saving…' : 'Save'}
+          </PrimaryButton>
+          {saved && !onboarding && (
+            <SecondaryButton className="btn-sm" onClick={() => setSharing(true)}>
+              <Share2 className="w-4 h-4" aria-hidden="true" /> Share
+            </SecondaryButton>
+          )}
+          {onboarding ? (
+            <SecondaryButton
+              className="btn-sm"
+              onClick={() => navigate(next || '/', { replace: true })}
+            >
+              Later <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </SecondaryButton>
+          ) : (
+            <SecondaryButton className="btn-sm" onClick={() => navigate('/me')}>
+              <X className="w-4 h-4" aria-hidden="true" /> Cancel
+            </SecondaryButton>
+          )}
+          {saved && !onboarding && (
+            <DangerButton
+              className="btn-sm ml-auto !px-3 sm:!px-4"
+              aria-label="Remove this shade"
+              title="Remove this shade"
+              onClick={() => setConfirmDelete(true)}
+            >
+              <Trash2 className="w-4 h-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Remove</span>
+            </DangerButton>
+          )}
+        </div>
+        {total < 1 && <p className="text-xs text-slate-500">Add at least one item to save.</p>}
         <ShareCardDialog
           open={sharing}
           onClose={() => setSharing(false)}
@@ -167,18 +198,6 @@ const ShadeEditor = () => {
           shades={[shadeId]}
           initial={shadeId}
         />
-        {total < 1 && (
-          <span className="text-xs text-slate-500">Add at least one item to save.</span>
-        )}
-        {saved && !onboarding && (
-          <button
-            type="button"
-            className="btn-ghost text-sm ml-auto"
-            onClick={() => setConfirmDelete(true)}
-          >
-            Remove this shade
-          </button>
-        )}
       </div>
 
       <ConfirmDialog
