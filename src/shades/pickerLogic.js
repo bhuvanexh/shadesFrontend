@@ -20,12 +20,22 @@ const words = (text) =>
     .split(/[^\p{L}\p{M}\p{N}]+/u)
     .filter(Boolean);
 
+/** The main artist's name from a subtitle like "Drake feat. Chris Brown · 2020". */
+const mainArtist = (subtitle) =>
+  words(
+    String(subtitle ?? '')
+      .split(' · ')[0]
+      .split(/\s+(?:feat\.?|ft\.?|&|x|with)\s+|,/i)[0],
+  ).join(' ');
+
 /** A result that is a real answer to what was typed (see matchStrength). */
 export const STRONG = 2;
 
 /**
  * How well a result answers what was typed, from the words alone:
- *   3  the typed words are, in order, inside the title ("not you too" in "Not You Too")
+ *   4  exactly the title, or the title and its artist ("drake" for the artist Drake)
+ *   3  the typed words in order inside the title ("not you" in "Not You Too"), or exactly the
+ *      artist's name ("drake" for Drake's songs, not Nick Drake's)
  *   2  the words not already in the artist's name are inside the title ("not you too drake" for
  *      "Not You Too" by Drake, or just "drake" for any Drake song)
  *   1  every typed word appears somewhere in the title or artist, but scattered
@@ -39,36 +49,76 @@ export const matchStrength = (option, typed) => {
   if (!typedWords.length || option.addAsText) return STRONG + 1;
   const title = words(option.title);
   const byArtist = words(option.subtitle);
-  const inTitle = (needle) => ` ${title.join(' ')}`.includes(` ${needle}`);
-  if (inTitle(typedWords.join(' '))) return 3;
+  const typedText = typedWords.join(' ');
+  const titleText = title.join(' ');
+  const artist = option.kind === 'artist' ? '' : mainArtist(option.subtitle);
+  if (typedText === titleText || (artist && typedText === `${titleText} ${artist}`)) return 4;
+  const inTitle = (needle) => ` ${titleText}`.includes(` ${needle}`);
+  if (inTitle(typedText) || (artist && typedText === artist)) return 3;
   const rest = typedWords.filter((w) => !byArtist.some((a) => a.startsWith(w)));
   if (!rest.length || inTitle(rest.join(' '))) return 2;
   const all = [...title, ...byArtist];
   return typedWords.every((w) => all.some((a) => a.startsWith(w))) ? 1 : 0;
 };
 
+/** One song by one artist, whichever catalogue it came from. */
+export const sameThingKey = (item) =>
+  `${item.kind}|${words(item.title).join(' ')}|${item.kind === 'artist' ? '' : mainArtist(item.subtitle)}`;
+
 /**
- * The rows under the input, in order: real answers first (best match first, then the server's
- * order: most picked on Shades, then most listened), then weaker ones, live results after local
- * ones of the same strength, and, when something is typed, a final "use what I typed" row.
+ * The rows under the input. Sources: `suggestions` (our own index, instant), `external` (Apple's
+ * India catalogue, from the browser) and `live` (MusicBrainz through our server, the fallback).
+ * One row per song even when several sources have it (the indexed one is kept: people have
+ * picked it). Order:
+ *   1. how well it answers what was typed (matchStrength)
+ *   2. how many people on Shades list it (Delhi's own taste)
+ *   3. on Apple's India most-played chart
+ *   4. Apple's order (popularity in India), then our index's order, then MusicBrainz's
+ * and, when something is typed, a final "use what I typed" row.
  */
-export const buildOptions = ({ typed = '', suggestions = [], live = [] }) => {
-  const seen = new Set();
+export const buildOptions = ({ typed = '', suggestions = [], external = [], live = [] }) => {
+  const byKey = new Map();
   const options = [];
-  const add = (items, section) => {
-    for (const item of items) {
-      const key = optionKey(item);
-      if (seen.has(key)) continue;
-      seen.add(key);
-      options.push({ ...item, section, strength: matchStrength(item, typed) });
-    }
+  const add = (items, section, base) => {
+    items.forEach((item, i) => {
+      const order = base + i;
+      const same = byKey.get(optionKey(item)) || byKey.get(sameThingKey(item));
+      if (same) {
+        same.order = Math.min(same.order, order); // keep the better position
+        return;
+      }
+      const option = { ...item, section, order, strength: matchStrength(item, typed) };
+      byKey.set(optionKey(item), option);
+      byKey.set(sameThingKey(item), option);
+      options.push(option);
+    });
   };
-  add(suggestions, 'suggestions');
-  add(live, 'live');
-  // Array.sort is stable: equal strengths keep the order above.
-  options.sort((a, b) => b.strength - a.strength);
+  add(suggestions, 'suggestions', 1000);
+  add(external, 'external', 0);
+  add(live, 'live', 2000);
+  options.sort(
+    (a, b) =>
+      b.strength - a.strength ||
+      (b.userCount || 0) - (a.userCount || 0) ||
+      Number(Boolean(b.charted)) - Number(Boolean(a.charted)) ||
+      a.order - b.order,
+  );
   if (typed) options.push({ addAsText: true, section: 'text', title: typed });
   return options;
+};
+
+/**
+ * Is our own index's answer certain enough to skip asking Apple (and spend none of the person's
+ * ~20 calls a minute)? Only when the top local result is exactly what was typed (title, or title
+ * and artist) and is known to be wanted here: someone on Shades listed it, or it's on the chart.
+ */
+export const localIsCertain = (localHits, typed) => {
+  const top = localHits[0];
+  if (!top) return false;
+  const t = words(typed).join(' ');
+  const title = words(top.title).join(' ');
+  const exact = t === title || t === `${title} ${mainArtist(top.subtitle)}`;
+  return exact && ((top.userCount || 0) > 0 || Boolean(top.charted));
 };
 
 /** How many suggestions are real answers: fewer than LIVE_BELOW means live results are fetched. */

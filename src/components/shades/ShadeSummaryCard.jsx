@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { PenLine } from 'lucide-react';
+import { ExternalLink, PenLine } from 'lucide-react';
+import { appleMusicUrl } from '../../api/itunes';
 import { shadeRegistry } from '../../shades/registry';
 import Cover from './Cover';
 import './shades.css';
@@ -55,6 +56,18 @@ const ShadeSummaryCard = ({ shade, editable = false }) => {
                     >
                       {item.title}
                     </span>
+                    {appleMusicUrl(item) && (
+                      <a
+                        className="shade-summary-apple"
+                        href={appleMusicUrl(item)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Listen to ${item.title} on Apple Music`}
+                        title="Listen on Apple Music"
+                      >
+                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                      </a>
+                    )}
                   </li>
                 ))}
               </ol>

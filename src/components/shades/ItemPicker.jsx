@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Check, CornerDownLeft, Flame, LoaderCircle, PencilLine } from 'lucide-react';
 import { shadesApi } from '../../api/shades';
+import { searchItunes } from '../../api/itunes';
 import useDebounce from '../../hooks/useDebounce';
 import {
   LIVE_BELOW,
@@ -10,6 +11,7 @@ import {
   defaultIndex,
   dropdownMaxHeight,
   isMusicKind,
+  localIsCertain,
   minQueryLength,
   optionKey,
   scrollNeeded,
@@ -21,12 +23,14 @@ import './shades.css';
 /**
  * Adding an item to a list (spec §5.2). It is a plain text box until you type, and then
  * suggestions only help:
- *   - nothing typed: nothing opens (ArrowDown on the empty box browses "Popular on Shades");
- *     typing: our own index answers in milliseconds, and live MusicBrainz results join below,
- *     quietly, only when the index finds fewer than 3 real answers.
- *   - results are ordered by how well they answer what was typed. The best real answer is
- *     highlighted and is what Enter takes (with a short press animation); if there is none,
- *     Enter takes the text as typed. Arrow keys move; the last row always offers the typed text.
+ *   - nothing typed: nothing opens (ArrowDown on the empty box browses "Popular on Shades").
+ *   - typing: our own index answers every keystroke (what Delhi picked, India's chart, the
+ *     index); after a short pause Apple's India catalogue answers from this browser, unless our
+ *     answer is already certain; MusicBrainz stands in only when Apple can't answer.
+ *   - order: how well it answers the typed words, then how many people on Shades list it, then
+ *     India's chart, then Apple's order. Once the order is final the best real answer is
+ *     highlighted and is what Enter takes (Enter pressed earlier waits for it); with no real
+ *     answer, Enter takes the typed text. The last row always offers the typed text.
  *   - the panel scrolls just enough for the whole dropdown to be on screen once it opens.
  * onPick(item) receives a catalogue item or { provider: 'text', title, kind, verified: false }.
  */
@@ -88,9 +92,11 @@ const ItemPicker = ({ list, onPick, disabled }) => {
 
   const typed = query.trim();
   const debounced = useDebounce(typed, music ? 160 : 250);
+  const paused = useDebounce(typed, 400); // Apple is asked only after a pause in typing
   const searching = typed.length >= minLength;
 
   // ── data ───────────────────────────────────────────────────────────────────
+  // 1. our own index, every keystroke (instant)
   const popular = useQuery({
     queryKey: ['catalog-popular', list.kind],
     queryFn: () => shadesApi.popular({ kind: list.kind }),
@@ -108,10 +114,25 @@ const ItemPicker = ({ list, onPick, disabled }) => {
     retry: false,
   });
   const localHits = local.data || [];
+  const localReady = local.isSuccess && !local.isPlaceholderData;
+  const certain = music && localReady && localIsCertain(localHits, typed);
+
+  // 2. Apple's India catalogue, from this browser, unless our answer is already certain
+  const askApple = music && paused.length >= 3 && paused === debounced && localReady && !certain;
+  const apple = useQuery({
+    queryKey: ['catalog-itunes', list.kind, paused.toLowerCase()],
+    queryFn: () => searchItunes(list.kind, paused),
+    enabled: askApple,
+    staleTime: Infinity,
+    retry: false, // refused or failed: it rests for a minute and MusicBrainz stands in
+  });
+  const appleHits = askApple && apple.data ? apple.data : [];
+
+  // 3. MusicBrainz through our server: only when Apple can't answer (refused, resting, failed, or
+  //    found nothing) and our index has fewer than 3 real answers.
+  const appleOut = askApple && (apple.isError || (apple.isSuccess && !appleHits.length));
   const liveWanted =
-    music && debounced.length >= 2 && local.isSuccess && !local.isPlaceholderData
-      ? strongCount(localHits, debounced) < LIVE_BELOW // loose matches don't count as answers
-      : false;
+    music && appleOut && localReady && strongCount(localHits, debounced) < LIVE_BELOW;
   const live = useQuery({
     queryKey: ['catalog-search', 'live', list.kind, debounced.toLowerCase()],
     queryFn: () => shadesApi.search({ kind: list.kind, q: debounced, source: 'live' }),
@@ -122,25 +143,38 @@ const ItemPicker = ({ list, onPick, disabled }) => {
 
   const suggestions = searching ? localHits : browse ? popular.data || [] : [];
   const liveHits = searching && liveWanted && live.data ? live.data : [];
-  const options = buildOptions({ typed: searching ? typed : '', suggestions, live: liveHits });
+  const options = buildOptions({
+    typed: searching ? typed : '',
+    suggestions,
+    external: searching ? appleHits : [],
+    live: liveHits,
+  });
   const covered = anyCover(options);
   const first = defaultIndex(options); // the row Enter takes at first: best real answer
   const topKey = options[first] ? optionKey(options[first]) : '';
+  const latest = useRef({ options, first });
+  latest.current = { options, first };
 
-  // Settled = what Enter would take is final. A real answer already on screen is final at once; if
-  // there is none yet, live results (when asked for) must come back first, so Enter never saves a
-  // typed duplicate of something the live search is about to find.
-  const hasAnswer = Boolean(options[first]) && !options[first].addAsText;
-  const fresh = debounced === typed && !local.isPlaceholderData && !local.isFetching;
-  const settled = !searching || (fresh && (hasAnswer || !liveWanted || !live.isFetching));
+  // Settled = the order is final: the index answered for exactly this text and, unless its answer
+  // was certain, Apple (and MusicBrainz, when it stands in) has answered too. Until then no row
+  // looks chosen and Enter waits, so the most popular match, not merely the quickest, is taken.
+  const fresh = debounced === typed && localReady && !local.isFetching;
+  const externalDone =
+    !music ||
+    certain ||
+    typed.length < 3 ||
+    (paused === typed && !(askApple && apple.isFetching) && !(liveWanted && live.isFetching));
+  const settled = !searching || (fresh && externalDone);
 
   // ── what to show ───────────────────────────────────────────────────────────
   const busy = local.error?.response?.data?.code === 'CATALOG_BUSY';
-  const loadingFirst = searching && !localHits.length && (local.isFetching || !fresh);
+  const found = options.some((o) => !o.addAsText);
+  const loadingFirst = searching && !found && !settled;
   const showList = open && !disabled && (options.length > 0 || loadingFirst);
   const header = !searching && browse && options.length > 0;
-  const noMatches = searching && fresh && !localHits.length && !liveHits.length && !live.isFetching;
-  const liveLoading = liveWanted && live.isFetching;
+  const noMatches = searching && settled && !found;
+  const lookingMore = searching && found && !settled;
+  const fromApple = appleHits.length > 0;
   const topTitle = options[first] && !options[first].addAsText ? options[first].title : null;
 
   // ── choosing ───────────────────────────────────────────────────────────────
@@ -276,9 +310,11 @@ const ItemPicker = ({ list, onPick, disabled }) => {
         setWaiting(true);
         window.clearTimeout(waitTimer.current);
         waitTimer.current = window.setTimeout(() => {
+          // Still not final after a few seconds: take the best row there is now.
           enterWhenReady.current = false;
           setWaiting(false);
-          choose({ addAsText: true, title: typed });
+          const now = latest.current;
+          choose(now.options[now.first] || { addAsText: true, title: typed });
         }, ENTER_WAIT_MS);
         return;
       }
@@ -311,7 +347,7 @@ const ItemPicker = ({ list, onPick, disabled }) => {
   const row = (option, index) => {
     const key = optionKey(option);
     // While the answer is still being looked for, no row looks chosen.
-    const isActive = index === active && !(searching && !settled && !hasAnswer);
+    const isActive = index === active && settled;
     const picked = chosen === key;
     return (
       <li
@@ -452,7 +488,7 @@ const ItemPicker = ({ list, onPick, disabled }) => {
               before={
                 // Live results are mixed in by relevance, so there is no "more" heading, only a
                 // quiet line above the typed-text row while they are still coming.
-                i === textIndex && liveLoading ? (
+                i === textIndex && lookingMore ? (
                   <li role="presentation" className="shade-picker-divider">
                     Checking for more
                     <LoaderCircle className="shade-spin w-3.5 h-3.5" aria-hidden="true" />
@@ -463,6 +499,11 @@ const ItemPicker = ({ list, onPick, disabled }) => {
               {row(option, i)}
             </FragmentRow>
           ))}
+          {fromApple && (
+            <li role="presentation" className="shade-picker-credit">
+              Includes results from Apple Music
+            </li>
+          )}
         </ul>
       )}
     </div>

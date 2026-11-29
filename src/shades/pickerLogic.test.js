@@ -113,14 +113,15 @@ describe('matchStrength', () => {
   const junk = song('A Little Too Not Over You', 'David Archuleta');
 
   it('puts the typed words in order inside the title on top', () => {
-    expect(matchStrength(drake, 'not you too')).toBe(3);
+    expect(matchStrength(drake, 'not you too')).toBe(4);
     expect(matchStrength(drake, 'Not You')).toBe(3);
   });
 
   it('understands title plus artist, in either order', () => {
-    expect(matchStrength(drake, 'not you too drake')).toBe(2);
+    expect(matchStrength(drake, 'not you too drake')).toBe(4);
     expect(matchStrength(drake, 'drake not you too')).toBe(2);
-    expect(matchStrength(song('Marvins Room', 'Drake'), 'drake')).toBe(2);
+    expect(matchStrength(song('Marvins Room', 'Drake'), 'drake')).toBe(3);
+    expect(matchStrength(song('Pink Moon', 'Nick Drake'), 'drake')).toBe(2);
   });
 
   it('keeps words scattered through the title below real answers', () => {
@@ -129,8 +130,8 @@ describe('matchStrength', () => {
   });
 
   it('ignores accents and punctuation', () => {
-    expect(matchStrength(song('Déjà Vu', 'Beyoncé'), 'deja vu beyonce')).toBe(2);
-    expect(matchStrength(song('Karma Police', 'Radiohead'), 'karma-police')).toBe(3);
+    expect(matchStrength(song('Déjà Vu', 'Beyoncé'), 'deja vu beyonce')).toBe(4);
+    expect(matchStrength(song('Karma Police', 'Radiohead'), 'karma-police')).toBe(4);
   });
 });
 

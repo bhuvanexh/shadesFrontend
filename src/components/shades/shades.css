@@ -260,6 +260,11 @@
   padding-bottom: 8px;
   font-size: 13px;
 }
+.shade-picker-credit {
+  padding: 8px 10px 4px;
+  font-size: 11px;
+  color: var(--app-muted, #777);
+}
 .shade-spin {
   animation: shade-spin 0.9s linear infinite;
 }
@@ -398,4 +403,16 @@
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* Items picked from Apple's catalogue lead back to it (its terms ask for that). */
+.shade-summary-apple {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  margin-left: 2px;
+  color: var(--app-muted, #8f96a8);
+}
+.shade-summary-apple:hover {
+  color: var(--shade-accent);
 }
