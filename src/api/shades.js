@@ -12,8 +12,14 @@ export const shadesApi = {
   save: ({ shadeId, lists }) =>
     axiosClient.put(`/users/me/shades/${shadeId}`, { lists }).then((r) => r.data),
   remove: (shadeId) => axiosClient.delete(`/users/me/shades/${shadeId}`).then((r) => r.data),
-  search: ({ kind, q }) =>
-    axiosClient.get('/catalog/search', { params: { kind, q } }).then((r) => r.data),
+  /** source: 'local' (our index, instant) | 'live' (MusicBrainz) | omitted (everything, in one go). */
+  search: ({ kind, q, source }) =>
+    axiosClient
+      .get('/catalog/search', { params: { kind, q, ...(source && { source }) } })
+      .then((r) => r.data),
+  /** "Popular on Shades": the most picked, then most listened, items of a kind. */
+  popular: ({ kind }) =>
+    axiosClient.get('/catalog/popular', { params: { kind } }).then((r) => r.data),
 };
 
 export const useMyShades = (options = {}) =>

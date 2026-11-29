@@ -122,47 +122,158 @@
 }
 
 .shade-picker {
+  --picker-accent: var(--app-pop, #959cd5);
   position: relative;
 }
 
+/* Suggestions float under the box and only help: the box itself stays a plain text input. */
 .shade-options {
   position: absolute;
   z-index: 20;
   top: calc(100% + 4px);
   left: 0;
   right: 0;
-  max-height: 320px;
+  max-height: 340px;
   overflow: auto;
+  overscroll-behavior: contain;
   border-radius: 14px;
   border: 1px solid var(--app-border, #e5e5e5);
   background: var(--app-surface, #fff);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
   padding: 4px;
+  animation: shade-options-in 120ms ease-out;
+}
+@keyframes shade-options-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
 }
 
 .shade-option {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 10px;
+  min-height: 48px;
+  padding: 6px 10px;
   border-radius: 10px;
   cursor: pointer;
   color: var(--app-text, #222);
 }
-
-.shade-option[aria-selected='true'] {
-  background: var(--app-surface-alt, #f4efe6);
-  outline: 2px solid var(--app-pop, #959cd5);
+.shade-option .shade-item-text {
+  flex: 1;
 }
 
-.shade-option-text {
-  font-style: italic;
+/* The highlighted row is the one Enter takes: a tinted row with an accent bar. */
+.shade-option.is-active {
+  background: color-mix(in srgb, var(--picker-accent) 16%, transparent);
+}
+.shade-option.is-active::before {
+  content: '';
+  position: absolute;
+  inset: 8px auto 8px 0;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--picker-accent);
 }
 
-.shade-picker-status {
-  padding: 8px 10px;
-  font-size: 13px;
+.shade-option-enter {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--picker-accent) 55%, transparent);
+  font: 500 11px var(--font-mono, monospace);
   color: var(--app-muted, #777);
+}
+/* Phones have no Enter key to hint at. */
+@media (hover: none) {
+  .shade-option-enter {
+    display: none;
+  }
+}
+
+/* "Use what I typed": always the last row, so nobody is stuck when the catalogue lacks it. */
+.shade-option-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px dashed color-mix(in srgb, var(--app-muted, #777) 60%, transparent);
+  color: var(--app-muted, #777);
+}
+.shade-option--text .shade-item-title {
+  font-weight: 500;
+}
+
+/* A short press: the row fills with the accent and shows a tick before the box clears. */
+.shade-option.is-picked {
+  background: color-mix(in srgb, var(--picker-accent) 38%, transparent);
+  animation: shade-option-pick 170ms ease-out;
+}
+@keyframes shade-option-pick {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(0.982);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.shade-option-mark {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--picker-accent);
+}
+
+.shade-picker-heading,
+.shade-picker-divider,
+.shade-picker-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px 4px;
+  font-size: 12px;
+  color: var(--app-muted, #777);
+}
+.shade-picker-heading,
+.shade-picker-divider {
+  font: 500 11px var(--font-mono, monospace);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.shade-picker-divider {
+  margin-top: 2px;
+  border-top: 1px solid var(--app-border, #e5e5e5);
+  padding-top: 10px;
+}
+.shade-picker-status {
+  padding-bottom: 8px;
+  font-size: 13px;
+}
+.shade-spin {
+  animation: shade-spin 0.9s linear infinite;
+}
+@keyframes shade-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shade-options,
+  .shade-option.is-picked,
+  .shade-spin {
+    animation: none;
+  }
 }
 
 .shade-badge-text {
