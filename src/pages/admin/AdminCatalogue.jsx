@@ -6,6 +6,7 @@ import ConfirmDialog from '../../components/feedback/ConfirmDialog';
 import Cover from '../../components/shades/Cover';
 import '../../components/shades/shades.css';
 import AdminState from './AdminState';
+import AdminAddByName from './AdminAddByName';
 
 // Catalogue (spec §5.5, §14): the music index at a glance, typed items waiting for a match, and
 // adding or boosting items (mainly Indian music, which the open data under-represents). Every
@@ -14,7 +15,8 @@ import AdminState from './AdminState';
 const SECTIONS = [
   ['overview', 'Overview'],
   ['matches', 'Possible matches'],
-  ['tools', 'Add & boost'],
+  ['add', 'Add by name'],
+  ['tools', 'Paste a link & boost'],
 ];
 const KINDS = [
   ['artist', 'Artist'],
@@ -560,7 +562,10 @@ const AdminCatalogue = () => {
     <section className="admin-card admin-wide" aria-labelledby="catalogue-title">
       <p className="admin-kicker">MUSIC</p>
       <h2 id="catalogue-title">Catalogue</h2>
-      <p>The music index, typed items waiting for a match, and what to add or lift.</p>
+      <p>
+        What the catalogue holds, typed items waiting for a match, and adding songs, albums,
+        artists, films and books by name.
+      </p>
       <nav className="admin-tabs admin-cat-sections" aria-label="Catalogue sections">
         {SECTIONS.map(([id, label]) => (
           <button
@@ -580,6 +585,7 @@ const AdminCatalogue = () => {
       </nav>
       {section === 'overview' && <Overview />}
       {section === 'matches' && <Matches />}
+      {section === 'add' && <AdminAddByName />}
       {section === 'tools' && <Tools />}
     </section>
   );

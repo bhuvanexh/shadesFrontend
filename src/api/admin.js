@@ -33,6 +33,11 @@ export const adminApi = {
     axiosClient.patch(`/admin/catalog/items/${id}`, { boost }).then((r) => r.data),
   catalogAdd: ({ ref, kind }) =>
     axiosClient.post('/admin/catalog/index', { ref, ...(kind && { kind }) }).then((r) => r.data),
+  // Add by name (Phase 12d): what every source has for a name, then add the chosen result.
+  catalogLookup: ({ kind, q }) =>
+    axiosClient.get('/admin/catalog/lookup', { params: { kind, q } }).then((r) => r.data),
+  catalogAddByName: (body) =>
+    axiosClient.post('/admin/catalog/add-by-name', body).then((r) => r.data),
   catalogRunJob: (job) => axiosClient.post(`/admin/catalog/jobs/${job}`).then((r) => r.data),
 
   chartOptions: () => axiosClient.get('/admin/charts').then((r) => r.data),
