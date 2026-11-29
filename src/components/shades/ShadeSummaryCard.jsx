@@ -1,8 +1,9 @@
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ExternalLink, PenLine } from 'lucide-react';
-import { appleMusicUrl } from '../../api/itunes';
+import { PenLine } from 'lucide-react';
 import { shadeRegistry } from '../../shades/registry';
 import Cover from './Cover';
+import ItemPopover from './ItemPopover';
 import './shades.css';
 
 /**
@@ -12,6 +13,15 @@ import './shades.css';
  */
 const ShadeSummaryCard = ({ shade, editable = false }) => {
   const definition = shadeRegistry[shade.shade];
+  // The row whose card is open: { item, anchor (its rectangle), button }. One at a time.
+  const [open, setOpen] = useState(null);
+  const lastTrigger = useRef(null);
+  const toggle = (button, item) => {
+    lastTrigger.current = button;
+    setOpen((cur) =>
+      cur?.item === item ? null : { item, anchor: button.getBoundingClientRect() },
+    );
+  };
   if (!definition) return null;
   const Icon = definition.icon;
   const lists = definition.lists.filter((list) => shade.lists?.[list.id]?.length);
@@ -46,26 +56,22 @@ const ShadeSummaryCard = ({ shade, editable = false }) => {
               <ol className="shade-summary-list">
                 {entries.map(({ rank, item }) => (
                   <li key={rank}>
-                    <Cover url={item.thumbUrl} kind={item.kind} size={44} />
-                    <span
-                      className="shade-summary-text"
-                      title={item.subtitle ? `${item.title} · ${item.subtitle}` : item.title}
+                    <button
+                      type="button"
+                      className="shade-summary-row"
+                      data-item-trigger
+                      aria-haspopup="dialog"
+                      aria-expanded={open?.item === item}
+                      onClick={(e) => toggle(e.currentTarget, item)}
                     >
-                      <span className="shade-summary-title">{item.title}</span>
-                      {item.subtitle && <span className="shade-summary-sub">{item.subtitle}</span>}
-                    </span>
-                    {appleMusicUrl(item) && (
-                      <a
-                        className="shade-summary-apple"
-                        href={appleMusicUrl(item)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`Listen to ${item.title} on Apple Music`}
-                        title="Listen on Apple Music"
-                      >
-                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                      </a>
-                    )}
+                      <Cover url={item.thumbUrl} kind={item.kind} size={44} />
+                      <span className="shade-summary-text">
+                        <span className="shade-summary-title">{item.title}</span>
+                        {item.subtitle && (
+                          <span className="shade-summary-sub">{item.subtitle}</span>
+                        )}
+                      </span>
+                    </button>
                   </li>
                 ))}
               </ol>
@@ -73,6 +79,15 @@ const ShadeSummaryCard = ({ shade, editable = false }) => {
           );
         })}
       </div>
+      {open && (
+        <ItemPopover
+          item={open.item}
+          shade={shade.shade}
+          anchor={open.anchor}
+          onClose={() => setOpen(null)}
+          returnFocus={() => lastTrigger.current?.focus({ preventScroll: true })}
+        />
+      )}
     </section>
   );
 };

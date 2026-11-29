@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasTile, tileBox } from './coverShape';
+import { MIN_REAL_COVERS, hasTile, previewShelf, tileBox } from './coverShape';
 
 describe('hasTile', () => {
   it('gives works a tile and people none', () => {
@@ -19,5 +19,38 @@ describe('tileBox', () => {
   });
   it('treats an unknown kind as a square', () => {
     expect(tileBox(undefined, 40)).toEqual({ width: 40, height: 40 });
+  });
+});
+
+describe('previewShelf', () => {
+  const pick = (title, kind, cover) => ({ title, kind, cover });
+  it('shows nothing when no pick has a cover', () => {
+    expect(previewShelf([pick('A', 'song', null), pick('B', 'album', null)])).toEqual({
+      tiles: [],
+      more: 0,
+    });
+  });
+  it('shows nothing below the floor, even for one real cover', () => {
+    expect(MIN_REAL_COVERS).toBe(2);
+    expect(previewShelf([pick('A', 'song', 'x.jpg'), pick('B', 'song', null)]).tiles).toEqual([]);
+  });
+  it('shows only the picks that have covers, in order, once the floor is met', () => {
+    const picks = [
+      pick('A', 'album', 'a.jpg'),
+      pick('B', 'album', null),
+      pick('C', 'artist', 'c.jpg'),
+      pick('D', 'song', 'd.jpg'),
+    ];
+    expect(previewShelf(picks).tiles.map((e) => e.title)).toEqual(['A', 'D']);
+  });
+  it('turns the last slot into "+n" past the maximum', () => {
+    const picks = Array.from({ length: 8 }, (_, i) => pick(`T${i}`, 'song', `${i}.jpg`));
+    const shelf = previewShelf(picks, { max: 5 });
+    expect(shelf.tiles).toHaveLength(4);
+    expect(shelf.more).toBe(4);
+  });
+  it('fills exactly max with no "+n"', () => {
+    const picks = Array.from({ length: 5 }, (_, i) => pick(`T${i}`, 'film', `${i}.jpg`));
+    expect(previewShelf(picks, { max: 5 })).toMatchObject({ more: 0 });
   });
 });

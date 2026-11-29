@@ -6,7 +6,7 @@ import Avatar from '../../components/data-display/Avatar';
 import { Reason } from '../../components/profile/MatchBlock';
 import { SHADE_ORDER } from '../../map/people/config';
 import Cover from '../../components/shades/Cover';
-import { hasTile } from '../../components/shades/coverShape';
+import { previewShelf } from '../../components/shades/coverShape';
 import { flatTops } from '../../map/people/list';
 import { useMatch } from '../../api/match';
 import { usePersonTops } from '../../api/people';
@@ -147,11 +147,9 @@ const PersonPreview = ({ person, user, search }) => {
           const text = list.length
             ? list.map((e) => e.title).join(', ')
             : person.tops[s]?.title || '—';
-          // A tile per album, song, film and book, in the order of the names (a cover, or the
-          // kind's stand-in). People have none. Up to SHELF_MAX; the rest show as "+n".
-          const works = list.filter((e) => hasTile(e.kind));
-          const fits = works.length <= SHELF_MAX ? works.length : SHELF_MAX - 1;
-          const more = works.length - fits;
+          // Real covers only, and only when at least two of the picks have one (previewShelf):
+          // no made-up tiles in a strip that would otherwise be mostly stand-ins.
+          const { tiles, more } = previewShelf(list, { max: SHELF_MAX });
           return (
             <li key={s} className={`shade-accent--${s}`}>
               <span className="person-preview-shade">{SHADE_LABEL[s]}</span>
@@ -159,9 +157,9 @@ const PersonPreview = ({ person, user, search }) => {
                 <span className="person-preview-item" title={text}>
                   {text}
                 </span>
-                {works.length > 0 && (
+                {tiles.length > 0 && (
                   <span className="person-preview-covers">
-                    {works.slice(0, fits).map((e) => (
+                    {tiles.map((e) => (
                       <Cover
                         key={`${e.kind}:${e.title}`}
                         url={e.cover}

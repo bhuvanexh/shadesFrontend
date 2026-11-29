@@ -345,6 +345,26 @@
   font-size: 14px;
   min-width: 0;
 }
+/* A row is a button that opens the item's card (ItemPopover). */
+.shade-summary-row {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 48px;
+  margin: -2px -6px;
+  padding: 2px 6px;
+  border-radius: 10px;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.shade-summary-row:hover,
+.shade-summary-row[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--shade-accent, #888) 10%, transparent);
+}
 .shade-summary-text {
   display: grid;
   flex: 1;
@@ -447,14 +467,86 @@
   }
 }
 
-/* Items picked from Apple's catalogue lead back to it (its terms ask for that). */
-.shade-summary-apple {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  margin-left: 2px;
-  color: var(--app-muted, #8f96a8);
+/* The small card a list row opens (Phase 12c). Fixed to the viewport, placed by popoverPlacement. */
+.item-popover {
+  position: fixed;
+  z-index: 70;
+  width: min(320px, calc(100vw - 16px));
+  padding: 16px;
+  border: 1px solid var(--app-border, #2f3749);
+  border-radius: 16px;
+  background: var(--app-surface, #10141c);
+  color: var(--app-text, #eee);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  outline: none;
+  animation: item-popover-in 0.14s ease-out;
 }
-.shade-summary-apple:hover {
-  color: var(--shade-accent);
+@keyframes item-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+.item-popover[data-placement='above'] {
+  transform-origin: bottom;
+}
+.item-popover-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  color: var(--app-muted, #9ea7b6);
+}
+.item-popover-close:hover {
+  background: var(--app-surface-alt, #181d28);
+}
+.item-popover-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding-right: 22px;
+}
+.item-popover-text {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  align-self: center;
+}
+.item-popover-kind {
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--shade-accent, var(--app-muted, #9ea7b6));
+}
+.item-popover-title {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.item-popover-sub {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--app-muted, #9ea7b6);
+  overflow-wrap: anywhere;
+}
+.item-popover-note {
+  margin-top: 4px;
+  font-size: 12px;
+  font-style: italic;
+  color: var(--app-muted, #9ea7b6);
+}
+.item-popover-link {
+  margin-top: 14px;
+  width: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .item-popover {
+    animation: none;
+  }
 }
