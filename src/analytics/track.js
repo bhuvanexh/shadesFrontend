@@ -5,8 +5,9 @@ import { EVENT_PROPS, cleanEvent, optedOut, scrubPath } from './events';
 // no user ids; its ~2 kB script loads from the analytics host once the page is idle.
 //
 // Privacy, in layers: only allow-listed events and values (events.js); the page URL, title and
-// referrer are replaced before sending; pageviews are never sent; Do Not Track and Global Privacy
-// Control turn it off; development builds without a provider only log to the console.
+// referrer are replaced before sending; page views carry only the scrubbed path (Phase 13g, owner
+// request: visitor counts); Do Not Track and Global Privacy Control turn it off; development
+// builds without a provider only log to the console.
 
 /** EVENTS.FIST_BUMP_SENT === 'fist_bump_sent', one per event in events.js. */
 export const EVENTS = Object.freeze(
@@ -25,15 +26,16 @@ let state = 'idle'; // idle → loading → ready | off
 const queue = [];
 const QUEUE_MAX = 50;
 
-const send = ({ name, data }) => {
-  const url = scrubPath(window.location.pathname);
+const send = ({ name, data, url: pageUrl }) => {
+  const url = scrubPath(pageUrl ?? window.location.pathname);
+  // No `name` = a page view.
   window.umami?.track((props) => ({ ...props, url, title: 'Shades', referrer: '', name, data }));
 };
 
-// Last line of defence, run by the Umami script on every payload: drop anything that isn't one
-// of our named events (no pageviews), and scrub the URL again.
+// Last line of defence, run by the Umami script on every payload: drop any event that isn't one
+// of ours (page views have no name), and scrub the URL again.
 const beforeSend = (_type, payload) => {
-  if (!payload?.name || !(payload.name in EVENT_PROPS)) return null;
+  if (!payload || (payload.name && !(payload.name in EVENT_PROPS))) return null;
   return { ...payload, url: scrubPath(payload.url), title: 'Shades', referrer: '' };
 };
 
@@ -50,7 +52,7 @@ const load = () => {
   script.defer = true;
   script.src = SCRIPT_SRC;
   script.dataset.websiteId = SITE_ID;
-  script.dataset.autoTrack = 'false'; // no automatic pageviews or click tracking
+  script.dataset.autoTrack = 'false'; // page views are sent by trackPageview, never automatically
   script.dataset.doNotTrack = 'true';
   script.dataset.excludeSearch = 'true';
   script.dataset.excludeHash = 'true';
@@ -96,3 +98,13 @@ export const track = (name, props) => {
 };
 
 export default track;
+
+/** A page view, for visitor counts. Only the scrubbed path is sent; admin pages aren't counted. */
+export const trackPageview = (path) => {
+  if (!configured() || state === 'off') return;
+  const url = scrubPath(path);
+  if (url.startsWith('/admin')) return;
+  const view = { url };
+  if (state === 'ready') send(view);
+  else if (queue.length < QUEUE_MAX) queue.push(view);
+};

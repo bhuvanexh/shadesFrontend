@@ -47,6 +47,7 @@ export const scrubPath = (path = '/') => {
     .replace(/^\/i\/results\/[^/]+/, '/i/results/:id')
     .replace(/^\/i\/(?!results\/)[^/]+/, '/i/:code')
     .replace(/^\/e\/[^/]+/, '/e/:id')
+    .replace(/^\/g\/[^/]+/, '/g/:slug')
     .replace(/^\/shades\/[^/]+/, '/shades/:shade');
 };
 

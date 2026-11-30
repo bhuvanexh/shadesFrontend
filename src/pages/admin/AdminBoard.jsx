@@ -10,6 +10,8 @@ const STATUS_LABEL = {
   rejected: 'Rejected',
   cancelled: 'Cancelled',
 };
+// Set at build time to Umami's share link (or dashboard) for this website; empty hides the link.
+const VISITORS_URL = import.meta.env.VITE_ANALYTICS_DASHBOARD_URL || '';
 const fmt = (n) => (n ?? 0).toLocaleString('en-IN');
 const pct = (a, b) => (b ? `${Math.round((a / b) * 100)}%` : '—');
 
@@ -52,6 +54,15 @@ const AdminBoard = () => {
       <AdminState query={board} rows={6}>
         {d && (
           <>
+            {VISITORS_URL && (
+              <p className="admin-note">
+                Visitors, devices and countries:{' '}
+                <a href={VISITORS_URL} target="_blank" rel="noopener noreferrer">
+                  open the visitor stats ↗
+                </a>
+              </p>
+            )}
+
             <dl className="admin-stats">
               <Stat label="Dots lit" value={d.dots.total} week={d.dots.week} />
               <Stat label="Founding dots" value={d.founding.total} note={`of ${d.founding.max}`} />

@@ -39,6 +39,7 @@ describe('scrubPath', () => {
     expect(scrubPath('/shades/music/edit')).toBe('/shades/:shade/edit');
     expect(scrubPath('/?person=abc#x')).toBe('/');
     expect(scrubPath('/base')).toBe('/base');
+    expect(scrubPath('/g/delhi-comedy-club')).toBe('/g/:slug');
   });
 });
 
