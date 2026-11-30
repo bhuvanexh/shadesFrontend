@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import toast from 'react-hot-toast';
@@ -83,18 +83,18 @@ const LocationSection = ({ me }) => {
   const [editing, setEditing] = useState(!me.location?.h3Cell);
   const [confirmRemove, setConfirmRemove] = useState(false);
 
-  useEffect(() => {
-    if (!selection) return;
+  // A chosen place is only saved after the person confirms (it moves their dot).
+  const confirmMove = () =>
     setLocation
       .mutateAsync(selection.h3Cell)
       .then(() => {
         setEditing(false);
         setSelection(null);
       })
-      .catch((err) => toast.error(errorMessage(err, 'Couldn’t update your location.')));
-    // Run once per chosen cell.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selection?.h3Cell]);
+      .catch((err) => {
+        setSelection(null);
+        toast.error(errorMessage(err, 'Couldn’t update your location.'));
+      });
 
   if (!editing && me.location?.h3Cell) {
     return (
@@ -132,6 +132,17 @@ const LocationSection = ({ me }) => {
         </p>
       )}
       <LocationChooser value={selection} onChange={setSelection} />
+      <ConfirmDialog
+        open={Boolean(selection)}
+        title={me.location?.h3Cell ? 'Move your dot here?' : 'Place your dot here?'}
+        description={`Your dot will sit within about a kilometre of ${
+          !selection || selection.label === 'Near you' ? 'where you are now' : selection.label
+        }.${me.location?.h3Cell ? ' People will see it there instead of your current area.' : ''}`}
+        confirmLabel={me.location?.h3Cell ? 'Move my dot' : 'Place my dot'}
+        loading={setLocation.isPending}
+        onCancel={() => setSelection(null)}
+        onConfirm={confirmMove}
+      />
       {me.location?.h3Cell && (
         <SecondaryButton onClick={() => setEditing(false)}>Cancel</SecondaryButton>
       )}

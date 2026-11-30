@@ -121,7 +121,7 @@ const SocialsEditor = ({ initial = {}, onSave, saving }) => {
         </p>
       ))}
 
-      <PrimaryButton type="submit" className="w-full" disabled={invalid || saving}>
+      <PrimaryButton type="submit" className="btn-sm" disabled={invalid || saving}>
         {saving ? 'Saving…' : 'Save socials'}
       </PrimaryButton>
     </form>
