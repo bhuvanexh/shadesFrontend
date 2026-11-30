@@ -54,8 +54,8 @@ export const venuesApi = {
   remove: (id) => axiosClient.delete(`/venues/${id}`).then((r) => r.data),
 };
 
-/** Occurrences in a window ('today' | 'tomorrow' | 'weekend'), refreshed every minute. */
-export const useEvents = (window = 'today') =>
+/** Occurrences in a window ('upcoming' | 'today' | 'tomorrow' | 'weekend' | 'week'), refreshed every minute. */
+export const useEvents = (window = 'upcoming') =>
   useQuery({
     queryKey: ['events', window],
     queryFn: () => eventsApi.list({ window }),

@@ -3,8 +3,13 @@
 
 export const IST_OFFSET_MS = 330 * 60 * 1000;
 export const DAY_MS = 24 * 60 * 60 * 1000;
-export const WINDOWS = ['today', 'tomorrow', 'weekend', 'week'];
+export const WINDOWS = ['upcoming', 'today', 'tomorrow', 'weekend', 'week'];
+// "All upcoming" (the map's default, Phase 13h) reaches this many days ahead, like the server's.
+const UPCOMING_DAYS = 90;
+// The time scrubber offers a day picker; for "All upcoming" it covers the first two weeks.
+const UPCOMING_PICKER_DAYS = 14;
 export const WINDOW_LABELS = {
+  upcoming: 'All upcoming',
   today: 'Today',
   tomorrow: 'Tomorrow',
   weekend: 'This weekend',
@@ -43,7 +48,9 @@ export const windowFor = (name, now = new Date()) => {
       length = 2;
     }
   } else if (name === 'week') length = 7;
-  const days = Array.from({ length }, (_, i) => addDays(start, i));
+  else if (name === 'upcoming') length = UPCOMING_DAYS;
+  const shown = name === 'upcoming' ? UPCOMING_PICKER_DAYS : length;
+  const days = Array.from({ length: shown }, (_, i) => addDays(start, i));
   return { from: istMidnight(start), to: istMidnight(addDays(start, length)), days };
 };
 

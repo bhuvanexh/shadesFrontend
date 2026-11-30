@@ -2,6 +2,7 @@ import { SlidersHorizontal } from 'lucide-react';
 import SurpriseButton from '../../components/map-ui/SurpriseButton';
 
 const WHEN_TEXT = {
+  upcoming: 'coming up',
   today: 'today',
   tomorrow: 'tomorrow',
   weekend: 'this weekend',

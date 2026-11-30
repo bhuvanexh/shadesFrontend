@@ -43,18 +43,18 @@ const Browse = () => {
   const [sort, setSort] = useState(params.get('tab') === 'near' ? 'near' : 'popular');
   const [filtersOpen, setFiltersOpen] = useState(false);
   const groups = useGroups();
-  const week = useEvents('week');
+  const upcoming = useEvents('upcoming');
   const q = query.trim().toLowerCase();
   const near = tab === 'near';
   const coords = ctx.geo.coords;
 
-  // "Today (18)": the four windows, following the kind and price filters.
+  // "Today (18)": the five windows, following the kind and price filters.
   const counts = useMemo(
     () =>
-      week.data
-        ? windowCounts(week.data, { types: ctx.types, price: ctx.price, now: ctx.now })
+      upcoming.data
+        ? windowCounts(upcoming.data, { types: ctx.types, price: ctx.price, now: ctx.now })
         : null,
-    [week.data, ctx.types, ctx.price, ctx.now],
+    [upcoming.data, ctx.types, ctx.price, ctx.now],
   );
   // What's inside the Filters section (the When pill shows its own choice).
   const inFilters = ctx.types.length + (ctx.price ? 1 : 0) + (ctx.time.open ? 1 : 0);
@@ -315,9 +315,9 @@ const Browse = () => {
                 Clear filters
               </button>
             )}
-            {ctx.when !== 'week' && (
-              <button type="button" className="plans-clear" onClick={() => ctx.setWhen('week')}>
-                Look at the next 7 days
+            {ctx.when !== 'upcoming' && (
+              <button type="button" className="plans-clear" onClick={() => ctx.setWhen('upcoming')}>
+                Show all upcoming plans
               </button>
             )}
           </div>

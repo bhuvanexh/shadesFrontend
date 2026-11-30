@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 
 // Map state lives in the URL so every view can be linked and the back button works
 // (spec §7.1): ?mode=people|events&shade=all|music|film|books, plus the open thing:
-// ?event=<id>, ?when=tomorrow|weekend|week (default today), ?types=<id>,<id> and ?price=free|paid in
+// ?event=<id>, ?when=today|tomorrow|weekend|week (default: all upcoming), ?types=<id>,<id> and ?price=free|paid in
 // Events mode, ?person=<id>,
 // ?area=<cell> or ?list=view|near (the people list, Phase 10) in People mode.
 // Panel routes (/me, /u/:username, …) keep these params, so closing a panel returns to the same
@@ -11,7 +11,7 @@ import { useSearchParams } from 'react-router-dom';
 
 export const MODES = ['people', 'events'];
 export const SHADE_FILTERS = ['all', 'music', 'film', 'books'];
-export const WHEN = ['today', 'tomorrow', 'weekend', 'week'];
+export const WHEN = ['upcoming', 'today', 'tomorrow', 'weekend', 'week'];
 export const LISTS = ['view', 'near'];
 export const PRICES = ['free', 'paid'];
 const ID = /^[A-Za-z0-9_-]{1,40}$/; // event ids may carry a date: <id>_<YYYYMMDD>
@@ -30,7 +30,7 @@ export const parseMapState = (params) => {
     mode,
     shade,
     event: events ? valid('event') : null,
-    when: events && WHEN.includes(params.get('when')) ? params.get('when') : 'today',
+    when: events && WHEN.includes(params.get('when')) ? params.get('when') : 'upcoming',
     types: events ? parseTypes(params.get('types')) : [],
     price: events && PRICES.includes(params.get('price')) ? params.get('price') : null,
     person: events ? null : valid('person'),
@@ -48,7 +48,7 @@ export const nextSearch = (params, changes) => {
   }
   if (next.get('mode') === 'people') next.delete('mode');
   if (next.get('shade') === 'all') next.delete('shade');
-  if (next.get('when') === 'today') next.delete('when');
+  if (next.get('when') === 'upcoming') next.delete('when');
   if (next.get('mode') === 'events') {
     next.delete('person');
     next.delete('area');

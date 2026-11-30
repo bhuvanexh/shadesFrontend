@@ -1,11 +1,11 @@
 import { WINDOWS, windowFor } from './time';
 
-// The numbers on the When menu in the Plans panel ("Today (18)"). All four come from the one
-// "next 7 days" request: every other window sits inside it. They follow the Kind and Price filters
+// The numbers on the When menu in the Plans panel ("Today (18)"). All five come from the one
+// "all upcoming" request: every other window sits inside it. They follow the Kind and Price filters
 // so each number matches the list you'd see. Pure; unit-tested.
 
 /**
- * Occurrences (from GET /events?window=week) → { today, tomorrow, weekend, week } counts. An
+ * Occurrences (from GET /events?window=upcoming) → { upcoming, today, tomorrow, weekend, week } counts. An
  * occurrence counts for a window when it overlaps it and hasn't ended yet.
  */
 export const windowCounts = (

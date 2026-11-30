@@ -18,6 +18,13 @@ describe('IST windows (spec §7.4)', () => {
     expect(windowFor('tomorrow', ist('2026-11-24T23:59:00')).days).toEqual(['2026-11-25']);
     expect(dayKey(new Date('2026-11-24T18:30:00Z'))).toBe('2026-11-25');
   });
+  it('all upcoming: today and 89 days on, with a two-week day picker', () => {
+    const w = windowFor('upcoming', ist('2026-11-24T10:00:00'));
+    expect(w.days).toHaveLength(14);
+    expect(w.days[0]).toBe('2026-11-24');
+    expect(w.from.toISOString()).toBe('2026-11-23T18:30:00.000Z');
+    expect(w.to.toISOString()).toBe('2027-02-21T18:30:00.000Z');
+  });
   it('this weekend: coming Sat–Sun; Saturday → Sat+Sun; Sunday → today', () => {
     expect(windowFor('weekend', ist('2026-11-24T12:00:00')).days).toEqual([
       '2026-11-28',

@@ -132,6 +132,7 @@ const MapShell = () => {
   const [filterStep, setFilterStep] = useState(0);
   const [scrubDay, setScrubDay] = useState(() => dayKey(new Date()));
   const [zoomedOut, setZoomedOut] = useState(false);
+  const [zoomLevel, setZoomLevel] = useState('ncr');
   // First-visit intro over the globe (spec §16); replayed from Settings with ?intro=1.
   const [introOpen, setIntroOpen] = useState(() => shouldShowIntro(location, hasSeenIntro()));
   const [people, setPeople] = useState(null);
@@ -392,7 +393,7 @@ const MapShell = () => {
 
   // Filters on the globe (Phase 11): the badge on the Plans button counts them.
   const filterCount =
-    types.length + (price ? 1 : 0) + (filterOpen ? 1 : 0) + (when !== 'today' ? 1 : 0);
+    types.length + (price ? 1 : 0) + (filterOpen ? 1 : 0) + (when !== 'upcoming' ? 1 : 0);
   const clearFilters = useCallback(() => {
     clearEventFilters();
     setFilterOpen(false);
@@ -577,7 +578,7 @@ const MapShell = () => {
   );
   const surprise = useCallback(() => {
     if (!events.length) {
-      toast('No events match these filters.');
+      toast('No events found.');
       return;
     }
     const selected = events[Math.floor(Math.random() * events.length)];
@@ -748,6 +749,7 @@ const MapShell = () => {
             onCloseCard={handleCloseCard}
             introPending={introOpen}
             onZoomedOutChange={setZoomedOut}
+            onZoomLevelChange={setZoomLevel}
             controlsRef={controlsRef}
           />
         </Suspense>
@@ -770,7 +772,8 @@ const MapShell = () => {
           onThemeMode={setThemeMode}
         />
         <GlobeToggle
-          zoomedOut={zoomedOut}
+          level={zoomLevel}
+          onToRegion={() => controlsRef.current?.flyToRegion()}
           onToWorld={() => controlsRef.current?.flyToWorld()}
           onToDelhi={() => controlsRef.current?.flyToDelhi()}
         />

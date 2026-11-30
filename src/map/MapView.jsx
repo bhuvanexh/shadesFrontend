@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 
-import { DELHI, WORLD, FLY, ZOOM } from './config';
+import { DELHI, REGION, WORLD, FLY, ZOOM, zoomLevelOf } from './config';
 import buildStyle from './style/buildStyle';
 import paint from './style/paint';
 import addOverlays, { OVERLAY_IDS, eventsToGeoJSON } from './style/overlays';
@@ -72,6 +72,7 @@ const MapView = ({
   introPending = false,
   controlsRef,
   onZoomedOutChange,
+  onZoomLevelChange,
   effectiveTime,
   userLocation,
   mode = 'people',
@@ -101,6 +102,9 @@ const MapView = ({
   closeRef.current = onCloseCard;
   const zoomedOutRef = useRef(onZoomedOutChange);
   zoomedOutRef.current = onZoomedOutChange;
+  const zoomLevelRef = useRef(onZoomLevelChange);
+  zoomLevelRef.current = onZoomLevelChange;
+  const wasLevelRef = useRef(null);
   const introPendingRef = useRef(introPending);
   introPendingRef.current = introPending;
   // The camera is parked on the globe for the intro and still owes the flight into Delhi.
@@ -273,6 +277,11 @@ const MapView = ({
       if (zoomedOut !== wasZoomedOutRef.current) {
         wasZoomedOutRef.current = zoomedOut;
         zoomedOutRef.current?.(zoomedOut);
+      }
+      const level = zoomLevelOf(z);
+      if (level !== wasLevelRef.current) {
+        wasLevelRef.current = level;
+        zoomLevelRef.current?.(level);
       }
     };
 
@@ -495,6 +504,13 @@ const MapView = ({
     else map.flyTo({ ...camera, duration: FLY.intro, curve: 1.6, essential: true });
   };
 
+  // The globe button's first stop: out of the NCR close-up, still on the map of the region.
+  const flyToRegion = () => {
+    window.clearTimeout(introTimerRef.current);
+    closeRef.current?.();
+    mapRef.current?.flyTo({ ...REGION, duration: FLY.toRegion, curve: 1.4, essential: true });
+  };
+
   const flyToWorld = () => {
     window.clearTimeout(introTimerRef.current);
     closeRef.current?.();
@@ -636,6 +652,7 @@ const MapView = ({
     if (controlsRef)
       controlsRef.current = {
         flyToDelhi,
+        flyToRegion,
         flyToWorld,
         surprise,
         flyToLocation: syncUserLocation,

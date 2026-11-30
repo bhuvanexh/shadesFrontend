@@ -23,11 +23,18 @@ const plans = [
 
 describe('windowCounts', () => {
   it('counts each window, leaving out what has ended', () => {
-    expect(windowCounts(plans, { now })).toEqual({ today: 2, tomorrow: 1, weekend: 2, week: 6 });
+    expect(windowCounts(plans, { now })).toEqual({
+      upcoming: 6,
+      today: 2,
+      tomorrow: 1,
+      weekend: 2,
+      week: 6,
+    });
   });
 
   it('follows the kind filter', () => {
     expect(windowCounts(plans, { now, types: ['food'] })).toEqual({
+      upcoming: 2,
       today: 0,
       tomorrow: 1,
       weekend: 1,
@@ -37,6 +44,7 @@ describe('windowCounts', () => {
 
   it('follows the price filter, and both together', () => {
     expect(windowCounts(plans, { now, price: 'paid' })).toEqual({
+      upcoming: 2,
       today: 0,
       tomorrow: 1,
       weekend: 1,
@@ -46,7 +54,13 @@ describe('windowCounts', () => {
   });
 
   it('is all zeros for nothing', () => {
-    expect(windowCounts([], { now })).toEqual({ today: 0, tomorrow: 0, weekend: 0, week: 0 });
+    expect(windowCounts([], { now })).toEqual({
+      upcoming: 0,
+      today: 0,
+      tomorrow: 0,
+      weekend: 0,
+      week: 0,
+    });
     expect(windowCounts(undefined, { now }).week).toBe(0);
   });
 });

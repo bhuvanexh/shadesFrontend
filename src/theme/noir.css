@@ -678,13 +678,21 @@
   font: 600 14px var(--font-display);
   letter-spacing: 0.03em;
 }
-.map-globe-btn {
-  top: calc(116px + env(safe-area-inset-top, 0px));
+/* The two round map buttons: the same 44 px touch size on every screen, one even stack. */
+.map-globe-btn,
+.map-locate {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   right: 12px;
 }
+.map-globe-btn {
+  top: calc(116px + env(safe-area-inset-top, 0px));
+}
 .map-locate {
-  top: calc(168px + env(safe-area-inset-top, 0px));
-  right: 12px;
+  top: calc(170px + env(safe-area-inset-top, 0px));
 }
 .map-sheet {
   top: calc(116px + env(safe-area-inset-top, 0px));

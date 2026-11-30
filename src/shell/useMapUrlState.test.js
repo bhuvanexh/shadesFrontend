@@ -6,7 +6,7 @@ const EMPTY = {
   mode: 'people',
   shade: 'all',
   event: null,
-  when: 'today',
+  when: 'upcoming',
   types: [],
   price: null,
   person: null,
@@ -44,12 +44,13 @@ describe('map URL state', () => {
     expect(nextSearch(p('shade=film'), { person: 'a1' })).toBe('?shade=film&person=a1');
   });
 
-  it('keeps the events window (today is the default and omitted)', () => {
+  it('keeps the events window (all upcoming is the default and omitted)', () => {
     expect(parseMapState(p('mode=events&when=weekend')).when).toBe('weekend');
-    expect(parseMapState(p('mode=events&when=someday')).when).toBe('today');
-    expect(parseMapState(p('when=weekend')).when).toBe('today');
+    expect(parseMapState(p('mode=events&when=someday')).when).toBe('upcoming');
+    expect(parseMapState(p('mode=events&when=today')).when).toBe('today');
+    expect(parseMapState(p('when=weekend')).when).toBe('upcoming');
     expect(nextSearch(p('mode=events'), { when: 'tomorrow' })).toBe('?mode=events&when=tomorrow');
-    expect(nextSearch(p('mode=events&when=tomorrow'), { when: 'today' })).toBe('?mode=events');
+    expect(nextSearch(p('mode=events&when=tomorrow'), { when: 'upcoming' })).toBe('?mode=events');
     expect(nextSearch(p('mode=events&when=weekend'), { mode: 'people' })).toBe('');
     expect(parseMapState(p('mode=events&event=6b059f6878b7885c8205fa35_20261128')).event).toBe(
       '6b059f6878b7885c8205fa35_20261128',
