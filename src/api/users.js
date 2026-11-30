@@ -23,7 +23,9 @@ export const useMe = (options = {}) =>
     ...options,
   });
 
-const useMeMutation = (mutationFn, successMessage) => {
+// refreshPeople: the change moves or removes this person's dot, so the globe's data is re-read now
+// instead of after its 1 to 5 minute freshness window.
+const useMeMutation = (mutationFn, successMessage, { refreshPeople = false } = {}) => {
   const qc = useQueryClient();
   const dispatch = useDispatch();
   return useMutation({
@@ -31,14 +33,17 @@ const useMeMutation = (mutationFn, successMessage) => {
     onSuccess: (user) => {
       dispatch(updateUser(user));
       qc.setQueryData(['me'], user);
+      if (refreshPeople) qc.invalidateQueries({ queryKey: ['people'] });
       if (successMessage) toast.success(successMessage);
     },
   });
 };
 
 export const useUpdateMe = () => useMeMutation(usersApi.updateMe, 'Saved. All interlinked');
-export const useSetLocation = () => useMeMutation(usersApi.setLocation, 'Location interlinked');
-export const useClearLocation = () => useMeMutation(usersApi.clearLocation, 'Location removed');
+export const useSetLocation = () =>
+  useMeMutation(usersApi.setLocation, 'Location interlinked', { refreshPeople: true });
+export const useClearLocation = () =>
+  useMeMutation(usersApi.clearLocation, 'Location removed', { refreshPeople: true });
 
 export const usePublicProfile = (username, options = {}) =>
   useQuery({
