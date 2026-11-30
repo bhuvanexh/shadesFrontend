@@ -55,7 +55,7 @@ export const MAP_PALETTES = {
     label: '#c9d6e8',
     labelHalo: '#0b0f17',
     place: '#e8ca91',
-    fog: fog('#0b1020', '#141b3a', '#010208', 0.08, 0.8),
+    fog: fog('#22335a', '#2b3e6c', '#010208', 0.12, 0.8),
   },
 };
 

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useDispatch } from 'react-redux';
+import toast from 'react-hot-toast';
 import axiosClient from '../redux/axiosClient';
 import { setAuth, logout as logoutAction } from '../redux/slices/authSlice';
 
@@ -45,6 +46,7 @@ export const useLogout = () => {
     onSettled: () => {
       dispatch(logoutAction());
       qc.clear();
+      toast.success('Signed out');
     },
   });
 };
