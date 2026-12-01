@@ -13,6 +13,8 @@ export const useAreas = ({ enabled = true } = {}) =>
     queryKey: ['areas'],
     queryFn: async () => {
       const data = await areasApi.list();
+      // An empty list is never right: fail (and retry) rather than cache it for a day.
+      if (!data.areas?.length) throw new Error('The areas list came back empty');
       return { areas: decodeAreas(data.areas), attribution: data.attribution };
     },
     staleTime: 24 * 60 * 60 * 1000,

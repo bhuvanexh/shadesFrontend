@@ -55,7 +55,9 @@ const venueOf = (e) => ({
     areaKey: e.areaKey || null,
     address: e.address || '',
     // An approximate event's point is only its area's centre: keep it unset until a pin or link.
-    ...(e.approximate ? {} : { lng: e.location.coordinates[0], lat: e.location.coordinates[1] }),
+    ...(e.approximate || !e.location?.coordinates
+      ? {}
+      : { lng: e.location.coordinates[0], lat: e.location.coordinates[1] }),
     source: e.venue ? 'saved' : e.approximate ? 'manual' : 'pin',
   },
 });
@@ -145,6 +147,10 @@ const EventEditor = ({ id, approving = false, onDone }) => {
       weekdays: f.weekdays.includes(d) ? f.weekdays.filter((x) => x !== d) : [...f.weekdays, d],
     }));
   const pin = useMemo(() => ({ start: (p, onMove) => mapRef.current?.start(p, onMove) }), []);
+  // Approving puts it on the map: it needs an exact spot (a listed place, a link or a pin), not just
+  // the area its submitter typed or picked. The server checks it too.
+  const hasSpot = Boolean(venue?.venueId) || Number.isFinite(venue?.place?.lng);
+  const needsSpot = approving && Boolean(venue?.place) && !hasSpot;
 
   const submit = async (e) => {
     e.preventDefault();
@@ -353,7 +359,7 @@ const EventEditor = ({ id, approving = false, onDone }) => {
               </select>
             </label>
           )}
-          <button type="submit" disabled={busy || !types.length}>
+          <button type="submit" disabled={busy || !types.length || needsSpot}>
             {busy ? 'Saving…' : approving ? 'Approve' : id ? 'Save changes' : 'Save event'}
           </button>
         </form>
@@ -367,10 +373,13 @@ const EventEditor = ({ id, approving = false, onDone }) => {
             }}
             pin={pin}
           />
-          {detail?.approximate && !venueTouched && (
+          {needsSpot && (
             <p className="venue-error" role="status">
-              Typed in by the submitter: the pin is only the centre of {detail.area}. Paste the
-              venue’s Google Maps link or drop the pin before approving.
+              {detail?.location
+                ? `Typed in by the submitter: the map spot is only the centre of ${detail.area}.`
+                : 'Typed in by the submitter: it has no map spot yet.'}{' '}
+              Search our places above, paste the venue’s Google Maps link or drop the pin before
+              approving. Use the address ({detail?.address || venue?.place?.address}) to find it.
             </p>
           )}
           {venue?.place && !venue.venueId && Number.isFinite(venue.place.lng) && (
