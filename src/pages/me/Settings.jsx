@@ -86,7 +86,7 @@ const LocationSection = ({ me }) => {
   // A chosen place is only saved after the person confirms (it moves their dot).
   const confirmMove = () =>
     setLocation
-      .mutateAsync(selection.h3Cell)
+      .mutateAsync({ h3Cell: selection.h3Cell, areaKey: selection.areaKey })
       .then(() => {
         setEditing(false);
         setSelection(null);
@@ -136,7 +136,7 @@ const LocationSection = ({ me }) => {
         open={Boolean(selection)}
         title={me.location?.h3Cell ? 'Move your dot here?' : 'Place your dot here?'}
         description={`Your dot will sit within about a kilometre of ${
-          !selection || selection.label === 'Near you' ? 'where you are now' : selection.label
+          !selection || selection.label.startsWith('Near ') ? 'where you are now' : selection.label
         }.${me.location?.h3Cell ? ' People will see it there instead of your current area.' : ''}`}
         confirmLabel={me.location?.h3Cell ? 'Move my dot' : 'Place my dot'}
         loading={setLocation.isPending}

@@ -27,7 +27,7 @@ const TABS = [
   ['charts', 'Charts'],
   ['groups', 'Groups'],
   ['types', 'Event types'],
-  ['venues', 'Venues'],
+  ['venues', 'Places'],
   ['catalogue', 'Catalogue'],
   ['audit', 'Audit log'],
 ];

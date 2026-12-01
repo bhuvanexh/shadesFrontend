@@ -7,8 +7,9 @@ import { updateUser } from '../redux/slices/authSlice';
 export const usersApi = {
   me: () => axiosClient.get('/users/me').then((r) => r.data),
   updateMe: (body) => axiosClient.patch('/users/me', body).then((r) => r.data),
-  // Only ever a cell id. Raw coordinates must never be sent (spec §4.5).
-  setLocation: (h3Cell) => axiosClient.put('/users/me/location', { h3Cell }).then((r) => r.data),
+  // Only ever a cell id (+ the picked area's key, to name it). Never coordinates (spec §4.5).
+  setLocation: ({ h3Cell, areaKey = null }) =>
+    axiosClient.put('/users/me/location', { h3Cell, areaKey }).then((r) => r.data),
   clearLocation: () => axiosClient.delete('/users/me/location').then((r) => r.data),
   usernameAvailable: (u) =>
     axiosClient.get('/users/username-available', { params: { u } }).then((r) => r.data),

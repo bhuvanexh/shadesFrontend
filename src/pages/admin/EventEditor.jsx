@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { eventsApi, useEventTypes } from '../../api/events';
 import VenuePicker from '../../components/events/VenuePicker';
-import { venuePayload, venueReady } from '../../events/venue';
+import { venuePayload, venueProblem, venueReady } from '../../events/venue';
 import { WEEKDAYS, dayKey, dayLabel, timesFrom, toIstParts, weekdayOf } from '../../events/time';
 import Duplicates from './Duplicates';
 import { useAdminGroups } from '../../api/groups';
@@ -52,10 +52,11 @@ const venueOf = (e) => ({
   place: {
     name: e.venueName,
     area: e.area,
-    address: '',
-    lng: e.location.coordinates[0],
-    lat: e.location.coordinates[1],
-    source: e.venue ? 'saved' : 'pin',
+    areaKey: e.areaKey || null,
+    address: e.address || '',
+    // An approximate event's point is only its area's centre: keep it unset until a pin or link.
+    ...(e.approximate ? {} : { lng: e.location.coordinates[0], lat: e.location.coordinates[1] }),
+    source: e.venue ? 'saved' : e.approximate ? 'manual' : 'pin',
   },
 });
 
@@ -148,7 +149,7 @@ const EventEditor = ({ id, approving = false, onDone }) => {
   const submit = async (e) => {
     e.preventDefault();
     if (!venueReady(venue)) {
-      toast.error('Pick a venue: search, choose a saved one, or drop a pin.');
+      toast.error(venueProblem(venue));
       return;
     }
     if (form.repeat && !form.weekdays.length) {
@@ -366,7 +367,13 @@ const EventEditor = ({ id, approving = false, onDone }) => {
             }}
             pin={pin}
           />
-          {venue?.place && !venue.venueId && (
+          {detail?.approximate && !venueTouched && (
+            <p className="venue-error" role="status">
+              Typed in by the submitter: the pin is only the centre of {detail.area}. Paste the
+              venue’s Google Maps link or drop the pin before approving.
+            </p>
+          )}
+          {venue?.place && !venue.venueId && Number.isFinite(venue.place.lng) && (
             <label className="admin-check">
               <input
                 type="checkbox"

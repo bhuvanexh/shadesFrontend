@@ -1049,3 +1049,18 @@
     animation: none;
   }
 }
+
+/* Places library (Phase 14) */
+.admin-add-place {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 16px;
+}
+.admin-add-place input,
+.admin-add-place select,
+.admin-event-list article > input {
+  min-width: 0;
+}
+.admin-event-list article.is-hidden {
+  opacity: 0.55;
+}

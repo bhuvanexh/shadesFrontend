@@ -22,6 +22,7 @@ import { clockLabel, isLiveAt, priceLabel, venueLine, whenLabel } from '../../ev
 import { dayLabel, recurrenceLabel } from '../../events/time';
 import { kmText, kmTo } from '../../events/nearby';
 import { icsFor, icsName } from '../../events/calendar';
+import { directionsUrl } from '../../events/venue';
 
 const download = (name, content) => {
   const url = URL.createObjectURL(new Blob([content], { type: 'text/calendar;charset=utf-8' }));
@@ -78,8 +79,8 @@ const EventPage = () => {
   const saved = Boolean(event.isSaved);
   const km = ctx.geo.coords ? kmTo(ctx.geo.coords, event.location?.coordinates) : null;
   const shareUrl = `${window.location.origin}/e/${encodeURIComponent(event.id)}`;
-  const [lng, lat] = event.location?.coordinates || [];
-  const directions = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+  // The exact spot, or the name and address when the pin is only the area (Phase 14).
+  const directions = directionsUrl(event);
   const refresh = () => qc.invalidateQueries({ queryKey: ['event', id] });
 
   const share = async () => {
@@ -134,6 +135,7 @@ const EventPage = () => {
         <span>{venueLine(event)}</span>
         {Number.isFinite(km) && <span className="event-km"> · {kmText(km)} away</span>}
       </p>
+      {event.address && <p className="event-address">{event.address}</p>}
 
       <div className="event-actions">
         <button

@@ -90,6 +90,7 @@ const ProfileWizard = ({ onSubmit, submitLabel = 'Create my dot', intro }) => {
         pronouns: pronouns.trim() || null,
         avatarId,
         h3Cell: location?.h3Cell || null,
+        areaKey: location?.areaKey || null,
         ageConfirmed: true,
       });
     } catch (err) {
