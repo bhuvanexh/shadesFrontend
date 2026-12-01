@@ -97,7 +97,7 @@ const SubmitEvent = () => {
       <div className="panel-page submit-page">
         <h1 className="font-display text-2xl">Submit an event</h1>
         <p className="text-sm text-slate-600">
-          Know something on in Delhi? Sign in with Google to add it to the map.
+          Know something on in Delhi? Sign in, with Google or as a guest, to add it to the map.
         </p>
         <Link
           className="person-preview-cta"
@@ -108,21 +108,6 @@ const SubmitEvent = () => {
       </div>
     );
   }
-  if (me.role === 'guest') {
-    return (
-      <div className="panel-page submit-page">
-        <h1 className="font-display text-2xl">Submit an event</h1>
-        <p className="text-sm text-slate-600">
-          Submitting events needs a Google account, so we can tell you when it’s reviewed. Save your
-          dot with Google from your account page.
-        </p>
-        <Link className="person-preview-cta" to="/me">
-          Save my dot with Google
-        </Link>
-      </div>
-    );
-  }
-
   const submit = async (e) => {
     e.preventDefault();
     if (!venueReady(venue)) {
@@ -175,7 +160,10 @@ const SubmitEvent = () => {
       <header>
         <h1 className="font-display text-2xl leading-none">Submit an event</h1>
         <p className="text-xs text-slate-500">
-          An admin checks it before it goes on the map. You’ll hear back either way.
+          An admin checks it before it goes on the map. You’ll hear back either way
+          {me.role === 'guest'
+            ? ', in your notifications (save your dot with Google to get an email too).'
+            : '.'}
         </p>
       </header>
       {sent && (

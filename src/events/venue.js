@@ -46,20 +46,31 @@ export const venuePayload = (value) => {
   };
 };
 
-/** Is the picked venue complete enough to send? A typed-in one needs its name, address and area. */
-export const venueReady = (value) => {
+const hasPoint = (p) => Number.isFinite(p?.lng) && Number.isFinite(p?.lat);
+
+/**
+ * Is the picked venue complete enough to send? A typed-in one needs its name, address and area.
+ * `admin`: a listed place or a set spot is enough; the address is only the fallback without a spot.
+ */
+export const venueReady = (value, { admin = false } = {}) => {
   if (value?.venueId) return true;
   const p = value?.place;
   if (!p || (p.name || '').trim().length < 2) return false;
+  if (admin) return hasPoint(p) || (p.address || '').trim().length >= 3;
   return Boolean((p.address || '').trim().length >= 3 && (p.area || '').trim().length >= 2);
 };
 
 /** Why it isn't ready yet, for the form's message. */
-export const venueProblem = (value) => {
+export const venueProblem = (value, { admin = false } = {}) => {
   if (!value?.place && !value?.venueId) return 'Pick the venue from the list, or add it.';
   const p = value.place || {};
   if (value.venueId) return '';
   if ((p.name || '').trim().length < 2) return 'Add the venue’s name.';
+  if (admin) {
+    return hasPoint(p) || (p.address || '').trim().length >= 3
+      ? ''
+      : 'Set the spot (a Google Maps link or a pin), or add the venue’s full address.';
+  }
   if ((p.address || '').trim().length < 3) return 'Add the venue’s full address.';
   if ((p.area || '').trim().length < 2) return 'Add the area the venue is in.';
   return '';
