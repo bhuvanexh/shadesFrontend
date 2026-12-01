@@ -48,6 +48,8 @@ export const venuesApi = {
   search: (q) => axiosClient.get('/venues/search', { params: { q } }).then((r) => r.data),
   reverse: ({ lng, lat }) =>
     axiosClient.get('/venues/reverse', { params: { lng, lat } }).then((r) => r.data),
+  // A pasted Google Maps link → { lng, lat, name, area, areaKey } (Phase 14).
+  link: (url) => axiosClient.post('/venues/link', { url }).then((r) => r.data),
   list: (params) => axiosClient.get('/venues', { params }).then((r) => r.data),
   create: (body) => axiosClient.post('/venues', body).then((r) => r.data),
   update: (id, body) => axiosClient.patch(`/venues/${id}`, body).then((r) => r.data),

@@ -1622,8 +1622,128 @@
 }
 .venue-fields {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+/* Phase 14: adding a venue that isn't listed (name, full address, area, Google Maps link). */
+.venue-fields textarea {
+  width: 100%;
+  min-height: 64px;
+  padding: 9px 12px;
+  border: 1px solid var(--noir-border);
+  border-radius: 12px;
+  background: var(--noir-surface-alt);
+  color: var(--noir-text);
+  font: inherit;
+  resize: vertical;
+}
+.venue-area-field {
+  display: grid;
+  gap: 6px;
+}
+.venue-area-field label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--noir-text);
+}
+.venue-area-field input,
+.venue-link-row input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid var(--noir-border);
+  border-radius: 12px;
+  background: var(--noir-surface-alt);
+  color: var(--noir-text);
+  font: inherit;
+}
+.venue-results .venue-result,
+.venue-area-field .venue-result {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--noir-text);
+  text-align: left;
+  cursor: pointer;
+}
+.venue-area-field .venue-results {
+  max-height: 220px;
+}
+.venue-area-field .venue-result:hover,
+.venue-area-field .venue-result:focus-visible {
+  background: var(--noir-surface-alt);
+}
+.venue-chosen-area {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--noir-border);
+  border-radius: 12px;
+  background: var(--noir-surface-alt);
+  font-size: 14px;
+}
+.venue-exact {
+  display: grid;
+  gap: 6px;
+}
+.venue-link-row {
+  display: flex;
+  align-items: center;
   gap: 8px;
+  color: var(--noir-muted);
+}
+.venue-link-row button {
+  flex: none;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--noir-events);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--noir-text);
+  font: 600 13px var(--font-body);
+  cursor: pointer;
+}
+.venue-link-row button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.venue-link-btn {
+  justify-self: start;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--noir-events);
+  font: 600 13px var(--font-body);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.venue-results button.venue-add {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px dashed var(--noir-border);
+}
+.venue-results button.venue-add > span {
+  display: grid;
+  gap: 2px;
+}
+.venue-results button.venue-add strong {
+  color: var(--noir-text);
+  font-size: 14px;
+}
+.ec-address,
+.event-address {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--noir-muted);
 }
 .venue-error {
   margin: 0;

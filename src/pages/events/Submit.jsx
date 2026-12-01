@@ -6,7 +6,7 @@ import toast from 'react-hot-toast';
 import { eventsApi, useEventTypes } from '../../api/events';
 import { useFeatureFlag } from '../../api/config';
 import VenuePicker from '../../components/events/VenuePicker';
-import { venuePayload, venueReady } from '../../events/venue';
+import { venuePayload, venueProblem, venueReady } from '../../events/venue';
 import { dayKey, dayLabel, timesFrom } from '../../events/time';
 import { useMapControls } from '../../shell/mapControls';
 import { usePanel } from '../../shell/panelContext';
@@ -126,7 +126,7 @@ const SubmitEvent = () => {
   const submit = async (e) => {
     e.preventDefault();
     if (!venueReady(venue)) {
-      toast.error('Pick the venue: search for it or drop a pin.');
+      toast.error(venueProblem(venue));
       return;
     }
     const { startsAt, endsAt } = timesFrom(form.date, form.start, form.end);
