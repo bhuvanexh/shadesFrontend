@@ -28,7 +28,7 @@ const fold = (line) => {
 
 /** → the .ics file content for one occurrence. */
 export const icsFor = (event, { url = '', now = new Date() } = {}) => {
-  const where = [event.venueName, event.area].filter(Boolean).join(', ');
+  const where = [event.venueName, event.address || event.area].filter(Boolean).join(', ');
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',

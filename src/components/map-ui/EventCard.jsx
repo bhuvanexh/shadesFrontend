@@ -12,6 +12,7 @@ import Avatar from '../data-display/Avatar';
  */
 
 import { priceLabel, whenLabel } from '../../events/format';
+import { directionsUrl } from '../../events/venue';
 
 const EventCard = ({ event, onClose, onGoing, onPeople, onSave, onMore, now }) => {
   const open = Boolean(event);
@@ -32,9 +33,8 @@ const EventCard = ({ event, onClose, onGoing, onPeople, onSave, onMore, now }) =
   const shade = shadeOf(event?.shade);
   const price = event ? priceLabel(event.priceKind, event.priceAmount) : null;
 
-  const directions = event
-    ? `https://www.google.com/maps/dir/?api=1&destination=${event.lat},${event.lng}`
-    : '#';
+  // The exact spot, or the name and address when the pin is only the area (Phase 14).
+  const directions = directionsUrl(event) || '#';
   const repeats = event?.recurrence ? recurrenceLabel(event.recurrence) : '';
   const going = event?.going || [];
   const goingCount = event?.interestCount || 0;
@@ -134,6 +134,7 @@ const EventCard = ({ event, onClose, onGoing, onPeople, onSave, onMore, now }) =
               <span>{venue}</span>
             </p>
           )}
+          {event.address && <p className="ec-address">{event.address}</p>}
           {event.description && <p className="ec-desc">{event.description}</p>}
 
           {(typeName || price || event.organiserHandle) && (
