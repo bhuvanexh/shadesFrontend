@@ -32,12 +32,12 @@ const EventsDock = ({ count, when, filterCount, loading, onOpenPlans, onSurprise
       onClick={onOpenPlans}
       aria-label={
         filterCount
-          ? `Browse plans, ${filterCount} ${filterCount === 1 ? 'filter' : 'filters'} on`
-          : 'Browse plans and filters'
+          ? `Open the catalogue, ${filterCount} ${filterCount === 1 ? 'filter' : 'filters'} on`
+          : 'Open the catalogue and filters'
       }
     >
       <SlidersHorizontal size={17} aria-hidden="true" />
-      <span className="events-dock-plans-label">Plans</span>
+      <span className="events-dock-plans-label">Catalogue</span>
       {filterCount > 0 && (
         <span className="events-dock-badge" aria-hidden="true">
           {filterCount}

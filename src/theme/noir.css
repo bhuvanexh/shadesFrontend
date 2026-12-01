@@ -1547,8 +1547,37 @@
   min-width: 0;
 }
 .venue-picker legend {
-  margin-bottom: 4px;
-  font-size: 13px;
+  margin-bottom: 6px;
+  padding: 0;
+}
+/* Section headings of the submit form: clearly above the field labels. The venue legend is hidden
+   there (its heading is the "Where" section). */
+.submit-section {
+  margin: 6px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--noir-border);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--noir-text);
+}
+.submit-form > .submit-section:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.submit-form .venue-picker legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.venue-link-field {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--noir-muted);
 }
 .venue-search {
   display: flex;
@@ -1782,6 +1811,19 @@
   color: var(--noir-text);
   font-size: 14px;
 }
+.ec-address-toggle {
+  justify-self: start;
+  margin: 2px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--noir-muted);
+  font: inherit;
+  font-size: 12.5px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
 .ec-address,
 .event-address {
   margin: 2px 0 0;
@@ -1805,11 +1847,22 @@
   gap: 12px;
 }
 .submit-form label,
-.venue-fields label {
+.venue-fields label,
+.venue-link-field label {
   display: grid;
   gap: 5px;
-  font-size: 13px;
-  color: var(--noir-text);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--noir-muted);
+}
+.submit-times {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.submit-times input,
+.submit-form input[type='date'] {
+  min-width: 0;
 }
 .submit-form input,
 .submit-form select,
