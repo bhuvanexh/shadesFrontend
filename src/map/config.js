@@ -4,10 +4,7 @@
 /** Default view: Delhi NCR, tilted, slightly rotated. PRODUCT.md §4.1. */
 export const DELHI = { center: [77.17, 28.585], zoom: 10.6, pitch: 55, bearing: -10 };
 
-/** One step out from Delhi NCR: northern India around it. The globe button's first stop. */
-export const REGION = { center: [77.2, 26.0], zoom: 4.6, pitch: 0, bearing: 0 };
-
-/** Zoomed-out globe view, used for the first-visit intro and the globe button's last stop. */
+/** Zoomed-out globe view, used for the first-visit intro and the 🌍 button. */
 export const WORLD = { center: [72, 22], zoom: 1.5, pitch: 0, bearing: 0 };
 
 /**
@@ -42,18 +39,16 @@ export const ZOOM = {
   placesMax: 15.5, // …and out again once streets carry the context
   citiesMax: 4.2, // globe-level city pins hide above this
   zoomedOut: 6, // below this, the dots and the "quiet here" pill give way
-  regionMax: 7, // below this the camera has left the NCR close-up (globe button: step one)
-  worldMax: 3, // below this it shows the whole globe (globe button: step two)
+  closeMin: 11.5, // above this the camera is closer than the NCR view (🌍 steps back to it first)
 };
 
-/** Where the camera is, for the globe button: 'ncr' (close-up), 'region' or 'world'. Pure. */
+/** Where the camera is, for the globe button: 'close', 'ncr' (the NCR view) or 'world'. Pure. */
 export const zoomLevelOf = (zoom) =>
-  zoom < ZOOM.worldMax ? 'world' : zoom < ZOOM.regionMax ? 'region' : 'ncr';
+  zoom < ZOOM.zoomedOut ? 'world' : zoom >= ZOOM.closeMin ? 'close' : 'ncr';
 
 /** Flight durations, ms. */
 export const FLY = {
   toDelhi: 4200,
-  toRegion: 2400,
   toWorld: 3200,
   intro: 6000,
 };

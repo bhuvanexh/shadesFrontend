@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { DELHI, REGION, WORLD, zoomLevelOf } from './config';
+import { DELHI, WORLD, zoomLevelOf } from './config';
 
-describe("zoomLevelOf (the globe button's three stops)", () => {
+describe("zoomLevelOf (the globe button's three states)", () => {
   it('names where the camera is', () => {
+    expect(zoomLevelOf(16)).toBe('close');
+    expect(zoomLevelOf(11.5)).toBe('close');
     expect(zoomLevelOf(DELHI.zoom)).toBe('ncr');
-    expect(zoomLevelOf(7)).toBe('ncr');
-    expect(zoomLevelOf(6.9)).toBe('region');
-    expect(zoomLevelOf(REGION.zoom)).toBe('region');
-    expect(zoomLevelOf(3)).toBe('region');
-    expect(zoomLevelOf(2.9)).toBe('world');
+    expect(zoomLevelOf(10)).toBe('ncr'); // People mode's NCR view
+    expect(zoomLevelOf(6)).toBe('ncr');
+    expect(zoomLevelOf(5.9)).toBe('world');
     expect(zoomLevelOf(WORLD.zoom)).toBe('world');
   });
 });

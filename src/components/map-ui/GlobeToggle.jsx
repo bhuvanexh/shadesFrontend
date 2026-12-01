@@ -1,19 +1,18 @@
-import { Globe, MapPin } from 'lucide-react';
-
 /**
- * One round button, three stops (Phase 13h): from the Delhi NCR close-up the first tap steps out to
- * the region (northern India), the second to the whole globe, and from the globe it returns to
- * Delhi. `level` comes from the live map zoom ('ncr' | 'region' | 'world'), so the icon stays right
- * after a manual pinch-zoom. Bottom of the right-hand control stack.
+ * One round button (top right). `level` comes from the live map zoom, so the icon stays right even
+ * after a manual pinch-zoom:
+ *   close  zoomed in past the NCR view → 🌍 steps back out to the NCR view (the one 📍 flies to)
+ *   ncr    the NCR view               → 🌍 zooms out to the world
+ *   world  the globe                  → 📍 back to Delhi
  */
 const STEPS = {
-  ncr: { label: 'Zoom out', act: 'onToRegion', Icon: Globe },
-  region: { label: 'Zoom out to the whole globe', act: 'onToWorld', Icon: Globe },
-  world: { label: 'Back to Delhi', act: 'onToDelhi', Icon: MapPin },
+  close: { label: 'Zoom out to Delhi NCR', act: 'onToDelhi', icon: '🌍' },
+  ncr: { label: 'Zoom out to the world', act: 'onToWorld', icon: '🌍' },
+  world: { label: 'Back to Delhi', act: 'onToDelhi', icon: '📍' },
 };
 
 const GlobeToggle = ({ level = 'ncr', ...handlers }) => {
-  const { label, act, Icon } = STEPS[level] || STEPS.ncr;
+  const { label, act, icon } = STEPS[level] || STEPS.ncr;
 
   return (
     <button
@@ -24,7 +23,7 @@ const GlobeToggle = ({ level = 'ncr', ...handlers }) => {
       title={label}
       onClick={handlers[act]}
     >
-      <Icon size={20} aria-hidden="true" />
+      {icon}
     </button>
   );
 };

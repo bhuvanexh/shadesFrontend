@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 
-import { DELHI, REGION, WORLD, FLY, ZOOM, zoomLevelOf } from './config';
+import { DELHI, WORLD, FLY, ZOOM, zoomLevelOf } from './config';
 import buildStyle from './style/buildStyle';
 import paint from './style/paint';
 import addOverlays, { OVERLAY_IDS, eventsToGeoJSON } from './style/overlays';
@@ -504,13 +504,6 @@ const MapView = ({
     else map.flyTo({ ...camera, duration: FLY.intro, curve: 1.6, essential: true });
   };
 
-  // The globe button's first stop: out of the NCR close-up, still on the map of the region.
-  const flyToRegion = () => {
-    window.clearTimeout(introTimerRef.current);
-    closeRef.current?.();
-    mapRef.current?.flyTo({ ...REGION, duration: FLY.toRegion, curve: 1.4, essential: true });
-  };
-
   const flyToWorld = () => {
     window.clearTimeout(introTimerRef.current);
     closeRef.current?.();
@@ -652,7 +645,6 @@ const MapView = ({
     if (controlsRef)
       controlsRef.current = {
         flyToDelhi,
-        flyToRegion,
         flyToWorld,
         surprise,
         flyToLocation: syncUserLocation,

@@ -773,7 +773,6 @@ const MapShell = () => {
         />
         <GlobeToggle
           level={zoomLevel}
-          onToRegion={() => controlsRef.current?.flyToRegion()}
           onToWorld={() => controlsRef.current?.flyToWorld()}
           onToDelhi={() => controlsRef.current?.flyToDelhi()}
         />
