@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import { eventsApi, useEventTypes } from '../../api/events';
 import { useFeatureFlag } from '../../api/config';
 import VenuePicker from '../../components/events/VenuePicker';
+import SaveDotWithGoogle from '../../components/account/SaveDotWithGoogle';
 import { venuePayload, venueProblem, venueReady } from '../../events/venue';
 import { dayKey, dayLabel, timesFrom } from '../../events/time';
 import { useMapControls } from '../../shell/mapControls';
@@ -113,12 +114,10 @@ const SubmitEvent = () => {
       <div className="panel-page submit-page">
         <h1 className="font-display text-2xl">Submit an event</h1>
         <p className="text-sm text-slate-600">
-          Submitting events needs a Google account, so we can tell you when it’s reviewed. Save your
-          dot with Google from your account page.
+          Submitting events needs a Google account, so we can tell you when it’s reviewed. Sign in
+          with Google below; your dot stays as it is, and the form opens right after.
         </p>
-        <Link className="person-preview-cta" to="/me">
-          Save my dot with Google
-        </Link>
+        <SaveDotWithGoogle guestUsername={me.username} />
       </div>
     );
   }
