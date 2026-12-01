@@ -6,11 +6,12 @@ import AreaPicker from '../places/AreaPicker';
 import { KIND_LABELS } from '../../events/venue';
 
 /**
- * Where an event happens (spec §13, §14; Phase 14: our own Delhi NCR places, no map search).
+ * Where an event happens (spec §13, §14; Phase 14, 15: our own Delhi NCR places, no map search).
  *   1. Search our places (venues, malls, metro stations, landmarks…) and pick one.
- *   2. Not listed? Add it: name, full address and one of our areas, plus a Google Maps link or a pin
- *      for the exact spot. Without either, the event sits at the area's centre, marked approximate,
- *      until an admin sets the pin.
+ *   2. Not listed? Type it in: venue name, full address and area, all required. Two extras are
+ *      optional: one of our areas (puts the event near its centre) and the exact spot (a Google Maps
+ *      link or a pin, under "Optional: exact spot"). Without either, an admin places the event on
+ *      the map before approving it.
  * `pin` places a draggable marker on a map: pin.start(point | null, onMove) → { move, stop }.
  * value: see events/venue.js.
  */
@@ -72,13 +73,18 @@ const VenuePicker = ({ value, onChange, pin, onPlacing, label = 'Venue' }) => {
       },
     });
 
-  // The pin moved: an exact spot; our nearest area names it unless one was picked.
+  // The pin moved: an exact spot. Our nearest area fills in what's still empty (never overwrites
+  // what was typed or picked).
   const onPinMove = async (point) => {
     setPlace({ ...point, source: 'pin' });
     try {
       const where = await venuesApi.reverse(point);
-      if (valueRef.current?.place?.lng === point.lng && !valueRef.current?.place?.areaKey)
-        setPlace({ area: where.area, areaKey: where.areaKey });
+      const now = valueRef.current?.place;
+      if (now?.lng === point.lng)
+        setPlace({
+          ...(now.areaKey ? {} : { areaKey: where.areaKey }),
+          ...(now.area?.trim() ? {} : { area: where.area }),
+        });
     } catch (err) {
       setError(
         err?.response?.data?.code === 'OUTSIDE_NCR'
@@ -131,7 +137,8 @@ const VenuePicker = ({ value, onChange, pin, onPlacing, label = 'Venue' }) => {
         lng: found.lng,
         lat: found.lat,
         name: current.name || found.name || '',
-        ...(current.areaKey ? {} : { areaKey: found.areaKey, area: found.area }),
+        ...(current.areaKey ? {} : { areaKey: found.areaKey }),
+        ...(current.area?.trim() ? {} : { area: found.area }),
         source: 'link',
       });
       showPin({ lng: found.lng, lat: found.lat });
@@ -237,37 +244,64 @@ const VenuePicker = ({ value, onChange, pin, onPlacing, label = 'Venue' }) => {
               onChange={(e) => setPlace({ address: e.target.value })}
             />
           </label>
-          <AreaPicker
-            variant="venue"
-            label="Area"
-            required
-            placeholder="Which area is it in?"
-            value={area}
-            onChange={(a) => setPlace({ areaKey: a?.key || null, area: a?.label || '' })}
-          />
-          <div className="venue-exact">
-            <p className="venue-note">
-              {exact
-                ? 'Exact spot set.'
-                : area
-                  ? `For now it sits in ${area.label}. Add a Google Maps link${pin ? ' or a pin' : ''} for the exact spot.`
-                  : 'Add a Google Maps link for the exact spot (optional).'}
-            </p>
-            <div className="venue-link-row">
-              <Link2 size={15} aria-hidden="true" />
-              <input
-                type="url"
-                inputMode="url"
-                value={link}
-                onChange={(e) => setLink(e.target.value)}
-                placeholder="Paste the Google Maps link"
-                aria-label="Google Maps link"
-              />
-              <button type="button" onClick={useLink} disabled={!link.trim() || linkBusy}>
-                {linkBusy ? '…' : 'Use'}
-              </button>
+          <label>
+            Area
+            <input
+              required
+              maxLength={120}
+              value={place?.area || ''}
+              placeholder="e.g. Lado Sarai, New Delhi"
+              onChange={(e) => setPlace({ area: e.target.value })}
+            />
+          </label>
+          <details className="venue-optional" open={Boolean(exact || area)}>
+            <summary>Optional: match our area list and the exact spot</summary>
+            <AreaPicker
+              variant="venue"
+              label="Nearest area from our list"
+              placeholder="Type to search, e.g. Saket or Sector 62 Noida"
+              value={area}
+              onChange={(a) =>
+                setPlace({
+                  areaKey: a?.key || null,
+                  ...(a && !place?.area?.trim() ? { area: a.label } : {}),
+                })
+              }
+            />
+            <div className="venue-exact">
+              <p className="venue-note">
+                {exact
+                  ? 'Exact spot set.'
+                  : 'Know the exact spot? Paste its Google Maps link or drop a pin. If not, we’ll place it on the map when we approve it.'}
+              </p>
+              <div className="venue-link-row">
+                <Link2 size={15} aria-hidden="true" />
+                <input
+                  type="url"
+                  inputMode="url"
+                  value={link}
+                  onChange={(e) => setLink(e.target.value)}
+                  placeholder="Paste the Google Maps link"
+                  aria-label="Google Maps link"
+                />
+                <button type="button" onClick={useLink} disabled={!link.trim() || linkBusy}>
+                  {linkBusy ? '…' : 'Use'}
+                </button>
+              </div>
+              {pin && (
+                <button type="button" className="venue-pin-btn" onClick={dropPin}>
+                  <MapPin size={15} aria-hidden="true" />
+                  {exact ? 'Adjust the pin on the map' : 'Drop a pin on the map (optional)'}
+                </button>
+              )}
+              {pin && (
+                <p className="venue-note">
+                  The map has no street names, so a Google Maps link is the surest way to mark the
+                  spot.
+                </p>
+              )}
             </div>
-          </div>
+          </details>
           <button
             type="button"
             className="venue-link-btn"
@@ -283,12 +317,6 @@ const VenuePicker = ({ value, onChange, pin, onPlacing, label = 'Venue' }) => {
         </div>
       )}
 
-      {pin && (place || typed) && (
-        <button type="button" className="venue-pin-btn" onClick={dropPin}>
-          <MapPin size={15} aria-hidden="true" />
-          {exact ? 'Adjust the pin on the map' : 'Drop a pin on the map'}
-        </button>
-      )}
       {error && (
         <p className="venue-error" role="alert">
           {error}

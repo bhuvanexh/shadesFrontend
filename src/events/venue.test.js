@@ -4,8 +4,7 @@ import { directionsUrl, venuePayload, venueProblem, venueReady } from './venue';
 const typed = {
   name: 'Rooftop at Lado Sarai',
   address: '12 Main Rd',
-  areaKey: 'delhi--saket',
-  area: 'Saket',
+  area: 'Saket, New Delhi',
   source: 'manual',
 };
 
@@ -15,15 +14,24 @@ describe('event venue (Phase 14)', () => {
     expect(venueReady({ venueId: 'v1' })).toBe(true);
   });
 
-  it('a typed-in venue needs a name, a full address and an area (no point → approximate)', () => {
+  it('a typed-in venue needs a name, a full address and an area as text; nothing else', () => {
     expect(venueReady({ place: typed })).toBe(true);
     expect(venuePayload({ place: typed })).toEqual({
-      place: { name: typed.name, address: '12 Main Rd', areaKey: 'delhi--saket', source: 'manual' },
+      place: {
+        name: typed.name,
+        address: '12 Main Rd',
+        area: 'Saket, New Delhi',
+        source: 'manual',
+      },
     });
+    // Our area list is an optional extra: sent when picked.
+    expect(venuePayload({ place: { ...typed, areaKey: 'delhi--saket' } }).place.areaKey).toBe(
+      'delhi--saket',
+    );
     expect(venueReady({ place: { ...typed, address: ' ' } })).toBe(false);
     expect(venueProblem({ place: { ...typed, address: '' } })).toMatch(/address/);
-    expect(venueReady({ place: { ...typed, areaKey: null } })).toBe(false);
-    expect(venueProblem({ place: { ...typed, areaKey: null } })).toMatch(/area/);
+    expect(venueReady({ place: { ...typed, area: ' ' } })).toBe(false);
+    expect(venueProblem({ place: { ...typed, area: '' } })).toMatch(/area/);
     expect(venueProblem(null)).toMatch(/Pick the venue/);
   });
 
@@ -34,7 +42,9 @@ describe('event venue (Phase 14)', () => {
       lat: 28.5,
       source: 'link',
     });
-    expect(venueReady({ place: { ...exact, areaKey: null } })).toBe(true);
+    // A spot doesn't replace the address or the area.
+    expect(venueReady({ place: { ...exact, address: '' } })).toBe(false);
+    expect(venueReady({ place: { ...exact, area: '' } })).toBe(false);
   });
 
   it('directions: the exact spot, or the name and address when approximate', () => {

@@ -1,8 +1,10 @@
-// Venue picker value → API fields (spec §13; Phase 14).
-// value: { venueId?, place: { name, address, areaKey, area, lng?, lat?, source } } or null.
+// Venue picker value → API fields (spec §13; Phase 14, 15).
+// value: { venueId?, place: { name, address, area, areaKey?, lng?, lat?, source } } or null.
 //   venueId           a place from our list
-//   place with lng    an exact spot (a Google Maps link or a pin)
-//   place without     typed in: name, full address and one of our areas (placed approximately)
+//   place             typed in: name, full address and area, always, as text
+//   + areaKey         optionally one of our areas too (the event then sits near its centre)
+//   + lng, lat        optionally an exact spot (a Google Maps link or a pin)
+// With neither extra the event has no map position until an admin sets one before approving.
 
 export const KIND_LABELS = {
   metro: 'Metro',
@@ -36,6 +38,7 @@ export const venuePayload = (value) => {
     place: {
       name: p.name.trim(),
       address: (p.address || '').trim(),
+      area: (p.area || '').trim(),
       ...(p.areaKey ? { areaKey: p.areaKey } : {}),
       ...(exact ? { lng: p.lng, lat: p.lat } : {}),
       source: SOURCES.includes(p.source) ? p.source : exact ? 'pin' : 'manual',
@@ -43,13 +46,12 @@ export const venuePayload = (value) => {
   };
 };
 
-/** Is the picked venue complete enough to send? A typed-in one needs its address and area. */
+/** Is the picked venue complete enough to send? A typed-in one needs its name, address and area. */
 export const venueReady = (value) => {
   if (value?.venueId) return true;
   const p = value?.place;
   if (!p || (p.name || '').trim().length < 2) return false;
-  if (!(p.address || '').trim()) return false;
-  return Boolean(p.areaKey || (Number.isFinite(p.lng) && Number.isFinite(p.lat)));
+  return Boolean((p.address || '').trim().length >= 3 && (p.area || '').trim().length >= 2);
 };
 
 /** Why it isn't ready yet, for the form's message. */
@@ -58,8 +60,8 @@ export const venueProblem = (value) => {
   const p = value.place || {};
   if (value.venueId) return '';
   if ((p.name || '').trim().length < 2) return 'Add the venue’s name.';
-  if (!(p.address || '').trim()) return 'Add the venue’s full address.';
-  if (!p.areaKey && !Number.isFinite(p.lng)) return 'Pick the area the venue is in.';
+  if ((p.address || '').trim().length < 3) return 'Add the venue’s full address.';
+  if ((p.area || '').trim().length < 2) return 'Add the area the venue is in.';
   return '';
 };
 

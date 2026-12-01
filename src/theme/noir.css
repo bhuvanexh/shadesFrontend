@@ -1707,6 +1707,26 @@
   display: grid;
   gap: 6px;
 }
+/* The optional extras of a typed-in venue (our area list, the exact spot): closed until wanted. */
+.venue-optional {
+  display: grid;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px dashed var(--noir-border);
+  border-radius: 12px;
+}
+.venue-optional > summary {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  color: var(--noir-muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.venue-optional[open] > summary {
+  margin-bottom: 6px;
+}
 .venue-link-row {
   display: flex;
   align-items: center;
