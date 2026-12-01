@@ -34,7 +34,6 @@ const GroupPage = () => {
   const { group, upcoming, past, stats } = query.data;
   const list = tab === 'upcoming' ? upcoming : past;
   const links = group.links || {};
-  const whatsappChannel = links.whatsapp?.includes('/channel/');
   const open = (e) =>
     navigate(
       { pathname: `/e/${encodeURIComponent(e._id)}`, search: ctx.search },
@@ -105,7 +104,7 @@ const GroupPage = () => {
               rel="noreferrer noopener"
             >
               <MessageCircle size={15} aria-hidden="true" />
-              {whatsappChannel ? 'WhatsApp channel' : 'Join on WhatsApp'}
+              Join them
             </a>
           )}
           {links.website && (

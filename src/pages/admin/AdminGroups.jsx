@@ -51,11 +51,11 @@ const GroupFields = ({ value, onChange }) => {
       </div>
       <div className="admin-inline">
         <label>
-          WhatsApp group or channel
+          WhatsApp (or any group link)
           <input
             value={value.links.whatsapp}
             onChange={(e) => link('whatsapp', e.target.value)}
-            placeholder="https://chat.whatsapp.com/…"
+            placeholder="https://… (WhatsApp, Telegram, any link)"
           />
         </label>
         <label>
