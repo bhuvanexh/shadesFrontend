@@ -30,8 +30,21 @@ export const KIND_LABELS = {
 const SOURCES = ['pin', 'link', 'manual'];
 
 export const venuePayload = (value) => {
-  if (value?.venueId) return { venueId: value.venueId };
   const p = value?.place;
+  // A listed place keeps its own point; the typed address still goes with it.
+  if (value?.venueId)
+    return {
+      venueId: value.venueId,
+      ...(p
+        ? {
+            place: {
+              name: (p.name || '').trim(),
+              address: (p.address || '').trim(),
+              area: (p.area || '').trim(),
+            },
+          }
+        : {}),
+    };
   if (!p) return {};
   const exact = Number.isFinite(p.lng) && Number.isFinite(p.lat);
   return {
@@ -53,7 +66,7 @@ const hasPoint = (p) => Number.isFinite(p?.lng) && Number.isFinite(p?.lat);
  * `admin`: a listed place or a set spot is enough; the address is only the fallback without a spot.
  */
 export const venueReady = (value, { admin = false } = {}) => {
-  if (value?.venueId) return true;
+  if (value?.venueId) return admin || (value.place?.address || '').trim().length >= 3;
   const p = value?.place;
   if (!p || (p.name || '').trim().length < 2) return false;
   if (admin) return hasPoint(p) || (p.address || '').trim().length >= 3;
@@ -62,9 +75,10 @@ export const venueReady = (value, { admin = false } = {}) => {
 
 /** Why it isn't ready yet, for the form's message. */
 export const venueProblem = (value, { admin = false } = {}) => {
-  if (!value?.place && !value?.venueId) return 'Pick the venue from the list, or add it.';
+  if (!value?.place && !value?.venueId) return 'Add the venue’s name, full address and area.';
   const p = value.place || {};
-  if (value.venueId) return '';
+  if (value.venueId)
+    return admin || (p.address || '').trim().length >= 3 ? '' : 'Add the venue’s full address.';
   if ((p.name || '').trim().length < 2) return 'Add the venue’s name.';
   if (admin) {
     return hasPoint(p) || (p.address || '').trim().length >= 3
