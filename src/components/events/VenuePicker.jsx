@@ -1,26 +1,35 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link2, MapPin, PenLine, Search } from 'lucide-react';
+import { Link2, MapPin, Search } from 'lucide-react';
 import { venuesApi } from '../../api/events';
 import { useAreas } from '../../api/areas';
 import AreaPicker from '../places/AreaPicker';
 import { KIND_LABELS } from '../../events/venue';
 
 /**
- * Where an event happens (spec §13, §14; Phase 14, 15: our own Delhi NCR places, no map search).
- *   1. Search our places (venues, malls, metro stations, landmarks…) and pick one.
- *   2. Not listed? Type it in: venue name, full address and area, all required. Two extras are
- *      optional: one of our areas (puts the event near its centre) and the exact spot (a Google Maps
- *      link or a pin, under "Optional: exact spot"). Without either, an admin places the event on
- *      the map before approving it.
+ * Where an event happens (spec §13, §14; Phase 15: address first).
+ * The name, full address and area are always on show, typed in. Under a collapsed "Optional" section:
+ *   - search our places (venues, malls, metro stations…) and pick one: it fills the fields and the spot;
+ *   - match one of our areas, paste a Google Maps link or drop a pin for the exact spot.
+ * Without a spot an admin places the event on the map before approving it. `admin`: the address and
+ * area are optional when a place or a spot is set (the server enforces the real rules).
  * `pin` places a draggable marker on a map: pin.start(point | null, onMove) → { move, stop }.
  * value: see events/venue.js.
  */
-const VenuePicker = ({ value, onChange, pin, onPlacing, label = 'Venue', admin = false }) => {
+const VenuePicker = ({
+  value,
+  onChange,
+  pin,
+  onPlacing,
+  label = 'Venue',
+  admin = false,
+  openWhen = false, // open the optional section (e.g. an event that still needs a spot)
+  children, // extra content for the optional section (the admin's pin map), mounted only when open
+}) => {
   const [q, setQ] = useState('');
   const [results, setResults] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [adding, setAdding] = useState(Boolean(value?.place && !value?.venueId));
+  const [open, setOpen] = useState(false);
   const [link, setLink] = useState('');
   const [linkBusy, setLinkBusy] = useState(false);
   const pinRef = useRef(null);
@@ -30,6 +39,9 @@ const VenuePicker = ({ value, onChange, pin, onPlacing, label = 'Venue', admin =
   const areaByKey = useMemo(() => new Map((areas || []).map((a) => [a.key, a])), [areas]);
 
   useEffect(() => () => pinRef.current?.stop(), []);
+  useEffect(() => {
+    if (openWhen) setOpen(true);
+  }, [openWhen]);
 
   // Debounced search of our places.
   useEffect(() => {
@@ -60,18 +72,28 @@ const VenuePicker = ({ value, onChange, pin, onPlacing, label = 'Venue', admin =
   }, [q]);
 
   const place = value?.place || null;
-  const typed = adding && !value?.venueId;
-  const setPlace = (patch) =>
+  const listed = Boolean(value?.venueId);
+  const exact = place && Number.isFinite(place.lng);
+  const area = place?.areaKey
+    ? areaByKey.get(place.areaKey) || { key: place.areaKey, label: place.area }
+    : null;
+
+  // Change the typed details. Editing the name or area makes it the person's own venue (the listed
+  // place's spot is kept); editing the address keeps the listed place.
+  const setPlace = (patch, { keepListed = false } = {}) => {
+    const current = valueRef.current;
     onChange({
+      ...(keepListed && current?.venueId ? { venueId: current.venueId } : {}),
       place: {
         name: '',
         address: '',
         areaKey: null,
         area: '',
-        ...(valueRef.current?.place || {}),
+        ...(current?.place || {}),
         ...patch,
       },
     });
+  };
 
   // The pin moved: an exact spot. Our nearest area fills in what's still empty (never overwrites
   // what was typed or picked).
@@ -100,16 +122,17 @@ const VenuePicker = ({ value, onChange, pin, onPlacing, label = 'Venue', admin =
     else pinRef.current = pin.start(point, onPinMove);
   };
 
+  // A place from our list fills the fields and the spot; they can still edit the address.
   const chooseListed = (venue) => {
     setQ('');
     setResults(null);
     setError('');
-    setAdding(false);
+    const current = valueRef.current?.place || {};
     const chosen = {
       name: venue.name,
       area: venue.area,
       areaKey: venue.areaKey,
-      address: venue.address || '',
+      address: venue.address || current.address || '',
       lng: venue.lng,
       lat: venue.lat,
       kind: venue.kind,
@@ -119,12 +142,14 @@ const VenuePicker = ({ value, onChange, pin, onPlacing, label = 'Venue', admin =
     showPin(chosen);
   };
 
-  const startAdding = () => {
-    setAdding(true);
-    setError('');
-    onChange({ place: { name: q.trim(), address: '', areaKey: null, area: '', source: 'manual' } });
-    setQ('');
-    setResults(null);
+  // Stop using the listed place: keep what's typed, drop its spot.
+  const unlist = () => {
+    pinRef.current?.stop();
+    pinRef.current = null;
+    const rest = { ...(valueRef.current?.place || {}), source: 'manual' };
+    delete rest.lng;
+    delete rest.lat;
+    onChange({ place: rest });
   };
 
   const useLink = async () => {
@@ -156,17 +181,50 @@ const VenuePicker = ({ value, onChange, pin, onPlacing, label = 'Venue', admin =
     onPlacing?.();
   };
 
-  const exact = place && Number.isFinite(place.lng);
-  const area = place?.areaKey
-    ? areaByKey.get(place.areaKey) || { key: place.areaKey, label: place.area }
-    : null;
-
   return (
     <fieldset className="venue-picker">
       <legend>{label}</legend>
 
-      {!typed && (
-        <>
+      <div className="venue-fields">
+        <label>
+          Venue name
+          <input
+            required
+            maxLength={150}
+            value={place?.name || ''}
+            placeholder="What is this place called?"
+            onChange={(e) => setPlace({ name: e.target.value })}
+          />
+        </label>
+        <label>
+          {admin ? 'Full address (optional if you set the spot below)' : 'Full address'}
+          <textarea
+            required={!admin}
+            rows={2}
+            maxLength={300}
+            value={place?.address || ''}
+            placeholder="Building, street, landmark (as you’d tell a cab driver)"
+            onChange={(e) => setPlace({ address: e.target.value }, { keepListed: true })}
+          />
+        </label>
+        <label>
+          {admin ? 'Area (optional)' : 'Area'}
+          <input
+            required={!admin}
+            maxLength={120}
+            value={place?.area || ''}
+            placeholder="e.g. Lado Sarai, New Delhi"
+            onChange={(e) => setPlace({ area: e.target.value })}
+          />
+        </label>
+
+        <details
+          className="venue-optional"
+          open={open}
+          onToggle={(e) => setOpen(e.currentTarget.open)}
+        >
+          <summary>Optional: find it on our list or the map</summary>
+
           <div className="venue-search">
             <Search size={16} aria-hidden="true" />
             <input
@@ -174,7 +232,7 @@ const VenuePicker = ({ value, onChange, pin, onPlacing, label = 'Venue', admin =
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search venues, malls, metro stations…"
-              aria-label="Search venues"
+              aria-label="Search our venues"
               autoComplete="off"
             />
           </div>
@@ -192,134 +250,75 @@ const VenuePicker = ({ value, onChange, pin, onPlacing, label = 'Venue', admin =
                   </button>
                 </li>
               ))}
-              {!results.venues.length && <li className="venue-note">Not in our list yet.</li>}
-              <li>
-                <button type="button" className="venue-add" onClick={startAdding}>
-                  <PenLine size={15} aria-hidden="true" />
-                  <span>
-                    <strong>Can’t find it? Add the venue</strong>
-                    <span>Name, full address and area</span>
-                  </span>
-                </button>
-              </li>
+              {!results.venues.length && (
+                <li className="venue-note">Not in our list. Just fill in the details above.</li>
+              )}
               {results.venues.length > 0 && <li className="venue-attrib">{results.attribution}</li>}
             </ul>
           )}
-          {!results && !place && (
-            <button type="button" className="venue-link-btn" onClick={startAdding}>
-              Not listed? Add the venue yourself
-            </button>
-          )}
-          {place && value?.venueId && (
+          {listed && (
             <div className="venue-chosen" aria-live="polite">
               <p>
-                <strong>{place.name}</strong> · {place.area}
+                Using our listed place <strong>{place?.name}</strong>.{' '}
+                <button type="button" className="venue-link-btn" onClick={unlist}>
+                  Use my own details instead
+                </button>
               </p>
-              {place.address && <p className="venue-note">{place.address}</p>}
             </div>
           )}
-        </>
-      )}
 
-      {typed && (
-        <div className="venue-fields" aria-live="polite">
-          <label>
-            Venue name
-            <input
-              required
-              maxLength={150}
-              value={place?.name || ''}
-              placeholder="What is this place called?"
-              onChange={(e) => setPlace({ name: e.target.value })}
-            />
-          </label>
-          <label>
-            {admin ? 'Full address (only if you can’t set the spot below)' : 'Full address'}
-            <textarea
-              required={!admin}
-              rows={2}
-              maxLength={300}
-              value={place?.address || ''}
-              placeholder="Building, street, landmark (as you’d tell a cab driver)"
-              onChange={(e) => setPlace({ address: e.target.value })}
-            />
-          </label>
-          <label>
-            {admin ? 'Area (optional)' : 'Area'}
-            <input
-              required={!admin}
-              maxLength={120}
-              value={place?.area || ''}
-              placeholder="e.g. Lado Sarai, New Delhi"
-              onChange={(e) => setPlace({ area: e.target.value })}
-            />
-          </label>
-          <details className="venue-optional" open={admin || Boolean(exact || area)}>
-            <summary>
-              {admin
-                ? 'Set the spot: Google Maps link, pin, or our area list'
-                : 'Optional: match our area list and the exact spot'}
-            </summary>
-            <AreaPicker
-              variant="venue"
-              label="Nearest area from our list"
-              placeholder="Type to search, e.g. Saket or Sector 62 Noida"
-              value={area}
-              onChange={(a) =>
-                setPlace({
+          <AreaPicker
+            variant="venue"
+            label="Nearest area from our list"
+            placeholder="Type to search, e.g. Saket or Sector 62 Noida"
+            value={area}
+            onChange={(a) =>
+              setPlace(
+                {
                   areaKey: a?.key || null,
                   ...(a && !place?.area?.trim() ? { area: a.label } : {}),
-                })
-              }
-            />
-            <div className="venue-exact">
-              <p className="venue-note">
-                {exact
-                  ? 'Exact spot set.'
-                  : 'Know the exact spot? Paste its Google Maps link or drop a pin. If not, we’ll place it on the map when we approve it.'}
-              </p>
-              <div className="venue-link-row">
-                <Link2 size={15} aria-hidden="true" />
-                <input
-                  type="url"
-                  inputMode="url"
-                  value={link}
-                  onChange={(e) => setLink(e.target.value)}
-                  placeholder="Paste the Google Maps link"
-                  aria-label="Google Maps link"
-                />
-                <button type="button" onClick={useLink} disabled={!link.trim() || linkBusy}>
-                  {linkBusy ? '…' : 'Use'}
-                </button>
-              </div>
-              {pin && (
-                <button type="button" className="venue-pin-btn" onClick={dropPin}>
-                  <MapPin size={15} aria-hidden="true" />
-                  {exact ? 'Adjust the pin on the map' : 'Drop a pin on the map (optional)'}
-                </button>
-              )}
-              {pin && (
-                <p className="venue-note">
-                  The map has no street names, so a Google Maps link is the surest way to mark the
-                  spot.
-                </p>
-              )}
+                },
+                { keepListed: true },
+              )
+            }
+          />
+
+          <div className="venue-exact">
+            <p className="venue-note">
+              {exact
+                ? 'Exact spot set.'
+                : 'Know the exact spot? Paste its Google Maps link or drop a pin. If not, we’ll place it on the map when we approve it.'}
+            </p>
+            <div className="venue-link-row">
+              <Link2 size={15} aria-hidden="true" />
+              <input
+                type="url"
+                inputMode="url"
+                value={link}
+                onChange={(e) => setLink(e.target.value)}
+                placeholder="Paste the Google Maps link"
+                aria-label="Google Maps link"
+              />
+              <button type="button" onClick={useLink} disabled={!link.trim() || linkBusy}>
+                {linkBusy ? '…' : 'Use'}
+              </button>
             </div>
-          </details>
-          <button
-            type="button"
-            className="venue-link-btn"
-            onClick={() => {
-              setAdding(false);
-              pinRef.current?.stop();
-              pinRef.current = null;
-              onChange(null);
-            }}
-          >
-            Search the list instead
-          </button>
-        </div>
-      )}
+            {pin && (
+              <button type="button" className="venue-pin-btn" onClick={dropPin}>
+                <MapPin size={15} aria-hidden="true" />
+                {exact ? 'Adjust the pin on the map' : 'Drop a pin on the map (optional)'}
+              </button>
+            )}
+            {pin && (
+              <p className="venue-note">
+                The map has no street names, so a Google Maps link is the surest way to mark the
+                spot.
+              </p>
+            )}
+          </div>
+          {open && children}
+        </details>
+      </div>
 
       {error && (
         <p className="venue-error" role="alert">

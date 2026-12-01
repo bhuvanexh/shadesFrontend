@@ -9,9 +9,19 @@ const typed = {
 };
 
 describe('event venue (Phase 14)', () => {
-  it('a listed venue sends only its id', () => {
-    expect(venuePayload({ venueId: 'v1', place: { name: 'Depot48' } })).toEqual({ venueId: 'v1' });
-    expect(venueReady({ venueId: 'v1' })).toBe(true);
+  it('a listed venue sends its id, with the address typed beside it', () => {
+    const listed = {
+      venueId: 'v1',
+      place: { name: 'Depot48', address: ' Mira Suites ', area: 'Saket' },
+    };
+    expect(venuePayload(listed)).toEqual({
+      venueId: 'v1',
+      place: { name: 'Depot48', address: 'Mira Suites', area: 'Saket' },
+    });
+    expect(venueReady(listed)).toBe(true);
+    // The address is still required for a submitter (an admin may leave it).
+    expect(venueReady({ venueId: 'v1', place: { name: 'Depot48', address: '' } })).toBe(false);
+    expect(venueReady({ venueId: 'v1' }, { admin: true })).toBe(true);
   });
 
   it('a typed-in venue needs a name, a full address and an area as text; nothing else', () => {
@@ -32,7 +42,7 @@ describe('event venue (Phase 14)', () => {
     expect(venueProblem({ place: { ...typed, address: '' } })).toMatch(/address/);
     expect(venueReady({ place: { ...typed, area: ' ' } })).toBe(false);
     expect(venueProblem({ place: { ...typed, area: '' } })).toMatch(/area/);
-    expect(venueProblem(null)).toMatch(/Pick the venue/);
+    expect(venueProblem(null)).toMatch(/name, full address and area/);
   });
 
   it('a link or a pin adds the exact point', () => {

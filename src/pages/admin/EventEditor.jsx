@@ -373,14 +373,20 @@ const EventEditor = ({ id, approving = false, onDone }) => {
               setVenueTouched(true);
             }}
             pin={pin}
-          />
+            openWhen={needsSpot}
+          >
+            <Suspense fallback={<div className="admin-pin-map" aria-hidden="true" />}>
+              <PinMap ref={mapRef} />
+            </Suspense>
+          </VenuePicker>
           {needsSpot && (
             <p className="venue-error" role="status">
               {detail?.location
                 ? `Typed in by the submitter: the map spot is only the centre of ${detail.area}.`
                 : 'Typed in by the submitter: it has no map spot yet.'}{' '}
-              Search our places above, paste the venue’s Google Maps link or drop the pin before
-              approving. Use the address ({detail?.address || venue?.place?.address}) to find it.
+              In the optional section below, search our places, paste the venue’s Google Maps link
+              or drop the pin before approving. Use the address (
+              {detail?.address || venue?.place?.address}) to find it.
             </p>
           )}
           {venue?.place && !venue.venueId && Number.isFinite(venue.place.lng) && (
@@ -393,9 +399,6 @@ const EventEditor = ({ id, approving = false, onDone }) => {
               Save this place to the venues library
             </label>
           )}
-          <Suspense fallback={<div className="admin-pin-map" aria-hidden="true" />}>
-            <PinMap ref={mapRef} />
-          </Suspense>
           {detail?.recurrence && (
             <SeriesDates
               event={detail}

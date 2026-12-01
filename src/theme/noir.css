@@ -1570,6 +1570,15 @@
   font: inherit;
   outline: none;
 }
+/* Inside the submit form and the venue fields, the generic input style must not box the search input twice. */
+.venue-fields .venue-search input,
+.submit-form .venue-search input {
+  width: auto;
+  min-height: 42px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
 .venue-results {
   display: grid;
   gap: 2px;
