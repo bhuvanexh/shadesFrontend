@@ -176,6 +176,7 @@ const SubmitEvent = () => {
       )}
       {!sent && (
         <form className="submit-form" onSubmit={submit}>
+          <h2 className="submit-section">The event</h2>
           <label>
             What’s on
             <input
@@ -198,11 +199,12 @@ const SubmitEvent = () => {
               ))}
             </select>
           </label>
-          <div className="submit-row">
-            <label>
-              Date
-              <input required type="date" min={today} value={form.date} onChange={set('date')} />
-            </label>
+          <h2 className="submit-section">When</h2>
+          <label>
+            Date
+            <input required type="date" min={today} value={form.date} onChange={set('date')} />
+          </label>
+          <div className="submit-times">
             <label>
               Starts
               <input required type="time" value={form.start} onChange={set('start')} />
@@ -213,12 +215,15 @@ const SubmitEvent = () => {
             </label>
           </div>
           <p className="venue-note">India time. An end before the start means after midnight.</p>
+          <h2 className="submit-section">Where</h2>
           <VenuePicker
+            label="Where"
             value={venue}
             onChange={setVenue}
             pin={pin}
             onPlacing={() => panel.setSnap('peek')}
           />
+          <h2 className="submit-section">More details</h2>
           <div className="submit-row">
             <label>
               Entry

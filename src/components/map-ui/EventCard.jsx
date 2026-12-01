@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Check, ChevronRight, Heart, MapPin, Navigation, Share2, X } from 'lucide-react';
 import { shadeOf } from '../../constants/shadeCatalog';
@@ -16,6 +16,9 @@ import { directionsUrl } from '../../events/venue';
 
 const EventCard = ({ event, onClose, onGoing, onPeople, onSave, onMore, now }) => {
   const open = Boolean(event);
+  // The address is tucked away until asked for; a new event starts collapsed.
+  const [showAddress, setShowAddress] = useState(false);
+  useEffect(() => setShowAddress(false), [event?._id]);
   const isLive = event && new Date(event.startsAt) <= now && new Date(event.endsAt) > now;
 
   // Esc closes. Bound at the document so it works wherever focus sits.
@@ -53,12 +56,8 @@ const EventCard = ({ event, onClose, onGoing, onPeople, onSave, onMore, now }) =
         .replace(':00', '')
     : '';
   const typeName = event?.type?.name || event?.typeName;
-  // The venue name often already ends with the area ("Demo Social Space · Hauz Khas").
-  const venue = event
-    ? [event.venueName, event.area && !event.venueName?.includes(event.area) ? event.area : '']
-        .filter(Boolean)
-        .join(' · ')
-    : '';
+  // The venue's own name (what the host typed or the listed place), the area only when there is none.
+  const venue = event ? event.venueName || event.area || '' : '';
   const saved = Boolean(event?.isSaved);
   const isIn = Boolean(event?.isInterested);
 
@@ -134,7 +133,19 @@ const EventCard = ({ event, onClose, onGoing, onPeople, onSave, onMore, now }) =
               <span>{venue}</span>
             </p>
           )}
-          {event.address && <p className="ec-address">{event.address}</p>}
+          {event.address && (
+            <>
+              <button
+                type="button"
+                className="ec-address-toggle"
+                aria-expanded={showAddress}
+                onClick={() => setShowAddress((v) => !v)}
+              >
+                {showAddress ? 'Hide address' : 'Show address'}
+              </button>
+              {showAddress && <p className="ec-address">{event.address}</p>}
+            </>
+          )}
           {event.description && <p className="ec-desc">{event.description}</p>}
 
           {(typeName || price || event.organiserHandle) && (

@@ -86,7 +86,7 @@ const Browse = () => {
   return (
     <div className="panel-page plans">
       <header className="plans-head">
-        <h1 className="plans-title">Plans</h1>
+        <h1 className="plans-title">Catalogue</h1>
         <div className="list-tabs" role="tablist" aria-label="Which plans">
           {[
             ['all', 'All plans'],
@@ -259,7 +259,7 @@ const Browse = () => {
             {ctx.loading || (near && !coords)
               ? near
                 ? 'Nearest first'
-                : 'Plans'
+                : 'Catalogue'
               : `${list.length} ${list.length === 1 ? 'plan' : 'plans'}${near ? ' · nearest first' : ''}`}
           </h2>
           {!near && (

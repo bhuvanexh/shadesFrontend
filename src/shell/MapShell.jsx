@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useLocation, useNavigate, useOutlet } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
+import { useQueryClient } from '@tanstack/react-query';
 import { List as ListIcon, LocateFixed, Navigation2 } from 'lucide-react';
 // mapbox-gl (~500 kB gzipped) is its own chunk: the shell and its chrome paint first, and the
 // download starts immediately (spec §17: initial JS before the map ≤ 200 kB gzipped).
@@ -86,7 +87,7 @@ const PANEL_LABELS = {
   i: 'Interlinked test',
   base: '/b/',
   events: 'Submit an event',
-  plans: 'Plans',
+  plans: 'Catalogue',
   e: 'Event',
   g: 'Organising group',
 };
@@ -160,6 +161,7 @@ const MapShell = () => {
 
   // ── People mode (spec §7.2–7.3) ───────────────────────────────────────
   const peopleMode = !eventsMode;
+  const queryClient = useQueryClient();
   const dotsQuery = usePeopleDots({ enabled: peopleMode });
   const areasQuery = usePeopleAreas(shade, { enabled: peopleMode });
   const statsQuery = usePeopleStats({ enabled: peopleMode });
@@ -480,9 +482,14 @@ const MapShell = () => {
       return;
     }
     const hasDot = claimTarget(user) === null;
-    if (hadDotRef.current === false && hasDot) track(EVENTS.DOT_CLAIMED);
+    if (hadDotRef.current === false && hasDot) {
+      track(EVENTS.DOT_CLAIMED);
+      // The dot just lit: re-read the globe's people now (the server dropped its own cache when the
+      // shade or location was saved) instead of after the 1 to 2 minute freshness window.
+      queryClient.invalidateQueries({ queryKey: ['people'] });
+    }
     hadDotRef.current = hasDot;
-  }, [user]);
+  }, [user, queryClient]);
   const handleOpenPerson = useCallback((id) => setPerson(id), [setPerson]);
   const handleOpenArea = useCallback(
     (area) => {
@@ -915,9 +922,9 @@ const MapShell = () => {
               key={section}
               label={PANEL_LABELS[section] || 'Panel'}
               onClose={closePanel}
-              // Desktop: dim and blur the map behind page panels. Not for Submit an event (its
-              // venue pin needs the map) or the events panels (the place matters; Phase 11).
-              backdrop={section !== 'events' && !eventSection}
+              // Desktop: dim and blur the map behind page panels, Submit an event included (pin
+              // dropping is admin-only now), but not the events panels (the place matters; Phase 11).
+              backdrop={!eventSection}
               contentKey={location.pathname}
               // The submit form and the events panels leave the map visible on phones.
               initialSnap={section === 'events' || eventSection ? 'half' : 'full'}
