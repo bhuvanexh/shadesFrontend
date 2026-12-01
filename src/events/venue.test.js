@@ -47,6 +47,28 @@ describe('event venue (Phase 14)', () => {
     expect(venueReady({ place: { ...exact, area: '' } })).toBe(false);
   });
 
+  it('for an admin a spot or a listed place is enough; the address is the fallback', () => {
+    const admin = { admin: true };
+    expect(venueReady({ place: { name: 'Pop-up' } }, admin)).toBe(false);
+    expect(venueProblem({ place: { name: 'Pop-up' } }, admin)).toMatch(/spot.*address/);
+    expect(venueReady({ place: { name: 'Pop-up', lng: 77.2, lat: 28.5 } }, admin)).toBe(true);
+    expect(venueReady({ place: { name: 'Pop-up', address: '3 Some Lane' } }, admin)).toBe(true);
+    expect(venueReady({ venueId: 'v1' }, admin)).toBe(true);
+    // Submitters are unchanged.
+    expect(venueReady({ place: { name: 'Pop-up', lng: 77.2, lat: 28.5 } })).toBe(false);
+  });
+
+  it('for an admin a spot or a listed place is enough; the address is the fallback', () => {
+    const admin = { admin: true };
+    expect(venueReady({ place: { name: 'Pop-up' } }, admin)).toBe(false);
+    expect(venueProblem({ place: { name: 'Pop-up' } }, admin)).toMatch(/spot.*address/);
+    expect(venueReady({ place: { name: 'Pop-up', lng: 77.2, lat: 28.5 } }, admin)).toBe(true);
+    expect(venueReady({ place: { name: 'Pop-up', address: '3 Some Lane' } }, admin)).toBe(true);
+    expect(venueReady({ venueId: 'v1' }, admin)).toBe(true);
+    // Submitters are unchanged.
+    expect(venueReady({ place: { name: 'Pop-up', lng: 77.2, lat: 28.5 } })).toBe(false);
+  });
+
   it('directions: the exact spot, or the name and address when approximate', () => {
     const event = {
       venueName: 'Depot48',

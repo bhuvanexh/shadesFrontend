@@ -15,7 +15,7 @@ import { KIND_LABELS } from '../../events/venue';
  * `pin` places a draggable marker on a map: pin.start(point | null, onMove) → { move, stop }.
  * value: see events/venue.js.
  */
-const VenuePicker = ({ value, onChange, pin, onPlacing, label = 'Venue' }) => {
+const VenuePicker = ({ value, onChange, pin, onPlacing, label = 'Venue', admin = false }) => {
   const [q, setQ] = useState('');
   const [results, setResults] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -234,9 +234,9 @@ const VenuePicker = ({ value, onChange, pin, onPlacing, label = 'Venue' }) => {
             />
           </label>
           <label>
-            Full address
+            {admin ? 'Full address (only if you can’t set the spot below)' : 'Full address'}
             <textarea
-              required
+              required={!admin}
               rows={2}
               maxLength={300}
               value={place?.address || ''}
@@ -245,17 +245,21 @@ const VenuePicker = ({ value, onChange, pin, onPlacing, label = 'Venue' }) => {
             />
           </label>
           <label>
-            Area
+            {admin ? 'Area (optional)' : 'Area'}
             <input
-              required
+              required={!admin}
               maxLength={120}
               value={place?.area || ''}
               placeholder="e.g. Lado Sarai, New Delhi"
               onChange={(e) => setPlace({ area: e.target.value })}
             />
           </label>
-          <details className="venue-optional" open={Boolean(exact || area)}>
-            <summary>Optional: match our area list and the exact spot</summary>
+          <details className="venue-optional" open={admin || Boolean(exact || area)}>
+            <summary>
+              {admin
+                ? 'Set the spot: Google Maps link, pin, or our area list'
+                : 'Optional: match our area list and the exact spot'}
+            </summary>
             <AreaPicker
               variant="venue"
               label="Nearest area from our list"

@@ -154,8 +154,8 @@ const EventEditor = ({ id, approving = false, onDone }) => {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!venueReady(venue)) {
-      toast.error(venueProblem(venue));
+    if (!venueReady(venue, { admin: true })) {
+      toast.error(venueProblem(venue, { admin: true }));
       return;
     }
     if (form.repeat && !form.weekdays.length) {
@@ -366,6 +366,7 @@ const EventEditor = ({ id, approving = false, onDone }) => {
 
         <div className="admin-venue">
           <VenuePicker
+            admin
             value={venue}
             onChange={(v) => {
               setVenue(v);
