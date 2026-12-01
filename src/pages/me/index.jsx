@@ -1,7 +1,8 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { Heart, LogOut, Settings as SettingsIcon, Share2, Shield, Users } from 'lucide-react';
+import { Heart, LogOut, Plus, Settings as SettingsIcon, Share2, Shield, Users } from 'lucide-react';
 import { useLogout } from '../../api/auth';
 import { useMe } from '../../api/users';
+import { useFeatureFlag } from '../../api/config';
 import { useMyShades } from '../../api/shades';
 import { OTHER_SHADE, shadeRegistry, SHADE_IDS } from '../../shades/registry';
 import ShadeSummaryCard from '../../components/shades/ShadeSummaryCard';
@@ -20,6 +21,7 @@ import './me.css';
 
 const Me = () => {
   const { data: me, isLoading, isError, refetch } = useMe();
+  const submissionsOn = useFeatureFlag('eventSubmissions');
   const { data: myShades = [] } = useMyShades();
   const logout = useLogout();
   const navigate = useNavigate();
@@ -90,6 +92,14 @@ const Me = () => {
         <Link to="/connections" className="pill inline-flex items-center gap-1.5 py-2">
           <Users className="w-3.5 h-3.5" aria-hidden="true" /> Connections
         </Link>
+        {submissionsOn && (
+          <Link
+            to="/events/submit?mode=events"
+            className="pill inline-flex items-center gap-1.5 py-2"
+          >
+            <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Add an event
+          </Link>
+        )}
         {me?.role === 'admin' && (
           <a href="/admin" className="pill inline-flex items-center gap-1.5 py-2">
             <Shield className="w-3.5 h-3.5" aria-hidden="true" /> Admin

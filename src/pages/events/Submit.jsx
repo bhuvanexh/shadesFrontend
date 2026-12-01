@@ -6,7 +6,6 @@ import toast from 'react-hot-toast';
 import { eventsApi, useEventTypes } from '../../api/events';
 import { useFeatureFlag } from '../../api/config';
 import VenuePicker from '../../components/events/VenuePicker';
-import SaveDotWithGoogle from '../../components/account/SaveDotWithGoogle';
 import { venuePayload, venueProblem, venueReady } from '../../events/venue';
 import { dayKey, dayLabel, timesFrom } from '../../events/time';
 import { useMapControls } from '../../shell/mapControls';
@@ -98,7 +97,7 @@ const SubmitEvent = () => {
       <div className="panel-page submit-page">
         <h1 className="font-display text-2xl">Submit an event</h1>
         <p className="text-sm text-slate-600">
-          Know something on in Delhi? Sign in with Google to add it to the map.
+          Know something on in Delhi? Sign in, with Google or as a guest, to add it to the map.
         </p>
         <Link
           className="person-preview-cta"
@@ -109,19 +108,6 @@ const SubmitEvent = () => {
       </div>
     );
   }
-  if (me.role === 'guest') {
-    return (
-      <div className="panel-page submit-page">
-        <h1 className="font-display text-2xl">Submit an event</h1>
-        <p className="text-sm text-slate-600">
-          Submitting events needs a Google account, so we can tell you when it’s reviewed. Sign in
-          with Google below; your dot stays as it is, and the form opens right after.
-        </p>
-        <SaveDotWithGoogle guestUsername={me.username} />
-      </div>
-    );
-  }
-
   const submit = async (e) => {
     e.preventDefault();
     if (!venueReady(venue)) {
@@ -174,7 +160,10 @@ const SubmitEvent = () => {
       <header>
         <h1 className="font-display text-2xl leading-none">Submit an event</h1>
         <p className="text-xs text-slate-500">
-          An admin checks it before it goes on the map. You’ll hear back either way.
+          An admin checks it before it goes on the map. You’ll hear back either way
+          {me.role === 'guest'
+            ? ', in your notifications (save your dot with Google to get an email too).'
+            : '.'}
         </p>
       </header>
       {sent && (
