@@ -27,6 +27,7 @@ const SubmitEvent = lazy(() => import('../pages/events/Submit.jsx'));
 const BrowsePlans = lazy(() => import('../pages/events/Browse.jsx'));
 const EventPage = lazy(() => import('../pages/events/EventPage.jsx'));
 const GroupPage = lazy(() => import('../pages/events/GroupPage.jsx'));
+const GroupsList = lazy(() => import('../pages/events/GroupsList.jsx'));
 
 const UnlockRedirect = () => {
   const { shadeId } = useParams();
@@ -74,6 +75,8 @@ export const router = createBrowserRouter([
       { path: 'events/submit', element: lazyPanel(SubmitEvent) },
       // Events (Phase 11): browse and filter, one event (shared /e/ links), an organising group.
       { path: 'plans', element: lazyPanel(BrowsePlans) },
+      // Every group, with or without plans (Phase 26): the Catalogue's Groups tab.
+      { path: 'plans/groups', element: lazyPanel(GroupsList) },
       { path: 'g/:slug', element: lazyPanel(GroupPage) },
       { path: 'shades/:shadeId/edit', element: signedIn(ShadeEditor) },
       // v2 links: filling and editing are one editor now.

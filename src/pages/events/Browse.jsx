@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ChevronDown, LocateFixed, Plus, Search, SlidersHorizontal, X } from 'lucide-react';
 import EventRow from '../../components/events/EventRow';
@@ -7,6 +7,8 @@ import TimeScrubber from '../../components/map-ui/TimeScrubber';
 import PanelSkeleton from '../../components/feedback/PanelSkeleton';
 import { useEventsShell } from '../../shell/events/EventsContext';
 import { useGroups } from '../../api/groups';
+import CatalogueTabs from '../../components/events/CatalogueTabs';
+import { popularOrder } from '../../events/popular';
 import { useEvents } from '../../api/events';
 import { windowCounts } from '../../events/counts';
 import { byDistance } from '../../events/nearby';
@@ -42,6 +44,8 @@ const Browse = () => {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState(params.get('tab') === 'near' ? 'near' : 'popular');
   const [filtersOpen, setFiltersOpen] = useState(false);
+  // One random seed per visit: the not-yet-popular plans and groups are shuffled once and stay put.
+  const seed = useRef(Math.floor(Math.random() * 2 ** 31)).current;
   const groups = useGroups();
   const upcoming = useEvents('upcoming');
   const q = query.trim().toLowerCase();
@@ -64,14 +68,25 @@ const Browse = () => {
     if (coords) items = byDistance(items, coords);
     if (near || sort === 'near') return coords ? items : [];
     const soonest = (a, b) => new Date(a.startsAt) - new Date(b.startsAt);
+    // Popular (Phase 26, owner): plans people are going to first, the rest in a random order.
     if (sort === 'popular')
-      return [...items].sort(
-        (a, b) => (b.interestCount || 0) - (a.interestCount || 0) || soonest(a, b),
-      );
+      return popularOrder(items, {
+        count: (e) => e.interestCount || 0,
+        id: (e) => e.id,
+        seed,
+        tie: soonest,
+      });
     return [...items].sort(soonest);
-  }, [ctx.events, q, coords, near, sort]);
+  }, [ctx.events, q, coords, near, sort, seed]);
 
-  const hosts = (groups.data || []).filter((g) => g.upcoming > 0).slice(0, 8);
+  const hosts = useMemo(
+    () =>
+      popularOrder(
+        (groups.data || []).filter((g) => g.upcoming > 0),
+        { count: (g) => g.going, id: (g) => g.slug, seed, tie: (a, b) => b.upcoming - a.upcoming },
+      ).slice(0, 8),
+    [groups.data, seed],
+  );
   const showDiscovery = !near && !q && !ctx.filterCount;
 
   const open = (event) =>
@@ -87,29 +102,20 @@ const Browse = () => {
     <div className="panel-page plans">
       <header className="plans-head">
         <h1 className="plans-title">Catalogue</h1>
-        <div className="list-tabs" role="tablist" aria-label="Which plans">
-          {[
-            ['all', 'All plans'],
-            ['near', 'Near me'],
-          ].map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={tab === id}
-              className="list-tab"
-              onClick={() => {
-                setTab(id);
-                if (id === 'near') {
-                  setSort('near');
-                  ctx.nearMe({ openList: false });
-                } else if (sort === 'near') setSort('popular');
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <CatalogueTabs
+          active={tab}
+          onSelect={(id) => {
+            if (id === 'groups') {
+              navigate({ pathname: '/plans/groups', search: ctx.search });
+              return;
+            }
+            setTab(id);
+            if (id === 'near') {
+              setSort('near');
+              ctx.nearMe({ openList: false });
+            } else if (sort === 'near') setSort('popular');
+          }}
+        />
       </header>
 
       <div className="people-search plans-search">

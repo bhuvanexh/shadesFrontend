@@ -456,6 +456,105 @@
   font-size: 11.5px;
   color: var(--noir-muted);
 }
+/* The Groups tab (Phase 26): one row per group, easing in one after another. */
+.groups-kinds {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+.groups-kinds::-webkit-scrollbar {
+  display: none;
+}
+.groups-kinds .plans-chip {
+  flex: none;
+}
+.groups-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.group-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--noir-border);
+  border-radius: 16px;
+  background: var(--noir-surface-alt);
+  color: var(--noir-text);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    background-color 0.18s ease;
+  animation: group-row-in 0.32s ease both;
+  animation-delay: calc(var(--i, 0) * 28ms);
+}
+.group-row:hover,
+.group-row:focus-visible {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--noir-events) 60%, var(--noir-border));
+}
+.group-row:active {
+  transform: scale(0.992);
+}
+.group-row-emoji {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  font-size: 22px;
+  color: #1b1b1f;
+}
+.group-row-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.group-row-name {
+  font: 700 15.5px/1.2 var(--font-display);
+}
+.group-row-about {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--noir-text) 78%, var(--noir-surface));
+}
+.group-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 12px;
+  color: var(--noir-muted);
+}
+.group-row-kinds {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.group-row-kind {
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--noir-border);
+  font-size: 11px;
+}
+@keyframes group-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
 .plans-empty {
   display: flex;
   flex-direction: column;
