@@ -247,16 +247,33 @@ const IntroOverlay = ({ onStart, onDone }) => {
             </h2>
             <div className="intro-modes" role="group" aria-label={choose.title}>
               {choose.options.map((option, index) => (
-                <button
-                  key={option.id}
-                  ref={index === 0 ? firstOptionRef : undefined}
-                  type="button"
-                  className={`intro-mode intro-mode-${option.id}`}
-                  onClick={() => finish(option.id)}
-                >
-                  <span className="intro-mode-label">{option.label}</span>
-                  <span className="intro-mode-note">{option.note}</span>
-                </button>
+                <div key={option.id} className={`intro-mode-wrap intro-mode-${option.id}`}>
+                  <button
+                    ref={index === 0 ? firstOptionRef : undefined}
+                    type="button"
+                    className="intro-mode"
+                    aria-describedby={`intro-note-${option.id}`}
+                    onClick={() => finish(option.id)}
+                  >
+                    <span className="intro-mode-num" aria-hidden="true">
+                      0{index + 1}
+                    </span>
+                    {option.kana && (
+                      <span className="intro-mode-kana" aria-hidden="true">
+                        {option.kana}
+                      </span>
+                    )}
+                    <span className="intro-mode-label" data-text={option.label}>
+                      {option.label}
+                    </span>
+                    <span className="intro-mode-arrow" aria-hidden="true">
+                      →
+                    </span>
+                  </button>
+                  <p id={`intro-note-${option.id}`} className="intro-mode-note">
+                    {option.note}
+                  </p>
+                </div>
               ))}
             </div>
             <div className="intro-actions">

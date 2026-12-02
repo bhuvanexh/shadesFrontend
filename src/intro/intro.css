@@ -592,7 +592,7 @@
   position: relative;
   z-index: 1;
   align-self: center;
-  width: min(560px, 100%);
+  width: min(640px, 100%);
   animation: intro-rise 0.35s var(--ease) both;
 }
 .intro-pick h2 {
@@ -613,57 +613,141 @@
 .intro-pick h2 {
   margin-bottom: 22px;
 }
-/* The two ways in: Events (open to everyone) and People (needs an account). */
+/* The two ways in (Phase 23): neon cards with a katakana tag; the hint sits under each card in
+   italics, like a whispered suggestion. Hover and focus only change transform, colour and glow. */
 .intro-modes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 16px;
 }
-.intro-mode {
+.intro-mode-wrap {
   --mode: var(--intro-cyan);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 8px;
-  min-height: 132px;
-  padding: 18px;
-  border: 1px solid rgba(242, 238, 252, 0.18);
-  border-radius: 18px;
-  background: rgba(18, 10, 34, 0.86);
-  color: var(--intro-text);
-  text-align: left;
-  cursor: pointer;
-  transition:
-    border-color 0.2s,
-    box-shadow 0.2s,
-    transform 0.15s;
-}
-.intro-mode-people {
-  --mode: var(--intro-pink);
+  display: grid;
+  gap: 10px;
+  min-width: 0;
 }
 .intro-mode-events {
   --mode: var(--intro-amber);
 }
+.intro-mode-people {
+  --mode: var(--intro-pink);
+}
+.intro-mode {
+  position: relative;
+  display: grid;
+  align-content: end;
+  min-height: 150px;
+  padding: 16px 18px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--mode) 45%, transparent);
+  border-radius: 6px;
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--mode) 16%, transparent), transparent 55%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 4px),
+    rgba(12, 6, 26, 0.88);
+  color: var(--intro-text);
+  text-align: left;
+  cursor: pointer;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.4),
+    0 10px 30px rgba(0, 0, 0, 0.35);
+  transition:
+    transform 0.2s var(--ease),
+    border-color 0.2s,
+    box-shadow 0.25s;
+}
+/* HUD corner brackets */
+.intro-mode::before,
+.intro-mode::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--mode);
+  border-style: solid;
+  opacity: 0.9;
+}
+.intro-mode::before {
+  top: 6px;
+  left: 6px;
+  border-width: 2px 0 0 2px;
+}
+.intro-mode::after {
+  right: 6px;
+  bottom: 6px;
+  border-width: 0 2px 2px 0;
+}
+.intro-mode-num {
+  position: absolute;
+  top: 14px;
+  left: 26px;
+  font: 600 11px var(--font-display);
+  letter-spacing: 0.2em;
+  color: color-mix(in srgb, var(--mode) 80%, white);
+  opacity: 0.8;
+}
+.intro-mode-kana {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  color: var(--intro-muted);
+  opacity: 0.75;
+}
+.intro-mode-label {
+  position: relative;
+  font: 700 clamp(28px, 7.5vw, 40px) / 1 var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mode);
+  text-shadow:
+    -1.5px 0 rgba(61, 232, 255, 0.55),
+    1.5px 0 rgba(255, 40, 160, 0.55),
+    0 0 18px color-mix(in srgb, var(--mode) 65%, transparent);
+}
+.intro-mode-arrow {
+  position: absolute;
+  right: 18px;
+  bottom: 16px;
+  font: 600 20px var(--font-display);
+  color: var(--mode);
+  opacity: 0;
+  transform: translateX(-8px);
+  transition:
+    opacity 0.2s,
+    transform 0.2s var(--ease);
+}
 .intro-mode:hover,
 .intro-mode:focus-visible {
+  transform: translateY(-3px);
   border-color: var(--mode);
   box-shadow:
     inset 0 0 0 1px var(--mode),
-    0 0 22px color-mix(in srgb, var(--mode) 40%, transparent);
+    0 0 26px color-mix(in srgb, var(--mode) 45%, transparent),
+    0 14px 34px rgba(0, 0, 0, 0.4);
+}
+.intro-mode:hover .intro-mode-arrow,
+.intro-mode:focus-visible .intro-mode-arrow {
+  opacity: 1;
+  transform: none;
 }
 .intro-mode:active {
   transform: scale(0.98);
 }
-.intro-mode-label {
-  font: 700 26px var(--font-display);
-  letter-spacing: 0.04em;
-  color: var(--mode);
-}
+/* The hint under each card: a suggestion, not a label. */
 .intro-mode-note {
-  color: var(--intro-muted);
-  font-size: 13.5px;
+  margin: 0;
+  padding: 0 4px;
+  font-style: italic;
+  font-size: 14px;
   line-height: 1.4;
+  color: var(--intro-muted);
+}
+.intro-mode-note::before {
+  content: '↳ ';
+  font-style: normal;
+  color: var(--mode);
 }
 .intro-actions {
   display: flex;
@@ -695,12 +779,9 @@
   outline-offset: 3px;
 }
 
-@media (max-width: 420px) {
+@media (max-width: 340px) {
   .intro-modes {
     grid-template-columns: 1fr;
-  }
-  .intro-mode {
-    min-height: 0;
   }
 }
 

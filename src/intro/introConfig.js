@@ -30,19 +30,22 @@ const introConfig = {
   // The choice after the intro (Phase 23): where to start. Events is open to everyone; People needs
   // an account (a guest account is enough), so it opens the sign-in sheet with `peopleBanner`.
   choose: {
-    title: 'Where do you want to start?',
+    title: 'where do u wanna start ?', // a no-break space keeps the ? with its word
     // A word of the title shown in neon ('' for none).
     highlight: 'start',
     options: [
       {
         id: 'events',
         label: 'Events',
-        note: 'No login needed, until you wanna join one',
+        // A small katakana tag on the card, in the intro's neon-noir style.
+        kana: 'イベント',
+        note: 'no login needed, until you wanna join one',
       },
       {
         id: 'people',
         label: 'People',
-        note: 'Pro tip: you can use a guest account',
+        kana: 'ピープル',
+        note: 'pro tip: you can use a guest account',
       },
     ],
     skipLabel: 'Skip',
