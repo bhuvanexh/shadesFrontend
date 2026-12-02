@@ -85,7 +85,7 @@ export const addPeopleLayers = (map, p) => {
       'text-field': ['get', 'username'],
       'text-font': MAP_FONT,
       'text-size': zoomed(tier1Max, 10, tier3Min, 12),
-      'text-offset': [0, 0.9],
+      'text-offset': [0, 1.15], // below the dot (Phase 19 dots are bigger)
       'text-anchor': 'top',
       'text-padding': 3,
       'symbol-sort-key': ['get', 'priority'],
