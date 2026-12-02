@@ -41,6 +41,7 @@ const fromEvent = (e) => {
     until: e.recurrence?.until || '',
     priceKind: e.price?.kind || 'unknown',
     amountInr: e.price?.amountInr ?? '',
+    priceNote: e.price?.note || '',
     sourceUrl: e.sourceUrl || '',
     status: e.status,
     group: e.group?._id || '',
@@ -176,6 +177,7 @@ const EventEditor = ({ id, approving = false, onDone }) => {
         kind: form.priceKind,
         amountInr:
           form.priceKind === 'paid' && form.amountInr !== '' ? Number(form.amountInr) : null,
+        note: form.priceNote.trim(),
       },
       sourceUrl: form.sourceUrl.trim(),
       ...(!id || groupTouched ? { group: form.group || null } : {}),
@@ -341,6 +343,15 @@ const EventEditor = ({ id, approving = false, onDone }) => {
               </label>
             )}
           </div>
+          <label>
+            Price details (optional)
+            <input
+              maxLength={80}
+              value={form.priceNote}
+              onChange={set('priceNote')}
+              placeholder="e.g. ₹500–₹1,000 · Monthly pass ₹399"
+            />
+          </label>
           <label>
             Event link {approving ? '' : '(optional)'}
             <input

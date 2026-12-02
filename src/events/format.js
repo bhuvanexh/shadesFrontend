@@ -54,11 +54,17 @@ export const whenLabel = (startsAt, now = new Date()) => {
   return `${date}, ${time}`;
 };
 
-export const priceLabel = (kind, amount) => {
+export const priceLabel = (kind, amount, note = '') => {
+  if (note) return note; // free text ("Monthly pass ₹399") wins over the plain label
   if (kind === 'free') return 'Free';
   if (kind === 'paid') return amount > 0 ? `₹${Number(amount).toLocaleString('en-IN')}` : 'Paid';
   return null;
 };
+
+export const PRICE_CHIP_MAX = 24;
+/** A long price text trimmed to one short line (the full text opens in a popover). */
+export const trimPrice = (text, max = PRICE_CHIP_MAX) =>
+  text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
 
 /** "11:45am" (for "Live now · since 11:45am"). */
 export const clockLabel = (value) =>

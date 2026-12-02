@@ -7,7 +7,11 @@ import { formatClock } from '../../events/scrub';
 import { DuplicateList } from './Duplicates';
 
 const price = (p) =>
-  p?.kind === 'free'
+  p?.note
+    ? p.note.length > 24
+      ? `${p.note.slice(0, 23)}…`
+      : p.note
+    : p?.kind === 'free'
     ? 'Free'
     : p?.kind === 'paid'
       ? p.amountInr
