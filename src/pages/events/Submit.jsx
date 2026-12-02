@@ -78,6 +78,7 @@ const SubmitEvent = () => {
     end: '22:00',
     priceKind: 'unknown',
     amountInr: '',
+    priceNote: '',
     sourceUrl: '',
     description: '',
     note: '',
@@ -126,6 +127,7 @@ const SubmitEvent = () => {
         price: {
           kind: form.priceKind,
           amountInr: form.priceKind === 'paid' && form.amountInr ? Number(form.amountInr) : null,
+          note: form.priceNote.trim(),
         },
         sourceUrl: form.sourceUrl.trim(),
         description: form.description.trim(),
@@ -246,6 +248,15 @@ const SubmitEvent = () => {
               </label>
             )}
           </div>
+          <label>
+            Price details (optional)
+            <input
+              maxLength={80}
+              value={form.priceNote}
+              onChange={set('priceNote')}
+              placeholder="e.g. ₹500–₹1,000 · Monthly pass ₹399"
+            />
+          </label>
           <label>
             Source link
             <input

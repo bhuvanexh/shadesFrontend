@@ -2287,6 +2287,38 @@
   font: 600 12px var(--font-body);
   color: var(--noir-text);
 }
+.ec-chip-btn {
+  position: relative;
+  font: inherit;
+  cursor: pointer;
+}
+.ec-chip-inner {
+  all: unset;
+  cursor: pointer;
+}
+.ec-chip-inner:focus-visible {
+  outline: 2px solid var(--noir-events);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.ec-pop {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  z-index: 5;
+  width: max-content;
+  max-width: min(260px, 70vw);
+  padding: 8px 10px;
+  border: 1px solid var(--noir-border);
+  border-radius: 10px;
+  background: var(--noir-surface);
+  color: var(--noir-text);
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
 .ec-chip--type {
   border-color: transparent;
   background: color-mix(in srgb, var(--noir-events) 16%, transparent);

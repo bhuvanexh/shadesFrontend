@@ -12,6 +12,7 @@ import Avatar from '../data-display/Avatar';
  */
 
 import { priceLabel, whenLabel } from '../../events/format';
+import PriceChip from '../events/PriceChip';
 import { directionsUrl } from '../../events/venue';
 
 const EventCard = ({ event, onClose, onGoing, onPeople, onSave, onMore, now }) => {
@@ -34,7 +35,7 @@ const EventCard = ({ event, onClose, onGoing, onPeople, onSave, onMore, now }) =
   // Keep the node mounted so the transition can play both ways; aria-hidden and
   // pointer-events (CSS) keep it out of reach when closed.
   const shade = shadeOf(event?.shade);
-  const price = event ? priceLabel(event.priceKind, event.priceAmount) : null;
+  const price = event ? priceLabel(event.priceKind, event.priceAmount, event.priceNote) : null;
 
   // The exact spot, or the name and address when the pin is only the area (Phase 14).
   const directions = directionsUrl(event) || '#';
@@ -151,7 +152,7 @@ const EventCard = ({ event, onClose, onGoing, onPeople, onSave, onMore, now }) =
           {(typeName || price || event.organiserHandle) && (
             <div className="ec-meta">
               {typeName && <span className="ec-chip ec-chip--type">{typeName}</span>}
-              {price && <span className="ec-chip">{price}</span>}
+              {price && <PriceChip text={price} />}
               {event.organiserHandle && <span className="ec-by">by {event.organiserHandle}</span>}
             </div>
           )}

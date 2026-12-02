@@ -73,7 +73,7 @@ const EventPage = () => {
 
   const now = ctx.now;
   const live = isLiveAt(event, now);
-  const price = priceLabel(event.price?.kind, event.price?.amountInr);
+  const price = priceLabel(event.price?.kind, event.price?.amountInr, event.price?.note);
   const repeats = event.recurrence ? recurrenceLabel(event.recurrence) : '';
   const isIn = Boolean(event.isInterested);
   const saved = Boolean(event.isSaved);

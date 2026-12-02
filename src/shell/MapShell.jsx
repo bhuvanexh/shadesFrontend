@@ -59,6 +59,7 @@ const toMapEvent = (event) => ({
   typeColor: event.type?.color || '',
   priceKind: event.price?.kind || 'unknown',
   priceAmount: event.price?.amountInr ?? -1,
+  priceNote: event.price?.note || '',
   lng: event.location?.coordinates?.[0],
   lat: event.location?.coordinates?.[1],
   goingCount: event.interestCount || 0,
