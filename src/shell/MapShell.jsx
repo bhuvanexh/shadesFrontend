@@ -550,6 +550,12 @@ const MapShell = () => {
     },
     [finishIntro, isAuthed, askForPeople],
   );
+  // While a visitor sits on the "find your people" sheet the toggle already reads People and the
+  // globe is veiled; closing the sheet without signing in puts the toggle back on Events.
+  const peopleGate =
+    !isAuthed &&
+    location.pathname === '/login' &&
+    new URLSearchParams(location.search).get('reason') === 'people';
   // A link that asks for People (?mode=people) reaches a visitor as the sign-in sheet.
   const askedForPeople = new URLSearchParams(location.search).get('mode') === 'people';
   useEffect(() => {
@@ -672,7 +678,15 @@ const MapShell = () => {
   const switchMode = useCallback(
     (next) => {
       if (next === 'people' && !isAuthed) {
-        askForPeople();
+        if (!peopleGate) askForPeople();
+        return;
+      }
+      if (peopleGate && next === 'events') {
+        // Changed their mind on the sign-in sheet: close it, back on Events.
+        navigate({
+          pathname: '/',
+          search: nextSearch(new URLSearchParams(search), { mode: 'events' }),
+        });
         return;
       }
       if (next !== 'events' && eventSection) {
@@ -691,7 +705,7 @@ const MapShell = () => {
       }
       setMode(next);
     },
-    [eventSection, navigate, search, setMode, isAuthed, askForPeople],
+    [eventSection, navigate, search, setMode, isAuthed, askForPeople, peopleGate],
   );
 
   const toggleTime = useCallback(() => {
@@ -807,7 +821,7 @@ const MapShell = () => {
       <TopProgress />
       <div className="map-chrome" inert={introOpen || undefined}>
         <ShellTopBar
-          mode={mode}
+          mode={peopleGate ? 'people' : mode}
           onMode={switchMode}
           shade={shade}
           onShade={setShade}
@@ -943,7 +957,7 @@ const MapShell = () => {
               onClose={closePanel}
               // Desktop: dim and blur the map behind page panels, Submit an event included (pin
               // dropping is admin-only now), but not the events panels (the place matters; Phase 11).
-              backdrop={!eventSection}
+              backdrop={peopleGate ? 'heavy' : !eventSection}
               contentKey={location.pathname}
               // The submit form and the events panels leave the map visible on phones.
               initialSnap={section === 'events' || eventSection ? 'half' : 'full'}

@@ -118,8 +118,9 @@ export const useMapUrlState = ({ signedIn = true } = {}) => {
       (mode) => update({ mode, shade: 'all', intro: null, event: null }, { replace: true }),
       [update],
     ),
-    // Links to panels never carry ?intro=1, so closing a panel doesn't replay the intro.
-    search: nextSearch(params, { intro: null }),
+    // Links to panels never carry ?intro=1 (closing a panel doesn't replay the intro) or the sign-in
+    // sheet's ?reason= and ?next=.
+    search: nextSearch(params, { intro: null, reason: null, next: null }),
   };
 };
 

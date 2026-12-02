@@ -22,7 +22,8 @@ const reducedMotion = () =>
  * peek / half / full snap points on phones. Drag the handle (or use Arrow keys on it) to change
  * the snap; Escape or the close button closes the panel. It slides in, and slides out before it
  * closes (Phase 10).
- *   backdrop   — desktop: dim and blur the map behind it; a click there closes the panel
+ *   backdrop   — desktop: dim and blur the map behind it; a click there closes the panel.
+ *                'heavy' (the "find your people" sheet, Phase 23): a stronger veil on every screen size
  *   contentKey — changes when the page inside changes (e.g. /me → /me/settings): content fades in
  */
 const Panel = ({
@@ -102,7 +103,7 @@ const Panel = ({
     <>
       {backdrop && (
         <div
-          className="shell-backdrop"
+          className={`shell-backdrop${backdrop === 'heavy' ? ' is-heavy' : ''}`}
           data-closing={closing || undefined}
           aria-hidden="true"
           onClick={requestClose}
