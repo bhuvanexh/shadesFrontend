@@ -99,6 +99,12 @@ const EventPage = () => {
     await ctx.handleSave(event);
     refresh();
   };
+  // With nobody going yet the note goes away by itself.
+  useEffect(() => {
+    if (!people || people.length) return undefined;
+    const id = window.setTimeout(() => setPeople(null), 1500);
+    return () => window.clearTimeout(id);
+  }, [people]);
   const seePeople = async () => {
     if (!signedIn) return ctx.signIn();
     try {

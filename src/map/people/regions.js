@@ -70,7 +70,22 @@ const mergedItems = (children) => {
 const merge = (id, level, name, children) => {
   const count = children.reduce((s, c) => s + c.count, 0);
   const at = (i) => round5(children.reduce((s, c) => s + c.center[i] * c.count, 0) / count);
-  return { id, level, locality: name, count, center: [at(0), at(1)], items: mergedItems(children) };
+  // The box around the areas inside, so a tap can zoom to where they separate (Phase 20).
+  const lngs = children.map((c) => c.center[0]);
+  const lats = children.map((c) => c.center[1]);
+  const bounds = [
+    [Math.min(...lngs), Math.min(...lats)],
+    [Math.max(...lngs), Math.max(...lats)],
+  ];
+  return {
+    id,
+    level,
+    locality: name,
+    count,
+    center: [at(0), at(1)],
+    bounds,
+    items: mergedItems(children),
+  };
 };
 
 /**

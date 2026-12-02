@@ -191,6 +191,8 @@
 }
 .map-people-sheet {
   z-index: 9;
+  background: var(--noir-surface); /* solid: it sits over the event card */
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
   top: 50%;
   bottom: auto;
   transform: translateY(-50%);

@@ -7,6 +7,7 @@ import Loader from '../../components/feedback/Loader';
 import ErrorState from '../../components/feedback/ErrorState';
 import SecondaryButton from '../../components/buttons/SecondaryButton';
 import MessageBubble from './components/MessageBubble';
+import { chatDayLabel, startsNewDay } from '../../events/chatDays';
 import MessageComposer from './components/MessageComposer';
 
 const Conversation = () => {
@@ -60,12 +61,18 @@ const Conversation = () => {
         {!messages.isLoading && items.length === 0 && (
           <p className="text-center text-sm text-slate-400 py-8">Say something first.</p>
         )}
-        {items.map((m) => (
-          <MessageBubble
-            key={m._id}
-            message={m}
-            isSelf={String(m.senderId) === String(selfId) || m.senderId === selfId}
-          />
+        {items.map((m, i) => (
+          <div key={m._id} className="space-y-2">
+            {startsNewDay(items, i) && (
+              <div className="chat-day" role="separator">
+                <span>{chatDayLabel(m.createdAt)}</span>
+              </div>
+            )}
+            <MessageBubble
+              message={m}
+              isSelf={String(m.senderId) === String(selfId) || m.senderId === selfId}
+            />
+          </div>
         ))}
       </div>
 

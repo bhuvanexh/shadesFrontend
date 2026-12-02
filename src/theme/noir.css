@@ -1302,6 +1302,25 @@
   color: var(--noir-muted);
   padding: 8px 0;
 }
+/* A line with the date between messages from different days (Phase 21). */
+.chat-day {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 4px 4px;
+  color: var(--noir-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.chat-day::before,
+.chat-day::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--noir-border);
+}
 .base-msg {
   display: flex;
   gap: 10px;
