@@ -1412,19 +1412,33 @@
   display: grid;
   gap: 6px;
 }
-/* The box holds the count (bottom-left) and the send icon (bottom-right); the bottom padding keeps
-   text clear of both (Phase 10). */
+/* The box is one bordered field: the text on top, and under it a row with the count (left) and the
+   send button (right). They sit in their own row, so text, which scrolls inside the textarea, can
+   never run underneath them (Phase 27; Phase 10 tried bottom padding, which scrolling text ignores). */
 .base-box {
-  position: relative;
-}
-.base-composer textarea {
-  display: block;
-  width: 100%;
-  resize: none;
-  padding: 10px 12px 38px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 8px;
+  padding: 8px 8px 8px 12px;
   border-radius: 14px;
   background: var(--noir-surface-alt);
   border: 1px solid var(--noir-border);
+}
+.base-box:focus-within {
+  border-color: color-mix(in srgb, var(--noir-people) 60%, var(--noir-border));
+}
+.base-composer textarea {
+  display: block;
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 44px;
+  max-height: 140px;
+  resize: none;
+  padding: 2px 0 6px;
+  border: 0;
+  outline: 0;
+  background: transparent;
   color: var(--noir-text);
   font: inherit;
 }
@@ -1432,13 +1446,10 @@
   font-size: 13px;
 }
 .base-box-foot {
-  position: absolute;
-  left: 12px;
-  bottom: 9px;
   display: flex;
   align-items: center;
   gap: 8px;
-  pointer-events: none;
+  min-width: 0;
 }
 .base-count {
   font: 500 10.5px var(--font-mono);
@@ -1452,9 +1463,6 @@
   color: var(--noir-live);
 }
 .base-send {
-  position: absolute;
-  right: 7px;
-  bottom: 7px;
   display: grid;
   place-items: center;
   width: 30px;
