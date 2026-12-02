@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import introConfig from './introConfig';
 import './intro.css';
-import Soon from '../components/feedback/Soon';
-import toast from 'react-hot-toast';
 import { createScrambler } from './scramble';
 import { splitHighlight } from './introState';
 
@@ -62,24 +60,22 @@ const useVisibleTimer = () => {
  *   frame 1: "you look lost cuh" — decodes in, one quick scramble
  *   glitch:  the frame tears (RGB split, slices, flash)
  *   frame 2: "SHADES can fix that." + tagline
- *   pick:    pick your shade (multi-select, Skip; each pick shows an "interlinked" toast) → fade
- *            into the globe
+ *   choose:  where to start, Events or People (Skip → Events) → fade into the globe
  * All copy, art and timing come from introConfig. Scrambled text is painted straight into the DOM
  * (scramble.js); screen readers get the plain lines instead.
  *
  *   onStart — called once on mount (the shell prefetches the map chunk here)
- *   onDone({ picks, skipped }) — called after the fade-out
+ *   onDone({ choice, skipped }) — called after the fade-out; choice is 'events' | 'people'
  */
 const IntroOverlay = ({ onStart, onDone }) => {
-  const { hero, pick, timing, assets } = introConfig;
+  const { hero, choose, timing, assets } = introConfig;
   const reduced = useRef(prefersReducedMotion()).current;
-  const [step, setStep] = useState('first'); // first → glitch → second → pick → out
-  const [picks, setPicks] = useState([]);
+  const [step, setStep] = useState('first'); // first → glitch → second → choose → out
   const [artLoaded, setArtLoaded] = useState(false);
-  const [leftFrom, setLeftFrom] = useState(null); // the step Skip / Continue was pressed on
+  const [leftFrom, setLeftFrom] = useState(null); // the step Skip / a choice was pressed on
   const after = useVisibleTimer();
   const dialogRef = useRef(null);
-  const firstChipRef = useRef(null);
+  const firstOptionRef = useRef(null);
   const doneRef = useRef(false);
   const leadRef = useRef(null);
   const accentRef = useRef(null);
@@ -139,49 +135,32 @@ const IntroOverlay = ({ onStart, onDone }) => {
       const brand = createScrambler(brandRef.current);
       if (reduced) brand.set(hero.brand);
       else brand.play('', hero.brand, timing.brand);
-      const t = after(timing.secondLine, () => setStep('pick'));
+      const t = after(timing.secondLine, () => setStep('choose'));
       return () => {
         t.cancel();
         brand.stop();
       };
     }
-    if (step === 'pick') firstChipRef.current?.focus();
+    if (step === 'choose') firstOptionRef.current?.focus();
     return undefined;
   }, [step, after, timing, reduced, hero.brand]);
 
   const finish = useCallback(
-    (skipped) => {
+    (choice, skipped = false) => {
       if (doneRef.current) return;
       doneRef.current = true;
       setLeftFrom(step);
       setStep('out');
-      const result = { picks: skipped ? [] : picks, skipped };
+      const result = { choice: skipped ? 'events' : choice, skipped };
       after(reduced ? 0 : timing.outro, () => onDone?.(result));
     },
-    [after, onDone, picks, reduced, step, timing.outro],
+    [after, onDone, reduced, step, timing.outro],
   );
 
   const onKeyDown = (e) => {
     if (e.key === 'Escape') {
       e.preventDefault();
-      finish(true);
-    }
-  };
-
-  // Picking a shade shows a quick "Music, interlinked!" toast (one at a time, so fast taps replace
-  // it instead of stacking). Un-picking is silent.
-  const toggle = (option) => {
-    const adding = !picks.includes(option.id);
-    setPicks((current) =>
-      adding ? [...current, option.id] : current.filter((p) => p !== option.id),
-    );
-    if (adding) {
-      toast(pick.pickedToast.replace('{label}', option.label), {
-        icon: '✦',
-        className: 'interlinked-toast',
-        duration: timing.toast,
-        id: 'intro-interlinked',
-      });
+      finish('events', true);
     }
   };
 
@@ -253,10 +232,10 @@ const IntroOverlay = ({ onStart, onDone }) => {
           </div>
         </div>
 
-        {shown === 'pick' && (
+        {shown === 'choose' && (
           <section className="intro-pick" aria-labelledby="intro-pick-title">
             <h2 id="intro-pick-title">
-              {splitHighlight(pick.title, pick.highlight).map((part, i) =>
+              {splitHighlight(choose.title, choose.highlight).map((part, i) =>
                 part.hot ? (
                   <span key={i} className="intro-shade-word">
                     {part.text}
@@ -266,47 +245,27 @@ const IntroOverlay = ({ onStart, onDone }) => {
                 ),
               )}
             </h2>
-            <p>{pick.subtitle}</p>
-            <div className="intro-chips" role="group" aria-label={pick.title}>
-              {pick.options.map((option, index) => {
-                const on = picks.includes(option.id);
-                if (option.soon)
-                  return (
-                    <Soon
-                      key={option.id}
-                      as="button"
-                      type="button"
-                      className={`intro-chip intro-chip-${option.id}`}
-                      aria-label={`${option.label}, coming soon`}
-                    >
-                      {option.label}
-                    </Soon>
-                  );
-                return (
-                  <button
-                    key={option.id}
-                    ref={index === 0 ? firstChipRef : undefined}
-                    type="button"
-                    className={`intro-chip intro-chip-${option.id}${on ? ' is-on' : ''}`}
-                    aria-pressed={on}
-                    onClick={() => toggle(option)}
-                  >
-                    {option.label}
-                  </button>
-                );
-              })}
+            <div className="intro-modes" role="group" aria-label={choose.title}>
+              {choose.options.map((option, index) => (
+                <button
+                  key={option.id}
+                  ref={index === 0 ? firstOptionRef : undefined}
+                  type="button"
+                  className={`intro-mode intro-mode-${option.id}`}
+                  onClick={() => finish(option.id)}
+                >
+                  <span className="intro-mode-label">{option.label}</span>
+                  <span className="intro-mode-note">{option.note}</span>
+                </button>
+              ))}
             </div>
             <div className="intro-actions">
               <button
                 type="button"
-                className="intro-go"
-                disabled={!picks.length}
-                onClick={() => finish(false)}
+                className="intro-skip-pick"
+                onClick={() => finish('events', true)}
               >
-                {pick.continueLabel}
-              </button>
-              <button type="button" className="intro-skip-pick" onClick={() => finish(true)}>
-                {pick.skipLabel}
+                {choose.skipLabel}
               </button>
             </div>
           </section>
@@ -314,7 +273,7 @@ const IntroOverlay = ({ onStart, onDone }) => {
       </div>
 
       {heroStep && step !== 'out' && (
-        <button type="button" className="intro-skip" onClick={() => finish(true)}>
+        <button type="button" className="intro-skip" onClick={() => finish('events', true)}>
           {introConfig.skipIntroLabel}
         </button>
       )}

@@ -15,7 +15,7 @@ import { priceLabel, whenLabel } from '../../events/format';
 import PriceChip from '../events/PriceChip';
 import { directionsUrl } from '../../events/venue';
 
-const EventCard = ({ event, onClose, onGoing, onPeople, onSave, onMore, now }) => {
+const EventCard = ({ event, onClose, onGoing, onPeople, onSave, onMore, now, signedIn = true }) => {
   const open = Boolean(event);
   // The address is tucked away until asked for; a new event starts collapsed.
   const [showAddress, setShowAddress] = useState(false);
@@ -164,12 +164,14 @@ const EventCard = ({ event, onClose, onGoing, onPeople, onSave, onMore, now }) =
             className="ec-going"
             onClick={() => onPeople?.(event)}
             aria-label={
-              goingCount
-                ? `${goingCount} going. See who’s going`
-                : 'Nobody has said they’re going yet'
+              !signedIn
+                ? 'Log in to see all attendees'
+                : goingCount
+                  ? `${goingCount} going. See who’s going`
+                  : 'Nobody has said they’re going yet'
             }
           >
-            {going.length > 0 && (
+            {signedIn && going.length > 0 && (
               <span className="map-sheet-faces" aria-hidden="true">
                 {going.map((p) => (
                   <Avatar key={p._id} avatarId={p.avatarId} username={p.username} size="xs" />
@@ -177,9 +179,11 @@ const EventCard = ({ event, onClose, onGoing, onPeople, onSave, onMore, now }) =
               </span>
             )}
             <span className="ec-going-text">
-              {goingCount
-                ? `${goingCount} going${going.length ? ` · @${going[0].username}${goingCount > 1 ? ' and others' : ''}` : ''}`
-                : 'Be the first to say you’re in'}
+              {!signedIn
+                ? 'Log in to see all attendees' // visitors don't get the count either (Phase 23)
+                : goingCount
+                  ? `${goingCount} going${going.length ? ` · @${going[0].username}${goingCount > 1 ? ' and others' : ''}` : ''}`
+                  : 'Be the first to say you’re in'}
             </span>
             <ChevronRight size={16} aria-hidden="true" />
           </button>

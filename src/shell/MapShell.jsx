@@ -25,7 +25,7 @@ import EventCard from '../components/map-ui/EventCard';
 import IntroOverlay from '../intro/IntroOverlay';
 import OfflineBanner from '../components/feedback/OfflineBanner';
 import TopProgress from '../components/feedback/TopProgress';
-import { chipForPicks, hasSeenIntro, markIntroSeen, shouldShowIntro } from '../intro/introState';
+import { hasSeenIntro, markIntroSeen, shouldShowIntro, startModeFor } from '../intro/introState';
 import track, { EVENTS } from '../analytics/track';
 import { useGeolocation } from '../hooks/useGeolocation';
 import Panel from './Panel';
@@ -103,6 +103,8 @@ const MapShell = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const outlet = useOutlet();
+  // People needs an account (Phase 23): a visitor only ever sees the Events globe.
+  const isAuthed = useSelector((state) => state.auth.isAuthenticated);
   const {
     mode,
     shade,
@@ -125,8 +127,7 @@ const MapShell = () => {
     setList,
     finishIntro,
     search,
-  } = useMapUrlState();
-  const isAuthed = useSelector((state) => state.auth.isAuthenticated);
+  } = useMapUrlState({ signedIn: isAuthed });
   useLiveNotifications();
   const user = useSelector((state) => state.auth.user);
   const selfId = user?._id || null;
@@ -529,16 +530,31 @@ const MapShell = () => {
   useEffect(() => {
     if (replayIntro) setIntroOpen(true);
   }, [replayIntro]);
+  // The sign-in sheet with the "find your people" banner, for a visitor who asks for People.
+  const askForPeople = useCallback(() => {
+    track(EVENTS.GATE_SHOWN, { reason: 'account' });
+    navigate(`/login?reason=people&next=${encodeURIComponent('/')}`);
+  }, [navigate]);
   const handleIntroDone = useCallback(
-    ({ picks, skipped }) => {
+    ({ choice, skipped }) => {
       markIntroSeen();
-      track(EVENTS.INTRO_COMPLETED, { skipped, picks: picks.length });
-      picks.forEach((pick) => track(EVENTS.SHADE_PICKED, { shade: pick }));
+      const start = startModeFor(choice);
+      track(EVENTS.INTRO_COMPLETED, { skipped, mode: start });
       setIntroOpen(false);
-      finishIntro(chipForPicks(picks));
+      if (start === 'people' && !isAuthed) {
+        finishIntro('events');
+        askForPeople();
+        return;
+      }
+      finishIntro(start);
     },
-    [finishIntro],
+    [finishIntro, isAuthed, askForPeople],
   );
+  // A link that asks for People (?mode=people) reaches a visitor as the sign-in sheet.
+  const askedForPeople = new URLSearchParams(location.search).get('mode') === 'people';
+  useEffect(() => {
+    if (!isAuthed && askedForPeople && location.pathname === '/') askForPeople();
+  }, [isAuthed, askedForPeople, location.pathname, askForPeople]);
   const signIn = useCallback(
     () =>
       navigate(
@@ -639,13 +655,6 @@ const MapShell = () => {
     if (eventSection && !eventsMode) setMode('events', { replace: true });
   }, [eventSection, eventsMode, setMode]);
 
-  // Someone who arrived on an event link sees the intro the first time they switch to People,
-  // then the usual flow (pick shades, claim a dot).
-  useEffect(() => {
-    if (!eventsMode && !introOpen && !eventSection && !hasSeenIntro()) setIntroOpen(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the mode changes
-  }, [eventsMode]);
-
   // Panels can ask the globe to fly to an event; the map may still be loading, so retry briefly.
   const flyToEvent = useCallback((event) => {
     const coordinates = event?.location?.coordinates;
@@ -662,6 +671,10 @@ const MapShell = () => {
   // the panel would pull the map straight back to Events.
   const switchMode = useCallback(
     (next) => {
+      if (next === 'people' && !isAuthed) {
+        askForPeople();
+        return;
+      }
       if (next !== 'events' && eventSection) {
         navigate({
           pathname: '/',
@@ -678,7 +691,7 @@ const MapShell = () => {
       }
       setMode(next);
     },
-    [eventSection, navigate, search, setMode],
+    [eventSection, navigate, search, setMode, isAuthed, askForPeople],
   );
 
   const toggleTime = useCallback(() => {
@@ -907,6 +920,7 @@ const MapShell = () => {
               onClose={handleCloseCard}
               onGoing={handleInterest}
               onPeople={handlePeople}
+              signedIn={isAuthed}
               onSave={handleSave}
               now={now}
             />

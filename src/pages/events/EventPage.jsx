@@ -213,7 +213,7 @@ const EventPage = () => {
 
       <section className="event-section" aria-label="Who’s going">
         <button type="button" className="ec-going" onClick={seePeople}>
-          {event.going?.length > 0 && (
+          {signedIn && event.going?.length > 0 && (
             <span className="map-sheet-faces" aria-hidden="true">
               {event.going.map((p) => (
                 <Avatar key={p._id} avatarId={p.avatarId} username={p.username} size="xs" />
@@ -221,9 +221,11 @@ const EventPage = () => {
             </span>
           )}
           <span className="ec-going-text">
-            {event.interestCount
-              ? `${event.interestCount} going${signedIn ? '' : ' · sign in to see who'}`
-              : 'Be the first to say you’re in'}
+            {!signedIn
+              ? 'Log in to see all attendees' // visitors don't get the count either (Phase 23)
+              : event.interestCount
+                ? `${event.interestCount} going`
+                : 'Be the first to say you’re in'}
           </span>
           <ChevronRight size={16} aria-hidden="true" />
         </button>

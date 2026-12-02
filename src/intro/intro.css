@@ -610,59 +610,60 @@
     0 0 18px rgba(255, 79, 216, 0.75),
     0 0 46px rgba(139, 92, 255, 0.6);
 }
-.intro-pick > p {
-  margin: 10px 0 22px;
-  color: var(--intro-muted);
-  font-size: 15px;
+.intro-pick h2 {
+  margin-bottom: 22px;
 }
-.intro-chips {
+/* The two ways in: Events (open to everyone) and People (needs an account). */
+.intro-modes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
 }
-.intro-chip {
-  --chip: var(--intro-cyan);
+.intro-mode {
+  --mode: var(--intro-cyan);
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   justify-content: center;
   gap: 8px;
-  min-height: 56px;
-  padding: 0 16px;
+  min-height: 132px;
+  padding: 18px;
   border: 1px solid rgba(242, 238, 252, 0.18);
-  border-radius: 16px;
+  border-radius: 18px;
   background: rgba(18, 10, 34, 0.86);
   color: var(--intro-text);
-  font: 600 19px var(--font-display);
-  letter-spacing: 0.04em;
+  text-align: left;
   cursor: pointer;
   transition:
     border-color 0.2s,
-    background-color 0.2s,
     box-shadow 0.2s,
     transform 0.15s;
 }
-.intro-chip-film {
-  --chip: var(--intro-pink);
+.intro-mode-people {
+  --mode: var(--intro-pink);
 }
-.intro-chip-books {
-  --chip: var(--intro-amber);
+.intro-mode-events {
+  --mode: var(--intro-amber);
 }
-.intro-chip:hover:not(:disabled) {
-  border-color: var(--chip);
+.intro-mode:hover,
+.intro-mode:focus-visible {
+  border-color: var(--mode);
+  box-shadow:
+    inset 0 0 0 1px var(--mode),
+    0 0 22px color-mix(in srgb, var(--mode) 40%, transparent);
 }
-.intro-chip:active:not(:disabled) {
+.intro-mode:active {
   transform: scale(0.98);
 }
-.intro-chip.is-on {
-  border-color: var(--chip);
-  background: color-mix(in srgb, var(--chip) 18%, rgba(18, 10, 34, 0.92));
-  box-shadow:
-    inset 0 0 0 1px var(--chip),
-    0 0 18px color-mix(in srgb, var(--chip) 45%, transparent);
+.intro-mode-label {
+  font: 700 26px var(--font-display);
+  letter-spacing: 0.04em;
+  color: var(--mode);
 }
-.intro-chip:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.intro-mode-note {
+  color: var(--intro-muted);
+  font-size: 13.5px;
+  line-height: 1.4;
 }
 .intro-actions {
   display: flex;
@@ -670,24 +671,6 @@
   align-items: center;
   gap: 6px;
   margin-top: 22px;
-}
-.intro-go {
-  width: 100%;
-  min-height: 52px;
-  border: 0;
-  border-radius: 999px;
-  /* White on both ends of the gradient stays above 4.5:1. */
-  background: linear-gradient(90deg, #b8288a, #6a35e8);
-  color: #fff;
-  font: 700 17px var(--font-body);
-  box-shadow: 0 0 24px rgba(255, 79, 216, 0.35);
-  cursor: pointer;
-}
-.intro-go:disabled {
-  background: rgba(242, 238, 252, 0.14);
-  color: var(--intro-muted);
-  box-shadow: none;
-  cursor: not-allowed;
 }
 .intro-skip-pick,
 .intro-skip {
@@ -712,13 +695,12 @@
   outline-offset: 3px;
 }
 
-@media (min-width: 720px) {
-  .intro-chips {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+@media (max-width: 420px) {
+  .intro-modes {
+    grid-template-columns: 1fr;
   }
-  .intro-go {
-    width: auto;
-    min-width: 240px;
+  .intro-mode {
+    min-height: 0;
   }
 }
 

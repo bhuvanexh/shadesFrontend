@@ -6,7 +6,7 @@ const SHADE = ['music', 'film', 'books', 'other', 'all'];
 const MODE = ['people', 'events'];
 
 export const EVENT_PROPS = Object.freeze({
-  intro_completed: { skipped: [true, false], picks: [0, 1, 2, 3] },
+  intro_completed: { skipped: [true, false], mode: MODE },
   shade_picked: { shade: SHADE },
   account_created: { kind: ['guest', 'google'] },
   shade_filled: { shade: SHADE },
