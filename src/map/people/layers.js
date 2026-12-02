@@ -33,9 +33,9 @@ export const addPeopleLayers = (map, p) => {
     minzoom: tier1Max - 0.5,
     paint: {
       'circle-color': colour,
-      'circle-radius': zoomed(tier1Max - 0.5, 4, tier1Max, 6, tier3Min, 10, PEOPLE.maxZoom, 14),
+      'circle-radius': zoomed(tier1Max - 0.5, 5, tier1Max, 8, tier3Min, 13, PEOPLE.maxZoom, 18),
       'circle-blur': 1,
-      'circle-opacity': zoomed(tier1Max - 0.5, 0, tier1Max, 0.3),
+      'circle-opacity': zoomed(tier1Max - 0.5, 0, tier1Max, 0.5),
       'circle-pitch-alignment': 'map',
     },
   });
@@ -46,8 +46,9 @@ export const addPeopleLayers = (map, p) => {
     layout: { 'circle-sort-key': ['case', ['get', 'self'], 1, 0] },
     paint: {
       'circle-color': colour,
-      'circle-radius': zoomed(8, 1.2, tier1Max, 2.6, tier3Min, 4.5, PEOPLE.maxZoom, 6.5),
-      'circle-opacity': zoomed(8, 0.35, tier1Max - 0.4, 0.45, tier1Max, 0.95),
+      // Bigger and brighter than the first cut (Phase 19): about 1.5x the radius, more opacity zoomed out.
+      'circle-radius': zoomed(8, 1.8, tier1Max, 3.8, tier3Min, 6.5, PEOPLE.maxZoom, 9),
+      'circle-opacity': zoomed(8, 0.55, tier1Max - 0.4, 0.65, tier1Max, 1),
       // Founding dots get a faint amber ring; your own dot a white one.
       // (Mapbox needs the zoom interpolation outermost, with the per-feature case inside.)
       'circle-stroke-width': zoomed(

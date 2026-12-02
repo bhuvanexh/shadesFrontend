@@ -512,6 +512,7 @@ const MapShell = () => {
     [setPerson],
   );
   const handleCloseCard = useCallback(() => {
+    setPeople(null); // the "Who's going" list goes with the card it belongs to
     if (personId) setPerson(null);
     else if (areaId) setArea(null);
     else if (list) setList(null);
@@ -519,6 +520,10 @@ const MapShell = () => {
     setVenueIds(null);
     document.querySelectorAll('.sign-wrap.hot').forEach((node) => node.classList.remove('hot'));
   }, [eventId, setEvent, personId, setPerson, areaId, setArea, list, setList]);
+  // The list belongs to one event: another event (or none) means it's stale.
+  useEffect(() => {
+    setPeople(null);
+  }, [eventId]);
   const replayIntro = new URLSearchParams(location.search).get('intro') === '1';
   useEffect(() => {
     if (replayIntro) setIntroOpen(true);
