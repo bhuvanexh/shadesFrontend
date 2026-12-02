@@ -30,6 +30,7 @@ import track, { EVENTS } from '../analytics/track';
 import { useGeolocation } from '../hooks/useGeolocation';
 import Panel from './Panel';
 import GoingSheet from './events/GoingSheet';
+import JoinSheet from '../components/events/JoinSheet';
 import ShellTopBar from './ShellTopBar';
 import useMapUrlState, { nextSearch } from './useMapUrlState';
 import { usePeopleAreas, usePeopleDots, usePeopleStats } from '../api/people';
@@ -572,19 +573,27 @@ const MapShell = () => {
       ),
     [navigate, search, location.pathname],
   );
+  // "I'm in" (Phase 28): Shades only lists plans, so joining opens a box with where to officially
+  // join (the event's link, the group's links). A visitor gets the box too, to log in from.
+  const [joining, setJoining] = useState(null);
+  const closeJoin = useCallback(() => setJoining(null), []);
   const handleInterest = useCallback(
     async (event) => {
-      if (!isAuthed) return signIn();
+      if (!isAuthed) {
+        setJoining(event);
+        return undefined;
+      }
       try {
         const result = await eventsApi.toggleInterest(event.id);
-        toast.success(result.interested ? 'You’re in. Interlinked ✨' : 'Removed from the list');
+        if (result.interested) setJoining(event);
+        else toast.success('Removed from the list');
         refetchEvents();
       } catch {
         toast.error('Could not update your plans. Try again.');
       }
       return undefined;
     },
-    [refetchEvents, isAuthed, signIn],
+    [refetchEvents, isAuthed],
   );
   const closePeople = useCallback(() => setPeople(null), []);
   const handlePeople = useCallback(
@@ -952,6 +961,18 @@ const MapShell = () => {
               now={now}
             />
             {people && <GoingSheet people={people} search={search} onClose={closePeople} />}
+            {joining && (
+              <JoinSheet
+                event={joining}
+                signedIn={isAuthed}
+                search={search}
+                onClose={closeJoin}
+                onSignIn={() => {
+                  closeJoin();
+                  signIn();
+                }}
+              />
+            )}
             {eventQuery.isError && (
               <div className="map-toast surf">
                 Events couldn’t load. Check that the backend is running.
