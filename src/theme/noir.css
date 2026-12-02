@@ -709,6 +709,15 @@
     top: calc(172px + env(safe-area-inset-top, 0px));
   }
 }
+/* People mode: "find my dot" sits under the list button. */
+.map-locate.map-mydot {
+  top: calc(218px + env(safe-area-inset-top, 0px));
+}
+@media (max-width: 720px) {
+  .map-locate.map-mydot {
+    top: calc(214px + env(safe-area-inset-top, 0px));
+  }
+}
 .map-sheet {
   top: calc(116px + env(safe-area-inset-top, 0px));
   right: 64px;

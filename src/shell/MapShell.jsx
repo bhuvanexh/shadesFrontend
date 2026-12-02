@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useOutlet } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
 import { useQueryClient } from '@tanstack/react-query';
-import { List as ListIcon, LocateFixed, Navigation2 } from 'lucide-react';
+import { Crosshair, List as ListIcon, LocateFixed, Navigation2 } from 'lucide-react';
 // mapbox-gl (~500 kB gzipped) is its own chunk: the shell and its chrome paint first, and the
 // download starts immediately (spec §17: initial JS before the map ≤ 200 kB gzipped).
 const loadMapView = () => import('../map/MapView');
@@ -864,6 +864,19 @@ const MapShell = () => {
               </button>
             );
           })()}
+
+        {peopleMode && selfDot && (
+          // Zoom to your own dot (its place on the globe, never your exact location).
+          <button
+            type="button"
+            className="map-locate map-mydot surf"
+            aria-label="Find my dot"
+            title="Find my dot"
+            onClick={() => controlsRef.current?.flyToPerson([selfDot.lng, selfDot.lat])}
+          >
+            <Crosshair size={20} aria-hidden="true" />
+          </button>
+        )}
 
         {peopleMode && inViewCount > 0 && (
           <button

@@ -1,4 +1,4 @@
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { OTHER_SHADE, SHADE_IDS, shadeRegistry } from '../../shades/registry';
 import AuthShell from '../auth/AuthShell';
 import '../../components/account/account.css';
@@ -8,7 +8,8 @@ const safeNext = (raw) => (raw && raw.startsWith('/') && !raw.startsWith('//') ?
 
 /**
  * After the profile sheet (spec §5.1, Phase 2): "Fill one shade to open profiles" → choose a
- * shade → editor → back to where they were. Skippable.
+ * shade → editor → back to where they were. No "Later" button (Phase 24, owner): one favourite is
+ * all it takes, and the panel's close button still leaves.
  */
 const Onboarding = () => {
   const navigate = useNavigate();
@@ -52,9 +53,9 @@ const Onboarding = () => {
           <strong className="flex-1">{OTHER_SHADE.name}</strong>
         </Soon>
       </div>
-      <Link to={next} replace className="btn-ghost w-full text-center block text-sm">
-        Later
-      </Link>
+      <p className="text-center text-sm text-slate-500">
+        Just put in any one of your favourite movies, songs or books.
+      </p>
     </AuthShell>
   );
 };
