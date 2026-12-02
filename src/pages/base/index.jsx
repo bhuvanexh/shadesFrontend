@@ -8,6 +8,7 @@ import { MoreHorizontal, SendHorizontal } from 'lucide-react';
 import Avatar from '../../components/data-display/Avatar';
 import Loader from '../../components/feedback/Loader';
 import MessageMenu from './MessageMenu';
+import { chatDayLabel, startsNewDay } from '../../events/chatDays';
 import { onSocket } from '../../realtime/socket';
 import {
   addMessage,
@@ -371,6 +372,11 @@ const Base = () => {
                 transform: `translateY(${row.start}px)`,
               }}
             >
+              {startsNewDay(list, row.index) && (
+                <div className="chat-day" role="separator">
+                  <span>{chatDayLabel(list[row.index].createdAt)}</span>
+                </div>
+              )}
               <MessageRow m={list[row.index]} me={me} isAdmin={isAdmin} onOpenUser={openUser} />
             </div>
           ))}
