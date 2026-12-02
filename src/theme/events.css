@@ -18,6 +18,20 @@
   border-radius: 16px;
   font-size: 25px;
 }
+.dock-rolling {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--noir-muted);
+}
+.dock-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--noir-border);
+  border-top-color: var(--pop);
+  border-radius: 50%;
+  animation: roll-loop 0.8s linear infinite;
+}
 .events-dock-count {
   flex: 1;
   min-width: 0;

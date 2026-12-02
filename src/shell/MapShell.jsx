@@ -591,14 +591,31 @@ const MapShell = () => {
     },
     [refetchEvents, isAuthed, signIn],
   );
+  // The dice (Phase 22): the open plan goes away at once, a "Picking a plan" loader shows while the
+  // globe flies, and the new plan opens on arrival. Never the plan that was just open.
+  const [rolling, setRolling] = useState(false);
+  const rollTimer = useRef(null);
+  useEffect(() => () => window.clearTimeout(rollTimer.current), []);
   const surprise = useCallback(() => {
+    if (rolling) return;
     if (!events.length) {
       toast('No events found.');
       return;
     }
-    const selected = events[Math.floor(Math.random() * events.length)];
-    controlsRef.current?.surprise(selected);
-  }, [events]);
+    const others = events.filter((e) => e.id !== eventId);
+    const pool = others.length ? others : events;
+    const selected = pool[Math.floor(Math.random() * pool.length)];
+    handleCloseCard();
+    setRolling(true);
+    window.clearTimeout(rollTimer.current);
+    rollTimer.current = window.setTimeout(() => setRolling(false), 6000); // never stuck
+    controlsRef.current?.surprise(selected, {
+      onArrive: () => {
+        window.clearTimeout(rollTimer.current);
+        setRolling(false);
+      },
+    });
+  }, [events, eventId, rolling, handleCloseCard]);
 
   // A panel opened from another panel (a profile from /b/) goes back to it; others close to the map.
   // Editing a shade is opened from the account page, so its cross goes back there, like Cancel did
@@ -865,6 +882,7 @@ const MapShell = () => {
               when={when}
               filterCount={filterCount}
               loading={eventQuery.isPending}
+              rolling={rolling}
               onOpenPlans={() => openPlans()}
               onSurprise={surprise}
             />

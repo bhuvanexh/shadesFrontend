@@ -310,6 +310,16 @@
 .map-dice.roll {
   animation: roll 0.7s var(--bounce);
 }
+/* While the globe picks a plan (Phase 22): the dice keeps turning, the dock shows a spinner. */
+.map-dice.rolling {
+  animation: roll-loop 0.9s linear infinite;
+  cursor: progress;
+}
+@keyframes roll-loop {
+  to {
+    transform: rotate(360deg);
+  }
+}
 @keyframes roll {
   50% {
     transform: rotate(360deg) scale(1.18);

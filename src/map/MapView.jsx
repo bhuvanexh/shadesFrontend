@@ -510,7 +510,7 @@ const MapView = ({
     mapRef.current?.flyTo({ ...WORLD, duration: FLY.toWorld, curve: 1.4, essential: true });
   };
 
-  const surprise = (event) => {
+  const surprise = (event, { onArrive } = {}) => {
     const coordinates = event.location?.coordinates || [event.lng, event.lat];
     mapRef.current?.flyTo({
       center: coordinates,
@@ -528,6 +528,7 @@ const MapView = ({
       );
       selected?.classList.add('hot');
       openRef.current?.(event);
+      onArrive?.();
     });
   };
 
