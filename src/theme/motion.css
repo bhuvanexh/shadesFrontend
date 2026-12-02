@@ -98,6 +98,27 @@
     z-index: 41;
   }
 }
+/* The "find your people" sheet (Phase 23): a visitor asked for People, so the globe behind is veiled
+   hard, on phones as well. The top bar stays above it so the toggle can still go back to Events. */
+.shell-backdrop.is-heavy {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: rgba(4, 6, 10, 0.8);
+  backdrop-filter: blur(9px) saturate(0.7);
+  -webkit-backdrop-filter: blur(9px) saturate(0.7);
+  cursor: pointer;
+  animation: backdrop-in 0.3s ease both;
+}
+@media (min-width: 768px) {
+  .shell-backdrop.is-heavy {
+    inset: 0 420px 0 0;
+  }
+}
+.map-page:has(.shell-backdrop.is-heavy) .shell-top {
+  z-index: 41;
+}
 @keyframes backdrop-in {
   from {
     opacity: 0;

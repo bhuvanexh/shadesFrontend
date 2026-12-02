@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import introConfig from './introConfig';
-import { chipForPicks, shouldShowIntro, splitHighlight } from './introState';
+import { shouldShowIntro, splitHighlight, startModeFor } from './introState';
 
 describe('shouldShowIntro', () => {
   const at = (pathname, search = '') => ({ pathname, search });
@@ -22,16 +22,11 @@ describe('shouldShowIntro', () => {
   });
 });
 
-describe('chipForPicks', () => {
-  it('one pick selects that chip', () => {
-    expect(chipForPicks(['film'])).toBe('film');
-    expect(chipForPicks(['film', 'film'])).toBe('film');
-  });
-  it('none, several or only "other" → All', () => {
-    expect(chipForPicks([])).toBe('all');
-    expect(chipForPicks(['music', 'books'])).toBe('all');
-    expect(chipForPicks(['other'])).toBe('all');
-    expect(chipForPicks(['other', 'books'])).toBe('books');
+describe('startModeFor', () => {
+  it('People only when chosen; Skip or anything else starts on Events', () => {
+    expect(startModeFor('people')).toBe('people');
+    expect(startModeFor('events')).toBe('events');
+    expect(startModeFor(undefined)).toBe('events');
   });
 });
 
@@ -51,9 +46,9 @@ describe('splitHighlight', () => {
 });
 
 describe('introConfig', () => {
-  it('highlights a word that is in the title, and the toast names the shade', () => {
-    expect(introConfig.pick.title.toLowerCase()).toContain(introConfig.pick.highlight);
-    expect(introConfig.pick.pickedToast).toContain('{label}');
-    expect(introConfig.pick.pickedToast.replace('{label}', 'Music')).toBe('Music, interlinked!');
+  it('offers Events and People, and highlights a word that is in the title', () => {
+    expect(introConfig.choose.options.map((o) => o.id)).toEqual(['events', 'people']);
+    expect(introConfig.choose.title.toLowerCase()).toContain(introConfig.choose.highlight);
+    expect(introConfig.peopleBanner.title).toBeTruthy();
   });
 });

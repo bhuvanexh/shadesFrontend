@@ -82,3 +82,15 @@ describe('map URL state', () => {
     expect(nextSearch(p('mode=events&types=a1'), { mode: 'people' })).toBe('');
   });
 });
+
+describe('visitors (Phase 23)', () => {
+  it('read as Events, whatever the link says, because People needs an account', () => {
+    expect(parseMapState(p(''), { signedIn: false }).mode).toBe('events');
+    expect(parseMapState(p('mode=people&area=8661'), { signedIn: false })).toMatchObject({
+      mode: 'events',
+      area: null,
+    });
+    expect(parseMapState(p('mode=events&event=abc'), { signedIn: false }).event).toBe('abc');
+    expect(parseMapState(p(''), { signedIn: true }).mode).toBe('people');
+  });
+});

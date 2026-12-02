@@ -21,8 +21,10 @@ const MAX_TYPES = 20;
 export const parseTypes = (raw) =>
   [...new Set(String(raw || '').split(','))].filter((id) => ID.test(id)).slice(0, MAX_TYPES);
 
-export const parseMapState = (params) => {
-  const mode = MODES.includes(params.get('mode')) ? params.get('mode') : 'people';
+// signedIn false (a visitor, Phase 23): People needs an account, so everything reads as Events.
+export const parseMapState = (params, { signedIn = true } = {}) => {
+  const asked = MODES.includes(params.get('mode')) ? params.get('mode') : 'people';
+  const mode = signedIn ? asked : 'events';
   const shade = SHADE_FILTERS.includes(params.get('shade')) ? params.get('shade') : 'all';
   const valid = (key) => (ID.test(params.get(key) || '') ? params.get(key) : null);
   const events = mode === 'events';
@@ -64,9 +66,9 @@ export const nextSearch = (params, changes) => {
   return s ? `?${s}` : '';
 };
 
-export const useMapUrlState = () => {
+export const useMapUrlState = ({ signedIn = true } = {}) => {
   const [params, setParams] = useSearchParams();
-  const state = useMemo(() => parseMapState(params), [params]);
+  const state = useMemo(() => parseMapState(params, { signedIn }), [params, signedIn]);
 
   // Each change is a history entry, so Back steps through mode, shade and open things.
   const update = useCallback(
@@ -111,13 +113,14 @@ export const useMapUrlState = () => {
     setPerson: useCallback((person) => update({ person }), [update]),
     setArea: useCallback((area) => update({ area, person: null, list: null }), [update]),
     setList: useCallback((list) => update({ list, person: null, area: null }), [update]),
-    // The intro closed (spec §16): its shade pick preselects the chip; ?intro=1 is dropped.
+    // The intro closed (spec §16): it starts on Events or People; ?intro=1 is dropped.
     finishIntro: useCallback(
-      (shade) => update({ shade, intro: null }, { replace: true }),
+      (mode) => update({ mode, shade: 'all', intro: null, event: null }, { replace: true }),
       [update],
     ),
-    // Links to panels never carry ?intro=1, so closing a panel doesn't replay the intro.
-    search: nextSearch(params, { intro: null }),
+    // Links to panels never carry ?intro=1 (closing a panel doesn't replay the intro) or the sign-in
+    // sheet's ?reason= and ?next=.
+    search: nextSearch(params, { intro: null, reason: null, next: null }),
   };
 };
 

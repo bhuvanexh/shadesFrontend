@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useOutlet } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
 import { useQueryClient } from '@tanstack/react-query';
-import { List as ListIcon, LocateFixed, Navigation2 } from 'lucide-react';
+import { Crosshair, List as ListIcon, LocateFixed, Navigation2 } from 'lucide-react';
 // mapbox-gl (~500 kB gzipped) is its own chunk: the shell and its chrome paint first, and the
 // download starts immediately (spec §17: initial JS before the map ≤ 200 kB gzipped).
 const loadMapView = () => import('../map/MapView');
@@ -25,7 +25,7 @@ import EventCard from '../components/map-ui/EventCard';
 import IntroOverlay from '../intro/IntroOverlay';
 import OfflineBanner from '../components/feedback/OfflineBanner';
 import TopProgress from '../components/feedback/TopProgress';
-import { chipForPicks, hasSeenIntro, markIntroSeen, shouldShowIntro } from '../intro/introState';
+import { hasSeenIntro, markIntroSeen, shouldShowIntro, startModeFor } from '../intro/introState';
 import track, { EVENTS } from '../analytics/track';
 import { useGeolocation } from '../hooks/useGeolocation';
 import Panel from './Panel';
@@ -103,6 +103,8 @@ const MapShell = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const outlet = useOutlet();
+  // People needs an account (Phase 23): a visitor only ever sees the Events globe.
+  const isAuthed = useSelector((state) => state.auth.isAuthenticated);
   const {
     mode,
     shade,
@@ -125,8 +127,7 @@ const MapShell = () => {
     setList,
     finishIntro,
     search,
-  } = useMapUrlState();
-  const isAuthed = useSelector((state) => state.auth.isAuthenticated);
+  } = useMapUrlState({ signedIn: isAuthed });
   useLiveNotifications();
   const user = useSelector((state) => state.auth.user);
   const selfId = user?._id || null;
@@ -529,16 +530,37 @@ const MapShell = () => {
   useEffect(() => {
     if (replayIntro) setIntroOpen(true);
   }, [replayIntro]);
+  // The sign-in sheet with the "find your people" banner, for a visitor who asks for People.
+  const askForPeople = useCallback(() => {
+    track(EVENTS.GATE_SHOWN, { reason: 'account' });
+    navigate(`/login?reason=people&next=${encodeURIComponent('/')}`);
+  }, [navigate]);
   const handleIntroDone = useCallback(
-    ({ picks, skipped }) => {
+    ({ choice, skipped }) => {
       markIntroSeen();
-      track(EVENTS.INTRO_COMPLETED, { skipped, picks: picks.length });
-      picks.forEach((pick) => track(EVENTS.SHADE_PICKED, { shade: pick }));
+      const start = startModeFor(choice);
+      track(EVENTS.INTRO_COMPLETED, { skipped, mode: start });
       setIntroOpen(false);
-      finishIntro(chipForPicks(picks));
+      if (start === 'people' && !isAuthed) {
+        finishIntro('events');
+        askForPeople();
+        return;
+      }
+      finishIntro(start);
     },
-    [finishIntro],
+    [finishIntro, isAuthed, askForPeople],
   );
+  // While a visitor sits on the "find your people" sheet the toggle already reads People and the
+  // globe is veiled; closing the sheet without signing in puts the toggle back on Events.
+  const peopleGate =
+    !isAuthed &&
+    location.pathname === '/login' &&
+    new URLSearchParams(location.search).get('reason') === 'people';
+  // A link that asks for People (?mode=people) reaches a visitor as the sign-in sheet.
+  const askedForPeople = new URLSearchParams(location.search).get('mode') === 'people';
+  useEffect(() => {
+    if (!isAuthed && askedForPeople && location.pathname === '/') askForPeople();
+  }, [isAuthed, askedForPeople, location.pathname, askForPeople]);
   const signIn = useCallback(
     () =>
       navigate(
@@ -639,13 +661,6 @@ const MapShell = () => {
     if (eventSection && !eventsMode) setMode('events', { replace: true });
   }, [eventSection, eventsMode, setMode]);
 
-  // Someone who arrived on an event link sees the intro the first time they switch to People,
-  // then the usual flow (pick shades, claim a dot).
-  useEffect(() => {
-    if (!eventsMode && !introOpen && !eventSection && !hasSeenIntro()) setIntroOpen(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the mode changes
-  }, [eventsMode]);
-
   // Panels can ask the globe to fly to an event; the map may still be loading, so retry briefly.
   const flyToEvent = useCallback((event) => {
     const coordinates = event?.location?.coordinates;
@@ -662,6 +677,18 @@ const MapShell = () => {
   // the panel would pull the map straight back to Events.
   const switchMode = useCallback(
     (next) => {
+      if (next === 'people' && !isAuthed) {
+        if (!peopleGate) askForPeople();
+        return;
+      }
+      if (peopleGate && next === 'events') {
+        // Changed their mind on the sign-in sheet: close it, back on Events.
+        navigate({
+          pathname: '/',
+          search: nextSearch(new URLSearchParams(search), { mode: 'events' }),
+        });
+        return;
+      }
       if (next !== 'events' && eventSection) {
         navigate({
           pathname: '/',
@@ -678,7 +705,7 @@ const MapShell = () => {
       }
       setMode(next);
     },
-    [eventSection, navigate, search, setMode],
+    [eventSection, navigate, search, setMode, isAuthed, askForPeople, peopleGate],
   );
 
   const toggleTime = useCallback(() => {
@@ -794,7 +821,7 @@ const MapShell = () => {
       <TopProgress />
       <div className="map-chrome" inert={introOpen || undefined}>
         <ShellTopBar
-          mode={mode}
+          mode={peopleGate ? 'people' : mode}
           onMode={switchMode}
           shade={shade}
           onShade={setShade}
@@ -837,6 +864,19 @@ const MapShell = () => {
               </button>
             );
           })()}
+
+        {peopleMode && selfDot && (
+          // Zoom to your own dot (its place on the globe, never your exact location).
+          <button
+            type="button"
+            className="map-locate map-mydot surf"
+            aria-label="Find my dot"
+            title="Find my dot"
+            onClick={() => controlsRef.current?.flyToPerson([selfDot.lng, selfDot.lat])}
+          >
+            <Crosshair size={20} aria-hidden="true" />
+          </button>
+        )}
 
         {peopleMode && inViewCount > 0 && (
           <button
@@ -907,6 +947,7 @@ const MapShell = () => {
               onClose={handleCloseCard}
               onGoing={handleInterest}
               onPeople={handlePeople}
+              signedIn={isAuthed}
               onSave={handleSave}
               now={now}
             />
@@ -929,7 +970,7 @@ const MapShell = () => {
               onClose={closePanel}
               // Desktop: dim and blur the map behind page panels, Submit an event included (pin
               // dropping is admin-only now), but not the events panels (the place matters; Phase 11).
-              backdrop={!eventSection}
+              backdrop={peopleGate ? 'heavy' : !eventSection}
               contentKey={location.pathname}
               // The submit form and the events panels leave the map visible on phones.
               initialSnap={section === 'events' || eventSection ? 'half' : 'full'}

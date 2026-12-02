@@ -2,8 +2,6 @@ import introConfig from './introConfig';
 
 // When the intro shows, and what it hands to the map (spec §16, §7.1).
 
-const SHADE_CHIPS = ['music', 'film', 'books'];
-
 export const hasSeenIntro = () => {
   try {
     return localStorage.getItem(introConfig.storageKey) === '1';
@@ -33,11 +31,8 @@ export const shouldShowIntro = ({ pathname, search }, seen) => {
   return !['event', 'person', 'area'].some((key) => params.has(key));
 };
 
-/** Pure. The map's chips pick one shade: one pick selects it; none or several → All. */
-export const chipForPicks = (picks = []) => {
-  const valid = [...new Set(picks)].filter((id) => SHADE_CHIPS.includes(id));
-  return valid.length === 1 ? valid[0] : 'all';
-};
+/** Pure. Where the intro sends someone: People only when asked for, anything else (or Skip) → Events. */
+export const startModeFor = (choice) => (choice === 'people' ? 'people' : 'events');
 
 /**
  * Pure. Splits a title around the word to highlight (case-insensitive, every occurrence):

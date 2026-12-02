@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
 import { authApi, useDevUsers, useStartSession } from '../../api/auth';
+import introConfig from '../../intro/introConfig';
 import GoogleSignInButton from '../../components/account/GoogleSignInButton';
 import ProfileWizard from '../../components/account/ProfileWizard';
 import Avatar from '../../components/data-display/Avatar';
@@ -145,10 +146,16 @@ const Login = () => {
     );
   }
 
+  // Someone who asked for People without an account (Phase 23).
+  const forPeople = searchParams.get('reason') === 'people';
   return (
     <AuthShell
-      title="Join Shades"
-      subtitle="Find people in Delhi with your kind of taste."
+      title={forPeople ? introConfig.peopleBanner.title : 'Join Shades'}
+      subtitle={
+        forPeople
+          ? introConfig.peopleBanner.subtitle
+          : 'Find people in Delhi with your kind of taste.'
+      }
       wrapClassName="acct-sheet-wrap"
     >
       <div className="space-y-4">

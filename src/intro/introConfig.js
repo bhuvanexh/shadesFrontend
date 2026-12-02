@@ -5,7 +5,7 @@
 // replaced with art Shades has the rights to before launch.
 const introConfig = {
   // Bump the version to show the intro again to everyone (e.g. after new art lands).
-  storageKey: 'shades_intro_seen_v4',
+  storageKey: 'shades_intro_seen_v5', // v5 (Phase 23): the shade pick became Events / People
 
   assets: {
     // Background art. Keep the intro's assets ≤ 300 kB in total (spec §16). The source file is
@@ -27,22 +27,35 @@ const introConfig = {
     tagline: 'Find the people in Delhi who love what you love.',
   },
 
-  pick: {
-    title: 'Pick your shade',
-    // The word in the title that is the platform's name; it gets the neon highlight.
-    highlight: 'shade',
-    subtitle: 'Music, film, books. Pick as many as you like.',
-    // ids match the shade chips; `soon` options are shown faded and can't be picked.
+  // The choice after the intro (Phase 23): where to start. Events is open to everyone; People needs
+  // an account (a guest account is enough), so it opens the sign-in sheet with `peopleBanner`.
+  choose: {
+    title: 'where do u wanna start ?', // a no-break space keeps the ? with its word
+    // A word of the title shown in neon ('' for none).
+    highlight: 'start',
     options: [
-      { id: 'music', label: 'Music' },
-      { id: 'film', label: 'Film' },
-      { id: 'books', label: 'Books' },
-      { id: 'other', label: 'Other', soon: true },
+      {
+        id: 'events',
+        label: 'Events',
+        // A small katakana tag on the card, in the intro's neon-noir style.
+        kana: 'イベント',
+        note: 'no login needed, until you wanna join one',
+      },
+      {
+        id: 'people',
+        label: 'People',
+        kana: 'ピープル',
+        note: 'pro tip: you can use a guest account',
+      },
     ],
-    // Shown each time a shade is picked ({label} = the option's label).
-    pickedToast: '{label}, interlinked!',
-    continueLabel: 'Show me Delhi',
     skipLabel: 'Skip',
+  },
+
+  // The sign-in sheet's banner when someone tries to open People without an account.
+  peopleBanner: {
+    title: 'Find your people',
+    subtitle:
+      'Find out who in Delhi shares your shades. Join with Google, or just hop in as a guest.',
   },
 
   skipIntroLabel: 'Skip intro',
