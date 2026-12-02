@@ -13,11 +13,25 @@ const WHEN_TEXT = {
  * The Events bottom bar (Phase 11, owner): just the dice, the count, and one Plans button. All
  * the filters live in the Plans panel; the button shows how many are on.
  */
-const EventsDock = ({ count, when, filterCount, loading, onOpenPlans, onSurprise, dockRef }) => (
+const EventsDock = ({
+  count,
+  when,
+  filterCount,
+  loading,
+  rolling = false,
+  onOpenPlans,
+  onSurprise,
+  dockRef,
+}) => (
   <section className="events-dock" ref={dockRef} aria-label="Events">
-    <SurpriseButton onClick={onSurprise} />
+    <SurpriseButton onClick={onSurprise} rolling={rolling} />
     <p className="events-dock-count surf" aria-live="polite">
-      {loading ? (
+      {rolling ? (
+        <span className="dock-rolling">
+          <span className="dock-spinner" aria-hidden="true" />
+          Picking a plan for you…
+        </span>
+      ) : loading ? (
         'Finding plans…'
       ) : (
         <>

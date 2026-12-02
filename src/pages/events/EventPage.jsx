@@ -59,6 +59,13 @@ const EventPage = () => {
     }
   }, [event, ctx]);
 
+  // With nobody going yet the note goes away by itself.
+  useEffect(() => {
+    if (!people || people.length) return undefined;
+    const timer = window.setTimeout(() => setPeople(null), 1500);
+    return () => window.clearTimeout(timer);
+  }, [people]);
+
   if (query.isPending) return <PanelSkeleton rows={6} label="Loading the event" />;
   if (!event)
     return (
@@ -99,12 +106,6 @@ const EventPage = () => {
     await ctx.handleSave(event);
     refresh();
   };
-  // With nobody going yet the note goes away by itself.
-  useEffect(() => {
-    if (!people || people.length) return undefined;
-    const id = window.setTimeout(() => setPeople(null), 1500);
-    return () => window.clearTimeout(id);
-  }, [people]);
   const seePeople = async () => {
     if (!signedIn) return ctx.signIn();
     try {
