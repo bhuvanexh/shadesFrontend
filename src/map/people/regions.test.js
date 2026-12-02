@@ -178,3 +178,17 @@ describe('chooseClusters', () => {
     expect(chooseClusters(none, at_(1500))).toEqual([]);
   });
 });
+
+describe('cluster bounds (Phase 20)', () => {
+  it('a merged cluster carries the box around its areas', () => {
+    const areas = [
+      { id: 'a', center: [77.2, 28.5], count: 2, items: [] },
+      { id: 'b', center: [77.3, 28.7], count: 1, items: [] },
+    ];
+    const [ncr] = mergeAreas(areas, 'ncr');
+    expect(ncr.bounds).toEqual([
+      [77.2, 28.5],
+      [77.3, 28.7],
+    ]);
+  });
+});

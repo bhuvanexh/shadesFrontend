@@ -565,13 +565,30 @@ const MapView = ({
     else map.flyTo({ ...camera, duration: 1500, essential: true });
   };
   // A merged cluster (region or Delhi NCR): fly in one step to where it splits (Phase 10).
-  const flyToCluster = (cluster) =>
-    mapRef.current?.flyTo({
-      center: cluster.center,
-      zoom: cluster.level === 'region' ? PEOPLE.levels.tapLocalZoom : PEOPLE.levels.tapRegionZoom,
-      duration: 1400,
-      essential: true,
-    });
+  // Zoom to frame everything inside the cluster (so it splits into smaller ones), and always at
+  // least a step closer than now, so a tap never just nudges the view (Phase 20).
+  const flyToCluster = (cluster) => {
+    const map = mapRef.current;
+    if (!map) return;
+    const still = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+    const floor =
+      cluster.level === 'region' ? PEOPLE.levels.tapLocalZoom : PEOPLE.levels.tapRegionZoom;
+    const fit = cluster.bounds
+      ? map.cameraForBounds(cluster.bounds, {
+          padding: { top: 170, bottom: 150, left: 70, right: 70 },
+          maxZoom: PEOPLE.areaZoom,
+        })
+      : null;
+    // Land where the labels still show (below the dot cloud) so the cluster splits into smaller
+    // labels; if that is no real step from here (it would not split), go on into the dot cloud.
+    const now = map.getZoom();
+    const labelsMax = PEOPLE.tier1Max - 0.1;
+    let zoom = Math.min(labelsMax, Math.max(fit?.zoom ?? 0, floor, now + 0.9));
+    if (zoom < now + 0.3) zoom = Math.min(PEOPLE.areaZoom, now + 1.5);
+    const camera = { center: fit?.center ?? cluster.center, zoom };
+    if (still) map.jumpTo(camera);
+    else map.flyTo({ ...camera, duration: 1400, essential: true });
+  };
   const flyToPerson = (lngLat) =>
     mapRef.current?.flyTo({
       center: lngLat,
