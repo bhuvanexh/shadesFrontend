@@ -20,7 +20,23 @@ export const draftsApi = {
   reject: (id, body) => axiosClient.post(`/admin/drafts/${id}/reject`, body).then((r) => r.data),
   restore: (id) => axiosClient.post(`/admin/drafts/${id}/restore`).then((r) => r.data),
   publish: (id, event) => axiosClient.post(`/admin/drafts/${id}/publish`, event).then((r) => r.data),
+  refreshMedia: (postId) =>
+    axiosClient.post(`/admin/drafts/posts/${postId}/refresh-media`).then((r) => r.data),
 };
+
+// Instagram connection and watching (Phase 32).
+export const instagramApi = {
+  status: () => axiosClient.get('/admin/instagram/status').then((r) => r.data),
+  connect: (body) =>
+    axiosClient.put('/admin/instagram/connection', body, { timeout: 60_000 }).then((r) => r.data),
+  disconnect: () => axiosClient.delete('/admin/instagram/connection').then((r) => r.data),
+  test: () => axiosClient.post('/admin/instagram/test').then((r) => r.data),
+  checkAll: () => axiosClient.post('/admin/instagram/check-all').then((r) => r.data),
+  scan: (groupId) => axiosClient.post(`/admin/instagram/groups/${groupId}/scan`).then((r) => r.data),
+};
+
+export const useInstagramStatus = () =>
+  useQuery({ queryKey: ['admin', 'instagram'], queryFn: instagramApi.status });
 
 export const aiApi = {
   status: () => axiosClient.get('/admin/ai/status').then((r) => r.data),
