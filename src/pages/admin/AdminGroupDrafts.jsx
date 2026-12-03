@@ -13,7 +13,7 @@ const askToScan = async (group) => {
   if (!group?.links?.instagram || group.status !== 'active') return;
   if (
     !window.confirm(
-      `Scan @${group.links.instagram}'s posts for events now? (pinned posts and the last 5)`,
+      `Scan @${group.links.instagram}'s posts for events now? (its last 5 posts)`,
     )
   )
     return;
@@ -72,7 +72,7 @@ const DraftCard = ({ draft, onDone }) => {
             {p.followers != null
               ? `${Number(p.followers).toLocaleString('en-IN')} followers · `
               : ''}
-            read {meta.postsRead} posts ({meta.pinned} pinned) and {meta.imagesSent} images ·{' '}
+            read {meta.postsRead} posts and {meta.imagesSent} images ·{' '}
             {meta.provider}
           </span>
           {p.biography && <p className="admin-draft-caption">{p.biography}</p>}
@@ -184,7 +184,7 @@ const AdminGroupDrafts = () => {
       <p className="admin-kicker">FROM INSTAGRAM</p>
       <h2>Draft a group</h2>
       <p className="admin-note">
-        Paste a business or creator account. The AI reads its bio and posts (pinned ones first) and
+        Paste a business or creator account. The AI reads its bio and latest posts and
         drafts the group for you to check.
       </p>
       <form

@@ -462,7 +462,23 @@ const DraftDetail = ({ id, onBack }) => {
 };
 
 const DraftRow = ({ draft, onOpen }) => {
+  const qc = useQueryClient();
   const f = draft.fields;
+  const open = ['ready', 'incomplete'].includes(draft.status);
+  const [rejecting, setRejecting] = useState(false);
+  const [busy, setBusy] = useState(false);
+  // Reject straight from the list (Phase 34), without opening the draft.
+  const reject = async (body) => {
+    setBusy(true);
+    try {
+      await draftsApi.reject(draft._id, body);
+      toast.success(`Rejected “${f.title || 'draft'}”`);
+      qc.invalidateQueries({ queryKey: ['admin', 'drafts'] });
+    } catch (err) {
+      toast.error(errorText(err, 'Couldn’t reject it'));
+      setBusy(false);
+    }
+  };
   return (
     <article className="admin-queue-item admin-draft-row" data-status={draft.status}>
       <header>
@@ -487,14 +503,25 @@ const DraftRow = ({ draft, onOpen }) => {
       )}
       <div className="admin-actions">
         <button type="button" onClick={() => onOpen(draft._id)}>
-          {['ready', 'incomplete'].includes(draft.status) ? 'Review' : 'Open'}
+          {open ? 'Review' : 'Open'}
         </button>
+        {open && (
+          <button
+            type="button"
+            className="admin-cancel"
+            aria-expanded={rejecting}
+            onClick={() => setRejecting((r) => !r)}
+          >
+            {rejecting ? 'Keep it' : 'Reject…'}
+          </button>
+        )}
         {draft.post?.permalink && (
           <a href={draft.post.permalink} target="_blank" rel="noreferrer noopener">
             Post ↗
           </a>
         )}
       </div>
+      {rejecting && open && <RejectForm busy={busy} onReject={reject} />}
     </article>
   );
 };
