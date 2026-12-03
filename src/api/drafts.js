@@ -35,6 +35,24 @@ export const instagramApi = {
   scan: (groupId) => axiosClient.post(`/admin/instagram/groups/${groupId}/scan`).then((r) => r.data),
 };
 
+// Group drafts from Instagram and "Groups you might add" (Phase 33).
+export const groupDraftsApi = {
+  list: (status = 'open') =>
+    axiosClient.get('/admin/group-drafts', { params: { status } }).then((r) => r.data),
+  draft: (handle) =>
+    axiosClient.post('/admin/group-drafts', { handle }, { timeout: 150_000 }).then((r) => r.data),
+  update: (id, fields) => axiosClient.patch(`/admin/group-drafts/${id}`, fields).then((r) => r.data),
+  reject: (id, note = '') =>
+    axiosClient.post(`/admin/group-drafts/${id}/reject`, { note }).then((r) => r.data),
+  create: (id, fields) =>
+    axiosClient.post(`/admin/group-drafts/${id}/create`, fields).then((r) => r.data),
+  suggestions: () => axiosClient.get('/admin/group-drafts/suggestions').then((r) => r.data),
+  ignore: (handle) =>
+    axiosClient
+      .post(`/admin/group-drafts/suggestions/${encodeURIComponent(handle)}/ignore`)
+      .then((r) => r.data),
+};
+
 export const useInstagramStatus = () =>
   useQuery({ queryKey: ['admin', 'instagram'], queryFn: instagramApi.status });
 

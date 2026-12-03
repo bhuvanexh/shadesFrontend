@@ -1192,3 +1192,31 @@
 .admin-ai-main .admin-ai-bad {
   color: var(--noir-events);
 }
+
+/* Group drafts (Phase 33) */
+.admin-group-draft-source {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  min-width: 0;
+}
+.admin-group-draft-source img {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--app-border);
+}
+.admin-group-draft-source > div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.admin-group-draft-source span {
+  font-size: 12px;
+  color: var(--app-muted);
+}
+.admin-group-draft-source a {
+  color: var(--app-pop);
+}
