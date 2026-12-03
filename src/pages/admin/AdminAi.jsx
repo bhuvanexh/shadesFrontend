@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { aiApi, useAiProviders } from '../../api/drafts';
+import AdminInstagram from './AdminInstagram';
 
 // Admin → AI (Phase 31): the providers that read posts, in the order they're tried. Keys are
 // pasted here, stored encrypted on the server and never shown again (only their last 4 characters).
@@ -381,6 +382,7 @@ const AdminAi = () => {
           </div>
         )}
       </section>
+      <AdminInstagram />
       <Usage />
     </>
   );

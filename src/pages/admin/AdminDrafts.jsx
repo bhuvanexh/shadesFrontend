@@ -43,7 +43,7 @@ const when = (f) =>
     : 'No date read';
 
 /** Paste a post: caption, link, handle, group, screenshots → the AI reads it. */
-const NewPost = ({ onRead }) => {
+const NewPost = ({ onRead, onOpen }) => {
   const { data: groups = [] } = useAdminGroups();
   const [form, setForm] = useState({ caption: '', permalink: '', handle: '', group: '' });
   const [shots, setShots] = useState([]);
@@ -64,8 +64,8 @@ const NewPost = ({ onRead }) => {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!form.caption.trim() && !shots.length) {
-      toast.error('Paste the caption or add a screenshot');
+    if (!form.caption.trim() && !shots.length && !form.permalink.trim()) {
+      toast.error('Paste the post link, the caption or a screenshot');
       return;
     }
     setBusy(true);
@@ -77,6 +77,7 @@ const NewPost = ({ onRead }) => {
         group: form.group || null,
         images: shots.map(({ mimeType, base64 }) => ({ mimeType, base64 })),
       });
+      if (out.fetchNote) toast(`Instagram: ${out.fetchNote}. Read what you pasted instead.`);
       if (out.drafts.length)
         toast.success(
           out.drafts.length === 1 ? 'Found 1 event' : `Found ${out.drafts.length} events`,
@@ -86,7 +87,16 @@ const NewPost = ({ onRead }) => {
       setShots([]);
       onRead(out);
     } catch (err) {
-      toast.error(errorText(err, 'The AI couldn’t read that post'));
+      const seen = err?.response?.data?.code === 'POST_SEEN' && err.response.data.details?.postId;
+      if (seen) {
+        // Read before: open its drafts instead.
+        const mine = await draftsApi.list({ post: seen }).catch(() => null);
+        const first = mine?.items?.[0];
+        if (first) {
+          toast('Read before: opening its draft');
+          onOpen(first._id);
+        } else toast('This post was read before and had no events');
+      } else toast.error(errorText(err, 'The AI couldn’t read that post'));
     } finally {
       setBusy(false);
     }
@@ -95,7 +105,7 @@ const NewPost = ({ onRead }) => {
   return (
     <form className="admin-draft-new" onSubmit={submit}>
       <label>
-        Caption
+        Caption (optional when Instagram is connected: the link brings it)
         <textarea
           rows={5}
           maxLength={5000}
@@ -241,8 +251,27 @@ const Duplicates = ({ list }) =>
 
 /** The post and everything the AI read: reference only. */
 const Source = ({ draft, onRerun, busy }) => {
+  const qc = useQueryClient();
   const { data: providers = [] } = useAiProviders();
   const [providerId, setProviderId] = useState('');
+  // Instagram's image links expire after some days: ask for fresh ones once (Phase 32).
+  const [refreshed, setRefreshed] = useState(false);
+  const imageFailed = (el) => {
+    if (refreshed || !draft.post?._id) {
+      el.parentElement.hidden = true;
+      return;
+    }
+    setRefreshed(true);
+    draftsApi
+      .refreshMedia(draft.post._id)
+      .then((r) => {
+        if (r.refreshed) qc.invalidateQueries({ queryKey: ['admin', 'drafts', 'one', draft._id] });
+        else el.parentElement.hidden = true;
+      })
+      .catch(() => {
+        el.parentElement.hidden = true;
+      });
+  };
   const post = draft.post || {};
   const { meta } = draft;
   const read = meta.read || {};
@@ -287,9 +316,7 @@ const Source = ({ draft, onRerun, busy }) => {
                 alt={`Post image ${i + 1}`}
                 loading="lazy"
                 referrerPolicy="no-referrer"
-                onError={(e) => {
-                  e.currentTarget.parentElement.hidden = true;
-                }}
+                onError={(e) => imageFailed(e.currentTarget)}
               />
             </li>
           ))}
@@ -503,6 +530,7 @@ const AdminDrafts = ({ draftId, onOpen, onBack }) => {
       </div>
       {adding && (
         <NewPost
+          onOpen={onOpen}
           onRead={(out) => {
             const first = out.drafts[0];
             if (first) {

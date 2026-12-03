@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { useAdminGroups, useSaveGroup } from '../../api/groups';
+import { instagramApi } from '../../api/drafts';
 
 const EMPTY = {
   name: '',
@@ -94,8 +95,19 @@ const AdminGroups = () => {
 
   const run = async (body, after) => {
     try {
-      await save.mutateAsync(body);
+      const saved = await save.mutateAsync(body);
       after?.();
+      // Phase 32: a new group with an Instagram handle can be scanned for events straight away.
+      if (!body.id && saved?.links?.instagram && saved.status === 'active') {
+        if (window.confirm(`Scan @${saved.links.instagram}'s posts for events now? (pinned posts and the last 5)`)) {
+          try {
+            await instagramApi.scan(saved._id);
+            toast.success('Scanning: new drafts appear in Drafts in a minute or two');
+          } catch (e) {
+            toast.error(e?.response?.data?.message || 'Couldn’t start the scan');
+          }
+        }
+      }
     } catch (err) {
       toast.error(err?.response?.data?.message || 'That didn’t work');
     }
