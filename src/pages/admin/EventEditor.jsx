@@ -7,6 +7,14 @@ import { venuePayload, venueProblem, venueReady } from '../../events/venue';
 import { WEEKDAYS, dayKey, dayLabel, timesFrom, toIstParts, weekdayOf } from '../../events/time';
 import Duplicates from './Duplicates';
 import { useAdminGroups } from '../../api/groups';
+import { draftsApi } from '../../api/drafts';
+import {
+  PLACE_SOURCE_LABELS,
+  draftToForm,
+  draftVenue,
+  formToDraftFields,
+  suggestionToVenue,
+} from './draftForm';
 
 const PinMap = lazy(() => import('./PinMap'));
 
@@ -109,12 +117,31 @@ const SeriesDates = ({ event, onChange }) => {
   );
 };
 
+/** Where the AI thinks the venue is (Phase 31): one tap makes it the spot; the pin can then move. */
+const SuggestedSpot = ({ place, onUse }) => {
+  if (!place) return null;
+  const exact = place.source !== 'area';
+  return (
+    <div className="admin-note admin-suggest" role="group" aria-label="Suggested spot">
+      <strong>Suggested spot</strong> ({PLACE_SOURCE_LABELS[place.source] || place.source},{' '}
+      {place.confidence} confidence): {place.name || place.area}
+      {place.label ? ` · ${place.label}` : place.address ? ` · ${place.address}` : ''}
+      {place.attribution && <span> · {place.attribution}</span>}
+      <div className="admin-actions">
+        <button type="button" className="admin-cancel" onClick={onUse}>
+          {exact ? 'Use this spot' : 'Start the pin at the area centre'}
+        </button>
+      </div>
+    </div>
+  );
+};
+
 /**
  * Create or edit an event (spec §14): venue search, a draggable pin and the saved venues library
  * (no typed coordinates), and a weekly repeat. `approving`: a submission being edited before
- * approval.
+ * approval. `draft`: an AI draft (Phase 31) being checked before it's published.
  */
-const EventEditor = ({ id, approving = false, onDone }) => {
+const EventEditor = ({ id, approving = false, draft = null, onDone }) => {
   const qc = useQueryClient();
   const { data: types = [] } = useEventTypes();
   const { data: groups = [] } = useAdminGroups();
@@ -141,6 +168,13 @@ const EventEditor = ({ id, approving = false, onDone }) => {
     setSaveVenue(!approving);
   }, [existing.data, approving]);
 
+  useEffect(() => {
+    if (!draft) return;
+    setForm(draftToForm(draft));
+    setVenue(draftVenue(draft));
+    setSaveVenue(true);
+  }, [draft]);
+
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
   const toggleDay = (d) =>
     setForm((f) => ({
@@ -151,7 +185,7 @@ const EventEditor = ({ id, approving = false, onDone }) => {
   // Approving puts it on the map: it needs an exact spot (a listed place, a link or a pin), not just
   // the area its submitter typed or picked. The server checks it too.
   const hasSpot = Boolean(venue?.venueId) || Number.isFinite(venue?.place?.lng);
-  const needsSpot = approving && Boolean(venue?.place) && !hasSpot;
+  const needsSpot = (approving || Boolean(draft)) && Boolean(venue?.place) && !hasSpot;
 
   const submit = async (e) => {
     e.preventDefault();
@@ -186,7 +220,10 @@ const EventEditor = ({ id, approving = false, onDone }) => {
     };
     setBusy(true);
     try {
-      if (approving) {
+      if (draft) {
+        await draftsApi.publish(draft._id, body);
+        toast.success('Published on the map');
+      } else if (approving) {
         const { saveVenue: sv, ...edits } = body;
         await eventsApi.approve(id, { edits, saveVenue: Boolean(sv) });
         toast.success('Approved and on the map. The submitter has been told.');
@@ -207,14 +244,38 @@ const EventEditor = ({ id, approving = false, onDone }) => {
     }
   };
 
+  // AI drafts: keep the edits without publishing.
+  const saveDraft = async () => {
+    setBusy(true);
+    try {
+      await draftsApi.update(draft._id, formToDraftFields(form, venue));
+      qc.invalidateQueries({ queryKey: ['admin', 'drafts'] });
+      toast.success('Draft saved');
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Couldn’t save the draft');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   if (id && existing.isLoading)
     return <section className="admin-card admin-wide">Loading…</section>;
   const firstDay = weekdayOf(form.date);
 
   return (
     <section className="admin-card admin-wide">
-      <p className="admin-kicker">{approving ? 'REVIEW' : id ? 'EDIT' : 'PUBLISH'}</p>
-      <h2>{approving ? 'Edit, then approve' : id ? 'Edit this event' : 'Add an event'}</h2>
+      <p className="admin-kicker">
+        {draft ? 'AI DRAFT' : approving ? 'REVIEW' : id ? 'EDIT' : 'PUBLISH'}
+      </p>
+      <h2>
+        {draft
+          ? 'Check, then publish'
+          : approving
+            ? 'Edit, then approve'
+            : id
+              ? 'Edit this event'
+              : 'Add an event'}
+      </h2>
       {approving && detail?.submitterNote && (
         <p className="admin-note">
           Note from @{detail.submittedBy?.username}: “{detail.submitterNote}”
@@ -361,7 +422,7 @@ const EventEditor = ({ id, approving = false, onDone }) => {
               placeholder="https://…"
             />
           </label>
-          {!id && (
+          {!id && !draft && (
             <label>
               Status
               <select value={form.status} onChange={set('status')}>
@@ -371,11 +432,36 @@ const EventEditor = ({ id, approving = false, onDone }) => {
             </label>
           )}
           <button type="submit" disabled={busy || !types.length || needsSpot}>
-            {busy ? 'Saving…' : approving ? 'Approve' : id ? 'Save changes' : 'Save event'}
+            {busy
+              ? 'Saving…'
+              : draft
+                ? 'Publish'
+                : approving
+                  ? 'Approve'
+                  : id
+                    ? 'Save changes'
+                    : 'Save event'}
           </button>
+          {draft && (
+            <button type="button" className="admin-cancel" disabled={busy} onClick={saveDraft}>
+              Save draft
+            </button>
+          )}
         </form>
 
         <div className="admin-venue">
+          {draft && (
+            <SuggestedSpot
+              place={draft.meta?.place}
+              onUse={() => {
+                const v = suggestionToVenue(draft.meta?.place, draft.fields);
+                if (v) {
+                  setVenue(v);
+                  setVenueTouched(true);
+                }
+              }}
+            />
+          )}
           <VenuePicker
             admin
             value={venue}
@@ -390,7 +476,13 @@ const EventEditor = ({ id, approving = false, onDone }) => {
               <PinMap ref={mapRef} />
             </Suspense>
           </VenuePicker>
-          {needsSpot && (
+          {needsSpot && draft && (
+            <p className="venue-error" role="status">
+              Read from a post: it has no map spot yet. Use the suggested spot, search our places,
+              paste the venue’s Google Maps link or drop the pin before publishing.
+            </p>
+          )}
+          {needsSpot && !draft && (
             <p className="venue-error" role="status">
               {detail?.location
                 ? `Typed in by the submitter: the map spot is only the centre of ${detail.area}.`
