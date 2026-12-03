@@ -73,6 +73,8 @@ const AdminEvents = ({ onEdit, onCreate }) => {
             <option value="">Anyone</option>
             <option value="admin">Admins</option>
             <option value="submission">Submissions</option>
+            <option value="import">Imports</option>
+            <option value="ai">AI drafts</option>
           </select>
         </label>
       </div>
