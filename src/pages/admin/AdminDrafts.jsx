@@ -381,7 +381,7 @@ const DraftDetail = ({ id, onBack }) => {
   const open = ['ready', 'incomplete'].includes(d.status);
   return (
     <>
-      <div className="admin-actions admin-draft-nav">
+      <div className="admin-card admin-wide admin-actions admin-draft-nav">
         <button type="button" className="admin-cancel" onClick={onBack}>
           ← All drafts
         </button>
@@ -473,6 +473,7 @@ const DraftRow = ({ draft, onOpen }) => {
 };
 
 const AdminDrafts = ({ draftId, onOpen, onBack }) => {
+  const qc = useQueryClient();
   const [tab, setTab] = useState('ready');
   const [page, setPage] = useState(1);
   const [adding, setAdding] = useState(false);
@@ -504,8 +505,12 @@ const AdminDrafts = ({ draftId, onOpen, onBack }) => {
         <NewPost
           onRead={(out) => {
             const first = out.drafts[0];
-            if (first) setTab(first.meta?.duplicates?.length ? 'duplicates' : first.status);
+            if (first) {
+              setTab(first.meta?.duplicates?.length ? 'duplicates' : first.status);
+              setAdding(false);
+            }
             setPage(1);
+            qc.invalidateQueries({ queryKey: ['admin', 'drafts'] });
           }}
         />
       )}
