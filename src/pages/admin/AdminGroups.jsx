@@ -38,7 +38,7 @@ const AdminGroups = () => {
       if (!body.id && saved?.links?.instagram && saved.status === 'active') {
         if (
           window.confirm(
-            `Scan @${saved.links.instagram}'s posts for events now? (pinned posts and the last 5)`,
+            `Scan @${saved.links.instagram}'s posts for events now? (its last 5 posts)`,
           )
         ) {
           try {
