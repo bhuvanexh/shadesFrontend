@@ -263,6 +263,11 @@ const IntroOverlay = ({ onStart, onDone }) => {
                         {option.kana}
                       </span>
                     )}
+                    {option.callout && (
+                      <span className="intro-mode-callout" data-text={option.callout}>
+                        {option.callout}
+                      </span>
+                    )}
                     <span className="intro-mode-label" data-text={option.label}>
                       {option.label}
                     </span>
