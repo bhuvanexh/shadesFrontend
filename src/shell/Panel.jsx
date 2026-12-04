@@ -25,6 +25,9 @@ const reducedMotion = () =>
  *   backdrop   — desktop: dim and blur the map behind it; a click there closes the panel.
  *                'heavy' (the "find your people" sheet, Phase 23): a stronger veil on every screen size
  *   contentKey — changes when the page inside changes (e.g. /me → /me/settings): content fades in
+ *   placement  — 'side' (default) or 'center': on desktop a box in the middle of the screen over a
+ *                full-screen backdrop (sign-in, onboarding, welcome; Phase 36). Phones: a sheet.
+ *   accent     — the centred box's edge colour (a CSS colour; default pink)
  */
 const Panel = ({
   label,
@@ -32,8 +35,11 @@ const Panel = ({
   initialSnap = 'full',
   backdrop = false,
   contentKey,
+  placement = 'side',
+  accent,
   children,
 }) => {
+  const center = placement === 'center';
   const ref = useRef(null);
   const drag = useRef(null);
   const [snap, setSnap] = useState(initialSnap);
@@ -103,7 +109,9 @@ const Panel = ({
     <>
       {backdrop && (
         <div
-          className={`shell-backdrop${backdrop === 'heavy' ? ' is-heavy' : ''}`}
+          className={`shell-backdrop${backdrop === 'heavy' ? ' is-heavy' : ''}${
+            center ? ' is-center' : ''
+          }`}
           data-closing={closing || undefined}
           aria-hidden="true"
           onClick={requestClose}
@@ -111,7 +119,7 @@ const Panel = ({
       )}
       <section
         ref={ref}
-        className="shell-panel"
+        className={`shell-panel${center ? ' is-center' : ''}`}
         data-closing={closing || undefined}
         role="dialog"
         aria-modal="false"
@@ -119,7 +127,10 @@ const Panel = ({
         tabIndex={-1}
         data-snap={snap}
         data-dragging={dragHeight !== null}
-        style={{ '--sheet-h': dragHeight !== null ? `${dragHeight}px` : `${SNAPS[snap] * 100}dvh` }}
+        style={{
+          '--sheet-h': dragHeight !== null ? `${dragHeight}px` : `${SNAPS[snap] * 100}dvh`,
+          ...(accent && { '--box-accent': accent }),
+        }}
       >
         <div className="shell-panel-head">
           <button

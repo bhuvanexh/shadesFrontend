@@ -42,6 +42,8 @@ import { canOpenProfiles, claimTarget } from './people/claim';
 import useLiveNotifications from '../realtime/useLiveNotifications';
 import PeopleHud from './people/PeopleHud';
 import PersonPreview from './people/PersonPreview';
+import GlobeTips from './people/GlobeTips';
+import { tipsSeen } from './people/tips';
 // The area list brings a virtualiser; load it when an area is opened.
 const AreaSheet = lazy(() => import('./people/AreaSheet'));
 const ListSheet = lazy(() => import('./people/ListSheet'));
@@ -49,6 +51,16 @@ const ListSheet = lazy(() => import('./people/ListSheet'));
 // Panels that belong to the events globe (Phase 11): they switch the map to Events and keep it
 // visible (no backdrop), since the place matters.
 const EVENT_SECTIONS = ['plans', 'e', 'g'];
+// Account creation and the welcome boxes open as a box in the middle of the screen on desktop
+// (Phase 36); phones keep the bottom sheet.
+const CENTER_SECTIONS = ['login', 'onboarding', 'welcome'];
+// The centred box's accent: the shade being welcomed, amber for the events welcome, else pink.
+const BOX_ACCENT = {
+  music: 'var(--noir-people)',
+  film: 'var(--noir-live)',
+  books: 'var(--noir-events)',
+  events: 'var(--noir-events)',
+};
 
 /** An API occurrence → what the map, the signs and the card use. */
 const toMapEvent = (event) => ({
@@ -80,7 +92,8 @@ const MissingToken = () => (
 
 const PANEL_LABELS = {
   login: 'Sign in',
-  onboarding: 'Fill one shade',
+  onboarding: 'Fill your first shade',
+  welcome: 'Welcome',
   me: 'Your account',
   saved: 'Saved events',
   u: 'Profile',
@@ -494,6 +507,31 @@ const MapShell = () => {
     }
     hadDotRef.current = hasDot;
   }, [user, queryClient]);
+  // "Your dot lights up" (Phase 36): the welcome box hands over with { lightDot: true }. Once the
+  // globe has the new dot (the people query was just refreshed), fly there and pulse it; with no
+  // dot (no area yet) there is nothing to light. The state is cleared either way.
+  const lightDotAsked = Boolean(location.state?.lightDot) && !outlet && peopleMode;
+  useEffect(() => {
+    if (!lightDotAsked || dotsQuery.isFetching) return;
+    if (selfDot) controlsRef.current?.lightDot?.([selfDot.lng, selfDot.lat]);
+    navigate(
+      { pathname: location.pathname, search: location.search },
+      { replace: true, state: null },
+    );
+  }, [lightDotAsked, dotsQuery.isFetching, selfDot, navigate, location.pathname, location.search]);
+  // First-run tips (Phase 36): once per device, for a signed-in person on the People globe when
+  // nothing else is open.
+  const [tipsOpen, setTipsOpen] = useState(() => !tipsSeen());
+  const showTips =
+    tipsOpen &&
+    isAuthed &&
+    peopleMode &&
+    !introOpen &&
+    !outlet &&
+    !personId &&
+    !areaId &&
+    !list &&
+    !lightDotAsked;
   const handleOpenPerson = useCallback((id) => setPerson(id), [setPerson]);
   const handleOpenArea = useCallback(
     (area) => {
@@ -547,9 +585,25 @@ const MapShell = () => {
         askForPeople();
         return;
       }
+      // Chose Events (not Skip): a welcome box with the kinds of plan coming up (Phase 36).
+      if (start === 'events' && !skipped) {
+        navigate(
+          {
+            pathname: '/welcome/events',
+            search: nextSearch(new URLSearchParams(location.search), {
+              mode: 'events',
+              shade: 'all',
+              intro: null,
+              event: null,
+            }),
+          },
+          { replace: true },
+        );
+        return;
+      }
       finishIntro(start);
     },
-    [finishIntro, isAuthed, askForPeople],
+    [finishIntro, isAuthed, askForPeople, navigate, location.search],
   );
   // While a visitor sits on the "find your people" sheet the toggle already reads People and the
   // globe is veiled; closing the sheet without signing in puts the toggle back on Events.
@@ -656,12 +710,17 @@ const MapShell = () => {
     location.pathname.startsWith('/shades/') &&
     location.pathname.endsWith('/edit') &&
     !location.search.includes('onboarding=1');
+  const section = location.pathname.split('/')[1];
   const closePanel = useCallback(() => {
     if (backTo) navigate(-1);
     else if (editingShade) navigate('/me');
+    // Closing the welcome box after the first shade is "Start exploring": light the dot.
+    else if (section === 'welcome' && location.pathname !== '/welcome/events')
+      navigate({ pathname: '/', search }, { state: { lightDot: true } });
     else navigate({ pathname: '/', search });
-  }, [navigate, search, backTo, editingShade]);
-  const section = location.pathname.split('/')[1];
+  }, [navigate, search, backTo, editingShade, section, location.pathname]);
+  const centerBox = CENTER_SECTIONS.includes(section);
+  const boxAccent = centerBox ? BOX_ACCENT[location.pathname.split('/')[2]] : undefined;
   const eventSection = EVENT_SECTIONS.includes(section);
 
   // Plans, an event and a group page live on the events globe (Phase 11): a shared /e/ link opens
@@ -910,7 +969,9 @@ const MapShell = () => {
             loading={dotsQuery.isPending}
             error={dotsQuery.isError}
             search={search}
-          />
+          >
+            {showTips && <GlobeTips onDone={() => setTipsOpen(false)} />}
+          </PeopleHud>
         )}
 
         {eventsMode && (
@@ -986,12 +1047,15 @@ const MapShell = () => {
         <MapControlsContext.Provider value={controlsRef}>
           <EventsContext.Provider value={eventsShell}>
             <Panel
-              key={section}
+              // One box from sign-in through onboarding to welcome: only its content changes.
+              key={centerBox ? 'center' : section}
               label={PANEL_LABELS[section] || 'Panel'}
               onClose={closePanel}
               // Desktop: dim and blur the map behind page panels, Submit an event included (pin
               // dropping is admin-only now), but not the events panels (the place matters; Phase 11).
               backdrop={peopleGate ? 'heavy' : !eventSection}
+              placement={centerBox ? 'center' : 'side'}
+              accent={boxAccent}
               contentKey={location.pathname}
               // The submit form and the events panels leave the map visible on phones.
               initialSnap={section === 'events' || eventSection ? 'half' : 'full'}

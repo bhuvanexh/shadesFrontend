@@ -287,11 +287,144 @@
   background: var(--noir-people);
   box-shadow: 0 0 14px color-mix(in srgb, var(--noir-people) 45%, transparent);
 }
+/* First-run tips (Phase 36): a small card just above the HUD, in the intro's HUD style. */
+.globe-tip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 10px);
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px 12px 16px;
+  border-left: 2px solid var(--noir-people);
+  text-align: left;
+  animation: panel-content-in 0.3s var(--ease-out, ease) both;
+}
+.globe-tip-head,
+.globe-tip-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.globe-tip-step {
+  font: 600 11px var(--font-mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--noir-people);
+}
+.globe-tip-close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -6px -6px -6px 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--noir-muted);
+  cursor: pointer;
+}
+.globe-tip-title {
+  margin: 0;
+  font: 700 18px/1.1 var(--font-display);
+  letter-spacing: 0.02em;
+  color: var(--noir-text);
+}
+.globe-tip-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--noir-muted);
+}
+.globe-tip-dots {
+  display: inline-flex;
+  gap: 5px;
+}
+.globe-tip-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--noir-border);
+}
+.globe-tip-dots span[data-on] {
+  background: var(--noir-people);
+}
+.globe-tip-next {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--noir-people) 60%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--noir-people);
+  font: 700 13px var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .globe-tip {
+    animation: none;
+  }
+}
+
+/* "Light your dot" checklist (Phase 36): three small steps under the count, the next one as the
+   button. */
+.people-hud.has-steps {
+  flex-wrap: wrap;
+}
+.dot-steps {
+  flex: 1 1 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.dot-steps-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 600 11px/1.2 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--noir-muted);
+}
+.dot-steps-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.dot-steps-list li[data-done] {
+  color: var(--noir-people);
+}
+.dot-steps-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+.dot-steps-list li[data-done] .dot-steps-mark {
+  background: var(--noir-people);
+  border-color: var(--noir-people);
+  color: #061217;
+}
 @media (max-width: 420px) {
   .people-hud {
     flex-direction: column;
     align-items: stretch;
     text-align: center;
+  }
+  .dot-steps {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .dot-steps-list {
+    justify-content: center;
   }
   .people-claim {
     justify-content: center;
@@ -657,6 +790,55 @@
   margin: 0 !important;
 }
 
+/* ── Centred box (Phase 36): sign-in, onboarding and the welcome boxes on desktop ──
+   A card in the middle of the screen over the dimmed globe, with the intro's HUD corner brackets.
+   Phones keep the bottom sheet. */
+@media (min-width: 768px) {
+  .shell-panel.is-center {
+    --box-accent: var(--noir-live);
+    inset: 0;
+    margin: auto;
+    width: min(540px, calc(100vw - 48px));
+    height: fit-content;
+    max-height: min(780px, calc(100dvh - 112px));
+    border: 1px solid color-mix(in srgb, var(--box-accent) 42%, var(--noir-border));
+    border-radius: 18px;
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.45),
+      0 0 42px color-mix(in srgb, var(--box-accent) 16%, transparent),
+      0 30px 80px rgba(0, 0, 0, 0.6);
+  }
+  .shell-panel.is-center::before,
+  .shell-panel.is-center::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-color: var(--box-accent);
+    border-style: solid;
+    opacity: 0.85;
+    pointer-events: none;
+  }
+  .shell-panel.is-center::before {
+    top: 8px;
+    left: 8px;
+    border-width: 2px 0 0 2px;
+    border-top-left-radius: 6px;
+  }
+  .shell-panel.is-center::after {
+    right: 8px;
+    bottom: 8px;
+    border-width: 0 2px 2px 0;
+    border-bottom-right-radius: 6px;
+  }
+  .shell-panel.is-center .shell-panel-head {
+    padding: 12px 12px 0;
+  }
+  .shell-panel.is-center .shell-panel-body {
+    padding: 0 32px 32px;
+  }
+}
+
 /* ── Chrome positions inside the Phase 3 top bar ───────────────────────── */
 .shell-top .map-clock,
 .shell-top .map-account,
@@ -738,11 +920,11 @@
 
 /* Desktop: keep the top-right controls visible beside an open side panel. */
 @media (min-width: 768px) {
-  .map-page:has(.shell-panel) .shell-top {
+  .map-page:has(.shell-panel:not(.is-center)) .shell-top {
     right: 432px;
   }
-  .map-page:has(.shell-panel) .map-globe-btn,
-  .map-page:has(.shell-panel) .map-locate {
+  .map-page:has(.shell-panel:not(.is-center)) .map-globe-btn,
+  .map-page:has(.shell-panel:not(.is-center)) .map-locate {
     right: 432px;
   }
 }
@@ -2071,7 +2253,7 @@
   border-color: var(--noir-people);
 }
 @media (min-width: 768px) {
-  .map-page:has(.shell-panel) .map-list-btn {
+  .map-page:has(.shell-panel:not(.is-center)) .map-list-btn {
     right: 432px;
   }
 }
@@ -2612,10 +2794,10 @@
   }
 }
 @media (min-width: 768px) {
-  .map-page:has(.shell-panel) .map-recenter {
+  .map-page:has(.shell-panel:not(.is-center)) .map-recenter {
     right: 432px;
   }
-  .map-page:has(.shell-panel) .map-recenter.is-plans {
+  .map-page:has(.shell-panel:not(.is-center)) .map-recenter.is-plans {
     right: 484px;
   }
 }

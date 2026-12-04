@@ -45,6 +45,8 @@ const introConfig = {
         id: 'people',
         label: 'People',
         kana: 'ピープル',
+        // A line that glows in and out on the card (Phase 36; '' for none).
+        callout: 'take part in the census',
         note: 'pro tip: you can use a guest account',
       },
     ],
@@ -53,7 +55,7 @@ const introConfig = {
 
   // The sign-in sheet's banner when someone tries to open People without an account.
   peopleBanner: {
-    title: 'Find your people',
+    title: 'find your people',
     subtitle:
       'Find out who in Delhi shares your shades. Join with Google, or just hop in as a guest.',
   },

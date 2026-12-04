@@ -27,6 +27,35 @@
     animation: panel-out-up 0.2s var(--ease-in) both;
   }
 }
+/* The centred box rises and settles in place; the backdrop covers the whole screen. */
+@media (min-width: 768px) {
+  .shell-panel.is-center {
+    animation: panel-in-center 0.34s var(--ease-out) both;
+  }
+  .shell-panel.is-center[data-closing] {
+    animation: panel-out-center 0.2s var(--ease-in) both;
+  }
+  .shell-backdrop.is-center,
+  .shell-backdrop.is-heavy.is-center {
+    inset: 0;
+  }
+}
+@keyframes panel-in-center {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes panel-out-center {
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
 @keyframes panel-in-side {
   from {
     opacity: 0;
@@ -135,6 +164,49 @@
 .map-page:has(.shell-backdrop) .live::after,
 .map-page:has(.shell-backdrop) .taste-item {
   animation-play-state: paused;
+}
+
+/* ── "Your dot lights up" (Phase 36): three pink rings ripple out from your dot ── */
+.dot-light {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+.dot-light span {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--noir-live, #ff4f96);
+  border-radius: 50%;
+  box-shadow: 0 0 14px var(--noir-live, #ff4f96);
+  opacity: 0;
+  animation: dot-light 1.6s var(--ease-out) 3 both;
+}
+.dot-light span:nth-child(2) {
+  animation-delay: 0.35s;
+}
+.dot-light span:nth-child(3) {
+  animation-delay: 0.7s;
+}
+@keyframes dot-light {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(4.2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dot-light span {
+    animation: none;
+    opacity: 0.9;
+    transform: scale(2);
+  }
+  .dot-light span:nth-child(n + 2) {
+    display: none;
+  }
 }
 
 /* ── People | Events: one highlight slides between the two ─────────────────── */

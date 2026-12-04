@@ -735,6 +735,39 @@
 .intro-mode:active {
   transform: scale(0.98);
 }
+/* "take part in the census" (Phase 36): a neon line that glows in and out above the label. The
+   text stays put; only a blurred copy on top fades (opacity only). Reduced motion: a steady glow. */
+.intro-mode-callout {
+  position: relative;
+  justify-self: start;
+  margin-bottom: 8px;
+  font: 600 12px/1.2 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--mode) 70%, white);
+}
+.intro-mode-callout::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  color: var(--mode);
+  text-shadow:
+    0 0 6px var(--mode),
+    0 0 16px var(--mode),
+    0 0 28px color-mix(in srgb, var(--mode) 70%, transparent);
+  opacity: 0.55;
+  animation: intro-callout-glow 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes intro-callout-glow {
+  0%,
+  100% {
+    opacity: 0.1;
+  }
+  50% {
+    opacity: 1;
+  }
+}
 /* The hint under each card: a suggestion, not a label. */
 .intro-mode-note {
   margin: 0;

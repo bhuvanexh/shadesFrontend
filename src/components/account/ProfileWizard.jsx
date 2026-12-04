@@ -9,29 +9,28 @@ import { AVATAR_IDS } from '../../constants/profile';
 import { normalizeUsername, pronounsError } from '../../utils/profileRules';
 import './account.css';
 
+// Three steps (Phase 36; was five): who you are, how you look, where your dot goes.
 const STEPS = [
   {
-    id: 'username',
+    id: 'you',
     title: 'Pick a username',
     hint: 'This is how people see you. No real names needed.',
   },
-  { id: 'pronouns', title: 'Pronouns', hint: 'Optional. Shown on your profile.' },
   { id: 'avatar', title: 'Choose an avatar', hint: 'You can change it any time.' },
-  { id: 'location', title: 'Where’s your dot?', hint: 'Your area in Delhi NCR.' },
-  { id: 'age', title: 'One last thing', hint: '' },
+  { id: 'where', title: 'Where’s your dot?', hint: 'Your area in Delhi NCR.' },
 ];
 
 const SERVER_ERROR_STEP = {
-  USERNAME_UNAVAILABLE: 'username',
-  INVALID_PRONOUNS: 'pronouns',
+  USERNAME_UNAVAILABLE: 'you',
+  INVALID_PRONOUNS: 'you',
   INVALID_AVATAR: 'avatar',
-  OUTSIDE_NCR: 'location',
-  INVALID_CELL: 'location',
-  AGE_NOT_CONFIRMED: 'age',
+  OUTSIDE_NCR: 'where',
+  INVALID_CELL: 'where',
+  AGE_NOT_CONFIRMED: 'where',
 };
 
 /**
- * The account-creation sheet (spec §4.4, Phase 1): username → pronouns → avatar → location →
+ * The account-creation sheet (spec §4.4; Phase 36): username and pronouns → avatar → location and
  * 18+ → done. Nothing is created until the last step; `onSubmit(profile)` receives
  * { username, pronouns, avatarId, h3Cell | null, ageConfirmed: true } and should throw the API
  * error on failure so the sheet can jump back to the step that needs fixing.
@@ -54,16 +53,16 @@ const ProfileWizard = ({ onSubmit, submitLabel = 'Create my dot', intro }) => {
   const current = STEPS[step];
   const canContinue = useMemo(() => {
     switch (current.id) {
-      case 'username':
-        return usernameStatus.state === 'ok' && normalizeUsername(username).length >= 3;
-      case 'pronouns':
-        return !pronounsError(pronouns);
+      case 'you':
+        return (
+          usernameStatus.state === 'ok' &&
+          normalizeUsername(username).length >= 3 &&
+          !pronounsError(pronouns)
+        );
       case 'avatar':
         return AVATAR_IDS.includes(avatarId);
-      case 'location':
-        return Boolean(location) || locationSkipped;
-      case 'age':
-        return ageConfirmed && !submitting;
+      case 'where':
+        return (Boolean(location) || locationSkipped) && ageConfirmed && !submitting;
       default:
         return false;
     }
@@ -103,7 +102,7 @@ const ProfileWizard = ({ onSubmit, submitLabel = 'Create my dot', intro }) => {
   };
 
   const next = () => {
-    if (current.id === 'age') submit();
+    if (current.id === 'where') submit();
     else setStep((s) => Math.min(s + 1, STEPS.length - 1));
   };
 
@@ -123,18 +122,25 @@ const ProfileWizard = ({ onSubmit, submitLabel = 'Create my dot', intro }) => {
         {current.hint && <p className="text-sm text-slate-600">{current.hint}</p>}
       </header>
 
-      {current.id === 'username' && (
-        <UsernameField
-          value={username}
-          onChange={setUsername}
-          onStatus={setUsernameStatus}
-          autoFocus
-        />
+      {current.id === 'you' && (
+        <div className="space-y-5">
+          <UsernameField
+            value={username}
+            onChange={setUsername}
+            onStatus={setUsernameStatus}
+            autoFocus
+          />
+          <div className="space-y-2">
+            <p className="text-sm font-semibold text-slate-700">
+              Pronouns <span className="font-normal text-slate-500">· optional</span>
+            </p>
+            <PronounsPicker value={pronouns} onChange={setPronouns} />
+          </div>
+        </div>
       )}
-      {current.id === 'pronouns' && <PronounsPicker value={pronouns} onChange={setPronouns} />}
       {current.id === 'avatar' && <AvatarGrid value={avatarId} onChange={setAvatarId} />}
-      {current.id === 'location' && (
-        <div className="space-y-3">
+      {current.id === 'where' && (
+        <div className="space-y-4">
           <LocationChooser
             value={location}
             onChange={(selection) => {
@@ -168,7 +174,6 @@ const ProfileWizard = ({ onSubmit, submitLabel = 'Create my dot', intro }) => {
                   onClick={() => {
                     setLocationSkipped(true);
                     setSkipWarning(false);
-                    setStep((s) => s + 1);
                   }}
                 >
                   Skip anyway
@@ -176,10 +181,6 @@ const ProfileWizard = ({ onSubmit, submitLabel = 'Create my dot', intro }) => {
               </div>
             </div>
           )}
-        </div>
-      )}
-      {current.id === 'age' && (
-        <div className="space-y-3">
           <label className="flex items-start gap-3 text-sm text-slate-700">
             <input
               type="checkbox"
@@ -210,13 +211,7 @@ const ProfileWizard = ({ onSubmit, submitLabel = 'Create my dot', intro }) => {
           </SecondaryButton>
         )}
         <PrimaryButton className="flex-1" onClick={next} disabled={!canContinue}>
-          {current.id === 'age'
-            ? submitting
-              ? 'Creating…'
-              : submitLabel
-            : current.id === 'pronouns' && !pronouns
-              ? 'Skip'
-              : 'Continue'}
+          {current.id === 'where' ? (submitting ? 'Creating…' : submitLabel) : 'Continue'}
         </PrimaryButton>
       </div>
     </div>
