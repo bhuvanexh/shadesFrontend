@@ -289,12 +289,6 @@
   margin-top: 20px;
   min-width: 0;
 }
-.admin-pin-map {
-  height: 340px;
-  border: 1px solid var(--app-border);
-  border-radius: 16px;
-  overflow: hidden;
-}
 .admin-inline-3 {
   grid-template-columns: 1.4fr 1fr 1fr;
 }
@@ -461,9 +455,6 @@
   }
   .admin-venue-fields {
     grid-template-columns: 1fr;
-  }
-  .admin-pin-map {
-    height: 260px;
   }
 }
 

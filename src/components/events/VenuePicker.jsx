@@ -4,6 +4,7 @@ import { venuesApi } from '../../api/events';
 import { useAreas } from '../../api/areas';
 import { searchAreas } from '../../places/areas';
 import { KIND_LABELS } from '../../events/venue';
+import { mapsUrl, parseCoordinates } from '../../events/coordinates';
 
 /**
  * Where an event happens (spec §13, §14; Phase 15: address first).
@@ -11,21 +12,21 @@ import { KIND_LABELS } from '../../events/venue';
  *   - search our places (venues, malls, metro stations…) and pick one: it fills the fields and the spot;
  *   - the same box also finds one of our areas (when the venue isn't listed): it sets the area and
  *     puts the event near its centre.
- * A Google Maps link sits with the fields (optional); dropping a pin is for admins only.
- * Without a spot an admin places the event on the map before approving it. `admin`: the address and
+ * A Google Maps link sits with the fields (optional). For admins there is also a box to paste
+ * coordinates (latitude, longitude; Phase 35: the admin pin map is gone).
+ * Without a spot an admin sets the exact spot before approving the event. `admin`: the address and
  * area are optional when a place or a spot is set (the server enforces the real rules).
- * `pin` places a draggable marker on a map: pin.start(point | null, onMove) → { move, stop }.
+ * `pin` shows a marker on the main map when a listed place is picked: pin.start(point, onMove) →
+ * { move, stop } (the public Submit page).
  * value: see events/venue.js.
  */
 const VenuePicker = ({
   value,
   onChange,
   pin,
-  onPlacing,
   label = 'Venue',
   admin = false,
   openWhen = false, // open the optional section (e.g. an event that still needs a spot)
-  children, // extra content for the optional section (the admin's pin map), mounted only when open
 }) => {
   const [q, setQ] = useState('');
   const [results, setResults] = useState(null);
@@ -34,6 +35,9 @@ const VenuePicker = ({
   const [open, setOpen] = useState(false);
   const [link, setLink] = useState('');
   const [linkBusy, setLinkBusy] = useState(false);
+  const [coords, setCoords] = useState('');
+  const [coordsBusy, setCoordsBusy] = useState(false);
+  const [coordsNote, setCoordsNote] = useState('');
   const pinRef = useRef(null);
   const valueRef = useRef(value);
   valueRef.current = value;
@@ -194,10 +198,38 @@ const VenuePicker = ({
     }
   };
 
-  const dropPin = () => {
+  // Admin: pasted coordinates (latitude, longitude). The server must place it inside Delhi NCR (it
+  // names our nearest area on the way); nothing is set until that succeeds.
+  const applyCoords = async () => {
     setError('');
-    if (!pinRef.current && pin) pinRef.current = pin.start(place?.lng ? place : null, onPinMove);
-    onPlacing?.();
+    setCoordsNote('');
+    const parsed = parseCoordinates(coords);
+    if (parsed.error) {
+      setError(parsed.error);
+      return;
+    }
+    setCoordsBusy(true);
+    try {
+      const where = await venuesApi.reverse({ lng: parsed.lng, lat: parsed.lat });
+      const current = valueRef.current?.place || {};
+      setPlace({
+        lng: parsed.lng,
+        lat: parsed.lat,
+        source: 'pin',
+        ...(current.areaKey ? {} : { areaKey: where.areaKey }),
+        ...(current.area?.trim() ? {} : { area: where.area }),
+      });
+      setCoords('');
+      if (parsed.swapped) setCoordsNote('That looked like longitude, latitude, so I flipped it.');
+    } catch (err) {
+      setError(
+        err?.response?.data?.code === 'OUTSIDE_NCR'
+          ? 'Those coordinates are outside Delhi NCR.'
+          : err?.response?.data?.message || 'Couldn’t check those coordinates.',
+      );
+    } finally {
+      setCoordsBusy(false);
+    }
   };
 
   return (
@@ -253,8 +285,43 @@ const VenuePicker = ({
               {linkBusy ? '…' : 'Use'}
             </button>
           </div>
-          {exact && <p className="venue-note">Exact spot set from the link.</p>}
+          {exact && !admin && <p className="venue-note">Exact spot set from the link.</p>}
         </div>
+
+        {admin && (
+          <div className="venue-link-field">
+            <label htmlFor="venue-coords">Coordinates (latitude, longitude)</label>
+            <div className="venue-link-row">
+              <MapPin size={15} aria-hidden="true" />
+              <input
+                id="venue-coords"
+                inputMode="decimal"
+                value={coords}
+                onChange={(e) => setCoords(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    applyCoords();
+                  }
+                }}
+                placeholder="28.5245, 77.2066 (right-click in Google Maps)"
+                autoComplete="off"
+              />
+              <button type="button" onClick={applyCoords} disabled={!coords.trim() || coordsBusy}>
+                {coordsBusy ? '…' : 'Use'}
+              </button>
+            </div>
+            {exact && (
+              <p className="venue-note">
+                Spot set: {Number(place.lat).toFixed(5)}, {Number(place.lng).toFixed(5)} ·{' '}
+                <a href={mapsUrl(place)} target="_blank" rel="noreferrer noopener">
+                  Open in Google Maps ↗
+                </a>
+              </p>
+            )}
+            {coordsNote && <p className="venue-note">{coordsNote}</p>}
+          </div>
+        )}
 
         <details
           className="venue-optional"
@@ -328,20 +395,6 @@ const VenuePicker = ({
               </button>
             </div>
           )}
-
-          {admin && pin && (
-            <div className="venue-exact">
-              <button type="button" className="venue-pin-btn" onClick={dropPin}>
-                <MapPin size={15} aria-hidden="true" />
-                {exact ? 'Adjust the pin on the map' : 'Drop a pin on the map'}
-              </button>
-              <p className="venue-note">
-                The map has no street names, so a Google Maps link is the surest way to mark the
-                spot.
-              </p>
-            </div>
-          )}
-          {open && children}
         </details>
       </div>
 

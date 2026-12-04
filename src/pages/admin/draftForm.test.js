@@ -77,6 +77,8 @@ describe('venues', () => {
     );
     expect(v.place).toMatchObject({ name: 'Flow Brew & Dine', lng: 77.1, lat: 28.6, source: 'pin', address: 'Flow, Saket, Delhi' });
     expect(suggestionToVenue({ source: 'osm' }, {})).toBeNull();
+    // an area centre is not an exact spot
+    expect(suggestionToVenue({ source: 'area', lng: 77.2, lat: 28.5, area: 'Saket' }, {})).toBeNull();
     expect(suggestionToVenue(null)).toBeNull();
   });
 });
