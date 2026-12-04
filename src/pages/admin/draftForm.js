@@ -1,7 +1,8 @@
 // AI drafts (Phase 31) ↔ the event editor's form and venue picker. Pure.
 //
 // A draft's suggested place only becomes the event's spot when the admin taps "Use this spot",
-// except a confident match with one of our own places, which starts selected.
+// except a confident match with one of our own places, which starts selected. An area-centre
+// suggestion is never a spot (Phase 35): it isn't exact, and there's no pin to move it.
 
 const idOf = (v) => (v && typeof v === 'object' ? v._id || '' : v || '');
 
@@ -36,7 +37,7 @@ export const draftToForm = (draft) => {
 
 /** A suggestion → a venue picker value (the one tap). */
 export const suggestionToVenue = (place, fields = {}) => {
-  if (!place) return null;
+  if (!place || place.source === 'area') return null;
   if (place.source === 'library' && place.venueId)
     return {
       venueId: place.venueId,

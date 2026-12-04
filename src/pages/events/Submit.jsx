@@ -9,7 +9,6 @@ import VenuePicker from '../../components/events/VenuePicker';
 import { venuePayload, venueProblem, venueReady } from '../../events/venue';
 import { dayKey, dayLabel, timesFrom } from '../../events/time';
 import { useMapControls } from '../../shell/mapControls';
-import { usePanel } from '../../shell/panelContext';
 import { useGroups } from '../../api/groups';
 
 const STATUS = {
@@ -62,7 +61,6 @@ const SubmitEvent = () => {
   const me = useSelector((s) => s.auth.user);
   const location = useLocation();
   const controls = useMapControls();
-  const panel = usePanel();
   const qc = useQueryClient();
   const { data: types = [] } = useEventTypes();
   const { data: groups = [] } = useGroups();
@@ -218,13 +216,7 @@ const SubmitEvent = () => {
           </div>
           <p className="venue-note">India time. An end before the start means after midnight.</p>
           <h2 className="submit-section">Where</h2>
-          <VenuePicker
-            label="Where"
-            value={venue}
-            onChange={setVenue}
-            pin={pin}
-            onPlacing={() => panel.setSnap('peek')}
-          />
+          <VenuePicker label="Where" value={venue} onChange={setVenue} pin={pin} />
           <h2 className="submit-section">More details</h2>
           <div className="submit-row">
             <label>

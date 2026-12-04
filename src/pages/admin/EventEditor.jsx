@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { eventsApi, useEventTypes } from '../../api/events';
@@ -8,6 +8,7 @@ import { WEEKDAYS, dayKey, dayLabel, timesFrom, toIstParts, weekdayOf } from '..
 import Duplicates from './Duplicates';
 import { useAdminGroups } from '../../api/groups';
 import { draftsApi } from '../../api/drafts';
+import { mapsUrl } from '../../events/coordinates';
 import {
   PLACE_SOURCE_LABELS,
   draftToForm,
@@ -15,8 +16,6 @@ import {
   formToDraftFields,
   suggestionToVenue,
 } from './draftForm';
-
-const PinMap = lazy(() => import('./PinMap'));
 
 const EMPTY = {
   title: '',
@@ -117,28 +116,39 @@ const SeriesDates = ({ event, onChange }) => {
   );
 };
 
-/** Where the AI thinks the venue is (Phase 31): one tap makes it the spot; the pin can then move. */
+/**
+ * Where the AI thinks the venue is (Phase 31): one tap makes it the spot. Only the area is known
+ * for an "area" suggestion, which is not an exact spot, so it offers no button (Phase 35): check
+ * the suggestion in Google Maps and paste coordinates instead.
+ */
 const SuggestedSpot = ({ place, onUse }) => {
   if (!place) return null;
-  const exact = place.source !== 'area';
+  const exact = place.source !== 'area' && Number.isFinite(place.lng) && Number.isFinite(place.lat);
   return (
     <div className="admin-note admin-suggest" role="group" aria-label="Suggested spot">
       <strong>Suggested spot</strong> ({PLACE_SOURCE_LABELS[place.source] || place.source},{' '}
       {place.confidence} confidence): {place.name || place.area}
       {place.label ? ` · ${place.label}` : place.address ? ` · ${place.address}` : ''}
       {place.attribution && <span> · {place.attribution}</span>}
-      <div className="admin-actions">
-        <button type="button" className="admin-cancel" onClick={onUse}>
-          {exact ? 'Use this spot' : 'Start the pin at the area centre'}
-        </button>
-      </div>
+      {exact ? (
+        <div className="admin-actions">
+          <button type="button" className="admin-cancel" onClick={onUse}>
+            Use this spot
+          </button>
+          <a href={mapsUrl(place)} target="_blank" rel="noreferrer noopener">
+            Check it in Google Maps ↗
+          </a>
+        </div>
+      ) : (
+        <p>Only the area is known: paste the venue’s coordinates or Google Maps link below.</p>
+      )}
     </div>
   );
 };
 
 /**
- * Create or edit an event (spec §14): venue search, a draggable pin and the saved venues library
- * (no typed coordinates), and a weekly repeat. `approving`: a submission being edited before
+ * Create or edit an event (spec §14): venue search, pasted coordinates or a Google Maps link, the
+ * saved venues library (Phase 35: no pin map), and a weekly repeat. `approving`: a submission being edited before
  * approval. `draft`: an AI draft (Phase 31) being checked before it's published.
  */
 const EventEditor = ({ id, approving = false, draft = null, onDone }) => {
@@ -152,7 +162,6 @@ const EventEditor = ({ id, approving = false, draft = null, onDone }) => {
   const [venueTouched, setVenueTouched] = useState(false);
   const [saveVenue, setSaveVenue] = useState(true);
   const [busy, setBusy] = useState(false);
-  const mapRef = useRef(null);
   const existing = useQuery({
     queryKey: ['admin', 'event', id],
     queryFn: () => eventsApi.adminGet(id),
@@ -181,8 +190,7 @@ const EventEditor = ({ id, approving = false, draft = null, onDone }) => {
       ...f,
       weekdays: f.weekdays.includes(d) ? f.weekdays.filter((x) => x !== d) : [...f.weekdays, d],
     }));
-  const pin = useMemo(() => ({ start: (p, onMove) => mapRef.current?.start(p, onMove) }), []);
-  // Approving puts it on the map: it needs an exact spot (a listed place, a link or a pin), not just
+  // Approving puts it on the map: it needs an exact spot (a listed place, a link or coordinates), not just
   // the area its submitter typed or picked. The server checks it too.
   const hasSpot = Boolean(venue?.venueId) || Number.isFinite(venue?.place?.lng);
   const needsSpot = (approving || Boolean(draft)) && Boolean(venue?.place) && !hasSpot;
@@ -431,6 +439,12 @@ const EventEditor = ({ id, approving = false, draft = null, onDone }) => {
               </select>
             </label>
           )}
+          {needsSpot && (
+            <p className="venue-error" role="status">
+              {draft ? 'Publish' : 'Approve'} is waiting for the map spot: paste coordinates or a
+              Google Maps link, pick a listed venue, or use the suggested spot (right column).
+            </p>
+          )}
           <button type="submit" disabled={busy || !types.length || needsSpot}>
             {busy
               ? 'Saving…'
@@ -469,27 +483,15 @@ const EventEditor = ({ id, approving = false, draft = null, onDone }) => {
               setVenue(v);
               setVenueTouched(true);
             }}
-            pin={pin}
             openWhen={needsSpot}
-          >
-            <Suspense fallback={<div className="admin-pin-map" aria-hidden="true" />}>
-              <PinMap ref={mapRef} />
-            </Suspense>
-          </VenuePicker>
-          {needsSpot && draft && (
-            <p className="venue-error" role="status">
-              Read from a post: it has no map spot yet. Use the suggested spot, search our places,
-              paste the venue’s Google Maps link or drop the pin before publishing.
-            </p>
-          )}
+          />
           {needsSpot && !draft && (
             <p className="venue-error" role="status">
               {detail?.location
                 ? `Typed in by the submitter: the map spot is only the centre of ${detail.area}.`
                 : 'Typed in by the submitter: it has no map spot yet.'}{' '}
-              In the optional section below, search our places, paste the venue’s Google Maps link
-              or drop the pin before approving. Use the address (
-              {detail?.address || venue?.place?.address}) to find it.
+              Use the address ({detail?.address || venue?.place?.address}) to find it in Google
+              Maps, then paste its coordinates or link above.
             </p>
           )}
           {venue?.place && !venue.venueId && Number.isFinite(venue.place.lng) && (
