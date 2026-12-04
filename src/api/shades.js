@@ -12,6 +12,8 @@ export const shadesApi = {
   save: ({ shadeId, lists }) =>
     axiosClient.put(`/users/me/shades/${shadeId}`, { lists }).then((r) => r.data),
   remove: (shadeId) => axiosClient.delete(`/users/me/shades/${shadeId}`).then((r) => r.data),
+  /** The welcome box after the first shade (Phase 36): shared pick, taste line, best matches. */
+  welcome: (shadeId) => axiosClient.get(`/users/me/shades/${shadeId}/welcome`).then((r) => r.data),
   /** source: 'local' (our index, instant) | 'live' (MusicBrainz) | omitted (everything, in one go). */
   search: ({ kind, q, source }) =>
     axiosClient
@@ -21,6 +23,15 @@ export const shadesApi = {
   popular: ({ kind }) =>
     axiosClient.get('/catalog/popular', { params: { kind } }).then((r) => r.data),
 };
+
+export const useWelcome = (shadeId, options = {}) =>
+  useQuery({
+    queryKey: ['welcome', shadeId],
+    queryFn: () => shadesApi.welcome(shadeId),
+    staleTime: 60_000,
+    retry: 1,
+    ...options,
+  });
 
 export const useMyShades = (options = {}) =>
   useQuery({ queryKey: ['my-shades'], queryFn: shadesApi.mine, ...options });

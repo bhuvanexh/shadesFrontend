@@ -1,7 +1,6 @@
 import { Suspense, lazy } from 'react';
 import { createBrowserRouter, Navigate, useParams } from 'react-router-dom';
 import ProtectedRoute from './ProtectedRoute';
-import OnboardingGate from './OnboardingGate';
 import PanelSkeleton from '../components/feedback/PanelSkeleton';
 import AdminRoute from './AdminRoute';
 import MapShell from '../shell/MapShell';
@@ -13,6 +12,8 @@ import MapShell from '../shell/MapShell';
 
 const Login = lazy(() => import('../pages/auth/Login.jsx'));
 const Onboarding = lazy(() => import('../pages/onboarding/index.jsx'));
+const Welcome = lazy(() => import('../pages/onboarding/Welcome.jsx'));
+const WelcomeEvents = lazy(() => import('../pages/onboarding/WelcomeEvents.jsx'));
 const Me = lazy(() => import('../pages/me/index.jsx'));
 const Settings = lazy(() => import('../pages/me/Settings.jsx'));
 const ShadeEditor = lazy(() => import('../pages/shades/ShadeEditor.jsx'));
@@ -60,14 +61,13 @@ export const router = createBrowserRouter([
       { path: 'login', element: lazyPanel(Login) },
       // v3: one sign-in sheet for Google and guests (spec §4.3). Old links still work.
       { path: 'register', element: <Navigate to="/login" replace /> },
-      {
-        path: 'onboarding',
-        element: (
-          <ProtectedRoute>
-            <OnboardingGate inverse>{lazyPanel(Onboarding)}</OnboardingGate>
-          </ProtectedRoute>
-        ),
-      },
+      // Fill the first shade step by step (Phase 36). Someone who already has a shade is sent on
+      // by the page itself, so saving here can go on to the welcome box.
+      { path: 'onboarding', element: signedIn(Onboarding) },
+      // The welcome boxes (Phase 36): after choosing Events in the intro (no account), and after
+      // the first shade.
+      { path: 'welcome/events', element: lazyPanel(WelcomeEvents) },
+      { path: 'welcome/:shade', element: signedIn(Welcome) },
       { path: 'me', element: signedIn(Me) },
       { path: 'me/settings', element: signedIn(Settings) },
       { path: 'saved', element: signedIn(SavedEvents) },

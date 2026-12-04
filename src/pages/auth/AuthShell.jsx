@@ -1,11 +1,19 @@
-// Layout for the sign-in and onboarding panels. They open over the shared map (spec §7.1), so
-// this is just a heading and the content; the panel provides the sheet or side panel.
+// Layout for the sign-in panels. They open over the shared map (spec §7.1) — on desktop as the
+// centred box (Phase 36) — so this is just a heading and the content, in the onboarding voice: a
+// mono kicker with katakana, a display-font title.
+import '../onboarding/onboarding.css';
 
-const AuthShell = ({ title, subtitle, children, footer }) => (
-  <div className="panel-page space-y-6 pt-2">
-    <header className="space-y-1">
-      <h1 className="text-3xl font-semibold text-slate-800">{title}</h1>
-      {subtitle && <p className="text-sm text-slate-600">{subtitle}</p>}
+const AuthShell = ({ title, subtitle, kicker, kana = 'サインイン', children, footer }) => (
+  <div className="panel-page onb">
+    <header className="grid gap-3">
+      {kicker && (
+        <p className="onb-kicker">
+          <span>{kana}</span>
+          {kicker}
+        </p>
+      )}
+      <h1 className="onb-title">{title}</h1>
+      {subtitle && <p className="onb-sub">{subtitle}</p>}
     </header>
     {children}
     {footer && <div className="text-center text-sm text-slate-600">{footer}</div>}

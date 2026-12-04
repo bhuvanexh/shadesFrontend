@@ -1,0 +1,429 @@
+/* Onboarding and the welcome boxes (Phase 36): the intro's neon-noir language carried into the
+   panels — a mono kicker with katakana, display-font titles, HUD corner brackets and each shade's
+   own accent (--shade-accent from shades.css; pink when no shade is chosen yet). Motion is
+   transform and opacity only, and off with reduced motion. */
+
+.onb {
+  --onb-accent: var(--shade-accent, var(--noir-live));
+  display: grid;
+  /* minmax(0, …): long one-line text inside (match reasons) truncates instead of widening the box. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.onb-kicker {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  font: 600 11px/1.2 var(--font-mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--noir-muted);
+}
+.onb-kicker > span:first-child {
+  color: var(--onb-accent);
+}
+
+.onb-title {
+  margin: -6px 0 0;
+  font: 700 clamp(28px, 6vw, 34px) / 1.05 var(--font-display);
+  letter-spacing: 0.01em;
+  color: var(--noir-text);
+}
+.onb-title em {
+  font-style: normal;
+  color: var(--onb-accent);
+  text-shadow: 0 0 18px color-mix(in srgb, var(--onb-accent) 55%, transparent);
+}
+
+.onb-sub {
+  margin: -8px 0 4px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--noir-muted);
+}
+
+.onb-back {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--noir-muted);
+  font: 500 13px var(--font-body);
+  cursor: pointer;
+}
+.onb-back:hover {
+  color: var(--noir-text);
+}
+
+/* ── Step 1: three neon cards ─────────────────────────────────────────── */
+.onb-shades {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.onb-shade {
+  --card: var(--shade-accent, var(--noir-muted));
+  position: relative;
+  display: grid;
+  align-content: end;
+  gap: 4px;
+  min-height: 156px;
+  padding: 16px 14px 14px;
+  border: 1px solid color-mix(in srgb, var(--card) 40%, transparent);
+  border-radius: 8px;
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--card) 18%, transparent), transparent 62%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 4px),
+    var(--noir-surface-alt);
+  color: var(--noir-text);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.2s var(--ease),
+    border-color 0.2s,
+    box-shadow 0.25s;
+}
+.onb-shade::before,
+.onb-shade::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: var(--card);
+  border-style: solid;
+  opacity: 0.85;
+}
+.onb-shade::before {
+  top: 6px;
+  left: 6px;
+  border-width: 2px 0 0 2px;
+}
+.onb-shade::after {
+  right: 6px;
+  bottom: 6px;
+  border-width: 0 2px 2px 0;
+}
+.onb-shade-icon {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 24px;
+  height: 24px;
+  color: var(--card);
+}
+.onb-shade strong {
+  font: 700 24px/1 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--card);
+  text-shadow: 0 0 16px color-mix(in srgb, var(--card) 55%, transparent);
+}
+.onb-shade span {
+  font-size: 12px;
+  color: var(--noir-muted);
+}
+.onb-shade:not(.is-soon):hover,
+.onb-shade:not(.is-soon):focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--card);
+  box-shadow:
+    inset 0 0 0 1px var(--card),
+    0 0 24px color-mix(in srgb, var(--card) 35%, transparent);
+}
+.onb-shade:not(.is-soon):active {
+  transform: scale(0.98);
+}
+.onb-shade.is-soon {
+  grid-column: 1 / -1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  opacity: 0.5;
+  cursor: default;
+}
+.onb-shade.is-soon .onb-shade-icon {
+  position: static;
+  width: 18px;
+  height: 18px;
+}
+.onb-shade.is-soon strong {
+  font-size: 16px;
+  text-shadow: none;
+}
+@media (max-width: 520px) {
+  .onb-shades {
+    grid-template-columns: 1fr;
+  }
+  .onb-shade:not(.is-soon) {
+    min-height: 92px;
+  }
+}
+
+/* ── Step 2: what to add ──────────────────────────────────────────────── */
+.onb-lists {
+  display: grid;
+  gap: 10px;
+}
+.onb-list {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 12px 16px;
+  border: 1px solid color-mix(in srgb, var(--onb-accent) 35%, var(--noir-border));
+  border-radius: 10px;
+  background: var(--noir-surface-alt);
+  color: var(--onb-accent);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.2s var(--ease),
+    border-color 0.2s,
+    box-shadow 0.25s;
+}
+.onb-list strong {
+  display: block;
+  font: 700 18px/1.1 var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.onb-list span span {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--noir-muted);
+}
+.onb-list:hover,
+.onb-list:focus-visible {
+  transform: translateX(3px);
+  border-color: var(--onb-accent);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--onb-accent) 25%, transparent);
+}
+
+/* ── Step 3: add more lists ───────────────────────────────────────────── */
+.onb-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.onb-more-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px dashed color-mix(in srgb, var(--onb-accent) 55%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--noir-text);
+  font: 600 13px var(--font-body);
+  cursor: pointer;
+}
+.onb-more-chip span {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--onb-accent);
+  color: #0b0b12;
+  font: 700 11px/18px var(--font-mono);
+  text-align: center;
+}
+.onb-more-chip:hover {
+  border-style: solid;
+}
+
+/* ── Welcome boxes ────────────────────────────────────────────────────── */
+.welcome-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--onb-accent) 35%, var(--noir-border));
+  border-radius: 12px;
+  background:
+    radial-gradient(
+      120% 140% at 0% 0%,
+      color-mix(in srgb, var(--onb-accent) 16%, transparent),
+      transparent 60%
+    ),
+    var(--noir-surface-alt);
+}
+.welcome-hero .shade-cover {
+  width: 72px;
+}
+.welcome-count {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--noir-text);
+}
+.welcome-count strong {
+  font: 700 26px/1 var(--font-display);
+  color: var(--onb-accent);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--onb-accent) 55%, transparent);
+}
+.welcome-count b {
+  color: var(--onb-accent);
+}
+
+.welcome-taste {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border-left: 2px solid var(--onb-accent);
+  background: color-mix(in srgb, var(--onb-accent) 6%, transparent);
+  border-radius: 0 10px 10px 0;
+}
+.welcome-taste-name {
+  margin: 0;
+  font: 700 20px/1.1 var(--font-display);
+  letter-spacing: 0.03em;
+  color: var(--noir-text);
+}
+.welcome-taste-line {
+  margin: 0;
+  font-size: 13px;
+  color: var(--noir-muted);
+}
+.welcome-taste-rare {
+  margin: 4px 0 0;
+  font: 600 11px/1.3 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--onb-accent);
+}
+
+.welcome-label {
+  margin: 4px 0 -6px;
+  font: 600 11px/1.2 var(--font-mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--noir-muted);
+}
+.welcome-matches {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.welcome-match {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 12px;
+  border: 1px solid var(--noir-border);
+  border-radius: 10px;
+  background: var(--noir-surface-alt);
+  color: var(--noir-text);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.2s var(--ease),
+    border-color 0.2s;
+}
+.welcome-match:hover,
+.welcome-match:focus-visible {
+  transform: translateX(3px);
+  border-color: color-mix(in srgb, var(--noir-people) 60%, transparent);
+}
+.welcome-match-text {
+  flex: 1;
+  min-width: 0;
+}
+.welcome-match-name {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+}
+.welcome-match-why {
+  display: block;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--noir-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.welcome-match-pct {
+  flex: none;
+  font: 700 18px var(--font-display);
+  color: var(--noir-people);
+}
+
+.welcome-actions {
+  display: grid;
+  gap: 10px;
+}
+.welcome-share {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.welcome-share > * {
+  flex: 1 1 150px;
+  white-space: nowrap;
+}
+
+/* Events welcome: kinds of plan as neon chips with counts. */
+.welcome-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.welcome-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--kind, var(--noir-events)) 50%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--kind, var(--noir-events)) 10%, transparent);
+  color: var(--noir-text);
+  font: 600 14px var(--font-body);
+  cursor: pointer;
+  transition:
+    transform 0.2s var(--ease),
+    box-shadow 0.25s;
+}
+.welcome-kind small {
+  font: 600 11px var(--font-mono);
+  color: var(--noir-muted);
+}
+.welcome-kind:hover,
+.welcome-kind:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--kind, var(--noir-events)) 35%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onb-shade,
+  .onb-list,
+  .welcome-match,
+  .welcome-kind {
+    transition: none;
+  }
+  .onb-shade:not(.is-soon):hover,
+  .onb-shade:not(.is-soon):focus-visible,
+  .onb-shade:not(.is-soon):active,
+  .onb-list:hover,
+  .onb-list:focus-visible,
+  .welcome-match:hover,
+  .welcome-match:focus-visible,
+  .welcome-kind:hover,
+  .welcome-kind:focus-visible {
+    transform: none;
+  }
+}

@@ -71,7 +71,7 @@ const animateScrollBy = (el, by) => {
   return () => cancelAnimationFrame(frame);
 };
 
-const ItemPicker = ({ list, onPick, disabled }) => {
+const ItemPicker = ({ list, onPick, disabled, autoFocus = false }) => {
   const music = isMusicKind(list.kind);
   const minLength = minQueryLength(list.kind);
   const [query, setQuery] = useState('');
@@ -403,6 +403,7 @@ const ItemPicker = ({ list, onPick, disabled }) => {
     <div className="shade-picker" ref={rootRef}>
       <input
         ref={inputRef}
+        autoFocus={autoFocus}
         className="input-soft w-full"
         type="text"
         role="combobox"

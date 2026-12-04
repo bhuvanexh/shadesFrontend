@@ -24,7 +24,8 @@ const App = () => {
     <TimeThemeProvider>
       <RouterProvider router={router} />
       <Toaster
-        position="top-right"
+        // Top centre (Phase 36): top-right sat on the side panel's close button on desktop.
+        position="top-center"
         toastOptions={{
           duration: 3500,
           style: {

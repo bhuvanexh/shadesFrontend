@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { ArrowRight, Check, Loader2, Share2, Trash2 } from 'lucide-react';
+import { Check, Loader2, Share2, Trash2 } from 'lucide-react';
 import { useDeleteShade, useMyShades, useSaveShade } from '../../api/shades';
 import { LIST_MAX, OTHER_SHADE, PROVIDER_FOR_SHADE, shadeRegistry } from '../../shades/registry';
 import {
@@ -166,14 +166,6 @@ const ShadeEditor = () => {
           {saved && !onboarding && (
             <SecondaryButton className="btn-sm" onClick={() => setSharing(true)}>
               <Share2 className="w-4 h-4" aria-hidden="true" /> Share
-            </SecondaryButton>
-          )}
-          {onboarding && (
-            <SecondaryButton
-              className="btn-sm"
-              onClick={() => navigate(next || '/', { replace: true })}
-            >
-              Later <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </SecondaryButton>
           )}
           {saved && !onboarding && (

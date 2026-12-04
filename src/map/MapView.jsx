@@ -598,6 +598,37 @@ const MapView = ({
       essential: true,
     });
 
+  // "Your dot lights up" (Phase 36): after the welcome box, fly to your own dot and pulse a pink
+  // ring on it once the camera settles. One temporary DOM node (spec §17 budget: 25), removed after
+  // the animation. Reduced motion: jump there and show a still ring briefly.
+  const pulseRef = useRef(null);
+  const lightDot = (lngLat) => {
+    const map = mapRef.current;
+    if (!map) return;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const camera = { center: lngLat, zoom: Math.max(map.getZoom(), PEOPLE.personZoom) };
+    const ring = () => {
+      pulseRef.current?.remove();
+      const el = document.createElement('div');
+      el.className = 'dot-light';
+      el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = '<span></span><span></span><span></span>';
+      const marker = new mapboxgl.Marker({ element: el }).setLngLat(lngLat).addTo(map);
+      pulseRef.current = marker;
+      window.setTimeout(() => {
+        if (pulseRef.current === marker) pulseRef.current = null;
+        marker.remove();
+      }, 3600);
+    };
+    if (reduced) {
+      map.jumpTo(camera);
+      ring();
+      return;
+    }
+    map.flyTo({ ...camera, duration: 1800, curve: 1.5, essential: true });
+    map.once('moveend', ring);
+  };
+
   // Venue pin for "Submit an event" (spec §13): one draggable marker on this map (one DOM node,
   // well inside the 25-node budget). Tapping the map moves it too. → { move(point), stop() }
   const pinRef = useRef(null);
@@ -671,6 +702,7 @@ const MapView = ({
         flyToArea,
         flyToCluster,
         flyToPerson,
+        lightDot,
         recenter,
         pickPlace,
       };

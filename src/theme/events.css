@@ -265,7 +265,7 @@
   }
 }
 @media (min-width: 768px) {
-  .map-page:has(.shell-panel) .events-dock {
+  .map-page:has(.shell-panel:not(.is-center)) .events-dock {
     left: calc((100vw - 420px) / 2);
     width: min(520px, calc(100vw - 460px));
   }

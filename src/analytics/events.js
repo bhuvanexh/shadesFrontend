@@ -11,7 +11,7 @@ export const EVENT_PROPS = Object.freeze({
   account_created: { kind: ['guest', 'google'] },
   shade_filled: { shade: SHADE },
   dot_claimed: {},
-  profile_opened: { from: ['map', 'link'] },
+  profile_opened: { from: ['map', 'link', 'welcome'] },
   gate_shown: { reason: ['account', 'shade'] },
   fist_bump_sent: {},
   fist_bump_accepted: {},
@@ -26,6 +26,9 @@ export const EVENT_PROPS = Object.freeze({
   event_opened: { from: ['map', 'link'], mode: MODE },
   submission_sent: {},
   chat_message_sent: { room: ['base'] },
+  // Phase 36: the welcome boxes and the first-run tips on the globe.
+  welcome_shown: { kind: ['people', 'events'] },
+  tips_done: { skipped: [true, false] },
 });
 
 /** Pure: keep only known events and allowed property values. → { name, data } or null */

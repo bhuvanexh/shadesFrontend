@@ -125,8 +125,9 @@ const Login = () => {
   if (mode) {
     return (
       <AuthShell
-        title={mode === 'google' ? 'Finish your profile' : 'Make your dot'}
-        wrapClassName="acct-sheet-wrap"
+        title={mode === 'google' ? 'finish your profile' : 'make your dot'}
+        kicker={mode === 'google' ? 'google · almost in' : 'guest · no email needed'}
+        kana="ドット"
       >
         <ProfileWizard
           onSubmit={createAccount}
@@ -150,13 +151,14 @@ const Login = () => {
   const forPeople = searchParams.get('reason') === 'people';
   return (
     <AuthShell
-      title={forPeople ? introConfig.peopleBanner.title : 'Join Shades'}
+      title={forPeople ? introConfig.peopleBanner.title : 'join shades'}
+      kicker={forPeople ? 'people need a dot' : 'one tap in'}
+      kana={forPeople ? 'ピープル' : 'サインイン'}
       subtitle={
         forPeople
           ? introConfig.peopleBanner.subtitle
           : 'Find people in Delhi with your kind of taste.'
       }
-      wrapClassName="acct-sheet-wrap"
     >
       <div className="space-y-4">
         {searchParams.get('suspended') === '1' && (
