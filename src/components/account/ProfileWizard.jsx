@@ -35,7 +35,7 @@ const SERVER_ERROR_STEP = {
  * { username, pronouns, avatarId, h3Cell | null, ageConfirmed: true } and should throw the API
  * error on failure so the sheet can jump back to the step that needs fixing.
  */
-const ProfileWizard = ({ onSubmit, submitLabel = 'Create my dot', intro }) => {
+const ProfileWizard = ({ onSubmit, submitLabel = 'Create my dot', intro, onCancel }) => {
   const [step, setStep] = useState(0);
   const [username, setUsername] = useState('');
   const [usernameStatus, setUsernameStatus] = useState({ state: 'idle' });
@@ -138,7 +138,12 @@ const ProfileWizard = ({ onSubmit, submitLabel = 'Create my dot', intro }) => {
           </div>
         </div>
       )}
-      {current.id === 'avatar' && <AvatarGrid value={avatarId} onChange={setAvatarId} />}
+      {current.id === 'avatar' && (
+        // Only the list scrolls, so the buttons below stay on screen (Phase 36b).
+        <div className="acct-avatars-scroll">
+          <AvatarGrid value={avatarId} onChange={setAvatarId} />
+        </div>
+      )}
       {current.id === 'where' && (
         <div className="space-y-4">
           <LocationChooser
@@ -167,10 +172,11 @@ const ProfileWizard = ({ onSubmit, submitLabel = 'Create my dot', intro }) => {
                 can add it later in Settings.
               </p>
               <div className="flex gap-2">
-                <SecondaryButton onClick={() => setSkipWarning(false)}>
+                <SecondaryButton className="btn-sm" onClick={() => setSkipWarning(false)}>
                   Add location
                 </SecondaryButton>
                 <PrimaryButton
+                  className="btn-sm"
                   onClick={() => {
                     setLocationSkipped(true);
                     setSkipWarning(false);
@@ -205,12 +211,22 @@ const ProfileWizard = ({ onSubmit, submitLabel = 'Create my dot', intro }) => {
       )}
 
       <div className="flex gap-2 pt-1">
-        {step > 0 && (
-          <SecondaryButton onClick={() => setStep((s) => s - 1)} disabled={submitting}>
+        {step > 0 ? (
+          <SecondaryButton
+            className="btn-sm"
+            onClick={() => setStep((s) => s - 1)}
+            disabled={submitting}
+          >
             Back
           </SecondaryButton>
+        ) : (
+          onCancel && (
+            <SecondaryButton className="btn-sm" onClick={onCancel}>
+              Cancel
+            </SecondaryButton>
+          )
         )}
-        <PrimaryButton className="flex-1" onClick={next} disabled={!canContinue}>
+        <PrimaryButton className="btn-sm flex-1" onClick={next} disabled={!canContinue}>
           {current.id === 'where' ? (submitting ? 'Creating…' : submitLabel) : 'Continue'}
         </PrimaryButton>
       </div>

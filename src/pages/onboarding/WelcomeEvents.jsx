@@ -78,7 +78,7 @@ const WelcomeEvents = () => {
         </>
       )}
       <div className="welcome-actions">
-        <PrimaryButton className="w-full" onClick={() => toGlobe()}>
+        <PrimaryButton className="btn-sm w-full" onClick={() => toGlobe()}>
           <CalendarDays className="w-4 h-4" aria-hidden="true" /> Show me the plans
         </PrimaryButton>
         <Link

@@ -427,3 +427,10 @@
     transform: none;
   }
 }
+
+/* Same compact size for both buttons in the share row. */
+.welcome-share .btn-secondary {
+  min-height: 2.375rem;
+  padding-block: 0.5rem;
+  font-size: 0.875rem;
+}

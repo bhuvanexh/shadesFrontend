@@ -209,7 +209,11 @@ const Onboarding = () => {
           </button>
         ))}
       </div>
-      <PrimaryButton className="w-full" onClick={onDone} disabled={total < 1 || save.isPending}>
+      <PrimaryButton
+        className="btn-sm w-full"
+        onClick={onDone}
+        disabled={total < 1 || save.isPending}
+      >
         {save.isPending ? (
           <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
         ) : (

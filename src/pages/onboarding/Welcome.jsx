@@ -126,11 +126,11 @@ const Welcome = () => {
       )}
 
       <div className="welcome-actions">
-        <PrimaryButton className="w-full" onClick={explore}>
+        <PrimaryButton className="btn-sm w-full" onClick={explore}>
           <Sparkles className="w-4 h-4" aria-hidden="true" /> Start exploring
         </PrimaryButton>
         <div className="welcome-share">
-          <SecondaryButton onClick={() => setSharing(true)}>
+          <SecondaryButton className="btn-sm" onClick={() => setSharing(true)}>
             <Share2 className="w-4 h-4" aria-hidden="true" /> Share my card
           </SecondaryButton>
           <InterlinkedInviteButton username={me?.username} />
