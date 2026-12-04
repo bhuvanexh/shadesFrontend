@@ -17,7 +17,7 @@ const STEPS = [
     hint: 'This is how people see you. No real names needed.',
   },
   { id: 'avatar', title: 'Choose an avatar', hint: 'You can change it any time.' },
-  { id: 'where', title: 'Where’s your dot?', hint: 'Your area in Delhi NCR.' },
+  { id: 'where', title: 'Where’s your dot?', hint: '' },
 ];
 
 const SERVER_ERROR_STEP = {
@@ -35,7 +35,7 @@ const SERVER_ERROR_STEP = {
  * { username, pronouns, avatarId, h3Cell | null, ageConfirmed: true } and should throw the API
  * error on failure so the sheet can jump back to the step that needs fixing.
  */
-const ProfileWizard = ({ onSubmit, submitLabel = 'Create my dot', intro }) => {
+const ProfileWizard = ({ onSubmit, submitLabel = 'Create my dot', intro, onCancel }) => {
   const [step, setStep] = useState(0);
   const [username, setUsername] = useState('');
   const [usernameStatus, setUsernameStatus] = useState({ state: 'idle' });
@@ -44,7 +44,6 @@ const ProfileWizard = ({ onSubmit, submitLabel = 'Create my dot', intro }) => {
     () => AVATAR_IDS[Math.floor(Math.random() * AVATAR_IDS.length)],
   );
   const [location, setLocation] = useState(null);
-  const [skipWarning, setSkipWarning] = useState(false);
   const [locationSkipped, setLocationSkipped] = useState(false);
   const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -108,17 +107,30 @@ const ProfileWizard = ({ onSubmit, submitLabel = 'Create my dot', intro }) => {
 
   return (
     <div className="space-y-5">
-      {intro}
+      {/* The guest note shows once, on the first step. */}
+      {step === 0 && intro}
       <div className="acct-progress" aria-hidden="true">
         {STEPS.map((s, i) => (
           <span key={s.id} data-done={i <= step} />
         ))}
       </div>
       <header className="space-y-1">
-        <p className="text-xs uppercase tracking-wider text-slate-400">
+        <p className="sr-only">
           Step {step + 1} of {STEPS.length}
         </p>
-        <h2 className="text-xl font-semibold text-slate-800">{current.title}</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-xl font-semibold text-slate-800">{current.title}</h2>
+          {/* Skipping the area sits beside the title (it has no place at the bottom). */}
+          {current.id === 'where' && !location && !locationSkipped && (
+            <button
+              type="button"
+              className="btn-ghost text-sm"
+              onClick={() => setLocationSkipped(true)}
+            >
+              Skip
+            </button>
+          )}
+        </div>
         {current.hint && <p className="text-sm text-slate-600">{current.hint}</p>}
       </header>
 
@@ -138,63 +150,37 @@ const ProfileWizard = ({ onSubmit, submitLabel = 'Create my dot', intro }) => {
           </div>
         </div>
       )}
-      {current.id === 'avatar' && <AvatarGrid value={avatarId} onChange={setAvatarId} />}
+      {current.id === 'avatar' && (
+        // Only the list scrolls, so the buttons below stay on screen (Phase 36b).
+        <div className="acct-avatars-scroll">
+          <AvatarGrid value={avatarId} onChange={setAvatarId} />
+        </div>
+      )}
       {current.id === 'where' && (
-        <div className="space-y-4">
+        <div className="space-y-3">
           <LocationChooser
+            compact
             value={location}
             onChange={(selection) => {
               setLocation(selection);
-              if (selection) {
-                setLocationSkipped(false);
-                setSkipWarning(false);
-              }
+              if (selection) setLocationSkipped(false);
             }}
           />
-          {!location && !locationSkipped && !skipWarning && (
-            <button
-              type="button"
-              className="btn-ghost text-sm w-full"
-              onClick={() => setSkipWarning(true)}
-            >
-              Skip for now
-            </button>
+          {locationSkipped && !location && (
+            <p className="acct-note" data-tone="warn" role="status">
+              <strong>Your dot won’t be on the globe</strong> until you add an area. You can do it
+              later in Settings.
+            </p>
           )}
-          {skipWarning && !location && (
-            <div className="acct-note space-y-2" data-tone="warn" role="alert">
-              <p>
-                <strong>Your dot won’t be placed on the globe</strong> until you add a location. You
-                can add it later in Settings.
-              </p>
-              <div className="flex gap-2">
-                <SecondaryButton onClick={() => setSkipWarning(false)}>
-                  Add location
-                </SecondaryButton>
-                <PrimaryButton
-                  onClick={() => {
-                    setLocationSkipped(true);
-                    setSkipWarning(false);
-                  }}
-                >
-                  Skip anyway
-                </PrimaryButton>
-              </div>
-            </div>
-          )}
-          <label className="flex items-start gap-3 text-sm text-slate-700">
+          <label className="flex items-center gap-3 text-sm text-slate-700">
             <input
               type="checkbox"
-              className="mt-1 h-5 w-5"
+              className="h-5 w-5"
               checked={ageConfirmed}
               onChange={(e) => setAgeConfirmed(e.target.checked)}
             />
             <span>I’m 18 or older.</span>
           </label>
-          {locationSkipped && (
-            <p className="acct-note" data-tone="warn">
-              No location yet, so your dot won’t appear on the globe.
-            </p>
-          )}
         </div>
       )}
 
@@ -205,12 +191,22 @@ const ProfileWizard = ({ onSubmit, submitLabel = 'Create my dot', intro }) => {
       )}
 
       <div className="flex gap-2 pt-1">
-        {step > 0 && (
-          <SecondaryButton onClick={() => setStep((s) => s - 1)} disabled={submitting}>
+        {step > 0 ? (
+          <SecondaryButton
+            className="btn-sm"
+            onClick={() => setStep((s) => s - 1)}
+            disabled={submitting}
+          >
             Back
           </SecondaryButton>
+        ) : (
+          onCancel && (
+            <SecondaryButton className="btn-sm" onClick={onCancel}>
+              Cancel
+            </SecondaryButton>
+          )
         )}
-        <PrimaryButton className="flex-1" onClick={next} disabled={!canContinue}>
+        <PrimaryButton className="btn-sm flex-1" onClick={next} disabled={!canContinue}>
           {current.id === 'where' ? (submitting ? 'Creating…' : submitLabel) : 'Continue'}
         </PrimaryButton>
       </div>

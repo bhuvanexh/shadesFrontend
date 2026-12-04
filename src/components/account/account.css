@@ -44,6 +44,14 @@
   }
 }
 
+/* The avatar step scrolls inside its own list, so Back and Continue stay visible (Phase 36b). */
+.acct-avatars-scroll {
+  max-height: clamp(150px, calc(100dvh - 600px), 340px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px;
+}
+
 .acct-avatar {
   aspect-ratio: 1;
   border-radius: 999px;

@@ -131,6 +131,7 @@ const Login = () => {
       >
         <ProfileWizard
           onSubmit={createAccount}
+          onCancel={() => setMode(null)}
           intro={
             mode === 'guest' ? (
               <p className="acct-note">
@@ -140,9 +141,6 @@ const Login = () => {
             ) : null
           }
         />
-        <SecondaryButton className="w-full" onClick={() => setMode(null)}>
-          Cancel
-        </SecondaryButton>
       </AuthShell>
     );
   }

@@ -15,7 +15,7 @@ const OUTSIDE_NCR = 'Shades is Delhi NCR only for now. You can still look around
  * here on the device; `onChange` only ever receives { h3Cell, label, areaKey }. The raw GPS point
  * stays in this component's memory and is never sent anywhere; the area key only names the dot.
  */
-const LocationChooser = ({ value, onChange }) => {
+const LocationChooser = ({ value, onChange, compact = false }) => {
   const geolocation = useGeolocation();
   const areasQuery = useAreas();
   const [problem, setProblem] = useState('');
@@ -79,9 +79,9 @@ const LocationChooser = ({ value, onChange }) => {
             <LocateFixed className="w-4 h-4" aria-hidden="true" />
             {geolocation.loading || snapping ? 'Finding your area…' : 'Use my location'}
           </button>
-          <div className="acct-divider">or pick your area</div>
+          <div className="acct-divider">{compact ? 'or' : 'or pick your area'}</div>
           <AreaPicker
-            label="Your area (or the nearest one)"
+            label={compact ? 'Search your area' : 'Your area (or the nearest one)'}
             onChange={(area) => area && choose(area, area.label, area.key)}
           />
         </>
@@ -91,7 +91,8 @@ const LocationChooser = ({ value, onChange }) => {
           {problem || gpsError}
         </p>
       )}
-      <p className="text-xs text-slate-500">{LOCATION_COPY}</p>
+      {/* The chosen-area note already says "within about 1 km", so compact shows the line once. */}
+      {!(compact && value) && <p className="text-xs text-slate-500">{LOCATION_COPY}</p>}
     </div>
   );
 };
