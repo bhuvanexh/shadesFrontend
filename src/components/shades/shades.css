@@ -556,3 +556,59 @@
     animation: none;
   }
 }
+
+/* The crate (Phase 38): a list's picks at a glance above its ranked rows. */
+.crate {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 4px 2px 8px;
+  scrollbar-width: none;
+}
+.crate::-webkit-scrollbar {
+  display: none;
+}
+.crate-tile {
+  position: relative;
+  flex: none;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+}
+.crate-tile .cover-tile {
+  border-radius: 8px;
+}
+.crate-rank {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--shade-accent, var(--noir-people));
+  color: #0b0b12;
+  font: 700 11px var(--font-mono);
+}
+.crate-tile .crate-rank {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  box-shadow: 0 0 0 2px var(--noir-surface);
+}
+.crate--names {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+.crate-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 12px 4px 4px;
+  border: 1px solid color-mix(in srgb, var(--shade-accent, var(--noir-people)) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--shade-accent, var(--noir-people)) 8%, transparent);
+  font: 600 13px var(--font-body);
+  color: var(--noir-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
