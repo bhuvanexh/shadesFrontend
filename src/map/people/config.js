@@ -34,8 +34,8 @@ export const PEOPLE = Object.freeze({
   // tabs, while a panel is open, and never run with reduced motion.
   faceMin: 11.5,
   faceStack: 3, // avatars on each area's taste label
-  twinkleMs: 2400,
-  twinkleCount: 4,
+  twinkleMs: 4000, // calmer since Phase 38b (each glow is composited; off on low-end phones)
+  twinkleCount: 3,
   bubbleMs: 6000, // a new bubble this often
   bubbleShowMs: 4300, // how long one stays
 

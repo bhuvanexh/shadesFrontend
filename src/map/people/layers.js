@@ -11,8 +11,6 @@ export const PEOPLE_IDS = {
   names: 'people-names',
   hit: 'people-hit',
   faces: 'people-faces',
-  twinkleSource: 'people-twinkle',
-  twinkle: 'people-twinkle',
 };
 
 /** Layers a tap or hover on a person can land on: the dot, its face, its hit area, the username. */
@@ -133,32 +131,6 @@ export const addPeopleLayers = (map, p) => {
       'text-opacity': zoomed(tier1Max - 0.3, 0, tier1Max + 0.2, 0.9),
     },
   });
-};
-
-/**
- * The twinkle (Phase 38a): a tiny source holding the few people lit at a time; the layer's
- * opacity is faded in and out with paint transitions (GPU-interpolated, no per-frame work).
- */
-export const addTwinkleLayer = (map) => {
-  if (map.getSource(PEOPLE_IDS.twinkleSource)) return;
-  map.addSource(PEOPLE_IDS.twinkleSource, { type: 'geojson', data: emptyFeatureCollection });
-  map.addLayer(
-    {
-      id: PEOPLE_IDS.twinkle,
-      type: 'circle',
-      source: PEOPLE_IDS.twinkleSource,
-      minzoom: 8.5,
-      paint: {
-        'circle-color': ['get', 'colour'],
-        'circle-radius': zoomed(8.5, 9, tier1Max, 16, tier3Min, 24, maxZoom, 30),
-        'circle-blur': 0.9,
-        'circle-opacity': 0,
-        'circle-opacity-transition': { duration: 900, delay: 0 },
-        'circle-pitch-alignment': 'map',
-      },
-    },
-    PEOPLE_IDS.dots, // under the dots and faces
-  );
 };
 
 /** Lighting change: repaint in place. */

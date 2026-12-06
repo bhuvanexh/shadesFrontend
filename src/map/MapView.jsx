@@ -10,13 +10,7 @@ import { createMarkerSync } from './markers/signs';
 import addTrafficLights from './trafficLights';
 import PALETTES from '../theme/palettes';
 import { PEOPLE } from './people/config';
-import {
-  PEOPLE_IDS,
-  PERSON_LAYERS,
-  addPeopleLayers,
-  addTwinkleLayer,
-  paintPeople,
-} from './people/layers';
+import { PEOPLE_IDS, PERSON_LAYERS, addPeopleLayers, paintPeople } from './people/layers';
 import { addFaceImages } from './people/faces';
 import createAmbient from './people/ambient';
 import { emptyFeatureCollection } from './style/overlays';
@@ -357,7 +351,6 @@ const MapView = ({
       map.setFog(p.fog);
       addOverlays(map, p, eventsToGeoJSON(eventsRef.current || [], effectiveTimeRef.current));
       addPeopleLayers(map, p);
-      addTwinkleLayer(map);
       // Faces (Phase 38a): 24 small avatars, loaded once; until they arrive dots show.
       addFaceImages(map).catch(() => {});
       // Mapbox places the top layers' labels first. Locality names go above the usernames so a
