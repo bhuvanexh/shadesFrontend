@@ -3,6 +3,7 @@ import { PEOPLE } from './config';
 import { SHADE_SVG } from './shadeIcons';
 import { placeLabels } from './data';
 import { chooseClusters, mergeAreas } from './regions';
+import { avatarSrc } from '../../constants/profile';
 
 // Tier 1 taste labels (spec §7.2): one label per area group, cycling through the items that are
 // distinctive there. A fixed pool of at most PEOPLE.maxTasteLabels DOM markers is reused; which
@@ -28,13 +29,17 @@ const makeSlot = (onOpen) => {
   item.append(icon, title);
   const sub = document.createElement('span');
   sub.className = 'taste-sub';
+  // A few faces of the people there (Phase 38a), so a label reads as people, not a number.
+  const faces = document.createElement('span');
+  faces.className = 'taste-faces';
+  faces.setAttribute('aria-hidden', 'true');
   const place = document.createElement('span');
   place.className = 'taste-place';
   const count = document.createElement('span');
   count.className = 'taste-count';
-  sub.append(place, count);
+  sub.append(faces, place, count);
   el.append(item, sub);
-  const slot = { el, item, icon, title, place, count, area: null, index: 0, marker: null };
+  const slot = { el, item, icon, title, faces, place, count, area: null, index: 0, marker: null };
   el.addEventListener('click', (event) => {
     event.stopPropagation();
     if (slot.area) onOpen(slot.area);
@@ -68,6 +73,21 @@ export const createTasteLabels = (map, { onOpen }) => {
     setItem(slot, item, shade === 'all');
     // Region and NCR labels are compact: name and count only (CSS hides the item line).
     slot.el.classList.toggle('is-region', Boolean(area.level && area.level !== 'local'));
+    const faceKey = (area.faces || []).join(',');
+    if (slot.faces.dataset.key !== faceKey) {
+      slot.faces.replaceChildren(
+        ...(area.faces || []).map((id) => {
+          const img = document.createElement('img');
+          img.src = avatarSrc(id, 'sm') || '';
+          img.alt = '';
+          img.loading = 'lazy';
+          img.decoding = 'async';
+          return img;
+        }),
+      );
+      slot.faces.dataset.key = faceKey;
+    }
+    slot.faces.hidden = !faceKey;
     slot.place.textContent = area.locality;
     slot.count.textContent = ` · ${area.count}`;
     slot.el.setAttribute(

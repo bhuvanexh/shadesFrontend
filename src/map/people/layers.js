@@ -10,12 +10,15 @@ export const PEOPLE_IDS = {
   dots: 'people-dots',
   names: 'people-names',
   hit: 'people-hit',
+  faces: 'people-faces',
+  twinkleSource: 'people-twinkle',
+  twinkle: 'people-twinkle',
 };
 
-/** Layers a tap or hover on a person can land on: the dot, its wider hit area, the username. */
-export const PERSON_LAYERS = [PEOPLE_IDS.dots, PEOPLE_IDS.hit, PEOPLE_IDS.names];
+/** Layers a tap or hover on a person can land on: the dot, its face, its hit area, the username. */
+export const PERSON_LAYERS = [PEOPLE_IDS.dots, PEOPLE_IDS.faces, PEOPLE_IDS.hit, PEOPLE_IDS.names];
 
-const { tier1Max, tier3Min } = PEOPLE;
+const { tier1Max, tier3Min, faceMin, maxZoom } = PEOPLE;
 const zoomed = (...stops) => ['interpolate', ['linear'], ['zoom'], ...stops];
 const colour = ['case', ['get', 'self'], ACCENTS.live, ACCENTS.people];
 
@@ -71,8 +74,30 @@ export const addPeopleLayers = (map, p) => {
     paint: {
       'circle-color': '#000',
       'circle-opacity': 0,
-      'circle-radius': zoomed(8, 6, tier1Max, 9, tier3Min, 13, PEOPLE.maxZoom, 16),
+      'circle-radius': zoomed(8, 6, tier1Max, 9, faceMin, 14, tier3Min, 20, maxZoom, 24),
       'circle-pitch-alignment': 'map',
+    },
+  });
+  // Faces (Phase 38a): from faceMin each dot becomes the person's avatar in a ring of their
+  // shade's colour (images from faces.js). The dot stays underneath, so a face that hasn't
+  // loaded is still a dot. Billboarded (always upright), drawn on the GPU.
+  map.addLayer({
+    id: PEOPLE_IDS.faces,
+    type: 'symbol',
+    source: PEOPLE_IDS.source,
+    minzoom: faceMin - 0.3,
+    layout: {
+      'icon-image': ['concat', 'face-', ['get', 'avatarId'], '-', ['get', 'ring']],
+      // 48 px images: about 26 px at faceMin, 38 close up, 46 at the closest.
+      'icon-size': zoomed(faceMin - 0.3, 0.35, faceMin, 0.55, tier3Min, 0.8, maxZoom, 0.95),
+      'icon-allow-overlap': true,
+      'icon-ignore-placement': true,
+      // Your own face is drawn last, on top of anyone next to you.
+      'symbol-sort-key': ['case', ['get', 'self'], 1, 0],
+      'symbol-z-order': 'source',
+    },
+    paint: {
+      'icon-opacity': zoomed(faceMin - 0.3, 0, faceMin + 0.1, 1),
     },
   });
   // Tier 2: usernames, placed by priority with collision (lower sort key = placed first).
@@ -85,7 +110,17 @@ export const addPeopleLayers = (map, p) => {
       'text-field': ['get', 'username'],
       'text-font': MAP_FONT,
       'text-size': zoomed(tier1Max, 10, tier3Min, 12),
-      'text-offset': [0, 1.15], // below the dot (Phase 19 dots are bigger)
+      // Below the dot (Phase 19 dots are bigger), then below the face once faces show (38a).
+      'text-offset': zoomed(
+        faceMin - 0.3,
+        ['literal', [0, 1.15]],
+        faceMin + 0.2,
+        ['literal', [0, 1.45]],
+        tier3Min,
+        ['literal', [0, 1.75]],
+        maxZoom,
+        ['literal', [0, 2.1]],
+      ),
       'text-anchor': 'top',
       'text-padding': 3,
       'symbol-sort-key': ['get', 'priority'],
@@ -98,6 +133,32 @@ export const addPeopleLayers = (map, p) => {
       'text-opacity': zoomed(tier1Max - 0.3, 0, tier1Max + 0.2, 0.9),
     },
   });
+};
+
+/**
+ * The twinkle (Phase 38a): a tiny source holding the few people lit at a time; the layer's
+ * opacity is faded in and out with paint transitions (GPU-interpolated, no per-frame work).
+ */
+export const addTwinkleLayer = (map) => {
+  if (map.getSource(PEOPLE_IDS.twinkleSource)) return;
+  map.addSource(PEOPLE_IDS.twinkleSource, { type: 'geojson', data: emptyFeatureCollection });
+  map.addLayer(
+    {
+      id: PEOPLE_IDS.twinkle,
+      type: 'circle',
+      source: PEOPLE_IDS.twinkleSource,
+      minzoom: 8.5,
+      paint: {
+        'circle-color': ['get', 'colour'],
+        'circle-radius': zoomed(8.5, 9, tier1Max, 16, tier3Min, 24, maxZoom, 30),
+        'circle-blur': 0.9,
+        'circle-opacity': 0,
+        'circle-opacity-transition': { duration: 900, delay: 0 },
+        'circle-pitch-alignment': 'map',
+      },
+    },
+    PEOPLE_IDS.dots, // under the dots and faces
+  );
 };
 
 /** Lighting change: repaint in place. */
