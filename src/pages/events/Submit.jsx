@@ -10,6 +10,8 @@ import { venuePayload, venueProblem, venueReady } from '../../events/venue';
 import { dayKey, dayLabel, timesFrom } from '../../events/time';
 import { useMapControls } from '../../shell/mapControls';
 import { useGroups } from '../../api/groups';
+import PanelHead from '../../components/layout/PanelHead';
+import VOICE from '../../theme/voice';
 
 const STATUS = {
   draft: 'Waiting for review',
@@ -94,7 +96,13 @@ const SubmitEvent = () => {
   if (!me) {
     return (
       <div className="panel-page submit-page">
-        <h1 className="font-display text-2xl">Submit an event</h1>
+        <PanelHead
+          kana={VOICE.submit.kana}
+          kicker={VOICE.submit.kicker}
+          title={VOICE.submit.title}
+          accent={VOICE.submit.accent}
+          accentColor="var(--noir-events)"
+        />
         <p className="text-sm text-slate-600">
           Know something on in Delhi? Sign in, with Google or as a guest, to add it to the map.
         </p>
@@ -158,7 +166,13 @@ const SubmitEvent = () => {
   return (
     <div className="panel-page submit-page">
       <header>
-        <h1 className="font-display text-2xl leading-none">Submit an event</h1>
+        <PanelHead
+          kana={VOICE.submit.kana}
+          kicker={VOICE.submit.kicker}
+          title={VOICE.submit.title}
+          accent={VOICE.submit.accent}
+          accentColor="var(--noir-events)"
+        />
         <p className="text-xs text-slate-500">
           An admin checks it before it goes on the map. You’ll hear back either way
           {me.role === 'guest'

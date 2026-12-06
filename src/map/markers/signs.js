@@ -37,7 +37,9 @@ const eventEl = (props, onOpen, index, map, coords) => {
   const venue = String(props.venueName || '').split(' · ')[0];
   const word = document.createElement('span');
   word.className = 'w';
-  word.textContent = String(many ? venue : props.shortLabel || props.title || 'Event').slice(0, 12);
+  // Up to 14 characters, with "…" when cut (Phase 38: "Poetry Corne" read like a typo, N34).
+  const text = String(many ? venue : props.shortLabel || props.title || 'Event');
+  word.textContent = text.length > 14 ? `${text.slice(0, 13).trimEnd()}…` : text;
   const sep = document.createElement('span');
   sep.className = 'sep';
   const time = document.createElement('span');

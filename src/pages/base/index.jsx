@@ -19,6 +19,7 @@ import {
   useBaseState,
   usePostMessage,
 } from '../../api/base';
+import VOICE from '../../theme/voice';
 
 const MAX = 500;
 const RULES_URL = 'https://tvtropes.org/pmwiki/pmwiki.php/Main/RulesOfTheInternet';
@@ -304,6 +305,10 @@ const Base = () => {
     <div className="panel-page base-panel">
       <header className="base-head">
         <div>
+          <p className="ph-kicker">
+            <span className="ph-kana">{VOICE.base.kana}</span>
+            <span>{VOICE.base.kicker}</span>
+          </p>
           <h1 className="base-title">
             /b/ <span className="base-tagline">GC no one asked for</span>
           </h1>
@@ -355,9 +360,7 @@ const Base = () => {
       >
         {messages.isLoading && <Loader />}
         {messages.isFetchingNextPage && <p className="base-more">Loading earlier messages…</p>}
-        {!messages.isLoading && !list.length && (
-          <p className="base-empty">No messages yet. Say hi to Delhi.</p>
-        )}
+        {!messages.isLoading && !list.length && <p className="base-empty">{VOICE.empty.chat}</p>}
         <div style={{ height: virtualizer.getTotalSize(), position: 'relative' }}>
           {virtualizer.getVirtualItems().map((row) => (
             <div

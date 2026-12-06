@@ -9,6 +9,8 @@ import {
   useMarkRead,
   useNotifications,
 } from '../../api/notifications';
+import PanelHead from '../../components/layout/PanelHead';
+import VOICE from '../../theme/voice';
 
 const ago = (iso) => {
   const s = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
@@ -31,12 +33,15 @@ const Notifications = () => {
 
   return (
     <div className="panel-page space-y-4 pt-2">
-      <h1 className="font-display text-2xl">Notifications</h1>
+      <PanelHead
+        kana={VOICE.notifications.kana}
+        kicker={VOICE.notifications.kicker}
+        title={VOICE.notifications.title}
+        accent={VOICE.notifications.accent}
+      />
       {isLoading && <PanelSkeleton label="Loading notifications" />}
       {isError && <ErrorState onRetry={refetch} />}
-      {data && !data.items.length && (
-        <p className="conn-empty">Nothing yet. Fist bumps land here.</p>
-      )}
+      {data && !data.items.length && <p className="conn-empty">{VOICE.empty.pings}</p>}
       <ul className="notif-list">
         {data?.items.map((n) => (
           <li key={n._id} className={n.readAt ? 'notif' : 'notif notif--unread'}>

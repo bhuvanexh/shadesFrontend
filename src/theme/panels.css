@@ -1,0 +1,104 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   One panel style (Phase 38): the intro's neon-noir language in every panel — the shared header
+   (PanelHead.jsx), cards with a hairline neon edge and faint scanlines, mono section labels, and
+   proper tap areas for small links. Colours are the noir tokens, so Day and Night both work.
+   Loaded after noir.css.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Header ──────────────────────────────────────────────────────────────── */
+.ph {
+  --ph-accent: var(--shade-accent, var(--noir-live));
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.ph-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0;
+  font: 600 11px/1.3 var(--font-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--noir-muted);
+}
+.ph-kana {
+  letter-spacing: 0.1em;
+  /* Kicker lines also stand alone (outside .ph), so fall back to the shade accent, then pink. */
+  color: var(--ph-accent, var(--shade-accent, var(--noir-live)));
+}
+.ph-title {
+  margin: 0;
+  font: 700 clamp(24px, 6.4vw, 30px) / 1.08 var(--font-display);
+  letter-spacing: 0.01em;
+  color: var(--noir-text);
+  overflow-wrap: anywhere;
+}
+.ph--sm .ph-title {
+  font-size: 22px;
+}
+.ph-title em {
+  font-style: normal;
+  color: var(--ph-accent);
+  text-shadow: 0 0 16px color-mix(in srgb, var(--ph-accent) 45%, transparent);
+}
+.ph-sub {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--noir-muted);
+}
+
+/* ── Section labels: "GROUPS THAT KEEP HOSTING" style ────────────────────── */
+.ph-label {
+  margin: 0;
+  font: 600 11px/1.3 var(--font-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--noir-muted);
+}
+
+/* ── Cards inside panels: a hairline neon edge and faint scanlines ───────── */
+.shell-panel .card-soft,
+.shell-panel .card-soft-sm {
+  border-color: color-mix(in srgb, var(--card-accent, var(--noir-people)) 22%, var(--noir-border));
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.018) 0 1px,
+    transparent 1px 4px
+  );
+}
+/* The main card of a panel gets the intro's HUD corner brackets. */
+.shell-panel .card-hud {
+  position: relative;
+}
+.shell-panel .card-hud::before,
+.shell-panel .card-hud::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: color-mix(in srgb, var(--card-accent, var(--noir-people)) 75%, transparent);
+  border-style: solid;
+  pointer-events: none;
+}
+.shell-panel .card-hud::before {
+  top: 6px;
+  left: 6px;
+  border-width: 2px 0 0 2px;
+}
+.shell-panel .card-hud::after {
+  right: 6px;
+  bottom: 6px;
+  border-width: 0 2px 2px 0;
+}
+
+/* ── Small links get a real tap area (NOTICED N146) ──────────────────────── */
+.shade-credits a,
+.base-rules a,
+.tap-link {
+  display: inline-block;
+  padding-block: 6px;
+  margin-block: -6px;
+}

@@ -15,6 +15,7 @@ import Avatar from '../data-display/Avatar';
 import { priceLabel, whenLabel } from '../../events/format';
 import PriceChip from '../events/PriceChip';
 import { directionsUrl } from '../../events/venue';
+import VOICE from '../../theme/voice';
 
 const EventCard = ({ event, onClose, onGoing, onPeople, onSave, onMore, now, signedIn = true }) => {
   const open = Boolean(event);
@@ -184,7 +185,7 @@ const EventCard = ({ event, onClose, onGoing, onPeople, onSave, onMore, now, sig
                 ? 'Log in to see all attendees' // visitors don't get the count either (Phase 23)
                 : goingCount
                   ? `${goingCount} going${going.length ? ` · @${going[0].username}${goingCount > 1 ? ' and others' : ''}` : ''}`
-                  : 'Be the first to say you’re in'}
+                  : VOICE.empty.going}
             </span>
             <ChevronRight size={16} aria-hidden="true" />
           </button>

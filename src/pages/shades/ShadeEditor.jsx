@@ -15,6 +15,7 @@ import {
 } from '../../shades/listEditor';
 import ItemPicker from '../../components/shades/ItemPicker';
 import SortableList from '../../components/shades/SortableList';
+import Crate from '../../components/shades/Crate';
 import Credits from '../../components/shades/Credits';
 import PrimaryButton from '../../components/buttons/PrimaryButton';
 import SecondaryButton from '../../components/buttons/SecondaryButton';
@@ -24,6 +25,8 @@ import Loader from '../../components/feedback/Loader';
 import '../../components/shades/shades.css';
 import ShareCardDialog from '../../components/share/ShareCardDialog';
 import { useSelector } from 'react-redux';
+import PanelHead from '../../components/layout/PanelHead';
+import VOICE from '../../theme/voice';
 
 const safeNext = (raw) => (raw && raw.startsWith('/') && !raw.startsWith('//') ? raw : null);
 
@@ -98,12 +101,12 @@ const ShadeEditor = () => {
       className={`panel-page shade-accent--${shadeId} max-w-2xl mx-auto pt-24 pb-16 px-4 space-y-5`}
     >
       <header className="space-y-1">
-        {onboarding && (
-          <p className="text-xs uppercase tracking-wider text-slate-400">Almost there</p>
-        )}
-        <h1 className="text-2xl font-semibold text-slate-800 inline-flex items-center gap-2">
-          <definition.icon className="w-5 h-5" aria-hidden="true" /> Your {definition.name} shade
-        </h1>
+        <PanelHead
+          kana={VOICE.shade.kana}
+          kicker={`${definition.name} · ${onboarding ? 'almost there' : 'your picks'}`}
+          title={`your ${definition.name.toLowerCase()} shade`}
+          accent={definition.name.toLowerCase()}
+        />
         <p className="text-sm text-slate-600">
           Up to {LIST_MAX} in each list, favourite first. Add at least one thing to save.
         </p>
@@ -118,13 +121,14 @@ const ShadeEditor = () => {
             aria-labelledby={`list-${list.id}`}
           >
             <header className="flex items-baseline justify-between">
-              <h2 id={`list-${list.id}`} className="font-semibold text-slate-800">
+              <h2 id={`list-${list.id}`} className="ph-label">
                 {list.label}
               </h2>
               <span className="text-xs text-slate-400">
                 {entries.length}/{LIST_MAX}
               </span>
             </header>
+            <Crate entries={entries} kind={list.kind} />
             <SortableList
               label={`Your ${list.label.toLowerCase()}, in order`}
               entries={entries}

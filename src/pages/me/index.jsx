@@ -20,6 +20,8 @@ import Soon from '../../components/feedback/Soon';
 import useTimeTheme from '../../theme/useTimeTheme';
 import { THEME_DIAL } from '../../theme/copy';
 import './me.css';
+import PanelHead from '../../components/layout/PanelHead';
+import VOICE from '../../theme/voice';
 
 const Me = () => {
   const { data: me, isLoading, isError, refetch } = useMe();
@@ -50,7 +52,8 @@ const Me = () => {
 
   return (
     <div className="panel-page max-w-2xl mx-auto pt-24 pb-12 px-4 space-y-6">
-      <section className="card-soft me-header">
+      <PanelHead kana={VOICE.me.kana} kicker={VOICE.me.kicker} />
+      <section className="card-soft card-hud me-header">
         <div className="flex items-center gap-3.5 min-w-0">
           <Avatar avatarId={me?.avatarId} username={me?.username} size="xl" />
           {/* A touch of top padding settles the text block a little lower than dead-centre on the
@@ -163,7 +166,7 @@ const Me = () => {
 
       <section className="space-y-3">
         <header className="flex items-center justify-between">
-          <h2 className="text-base font-semibold text-slate-800">Your shades</h2>
+          <h2 className="ph-label">{VOICE.me.shades}</h2>
           <span className="me-shades-count">
             {myShades.length} of {SHADE_IDS.length} filled
           </span>
