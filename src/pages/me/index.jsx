@@ -17,6 +17,8 @@ import InterlinkedInviteButton from '../../components/share/InterlinkedInviteBut
 import PrimaryButton from '../../components/buttons/PrimaryButton';
 import { useState } from 'react';
 import Soon from '../../components/feedback/Soon';
+import useTimeTheme from '../../theme/useTimeTheme';
+import { THEME_DIAL } from '../../theme/copy';
 import './me.css';
 
 const Me = () => {
@@ -26,6 +28,7 @@ const Me = () => {
   const logout = useLogout();
   const navigate = useNavigate();
   const [sharing, setSharing] = useState(false);
+  const { mode: lighting, setMode: setLighting } = useTimeTheme();
 
   if (isLoading) {
     return (
@@ -105,6 +108,21 @@ const Me = () => {
             <Shield className="w-3.5 h-3.5" aria-hidden="true" /> Admin
           </a>
         )}
+        {/* Day / Night (Phase 38c): on phones this is the only place to switch it. */}
+        <div className="me-lighting" role="group" aria-label="Lighting">
+          {THEME_DIAL.map(({ mode, emoji, label }) => (
+            <button
+              key={mode}
+              type="button"
+              aria-pressed={lighting === mode}
+              aria-label={label}
+              title={label}
+              onClick={() => setLighting(mode)}
+            >
+              <span aria-hidden="true">{emoji}</span> {mode === 'day' ? 'Day' : 'Night'}
+            </button>
+          ))}
+        </div>
         <button
           type="button"
           className="pill inline-flex items-center gap-1.5 py-2"

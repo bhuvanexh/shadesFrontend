@@ -420,6 +420,19 @@
 .plans-head .list-tabs {
   flex: none;
 }
+/* Small phones (Phase 38c): the All plans | Near me | Groups switch wraps under the title instead
+   of running off the screen. */
+@media (max-width: 420px) {
+  .plans-head {
+    flex-wrap: wrap;
+  }
+  .plans-head .list-tabs {
+    flex: 1 1 100%;
+  }
+  .plans-head .list-tabs > * {
+    flex: 1;
+  }
+}
 .plans-controls {
   display: flex;
   gap: 8px;

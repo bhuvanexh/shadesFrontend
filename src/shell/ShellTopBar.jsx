@@ -5,7 +5,6 @@ import AccountButton from '../components/map-ui/AccountButton';
 import BellButton from './BellButton';
 import BaseButton from './BaseButton';
 import { OTHER_SHADE, shadeRegistry } from '../shades/registry';
-import { THEME_DIAL } from '../theme/copy';
 import Soon from '../components/feedback/Soon';
 
 const CHIPS = [
@@ -15,7 +14,8 @@ const CHIPS = [
 
 /**
  * Top controls (spec §7.1): People | Events, shade chips (Other faded, "Coming soon" on hover/tap), notifications
- * bell, theme override and account.
+ * bell, theme override (desktop only; phones switch Day / Night on the account page, Phase 38c)
+ * and account.
  */
 const ShellTopBar = ({
   mode,
@@ -67,26 +67,6 @@ const ShellTopBar = ({
         </div>
         <div className="shell-top-right">
           <ThemeDial mode={themeMode} onChange={onThemeMode} inline />
-          {(() => {
-            // Phones: one button that toggles Day ↔ Night.
-            const i = Math.max(
-              0,
-              THEME_DIAL.findIndex((d) => d.mode === themeMode),
-            );
-            const current = THEME_DIAL[i];
-            const next = THEME_DIAL[(i + 1) % THEME_DIAL.length];
-            return (
-              <button
-                type="button"
-                className="theme-cycle shell-icon-btn surf"
-                aria-label={`Lighting: ${current.label}. Switch to ${next.label}`}
-                title={current.label}
-                onClick={() => onThemeMode(next.mode)}
-              >
-                <span aria-hidden="true">{current.emoji}</span>
-              </button>
-            );
-          })()}
           <BaseButton />
           <BellButton />
           <AccountButton />

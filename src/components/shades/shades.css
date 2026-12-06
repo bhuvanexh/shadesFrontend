@@ -442,6 +442,12 @@
 .shade-summary-edit {
   color: var(--app-muted, #777);
   transition: color 0.2s;
+  /* A 36 px tap area on phones (Phase 38c), without changing how it looks. */
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 8px;
+  margin: -8px -8px -8px 0;
 }
 .shade-summary-edit:hover {
   color: var(--shade-accent);
