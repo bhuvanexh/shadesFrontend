@@ -24,3 +24,14 @@ describe('ist (clock only; no longer drives the theme)', () => {
     expect(clock.ap).toBe('am');
   });
 });
+
+describe('moodFor (Phase 38: the clock follows the time of day)', async () => {
+  const { moodFor } = await import('./voice');
+  it('names the time of day in Delhi', () => {
+    expect(moodFor(7)).toBe('morning');
+    expect(moodFor(14)).toBe('afternoon');
+    expect(moodFor(19)).toBe('evening');
+    expect(moodFor(23)).toBe('after dark');
+    expect(moodFor(2)).toBe('after dark');
+  });
+});
