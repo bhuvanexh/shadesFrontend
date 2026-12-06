@@ -13,13 +13,16 @@ import { useEvents } from '../../api/events';
 import { windowCounts } from '../../events/counts';
 import { byDistance } from '../../events/nearby';
 import { venueLine } from '../../events/format';
+import { useSelector } from 'react-redux';
 
 const PRICES = [
   { id: null, label: 'Any price' },
   { id: 'free', label: 'Free' },
   { id: 'paid', label: 'Paid' },
 ];
-const SORTS = { popular: 'Popular', soon: 'Soonest', near: 'Nearest' };
+const SORTS = { popular: 'Popular', foryou: 'For you', soon: 'Soonest', near: 'Nearest' };
+// "For you" (Phase 37): plans where people with your taste are going first (the server's `taste`
+// count), then the Popular order. Only for people with a shade.
 
 const matches = (event, q) => {
   if (!q) return true;
@@ -51,6 +54,7 @@ const Browse = () => {
   const q = query.trim().toLowerCase();
   const near = tab === 'near';
   const coords = ctx.geo.coords;
+  const hasShade = useSelector((s) => (s.auth.user?.unlockedShades?.length || 0) > 0);
 
   // "Today (18)": the five windows, following the kind and price filters.
   const counts = useMemo(
@@ -69,13 +73,17 @@ const Browse = () => {
     if (near || sort === 'near') return coords ? items : [];
     const soonest = (a, b) => new Date(a.startsAt) - new Date(b.startsAt);
     // Popular (Phase 26, owner): plans people are going to first, the rest in a random order.
-    if (sort === 'popular')
-      return popularOrder(items, {
+    const popular = () =>
+      popularOrder(items, {
         count: (e) => e.interestCount || 0,
         id: (e) => e.id,
         seed,
         tie: soonest,
       });
+    if (sort === 'popular') return popular();
+    // Array sort is stable, so equal taste counts keep the Popular order.
+    if (sort === 'foryou')
+      return popular().sort((a, b) => (b.taste?.count || 0) - (a.taste?.count || 0));
     return [...items].sort(soonest);
   }, [ctx.events, q, coords, near, sort, seed]);
 
@@ -274,6 +282,7 @@ const Browse = () => {
               <select value={sort} onChange={(e) => setSort(e.target.value)}>
                 {Object.entries(SORTS)
                   .filter(([id]) => id !== 'near' || coords)
+                  .filter(([id]) => id !== 'foryou' || hasShade)
                   .map(([id, label]) => (
                     <option key={id} value={id}>
                       {label}

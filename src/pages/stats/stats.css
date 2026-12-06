@@ -1,0 +1,162 @@
+/* Stats panel (Phase 37): Delhi's top picks, in the onboarding's neon-noir voice. */
+
+.stats-controls {
+  display: grid;
+  gap: 10px;
+}
+.stats-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.stats-tab {
+  min-height: 40px;
+  border: 1px solid color-mix(in srgb, var(--shade-accent) 35%, var(--noir-border));
+  border-radius: 8px;
+  background: var(--noir-surface-alt);
+  color: var(--noir-muted);
+  font: 700 15px var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.stats-tab[aria-selected='true'] {
+  border-color: var(--shade-accent);
+  color: var(--shade-accent);
+  background: color-mix(in srgb, var(--shade-accent) 12%, var(--noir-surface-alt));
+  box-shadow: 0 0 16px color-mix(in srgb, var(--shade-accent) 25%, transparent);
+}
+.stats-period {
+  justify-self: start;
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--noir-border);
+  border-radius: 999px;
+}
+.stats-period button {
+  min-height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--noir-muted);
+  font: 600 12px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.stats-period button[aria-pressed='true'] {
+  background: var(--onb-accent);
+  color: #0b0b12;
+}
+
+.stats-list ol {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.stats-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  color: var(--noir-text);
+  text-decoration: none;
+  transition: background 0.15s;
+}
+.stats-row:hover,
+.stats-row:focus-visible {
+  background: var(--noir-surface-alt);
+}
+.stats-rank {
+  flex: none;
+  width: 18px;
+  font: 700 18px var(--font-display);
+  color: var(--onb-accent);
+  text-align: center;
+}
+.stats-text {
+  flex: 1;
+  min-width: 0;
+}
+.stats-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.stats-you {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--noir-live);
+  color: #0b0b12;
+  font: 700 10px/1.4 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.stats-sub {
+  display: block;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--noir-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.stats-count {
+  flex: none;
+  min-width: 32px;
+  font: 700 18px var(--font-display);
+  color: var(--noir-text);
+  text-align: right;
+}
+.stats-empty {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 16px;
+  border: 1px dashed var(--noir-border);
+  border-radius: 12px;
+  color: var(--noir-muted);
+  font-size: 14px;
+}
+.stats-empty p {
+  margin: 0;
+}
+.stats-foot {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--noir-muted);
+}
+
+/* Who picked it */
+.stats-item-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.stats-item-title {
+  margin: 2px 0 0;
+  font-size: 26px;
+}
+.area-sheet-list.stats-people {
+  height: calc(var(--sheet-h, 92dvh) - 300px);
+}
+@media (min-width: 768px) {
+  .area-sheet-list.stats-people {
+    height: calc(100dvh - 300px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stats-row {
+    transition: none;
+  }
+}

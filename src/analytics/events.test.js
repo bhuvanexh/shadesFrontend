@@ -3,8 +3,8 @@ import { EVENT_PROPS, cleanEvent, optedOut, scrubPath } from './events';
 import { EVENTS } from './track';
 
 describe('analytics events', () => {
-  it('has the 16 Phase 9 events and the 2 Phase 36 ones, each with a constant', () => {
-    expect(Object.keys(EVENT_PROPS)).toHaveLength(18);
+  it('has the 16 Phase 9 events, 2 from Phase 36 and 1 from Phase 37, each with a constant', () => {
+    expect(Object.keys(EVENT_PROPS)).toHaveLength(19);
     expect(EVENTS.FIST_BUMP_SENT).toBe('fist_bump_sent');
     expect(Object.values(EVENTS)).toEqual(Object.keys(EVENT_PROPS));
   });

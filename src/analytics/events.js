@@ -29,6 +29,8 @@ export const EVENT_PROPS = Object.freeze({
   // Phase 36: the welcome boxes and the first-run tips on the globe.
   welcome_shown: { kind: ['people', 'events'] },
   tips_done: { skipped: [true, false] },
+  // Phase 37: the stats panel.
+  stats_opened: { shade: SHADE },
 });
 
 /** Pure: keep only known events and allowed property values. → { name, data } or null */

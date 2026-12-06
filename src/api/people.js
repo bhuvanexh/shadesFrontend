@@ -20,6 +20,11 @@ export const peopleApi = {
         params: { shade, ids: ids.join(','), ...(covers && { covers: 1 }) },
       })
       .then((r) => r.data),
+  /** Stats panel (Phase 37): each list's top picks, all time or this week. */
+  top: (shade, period = 'all') =>
+    axiosClient.get('/people/top', { params: { shade, period } }).then((r) => r.data),
+  /** Who on the globe picked an item → { item, people: [{ id, rank, list }] }. */
+  byItem: (itemId) => axiosClient.get(`/people/by-item/${itemId}`).then((r) => r.data),
 };
 
 const useViewerId = () => useSelector((state) => state.auth.user?._id || 'visitor');
@@ -95,5 +100,24 @@ export const usePersonTops = (person) => {
     })),
     combine: (results) =>
       Object.fromEntries(SHADE_ORDER.map((shade, i) => [shade, results[i].data?.[id] || null])),
+  });
+};
+
+/** Stats panel (Phase 37): the counts are shared, so the key needs no viewer. */
+export const useTopPicks = (shade, period) =>
+  useQuery({
+    queryKey: ['people', 'top', shade, period],
+    queryFn: () => peopleApi.top(shade, period),
+    staleTime: 5 * 60_000,
+  });
+
+/** Who picked one item; blocks apply per viewer. */
+export const useByItem = (itemId) => {
+  const viewer = useViewerId();
+  return useQuery({
+    queryKey: ['people', 'by-item', itemId, viewer],
+    queryFn: () => peopleApi.byItem(itemId),
+    enabled: Boolean(itemId),
+    staleTime: 60_000,
   });
 };

@@ -4,6 +4,7 @@ import { Check, ChevronRight, Heart, MapPin, Navigation, Share2, X } from 'lucid
 import { shadeOf } from '../../constants/shadeCatalog';
 import { shareLink } from '../../api/share';
 import { recurrenceLabel } from '../../events/time';
+import TasteLine from '../events/TasteLine';
 import Avatar from '../data-display/Avatar';
 
 /**
@@ -187,6 +188,7 @@ const EventCard = ({ event, onClose, onGoing, onPeople, onSave, onMore, now, sig
             </span>
             <ChevronRight size={16} aria-hidden="true" />
           </button>
+          <TasteLine taste={event.taste} />
 
           {/* Two actions: the plan, and the way there. */}
           <div className="ec-actions">
