@@ -4,6 +4,7 @@ import { Toaster } from 'react-hot-toast';
 import { router } from './router';
 import { TimeThemeProvider } from './theme/useTimeTheme';
 import { trackPageview } from './analytics/track';
+import useKeyboardInset from './hooks/useKeyboardInset';
 
 // One page view per route change (the map shell stays mounted, so this follows the router).
 const usePageviews = () =>
@@ -20,6 +21,8 @@ const usePageviews = () =>
 
 const App = () => {
   usePageviews();
+  // Sheets stay above the phone keyboard (Phase 38c).
+  useKeyboardInset();
   return (
     <TimeThemeProvider>
       <RouterProvider router={router} />

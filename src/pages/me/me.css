@@ -46,3 +46,23 @@
   color: var(--app-text, #2c3344);
   background: var(--app-surface-alt, #f4efe6);
 }
+
+/* Day / Night switch (Phase 38c): two segments, the active one lit. */
+.me-lighting {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid var(--noir-border);
+  border-radius: 999px;
+}
+.me-lighting button {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: var(--noir-muted);
+  font: 600 13px var(--font-body);
+}
+.me-lighting button[aria-pressed='true'] {
+  background: var(--noir-live);
+  color: #12060c;
+}

@@ -225,18 +225,34 @@
   color: var(--noir-muted);
 }
 
-/* The clock sits under the top bar on phones so the bar fits 390 px. */
-/* Phones: no clock in the bar, and the theme override is one cycling button. */
-.theme-cycle {
-  display: none;
+/* Phones: no clock and no Day/Night switch in the bar (it's on the account page, Phase 38c), so
+   the bar fits a 360 px screen. Its buttons never shrink (they did, to a sliver, at 360 px). */
+.shell-top .shell-icon-btn {
+  flex: none;
+}
+@media (max-width: 380px) {
+  .shell-top {
+    left: 10px;
+    right: 10px;
+    gap: 6px;
+  }
+  .shell-top-left,
+  .shell-top-right {
+    gap: 6px;
+  }
+  .shell-top .shell-icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+  .shell-top .shell-mode button {
+    padding: 6px 7px;
+    letter-spacing: 0.02em;
+  }
 }
 @media (max-width: 720px) {
   .shell-top .map-clock-slot,
   .shell-top .map-dial {
     display: none;
-  }
-  .theme-cycle {
-    display: inline-flex;
   }
   .shell-mode button {
     padding: 6px 10px;
@@ -947,11 +963,14 @@ button.area-love:focus-visible {
   }
 }
 @media (max-width: 767px) {
+  /* Above the on-screen keyboard (Phase 38c): --kb is how much of the screen the keyboard covers
+     and --vvh the height still visible (both from the VisualViewport API, useKeyboardInset). The
+     sheet sits on the keyboard and never grows past the visible area. */
   .shell-panel {
     left: 0;
     right: 0;
-    bottom: 0;
-    height: var(--sheet-h, 92dvh);
+    bottom: var(--kb, 0px);
+    height: min(var(--sheet-h, 92dvh), calc(var(--vvh, 100dvh) - 12px));
     border-radius: 22px 22px 0 0;
     border-width: 1px 0 0;
     transition: height 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
