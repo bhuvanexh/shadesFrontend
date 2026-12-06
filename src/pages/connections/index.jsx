@@ -20,6 +20,8 @@ import {
   useWithdrawBump,
 } from '../../api/fistbumps';
 import Soon from '../../components/feedback/Soon';
+import PanelHead from '../../components/layout/PanelHead';
+import VOICE from '../../theme/voice';
 
 const Person = ({ user, children, aside }) => (
   <li className="conn-row">
@@ -53,7 +55,12 @@ const Connections = () => {
   if (isGuest) {
     return (
       <div className="panel-page space-y-5 pt-2">
-        <h1 className="font-display text-2xl">Connections</h1>
+        <PanelHead
+          kana={VOICE.connections.kana}
+          kicker={VOICE.connections.kicker}
+          title={VOICE.connections.title}
+          accent={VOICE.connections.accent}
+        />
         {me.bumpAttemptCount > 0 && (
           <p className="guest-bump-nudge" role="status">
             {me.bumpAttemptCount} {me.bumpAttemptCount === 1 ? 'person' : 'people'} wanted to
@@ -71,7 +78,12 @@ const Connections = () => {
   const loading = incoming.isLoading || outgoing.isLoading || connections.isLoading;
   return (
     <div className="panel-page space-y-6 pt-2">
-      <h1 className="font-display text-2xl">Connections</h1>
+      <PanelHead
+        kana={VOICE.connections.kana}
+        kicker={VOICE.connections.kicker}
+        title={VOICE.connections.title}
+        accent={VOICE.connections.accent}
+      />
       {loading && <PanelSkeleton label="Loading connections" />}
 
       <section className="space-y-2" aria-labelledby="bumps-in">

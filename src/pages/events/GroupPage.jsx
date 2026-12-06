@@ -7,6 +7,7 @@ import PanelSkeleton from '../../components/feedback/PanelSkeleton';
 import { useGroup } from '../../api/groups';
 import { shareLink } from '../../api/share';
 import { useEventsShell } from '../../shell/events/EventsContext';
+import VOICE from '../../theme/voice';
 
 /**
  * An organising group's page (Phase 11): who they are, how to reach them (Instagram, WhatsApp,
@@ -55,7 +56,10 @@ const GroupPage = () => {
           {group.emoji}
         </span>
         <div>
-          <p className="group-kicker">Organising group</p>
+          <p className="ph-kicker" style={{ '--ph-accent': 'var(--noir-events)' }}>
+            <span className="ph-kana">{VOICE.group.kana}</span>
+            <span>{VOICE.group.kicker}</span>
+          </p>
           <h1 className="group-name">{group.name}</h1>
         </div>
         <button

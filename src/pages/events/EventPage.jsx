@@ -24,6 +24,7 @@ import { dayLabel, recurrenceLabel } from '../../events/time';
 import { kmText, kmTo } from '../../events/nearby';
 import { icsFor, icsName } from '../../events/calendar';
 import { directionsUrl } from '../../events/venue';
+import VOICE from '../../theme/voice';
 
 const download = (name, content) => {
   const url = URL.createObjectURL(new Blob([content], { type: 'text/calendar;charset=utf-8' }));
@@ -137,6 +138,10 @@ const EventPage = () => {
         </div>
       </div>
 
+      <p className="ph-kicker" style={{ '--ph-accent': 'var(--noir-events)' }}>
+        <span className="ph-kana">{VOICE.event.kana}</span>
+        <span>{VOICE.event.kicker}</span>
+      </p>
       <h1 className="event-title">{event.title}</h1>
       <p className="event-where">
         <MapPin size={15} aria-hidden="true" />
@@ -226,7 +231,7 @@ const EventPage = () => {
               ? 'Log in to see all attendees' // visitors don't get the count either (Phase 23)
               : event.interestCount
                 ? `${event.interestCount} going`
-                : 'Be the first to say you’re in'}
+                : VOICE.empty.going}
           </span>
           <ChevronRight size={16} aria-hidden="true" />
         </button>

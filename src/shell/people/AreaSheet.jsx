@@ -4,6 +4,7 @@ import PeopleList from './PeopleList';
 import '../../components/shades/shades.css';
 import PeopleSearch from './PeopleSearch';
 import { filterByName, normalizeQuery } from '../../map/people/list';
+import VOICE from '../../theme/voice';
 
 /**
  * Tapping a taste label (spec §7.2): the people in that area, as a virtualised list (an area can
@@ -24,6 +25,10 @@ const AreaSheet = ({ area, people, shade, onOpenPerson, onOpenItem }) => {
   return (
     <div className="area-sheet">
       <header className="area-sheet-head">
+        <p className="ph-kicker">
+          <span className="ph-kana">{VOICE.area.kana}</span>
+          <span>{VOICE.area.kicker}</span>
+        </p>
         <h2 className="font-display text-2xl leading-tight">{area.locality}</h2>
         <p className="text-sm text-slate-500">
           {searching

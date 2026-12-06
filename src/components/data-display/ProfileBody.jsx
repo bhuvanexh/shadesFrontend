@@ -16,6 +16,7 @@ import ShareCardDialog from '../share/ShareCardDialog';
 import InterlinkedInviteButton from '../share/InterlinkedInviteButton';
 import PrimaryButton from '../buttons/PrimaryButton';
 import track, { EVENTS } from '../../analytics/track';
+import VOICE from '../../theme/voice';
 
 const SHADE_LABEL = { music: 'Music', film: 'Film', books: 'Books' };
 
@@ -58,6 +59,10 @@ const ProfileBody = ({ profile, onClose }) => {
       <header className="flex items-center gap-3">
         <Avatar avatarId={profile.avatarId} username={profile.username} size="xl" />
         <div className="min-w-0">
+          <p className="ph-kicker">
+            <span className="ph-kana">{VOICE.profile.kana}</span>
+            <span>{VOICE.profile.kicker}</span>
+          </p>
           <h2 className="font-display text-2xl leading-tight truncate">@{profile.username}</h2>
           <p className="text-sm text-slate-500">
             {[profile.pronouns, profile.localityName].filter(Boolean).join(' · ')}

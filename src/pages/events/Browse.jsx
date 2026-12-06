@@ -14,6 +14,7 @@ import { windowCounts } from '../../events/counts';
 import { byDistance } from '../../events/nearby';
 import { venueLine } from '../../events/format';
 import { useSelector } from 'react-redux';
+import VOICE from '../../theme/voice';
 
 const PRICES = [
   { id: null, label: 'Any price' },
@@ -109,7 +110,13 @@ const Browse = () => {
   return (
     <div className="panel-page plans">
       <header className="plans-head">
-        <h1 className="plans-title">Catalogue</h1>
+        <div className="plans-title-block">
+          <p className="ph-kicker" style={{ '--ph-accent': 'var(--noir-events)' }}>
+            <span className="ph-kana">{VOICE.catalogue.kana}</span>
+            <span>{VOICE.catalogue.kicker}</span>
+          </p>
+          <h1 className="plans-title">{VOICE.catalogue.title}</h1>
+        </div>
         <CatalogueTabs
           active={tab}
           onSelect={(id) => {

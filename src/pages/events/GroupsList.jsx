@@ -7,6 +7,7 @@ import { useGroups } from '../../api/groups';
 import { dayKey, dayLabel } from '../../events/time';
 import { popularOrder } from '../../events/popular';
 import { useEventsShell } from '../../shell/events/EventsContext';
+import VOICE from '../../theme/voice';
 
 /**
  * Every organising group (Phase 26, owner): the Catalogue's Groups tab. Groups with plans coming up
@@ -115,7 +116,13 @@ const GroupsList = () => {
   return (
     <div className="panel-page plans groups-list">
       <header className="plans-head">
-        <h1 className="plans-title">Catalogue</h1>
+        <div className="plans-title-block">
+          <p className="ph-kicker" style={{ '--ph-accent': 'var(--noir-events)' }}>
+            <span className="ph-kana">{VOICE.catalogue.kana}</span>
+            <span>{VOICE.catalogue.kicker}</span>
+          </p>
+          <h1 className="plans-title">{VOICE.catalogue.title}</h1>
+        </div>
         <CatalogueTabs active="groups" onSelect={selectTab} />
       </header>
 

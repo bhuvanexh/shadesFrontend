@@ -14,6 +14,7 @@ import { usePublicProfile } from '../../api/users';
 import { useUserPlans } from '../../api/groups';
 import { planTeaser } from '../../events/profilePlans';
 import { canOpenProfiles, claimTarget } from './claim';
+import VOICE from '../../theme/voice';
 
 const SHADE_LABEL = { music: 'Music', film: 'Film', books: 'Books' };
 // Most tiles in a shade's strip: five fit beside the label at phone width (390 px).
@@ -124,6 +125,10 @@ const PersonPreview = ({ person, user, search }) => {
       <header className="flex items-center gap-3">
         <Avatar avatarId={person.avatarId} username={person.username} size="lg" />
         <div className="min-w-0">
+          <p className="ph-kicker">
+            <span className="ph-kana">{VOICE.preview.kana}</span>
+            <span>{VOICE.preview.kicker}</span>
+          </p>
           <h2 className="font-display text-2xl leading-tight truncate">
             @{person.username}
             {isSelf ? <span className="person-preview-you"> · you</span> : null}

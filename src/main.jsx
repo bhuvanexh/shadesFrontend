@@ -21,6 +21,7 @@ import '@fontsource/jetbrains-mono/latin-500.css';
 import './css/global.css';
 import './theme/tokens.css';
 import './theme/noir.css';
+import './theme/panels.css';
 import './theme/motion.css';
 import './theme/events.css';
 import './theme/interactions.css';

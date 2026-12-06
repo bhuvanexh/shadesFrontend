@@ -17,6 +17,8 @@ import ConfirmDialog from '../../components/feedback/ConfirmDialog';
 import Credits from '../../components/shades/Credits';
 import { normalizeUsername, pronounsError } from '../../utils/profileRules';
 import '../../components/account/account.css';
+import PanelHead from '../../components/layout/PanelHead';
+import VOICE from '../../theme/voice';
 
 const errorMessage = (err, fallback) => err?.response?.data?.message || fallback;
 
@@ -163,23 +165,28 @@ const Settings = () => {
       <SecondaryButton onClick={() => navigate('/me')} className="text-xs">
         ← Back to your profile
       </SecondaryButton>
-      <h1 className="text-2xl font-semibold text-slate-800">Settings</h1>
+      <PanelHead
+        kana={VOICE.settings.kana}
+        kicker={VOICE.settings.kicker}
+        title={VOICE.settings.title}
+        accent={VOICE.settings.accent}
+      />
 
       {me && (
         <>
           <section className="card-soft space-y-3">
-            <h2 className="text-base font-semibold text-slate-800">Profile</h2>
+            <h2 className="ph-label">Profile</h2>
             <ProfileSection key={me.updatedAt} me={me} />
           </section>
 
           <section className="card-soft space-y-3">
-            <h2 className="text-base font-semibold text-slate-800">Location</h2>
+            <h2 className="ph-label">Location</h2>
             <LocationSection me={me} />
           </section>
 
           <section className="card-soft space-y-3">
             <header className="space-y-1">
-              <h2 className="text-base font-semibold text-slate-800">Socials</h2>
+              <h2 className="ph-label">Socials</h2>
               <p className="text-sm text-slate-600">
                 Only people you’ve connected with can see these.
               </p>
@@ -196,7 +203,7 @@ const Settings = () => {
           </section>
 
           <section className="card-soft space-y-3" aria-labelledby="plans-pref-title">
-            <h2 id="plans-pref-title" className="text-base font-semibold text-slate-800">
+            <h2 id="plans-pref-title" className="ph-label">
               Plans
             </h2>
             <label className="flex items-start gap-3 text-sm text-slate-700">
@@ -221,7 +228,7 @@ const Settings = () => {
           </section>
 
           <section className="card-soft space-y-3" aria-labelledby="email-title">
-            <h2 id="email-title" className="text-base font-semibold text-slate-800">
+            <h2 id="email-title" className="ph-label">
               Emails
             </h2>
             <EmailSettings me={me} />
@@ -230,7 +237,7 @@ const Settings = () => {
       )}
 
       <section className="card-soft space-y-3" aria-labelledby="intro-title">
-        <h2 id="intro-title" className="text-base font-semibold text-slate-800">
+        <h2 id="intro-title" className="ph-label">
           Intro
         </h2>
         <p className="text-sm text-slate-600">Watch the welcome again, over the globe.</p>
@@ -238,7 +245,7 @@ const Settings = () => {
       </section>
 
       <section className="card-soft space-y-2" aria-labelledby="credits-title">
-        <h2 id="credits-title" className="text-base font-semibold text-slate-800">
+        <h2 id="credits-title" className="ph-label">
           Credits
         </h2>
         <Credits />

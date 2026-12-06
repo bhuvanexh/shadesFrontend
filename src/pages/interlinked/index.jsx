@@ -19,6 +19,7 @@ import {
   useTakeTest,
 } from '../../api/share';
 import track, { EVENTS } from '../../analytics/track';
+import VOICE from '../../theme/voice';
 
 const SHADE_LABEL = { music: 'Music', film: 'Film', books: 'Books' };
 const VERDICT_CLASS = {
@@ -140,7 +141,10 @@ const Interlinked = () => {
   return (
     <div className="panel-page space-y-5 pt-2 il-page">
       <header className="text-center space-y-3">
-        <p className="il-kicker">The Interlinked test</p>
+        <p className="ph-kicker il-kicker">
+          <span className="ph-kana">{VOICE.interlinked.kana}</span>
+          <span>{VOICE.interlinked.kicker}</span>
+        </p>
         <Avatar avatarId={owner.avatarId} username={owner.username} size="xl" className="mx-auto" />
         <h1 className="font-display text-3xl leading-tight">
           {t.isOwner ? 'Your Interlinked test' : `How interlinked are you with @${owner.username}?`}

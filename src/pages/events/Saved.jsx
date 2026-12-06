@@ -4,6 +4,8 @@ import { eventsApi } from '../../api/events';
 import { recurrenceLabel } from '../../events/time';
 import PanelSkeleton from '../../components/feedback/PanelSkeleton';
 import ErrorState from '../../components/feedback/ErrorState';
+import PanelHead from '../../components/layout/PanelHead';
+import VOICE from '../../theme/voice';
 
 const when = (value) =>
   new Intl.DateTimeFormat('en-IN', {
@@ -31,10 +33,14 @@ const SavedEvents = () => {
   });
   return (
     <div className="panel-page space-y-4 pt-2">
-      <header className="space-y-1">
-        <h1 className="text-3xl font-semibold text-slate-800">Saved plans</h1>
-        <p className="text-sm text-slate-600">Events you kept for later.</p>
-      </header>
+      <PanelHead
+        kana={VOICE.saved.kana}
+        kicker={VOICE.saved.kicker}
+        title={VOICE.saved.title}
+        accent={VOICE.saved.accent}
+        sub="Events you kept for later."
+        accentColor="var(--noir-events)"
+      />
       {isLoading ? (
         <PanelSkeleton rows={3} label="Loading your saved plans" />
       ) : isError ? (
@@ -63,9 +69,9 @@ const SavedEvents = () => {
         </ul>
       ) : (
         <section className="card-soft-sm space-y-2">
-          <h2 className="font-semibold text-slate-800">No saved plans yet</h2>
+          <h2 className="font-semibold text-slate-800">{VOICE.empty.saved}</h2>
           <p className="text-sm text-slate-600">Tap the heart on an event to keep it close.</p>
-          <Link to="/?mode=events" className="underline text-sm">
+          <Link to="/?mode=events" className="underline text-sm tap-link">
             See what’s on →
           </Link>
         </section>

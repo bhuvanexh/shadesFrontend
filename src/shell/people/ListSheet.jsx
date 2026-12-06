@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import PeopleList from './PeopleList';
 import PeopleSearch from './PeopleSearch';
 import { byPriority, filterByName, normalizeQuery } from '../../map/people/list';
+import VOICE from '../../theme/voice';
 
 const TABS = [
   { id: 'view', label: 'In view' },
@@ -47,8 +48,12 @@ const ListSheet = ({
   return (
     <div className="area-sheet">
       <header className="area-sheet-head">
+        <p className="ph-kicker">
+          <span className="ph-kana">{VOICE.list.kana}</span>
+          <span>{VOICE.list.kicker}</span>
+        </p>
         <h2 className="font-display text-2xl leading-tight">
-          {searching ? 'Search' : near ? 'Near you' : 'In this view'}
+          {searching ? 'search' : near ? 'near you' : 'in this view'}
         </h2>
         <p className="text-sm text-slate-500">{sub}</p>
       </header>
