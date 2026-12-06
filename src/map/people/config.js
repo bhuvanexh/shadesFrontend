@@ -29,6 +29,16 @@ export const PEOPLE = Object.freeze({
   chromeTop: 124,
   chromeBottom: 96,
 
+  // A living globe (Phase 38a): avatars instead of plain dots from faceMin; a few dots twinkle;
+  // one speech bubble at a time over someone in view. All pause while the camera moves, in hidden
+  // tabs, while a panel is open, and never run with reduced motion.
+  faceMin: 11.5,
+  faceStack: 3, // avatars on each area's taste label
+  twinkleMs: 2400,
+  twinkleCount: 4,
+  bubbleMs: 6000, // a new bubble this often
+  bubbleShowMs: 4300, // how long one stays
+
   // Flying
   areaZoom: 12, // tapping a taste label flies into the dot cloud
   personZoom: 13.8, // opening someone from a list flies to their pill

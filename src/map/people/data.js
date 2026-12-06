@@ -84,8 +84,18 @@ export const pillItem = (person, shade) => {
   return null;
 };
 
+/**
+ * The ring around a person's face (Phase 38a): their own dot is 'self'; otherwise the active
+ * shade, or in All the first shade they filled (music, film, books).
+ */
+export const ringOf = (person, shade, selfId) => {
+  if (person.id === selfId) return 'self';
+  if (shade !== 'all') return shade;
+  return SHADE_ORDER.find((s) => person.shades.includes(s)) || 'music';
+};
+
 /** GeoJSON for the dots source. */
-export const peopleGeoJSON = (people, { selfId = null } = {}) => ({
+export const peopleGeoJSON = (people, { selfId = null, shade = 'all' } = {}) => ({
   type: 'FeatureCollection',
   features: people.map((p) => ({
     type: 'Feature',
@@ -96,9 +106,27 @@ export const peopleGeoJSON = (people, { selfId = null } = {}) => ({
       priority: p.id === selfId ? -1 : p.priority,
       self: p.id === selfId,
       founding: p.founding > 0,
+      avatarId: p.avatarId || 'av01',
+      ring: ringOf(p, shade, selfId),
     },
   })),
 });
+
+/**
+ * A few faces for each area's taste label (Phase 38a): the avatars of its first people in the
+ * label order (best match first when scores are known). Pure.
+ */
+export const withAreaFaces = (areas, people, max = 3) => {
+  if (!areas?.length) return areas || [];
+  const byArea = new Map();
+  for (const p of [...(people || [])].sort((a, b) => a.priority - b.priority)) {
+    if (!p.area || !p.avatarId) continue;
+    const list = byArea.get(p.area) || [];
+    if (list.length < max) list.push(p.avatarId);
+    byArea.set(p.area, list);
+  }
+  return areas.map((a) => ({ ...a, faces: byArea.get(a.id) || [] }));
+};
 
 /**
  * Greedy placement of label boxes in screen space, highest count first, never overlapping.

@@ -483,6 +483,113 @@
   color: var(--noir-muted);
   white-space: nowrap;
 }
+/* A few faces on each taste label (Phase 38a), overlapping like a group photo and peeking over
+   the label's top-left corner, so they take no room from the text. */
+.taste-label {
+  position: relative;
+}
+.taste-faces {
+  position: absolute;
+  top: -11px;
+  left: -8px;
+  display: inline-flex;
+}
+.taste-faces[hidden] {
+  display: none;
+}
+.taste-faces img {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--noir-people);
+  object-fit: cover;
+  background: var(--noir-surface-alt);
+}
+.taste-faces img + img {
+  margin-left: -7px;
+}
+/* The speech bubble over someone in view (Phase 38a): one at a time, fades and rises in. */
+.dot-bubble {
+  --bubble-accent: var(--noir-people);
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 8px;
+  align-items: center;
+  max-width: 220px;
+  padding: 6px 12px 6px 6px;
+  border: 1px solid color-mix(in srgb, var(--bubble-accent) 60%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--noir-surface) 94%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--bubble-accent) 30%, transparent);
+  color: var(--noir-text);
+  text-align: left;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(6px) scale(0.96);
+  transition:
+    opacity 0.28s ease,
+    transform 0.28s var(--ease-out, ease);
+}
+.dot-bubble.is-shown {
+  opacity: 1;
+  transform: none;
+}
+/* The little tail pointing at the dot. */
+.dot-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  border-right: 1px solid color-mix(in srgb, var(--bubble-accent) 60%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--bubble-accent) 60%, transparent);
+  background: var(--noir-surface);
+  transform: translateX(-50%) rotate(45deg);
+}
+.dot-bubble-face {
+  grid-row: 1 / 3;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--bubble-accent);
+  object-fit: cover;
+}
+.dot-bubble-name {
+  overflow: hidden;
+  font: 600 12px var(--font-body);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.dot-bubble-what {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  color: var(--bubble-accent);
+  font: 600 12px var(--font-display);
+  letter-spacing: 0.02em;
+}
+.dot-bubble-icon svg {
+  display: block;
+  width: 12px;
+  height: 12px;
+}
+.dot-bubble-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.is-moving .dot-bubble {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dot-bubble {
+    display: none;
+  }
+}
 /* The area name reads as a place, not a username (Phase 10): display font, place amber. */
 .taste-place {
   font: 700 11.5px var(--font-display);

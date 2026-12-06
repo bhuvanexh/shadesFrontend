@@ -10,7 +10,15 @@ import { createMarkerSync } from './markers/signs';
 import addTrafficLights from './trafficLights';
 import PALETTES from '../theme/palettes';
 import { PEOPLE } from './people/config';
-import { PEOPLE_IDS, PERSON_LAYERS, addPeopleLayers, paintPeople } from './people/layers';
+import {
+  PEOPLE_IDS,
+  PERSON_LAYERS,
+  addPeopleLayers,
+  addTwinkleLayer,
+  paintPeople,
+} from './people/layers';
+import { addFaceImages } from './people/faces';
+import createAmbient from './people/ambient';
 import { emptyFeatureCollection } from './style/overlays';
 import createTasteLabels from './people/tasteLabels';
 import createPills from './people/pills';
@@ -126,6 +134,7 @@ const MapView = ({
   peopleInputsRef.current = { people, areas, shade, selfId };
   const tasteRef = useRef(null);
   const pillsRef = useRef(null);
+  const ambientRef = useRef(null);
 
   // Last reported threshold state. A flyTo fires 'zoom' on every animation frame,
   // so reporting the raw zoom would re-render the whole page a few hundred times per
@@ -214,6 +223,7 @@ const MapView = ({
       );
     tasteRef.current?.setActive(peopleMode);
     pillsRef.current?.setActive(peopleMode);
+    ambientRef.current?.setActive(peopleMode);
   };
 
   // ── Create the map ONCE. ────────────────────────────────────────────────
@@ -347,6 +357,9 @@ const MapView = ({
       map.setFog(p.fog);
       addOverlays(map, p, eventsToGeoJSON(eventsRef.current || [], effectiveTimeRef.current));
       addPeopleLayers(map, p);
+      addTwinkleLayer(map);
+      // Faces (Phase 38a): 24 small avatars, loaded once; until they arrive dots show.
+      addFaceImages(map).catch(() => {});
       // Mapbox places the top layers' labels first. Locality names go above the usernames so a
       // crowd of usernames can't push them out (they'd only show when you drag or zoom in).
       for (const id of [OVERLAY_IDS.placeMajor, OVERLAY_IDS.placeLabels]) {
@@ -363,9 +376,13 @@ const MapView = ({
       pillsRef.current = createPills(map, {
         onOpen: (person) => openPersonRef.current?.(person.id),
       });
+      ambientRef.current = createAmbient(map, {
+        onOpen: (person) => openPersonRef.current?.(person.id),
+      });
       const latest = peopleInputsRef.current;
       tasteRef.current.setAreas(latest.areas, latest.shade);
       pillsRef.current.setPeople(latest.people, latest.shade, latest.selfId);
+      ambientRef.current.setPeople(latest.people, latest.shade, latest.selfId);
       applyMode();
       trafficCleanupRef.current = addTrafficLights(map, containerRef.current, themeRef.current);
       placeUserMarker();
@@ -453,9 +470,11 @@ const MapView = ({
       markersRef.current?.destroy();
       tasteRef.current?.destroy();
       pillsRef.current?.destroy();
+      ambientRef.current?.destroy();
       cityHint?.destroy();
       tasteRef.current = null;
       pillsRef.current = null;
+      ambientRef.current = null;
       userMarkerRef.current?.remove();
       trafficCleanupRef.current?.destroy();
       markersRef.current = null;
@@ -741,6 +760,7 @@ const MapView = ({
   }, [areas, shade]);
   useEffect(() => {
     pillsRef.current?.setPeople(people, shade, selfId);
+    ambientRef.current?.setPeople(people, shade, selfId);
   }, [people, shade, selfId]);
 
   // ── Events → source data ────────────────────────────────────────────────

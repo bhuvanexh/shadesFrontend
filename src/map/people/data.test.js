@@ -7,6 +7,8 @@ import {
   pillItem,
   placeLabels,
   stablePriority,
+  ringOf,
+  withAreaFaces,
 } from './data';
 
 const payload = {
@@ -132,5 +134,30 @@ describe('withMatchPriority', () => {
     expect(order).toEqual(['c', 'a', 'b', 'd']);
     expect(out.find((p) => p.id === 'c').match).toBe(90);
     expect(withMatchPriority(people, {})).toEqual(people);
+  });
+});
+
+describe('ringOf and faces (Phase 38a)', () => {
+  const p = (id, shades, extra = {}) => ({ id, shades, avatarId: 'av01', priority: 0.5, ...extra });
+  it('rings your own dot as self, else the active shade, else the first filled shade', () => {
+    expect(ringOf(p('me', ['music']), 'all', 'me')).toBe('self');
+    expect(ringOf(p('a', ['music', 'books']), 'books', 'me')).toBe('books');
+    expect(ringOf(p('a', ['books', 'film']), 'all', 'me')).toBe('film');
+  });
+  it('puts avatarId and ring on each dot', () => {
+    const fc = peopleGeoJSON([p('a', ['film'], { lng: 77, lat: 28, avatarId: 'av07' })], {
+      shade: 'all',
+    });
+    expect(fc.features[0].properties).toMatchObject({ avatarId: 'av07', ring: 'film' });
+  });
+  it('gives each area up to N faces, label order first', () => {
+    const people = [
+      p('a', ['music'], { area: 'x', avatarId: 'av02', priority: 0.9 }),
+      p('b', ['music'], { area: 'x', avatarId: 'av03', priority: 0.1 }),
+      p('c', ['music'], { area: 'x', avatarId: 'av04', priority: 0.5 }),
+      p('d', ['music'], { area: 'y', avatarId: 'av05' }),
+    ];
+    const out = withAreaFaces([{ id: 'x' }, { id: 'y' }, { id: 'z' }], people, 2);
+    expect(out.map((a) => a.faces)).toEqual([['av03', 'av04'], ['av05'], []]);
   });
 });

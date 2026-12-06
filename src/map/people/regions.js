@@ -85,6 +85,11 @@ const merge = (id, level, name, children) => {
     center: [at(0), at(1)],
     bounds,
     items: mergedItems(children),
+    // Faces of the biggest areas inside, for the label (Phase 38a).
+    faces: [...children]
+      .sort((a, b) => b.count - a.count)
+      .flatMap((c) => c.faces || [])
+      .slice(0, 3),
   };
 };
 

@@ -35,8 +35,9 @@ import JoinSheet from '../components/events/JoinSheet';
 import ShellTopBar from './ShellTopBar';
 import useMapUrlState, { nextSearch } from './useMapUrlState';
 import { usePeopleAreas, usePeopleDots, usePeopleStats } from '../api/people';
-import { inShade, peopleGeoJSON, withMatchPriority } from '../map/people/data';
+import { inShade, peopleGeoJSON, withAreaFaces, withMatchPriority } from '../map/people/data';
 import { byPriority, inBounds, nearestTo } from '../map/people/list';
+import { PEOPLE } from '../map/people/config';
 import { nearestPeople, nearestPlans, recenterText, viewCenter } from '../map/recenter';
 import { matchApi } from '../api/match';
 import { canOpenProfiles, claimTarget } from './people/claim';
@@ -212,8 +213,13 @@ const MapShell = () => {
     [everyone, shade, scores],
   );
   const peopleData = useMemo(
-    () => peopleGeoJSON(peopleInShade, { selfId }),
-    [peopleInShade, selfId],
+    () => peopleGeoJSON(peopleInShade, { selfId, shade }),
+    [peopleInShade, selfId, shade],
+  );
+  // Each area's taste label shows a few faces of the people there (Phase 38a).
+  const areasWithFaces = useMemo(
+    () => withAreaFaces(areasQuery.data, peopleInShade, PEOPLE.faceStack),
+    [areasQuery.data, peopleInShade],
   );
   const openPerson = useMemo(
     () => (personId ? (everyone || []).find((p) => p.id === personId) || null : null),
@@ -914,7 +920,7 @@ const MapShell = () => {
             mode={mode}
             peopleData={peopleData}
             people={peopleInShade}
-            areas={areasQuery.data}
+            areas={areasWithFaces}
             shade={shade}
             selfId={selfId}
             onOpenPerson={handleOpenPerson}
