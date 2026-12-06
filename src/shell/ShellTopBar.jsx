@@ -1,3 +1,4 @@
+import { BarChart3 } from 'lucide-react';
 import ClockHud from '../components/map-ui/ClockHud';
 import ThemeDial from '../components/map-ui/ThemeDial';
 import AccountButton from '../components/map-ui/AccountButton';
@@ -16,7 +17,18 @@ const CHIPS = [
  * Top controls (spec §7.1): People | Events, shade chips (Other faded, "Coming soon" on hover/tap), notifications
  * bell, theme override and account.
  */
-const ShellTopBar = ({ mode, onMode, shade, onShade, clock, theme, themeMode, onThemeMode }) => {
+const ShellTopBar = ({
+  mode,
+  onMode,
+  shade,
+  onShade,
+  clock,
+  theme,
+  themeMode,
+  onThemeMode,
+  onStats,
+  statsOpen = false,
+}) => {
   const accent = mode === 'people' ? 'var(--noir-people)' : 'var(--noir-events)';
   return (
     <>
@@ -41,6 +53,17 @@ const ShellTopBar = ({ mode, onMode, shade, onShade, clock, theme, themeMode, on
               </button>
             ))}
           </nav>
+          {/* Delhi's top picks (Phase 37), right next to People | Events. */}
+          <button
+            type="button"
+            className="shell-icon-btn shell-stats surf"
+            aria-label="Delhi’s top picks"
+            title="Delhi’s top picks"
+            aria-pressed={statsOpen}
+            onClick={onStats}
+          >
+            <BarChart3 size={18} aria-hidden="true" />
+          </button>
         </div>
         <div className="shell-top-right">
           <ThemeDial mode={themeMode} onChange={onThemeMode} inline />

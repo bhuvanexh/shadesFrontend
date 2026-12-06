@@ -1095,3 +1095,24 @@
     animation: none;
   }
 }
+
+/* "3 going also love Prateek Kuhad" (Phase 37), under who's going. */
+.ec-taste {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 6px 10px;
+  border-left: 2px solid var(--shade-accent, var(--noir-people));
+  border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--shade-accent, var(--noir-people)) 8%, transparent);
+  font-size: 13px;
+  color: var(--noir-text);
+}
+.ec-taste svg {
+  flex: none;
+  color: var(--shade-accent, var(--noir-people));
+}
+.ec-taste strong {
+  color: var(--shade-accent, var(--noir-people));
+}

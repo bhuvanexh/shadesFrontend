@@ -1,7 +1,7 @@
 // Decoding the compact /people payloads and turning them into map data. Pure; unit-tested.
 import { SHADE_ORDER } from './config';
 
-const KIND_SHADE = {
+export const KIND_SHADE = {
   artist: 'music',
   album: 'music',
   song: 'music',
@@ -10,8 +10,16 @@ const KIND_SHADE = {
   book: 'books',
   author: 'books',
 };
+// [title, kind] (dots) or [title, kind, id] (areas, Phase 37).
 const toItem = (entry) =>
-  entry ? { title: entry[0], kind: entry[1], shade: KIND_SHADE[entry[1]] } : null;
+  entry
+    ? {
+        title: entry[0],
+        kind: entry[1],
+        shade: KIND_SHADE[entry[1]],
+        ...(entry[2] && { id: entry[2] }),
+      }
+    : null;
 
 /**
  * /people/dots → [{ id, username, avatarId, lng, lat, shades: ['music', …], tops: { music: item|null, … },
@@ -43,7 +51,7 @@ export const decodeDots = (payload) => {
   });
 };
 
-/** /people/areas → [{ id, center, count, locality, items: [{ title, kind, shade }] }] */
+/** /people/areas → [{ id, center, count, locality, items: [{ title, kind, shade, id }] }] */
 export const decodeAreas = (payload) => {
   if (!payload?.areas) return [];
   const items = (payload.items || []).map(toItem);

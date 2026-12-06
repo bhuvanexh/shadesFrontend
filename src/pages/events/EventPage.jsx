@@ -13,6 +13,7 @@ import {
   Navigation,
   Share2,
 } from 'lucide-react';
+import TasteLine from '../../components/events/TasteLine';
 import Avatar from '../../components/data-display/Avatar';
 import PanelSkeleton from '../../components/feedback/PanelSkeleton';
 import { eventsApi, useEvent } from '../../api/events';
@@ -229,6 +230,7 @@ const EventPage = () => {
           </span>
           <ChevronRight size={16} aria-hidden="true" />
         </button>
+        <TasteLine taste={event.taste} />
         {people && (
           <ul className="event-people">
             {people.length ? (

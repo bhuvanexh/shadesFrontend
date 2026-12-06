@@ -18,6 +18,7 @@ import { MapControlsContext } from './mapControls';
 import { scrubTime } from '../events/scrub';
 import { nearMeFrame } from '../events/nearby';
 import { EventsContext } from './events/EventsContext';
+import { PeopleContext } from './people/PeopleContext';
 import EventsDock from './events/EventsDock';
 import VenueSheet from './events/VenueSheet';
 import GlobeToggle from '../components/map-ui/GlobeToggle';
@@ -94,6 +95,7 @@ const PANEL_LABELS = {
   login: 'Sign in',
   onboarding: 'Fill your first shade',
   welcome: 'Welcome',
+  stats: 'Delhi’s top picks',
   me: 'Your account',
   saved: 'Saved events',
   u: 'Profile',
@@ -728,6 +730,53 @@ const MapShell = () => {
   useEffect(() => {
     if (eventSection && !eventsMode) setMode('events', { replace: true });
   }, [eventSection, eventsMode, setMode]);
+  // The stats panel is about people (Phase 37): it opens on the People globe.
+  const statsSection = section === 'stats';
+  useEffect(() => {
+    if (statsSection && eventsMode) setMode('people', { replace: true });
+  }, [statsSection, eventsMode, setMode]);
+  const openStats = useCallback(() => {
+    if (!isAuthed) {
+      askForPeople();
+      return;
+    }
+    if (statsSection) {
+      navigate({ pathname: '/', search });
+      return;
+    }
+    navigate({
+      pathname: '/stats',
+      search: nextSearch(new URLSearchParams(search), { mode: null }),
+    });
+  }, [isAuthed, askForPeople, statsSection, navigate, search]);
+  // Who picked one item: from the stats panel or an area's picks.
+  const openItem = useCallback(
+    (itemId) =>
+      navigate({
+        pathname: `/stats/item/${itemId}`,
+        search: nextSearch(new URLSearchParams(search), { area: null, person: null, list: null }),
+      }),
+    [navigate, search],
+  );
+  // A person from a panel: close the panel, open their preview and fly to their dot.
+  const openPersonFromPanel = useCallback(
+    (person) => {
+      navigate({
+        pathname: '/',
+        search: nextSearch(new URLSearchParams(search), { mode: null, person: person.id }),
+      });
+      controlsRef.current?.flyToPerson([person.lng, person.lat]);
+    },
+    [navigate, search],
+  );
+  const everyoneScored = useMemo(
+    () => withMatchPriority(everyone || [], scores),
+    [everyone, scores],
+  );
+  const peopleShell = useMemo(
+    () => ({ everyone: everyoneScored, fetchScores, openPerson: openPersonFromPanel }),
+    [everyoneScored, fetchScores, openPersonFromPanel],
+  );
 
   // Panels can ask the globe to fly to an event; the map may still be loading, so retry briefly.
   const flyToEvent = useCallback((event) => {
@@ -897,6 +946,8 @@ const MapShell = () => {
           theme={theme}
           themeMode={themeMode}
           onThemeMode={setThemeMode}
+          onStats={openStats}
+          statsOpen={statsSection}
         />
         <GlobeToggle
           level={zoomLevel}
@@ -1046,22 +1097,24 @@ const MapShell = () => {
       {outlet ? (
         <MapControlsContext.Provider value={controlsRef}>
           <EventsContext.Provider value={eventsShell}>
-            <Panel
-              // One box from sign-in through onboarding to welcome: only its content changes.
-              key={centerBox ? 'center' : section}
-              label={PANEL_LABELS[section] || 'Panel'}
-              onClose={closePanel}
-              // Desktop: dim and blur the map behind page panels, Submit an event included (pin
-              // dropping is admin-only now), but not the events panels (the place matters; Phase 11).
-              backdrop={peopleGate ? 'heavy' : !eventSection}
-              placement={centerBox ? 'center' : 'side'}
-              accent={boxAccent}
-              contentKey={location.pathname}
-              // The submit form and the events panels leave the map visible on phones.
-              initialSnap={section === 'events' || eventSection ? 'half' : 'full'}
-            >
-              {outlet}
-            </Panel>
+            <PeopleContext.Provider value={peopleShell}>
+              <Panel
+                // One box from sign-in through onboarding to welcome: only its content changes.
+                key={centerBox ? 'center' : section}
+                label={PANEL_LABELS[section] || 'Panel'}
+                onClose={closePanel}
+                // Desktop: dim and blur the map behind page panels, Submit an event included (pin
+                // dropping is admin-only now), but not the events panels (the place matters; Phase 11).
+                backdrop={peopleGate ? 'heavy' : !eventSection}
+                placement={centerBox ? 'center' : 'side'}
+                accent={boxAccent}
+                contentKey={location.pathname}
+                // The submit form and the events panels leave the map visible on phones.
+                initialSnap={section === 'events' || eventSection ? 'half' : 'full'}
+              >
+                {outlet}
+              </Panel>
+            </PeopleContext.Provider>
           </EventsContext.Provider>
         </MapControlsContext.Provider>
       ) : personId ? (
@@ -1086,6 +1139,7 @@ const MapShell = () => {
               people={areaPeople}
               shade={shade}
               onOpenPerson={openFromArea}
+              onOpenItem={openItem}
             />
           </Suspense>
         </Panel>

@@ -670,6 +670,59 @@
   flex-direction: column;
   gap: 12px;
 }
+/* "Hauz Khas loves · Kayan · Masaan · Murakami" (Phase 37): the area's picks, each a chip that
+   opens who picked it. */
+.area-loves {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.area-loves-label {
+  font: 600 11px var(--font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--noir-muted);
+}
+.area-love {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--shade-accent) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--shade-accent) 10%, transparent);
+  color: var(--noir-text);
+  font: 600 13px var(--font-body);
+}
+.area-love svg {
+  flex: none;
+  color: var(--shade-accent);
+}
+.area-love span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+button.area-love {
+  cursor: pointer;
+}
+/* The area sheet's header is taller with its picks. */
+.area-sheet-list.has-picks {
+  height: calc(var(--sheet-h, 92dvh) - 262px);
+}
+@media (min-width: 768px) {
+  .area-sheet-list.has-picks {
+    height: calc(100dvh - 262px);
+  }
+}
+button.area-love:hover,
+button.area-love:focus-visible {
+  border-color: var(--shade-accent);
+}
 .area-sheet-list {
   height: calc(var(--sheet-h, 92dvh) - 224px); /* header + search box */
   overflow-y: auto;

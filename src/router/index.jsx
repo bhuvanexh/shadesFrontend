@@ -14,6 +14,8 @@ const Login = lazy(() => import('../pages/auth/Login.jsx'));
 const Onboarding = lazy(() => import('../pages/onboarding/index.jsx'));
 const Welcome = lazy(() => import('../pages/onboarding/Welcome.jsx'));
 const WelcomeEvents = lazy(() => import('../pages/onboarding/WelcomeEvents.jsx'));
+const Stats = lazy(() => import('../pages/stats/index.jsx'));
+const StatsItem = lazy(() => import('../pages/stats/Item.jsx'));
 const Me = lazy(() => import('../pages/me/index.jsx'));
 const Settings = lazy(() => import('../pages/me/Settings.jsx'));
 const ShadeEditor = lazy(() => import('../pages/shades/ShadeEditor.jsx'));
@@ -68,6 +70,9 @@ export const router = createBrowserRouter([
       // the first shade.
       { path: 'welcome/events', element: lazyPanel(WelcomeEvents) },
       { path: 'welcome/:shade', element: signedIn(Welcome) },
+      // Delhi's top picks and who picked one (Phase 37). Accounts only, like the People globe.
+      { path: 'stats', element: signedIn(Stats) },
+      { path: 'stats/item/:itemId', element: signedIn(StatsItem) },
       { path: 'me', element: signedIn(Me) },
       { path: 'me/settings', element: signedIn(Settings) },
       { path: 'saved', element: signedIn(SavedEvents) },
