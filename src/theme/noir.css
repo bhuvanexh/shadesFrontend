@@ -508,6 +508,48 @@
 .taste-faces img + img {
   margin-left: -7px;
 }
+/* The twinkle (Phase 38b): a soft glow that swells and fades over a dot, animated by the
+   compositor (opacity and transform only), so the map never redraws for it. */
+.dot-twinkle-wrap {
+  pointer-events: none;
+}
+.dot-twinkle {
+  --glow: var(--noir-people);
+  display: block;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--glow) 0%, transparent 68%);
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+.dot-twinkle.is-lit {
+  animation: dot-twinkle 1.8s ease-in-out both;
+}
+@keyframes dot-twinkle {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  45% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+.is-moving .dot-twinkle {
+  opacity: 0;
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dot-twinkle-wrap {
+    display: none;
+  }
+}
 /* The speech bubble over someone in view (Phase 38a): one at a time, fades and rises in. */
 .dot-bubble {
   --bubble-accent: var(--noir-people);

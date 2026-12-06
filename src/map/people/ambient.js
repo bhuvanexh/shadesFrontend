@@ -1,14 +1,15 @@
 import mapboxgl from 'mapbox-gl';
 import { PEOPLE } from './config';
-import { PEOPLE_IDS } from './layers';
 import { pillItem } from './data';
 import { RINGS } from './faces';
 import { SHADE_SVG } from './shadeIcons';
 import { avatarSrc } from '../../constants/profile';
 
 // A living globe (Phase 38a): two quiet signs that the dots are people.
-//   - Twinkle: every ~2.4 s a few people in view light up softly and fade (a tiny GeoJSON source and
-//     paint transitions; the GPU does the fading).
+//   - Twinkle: every ~2.4 s a few people in view light up softly and fade. Small DOM glows animated
+//     by CSS (opacity and transform only), so the browser's compositor does it and the map itself
+//     never redraws for it (Phase 38b: fading a map layer redrew the whole map ~10 times a second
+//     while idle, measured at 4x CPU throttle).
 //   - Bubble: every ~6 s one speech bubble over someone in view, "@kabir_22 · Seedhe Maut"; a tap
 //     opens their preview. One DOM node (spec §17 budget), never over a taste label.
 // Both skip their turn while the camera moves, in hidden tabs, while a panel or the intro is open,
@@ -57,24 +58,39 @@ export const createAmbient = (map, { onOpen }) => {
   };
 
   // ── Twinkle ────────────────────────────────────────────────────────────
-  const twinkle = () => {
-    const source = map.getSource(PEOPLE_IDS.twinkleSource);
-    if (!active || !source || busy(map)) return;
-    const lit = pick(inView(), PEOPLE.twinkleCount);
-    if (!lit.length) return;
-    source.setData({
-      type: 'FeatureCollection',
-      features: lit.map((p) => ({
-        type: 'Feature',
-        geometry: { type: 'Point', coordinates: [p.lng, p.lat] },
-        properties: { colour: RINGS[shade !== 'all' ? shade : p.shades[0] || 'music'] },
-      })),
+  // A fixed pool of PEOPLE.twinkleCount glows (spec §17 DOM budget), reused every cycle.
+  const glows = Array.from({ length: PEOPLE.twinkleCount }, () => {
+    // Mapbox positions the outer element with a transform; the glow animates the inner one.
+    const wrap = document.createElement('span');
+    wrap.className = 'dot-twinkle-wrap';
+    wrap.setAttribute('aria-hidden', 'true');
+    const el = document.createElement('span');
+    el.className = 'dot-twinkle';
+    wrap.append(el);
+    // Each glow is removed when its animation ends, so an idle map holds none.
+    const marker = new mapboxgl.Marker({ element: wrap });
+    wrap.removeAttribute('role');
+    el.addEventListener('animationend', () => {
+      el.classList.remove('is-lit');
+      marker.remove();
     });
-    map.setPaintProperty(PEOPLE_IDS.twinkle, 'circle-opacity', 0.75);
-    window.setTimeout(() => {
-      if (map.getLayer(PEOPLE_IDS.twinkle))
-        map.setPaintProperty(PEOPLE_IDS.twinkle, 'circle-opacity', 0);
-    }, 1000);
+    return { el, marker };
+  });
+  const twinkle = () => {
+    // Low-end phones skip the twinkle: <html data-lowend="true"> (set by the theme, as for the grain).
+    if (document.documentElement.dataset.lowend === 'true') return;
+    if (!active || busy(map)) return;
+    const lit = pick(inView(), PEOPLE.twinkleCount);
+    lit.forEach((p, i) => {
+      const { el, marker } = glows[i];
+      el.classList.remove('is-lit');
+      el.style.setProperty('--glow', RINGS[shade !== 'all' ? shade : p.shades[0] || 'music']);
+      // A small stagger so they don't all light at once.
+      el.style.animationDelay = `${i * 180}ms`;
+      marker.setLngLat([p.lng, p.lat]).addTo(map);
+      // Restart the animation on the next frame (removing and re-adding the class).
+      requestAnimationFrame(() => el.classList.add('is-lit'));
+    });
   };
 
   // ── Bubble ─────────────────────────────────────────────────────────────
@@ -188,6 +204,7 @@ export const createAmbient = (map, { onOpen }) => {
       window.clearTimeout(hideTimer);
       map.off('movestart', hideBubble);
       marker.remove();
+      glows.forEach((g) => g.marker.remove());
     },
   };
 };
