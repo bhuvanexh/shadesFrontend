@@ -96,6 +96,11 @@
 }
 .admin-card button:where(:not(.mapboxgl-ctrl *)):disabled {
   opacity: 0.55;
+  /* Not "wait": a button is often disabled just because its field is empty (the Maps link's Use),
+     which looked like endless loading (Phase 38d). Only a button that is really working says so. */
+  cursor: not-allowed;
+}
+.admin-card button[aria-busy='true']:disabled {
   cursor: wait;
 }
 .admin-type-list {
