@@ -192,7 +192,12 @@ const VenuePicker = ({
       showPin({ lng: found.lng, lat: found.lat });
       setLink('');
     } catch (err) {
-      setError(err?.response?.data?.message || 'Couldn’t read that link.');
+      setError(
+        err?.response?.data?.message ||
+          (err?.code === 'ECONNABORTED'
+            ? 'That link is taking too long. Try again, or paste the coordinates instead.'
+            : 'Couldn’t read that link.'),
+      );
     } finally {
       setLinkBusy(false);
     }
@@ -281,7 +286,12 @@ const VenuePicker = ({
               onChange={(e) => setLink(e.target.value)}
               placeholder="Paste the venue’s Google Maps link"
             />
-            <button type="button" onClick={useLink} disabled={!link.trim() || linkBusy}>
+            <button
+              type="button"
+              onClick={useLink}
+              disabled={!link.trim() || linkBusy}
+              aria-busy={linkBusy || undefined}
+            >
               {linkBusy ? '…' : 'Use'}
             </button>
           </div>
@@ -307,7 +317,12 @@ const VenuePicker = ({
                 placeholder="28.5245, 77.2066 (right-click in Google Maps)"
                 autoComplete="off"
               />
-              <button type="button" onClick={applyCoords} disabled={!coords.trim() || coordsBusy}>
+              <button
+                type="button"
+                onClick={applyCoords}
+                disabled={!coords.trim() || coordsBusy}
+                aria-busy={coordsBusy || undefined}
+              >
                 {coordsBusy ? '…' : 'Use'}
               </button>
             </div>

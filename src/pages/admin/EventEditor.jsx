@@ -29,6 +29,7 @@ const EMPTY = {
   until: '',
   priceKind: 'unknown',
   amountInr: '',
+  priceNote: '', // missing here, so Submit threw on a new event (Phase 38d)
   sourceUrl: '',
   status: 'published',
   group: '',
@@ -207,9 +208,9 @@ const EventEditor = ({ id, approving = false, draft = null, onDone }) => {
     }
     const { startsAt, endsAt } = timesFrom(form.date, form.start, form.end);
     const body = {
-      title: form.title.trim(),
+      title: (form.title || '').trim(),
       type: form.type,
-      description: form.description.trim(),
+      description: (form.description || '').trim(),
       startsAt: startsAt.toISOString(),
       endsAt: endsAt.toISOString(),
       recurrence: form.repeat
@@ -219,9 +220,9 @@ const EventEditor = ({ id, approving = false, draft = null, onDone }) => {
         kind: form.priceKind,
         amountInr:
           form.priceKind === 'paid' && form.amountInr !== '' ? Number(form.amountInr) : null,
-        note: form.priceNote.trim(),
+        note: (form.priceNote || '').trim(),
       },
-      sourceUrl: form.sourceUrl.trim(),
+      sourceUrl: (form.sourceUrl || '').trim(),
       ...(!id || groupTouched ? { group: form.group || null } : {}),
       ...(id && !venueTouched ? {} : venuePayload(venue)),
       ...(venue?.place && !venue.venueId ? { saveVenue } : {}),

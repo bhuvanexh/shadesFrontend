@@ -49,7 +49,8 @@ export const venuesApi = {
   reverse: ({ lng, lat }) =>
     axiosClient.get('/venues/reverse', { params: { lng, lat } }).then((r) => r.data),
   // A pasted Google Maps link → { lng, lat, name, area, areaKey } (Phase 14).
-  link: (url) => axiosClient.post('/venues/link', { url }).then((r) => r.data),
+  // A slow short link must not keep the Use button busy for long: 12 s, then a plain error.
+  link: (url) => axiosClient.post('/venues/link', { url }, { timeout: 12_000 }).then((r) => r.data),
   list: (params) => axiosClient.get('/venues', { params }).then((r) => r.data),
   create: (body) => axiosClient.post('/venues', body).then((r) => r.data),
   update: (id, body) => axiosClient.patch(`/venues/${id}`, body).then((r) => r.data),
