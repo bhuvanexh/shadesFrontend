@@ -8,6 +8,7 @@ import { useGroup } from '../../api/groups';
 import { shareLink } from '../../api/share';
 import { useEventsShell } from '../../shell/events/EventsContext';
 import VOICE from '../../theme/voice';
+import GroupMark from '../../components/events/GroupMark';
 
 /**
  * An organising group's page (Phase 11): who they are, how to reach them (Instagram, WhatsApp,
@@ -52,9 +53,7 @@ const GroupPage = () => {
   return (
     <div className="panel-page group-page">
       <header className="group-head">
-        <span className="group-emoji" style={{ background: group.color }} aria-hidden="true">
-          {group.emoji}
-        </span>
+        <GroupMark className="group-emoji" group={group} />
         <div>
           <p className="ph-kicker" style={{ '--ph-accent': 'var(--noir-events)' }}>
             <span className="ph-kana">{VOICE.group.kana}</span>

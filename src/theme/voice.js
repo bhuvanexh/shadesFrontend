@@ -26,7 +26,7 @@ export const VOICE = {
     title: 'plans you’re eyeing',
     accent: 'eyeing',
   },
-  catalogue: { kana: 'イベント', kicker: 'plans in delhi ncr', title: 'catalogue', accent: '' },
+  catalogue: { kana: 'イベント', kicker: 'plans', title: 'catalogue', accent: '' },
   event: { kana: 'イベント', kicker: 'plan' },
   group: { kana: 'グループ', kicker: 'organising group' },
   submit: {

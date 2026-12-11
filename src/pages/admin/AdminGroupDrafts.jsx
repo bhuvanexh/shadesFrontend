@@ -11,11 +11,7 @@ const errorText = (err, fallback) => err?.response?.data?.message || fallback;
 
 const askToScan = async (group) => {
   if (!group?.links?.instagram || group.status !== 'active') return;
-  if (
-    !window.confirm(
-      `Scan @${group.links.instagram}'s posts for events now? (its last 5 posts)`,
-    )
-  )
+  if (!window.confirm(`Scan @${group.links.instagram}'s posts for events now? (its last 5 posts)`))
     return;
   try {
     await instagramApi.scan(group._id);
@@ -27,6 +23,7 @@ const askToScan = async (group) => {
 
 const DraftCard = ({ draft, onDone }) => {
   const [value, setValue] = useState(draft.fields);
+  const [useLogo, setUseLogo] = useState(true);
   const [busy, setBusy] = useState(false);
   const { meta } = draft;
   const p = meta.profile || {};
@@ -72,8 +69,7 @@ const DraftCard = ({ draft, onDone }) => {
             {p.followers != null
               ? `${Number(p.followers).toLocaleString('en-IN')} followers · `
               : ''}
-            read {meta.postsRead} posts and {meta.imagesSent} images ·{' '}
-            {meta.provider}
+            read {meta.postsRead} posts and {meta.imagesSent} images · {meta.provider}
           </span>
           {p.biography && <p className="admin-draft-caption">{p.biography}</p>}
         </div>
@@ -114,13 +110,41 @@ const DraftCard = ({ draft, onDone }) => {
         onSubmit={async (e) => {
           e.preventDefault();
           const out = await act(
-            () => groupDraftsApi.create(draft._id, value),
+            () =>
+              groupDraftsApi.create(draft._id, {
+                ...value,
+                useLogo: Boolean(p.picture) && useLogo,
+              }),
             `${value.name} created`,
           );
+          if (out?.logo === 'unavailable')
+            toast(
+              'The group is made, but Instagram’s picture couldn’t be fetched. Add a logo in Edit.',
+            );
           if (out?.group) await askToScan(out.group);
         }}
       >
         <GroupFields value={value} onChange={setValue} />
+        {p.picture && (
+          // The AI helper's logo suggestion (Phase 39): Instagram's profile picture. Creating the
+          // group with this ticked is the admin's confirmation; it is fetched then (the link expires).
+          <label className="admin-check admin-logo-suggest">
+            <input
+              type="checkbox"
+              checked={useLogo}
+              onChange={(e) => setUseLogo(e.target.checked)}
+            />
+            <img
+              src={p.picture}
+              alt=""
+              referrerPolicy="no-referrer"
+              onError={(e) => (e.currentTarget.hidden = true)}
+            />
+            <span>
+              Use this picture as the group’s logo (shown publicly; remove it any time in Edit)
+            </span>
+          </label>
+        )}
         <div className="admin-actions">
           <button type="submit" disabled={busy}>
             Create group
@@ -184,8 +208,8 @@ const AdminGroupDrafts = () => {
       <p className="admin-kicker">FROM INSTAGRAM</p>
       <h2>Draft a group</h2>
       <p className="admin-note">
-        Paste a business or creator account. The AI reads its bio and latest posts and
-        drafts the group for you to check.
+        Paste a business or creator account. The AI reads its bio and latest posts and drafts the
+        group for you to check.
       </p>
       <form
         className="admin-inline admin-draft-rerun"

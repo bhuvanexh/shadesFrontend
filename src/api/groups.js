@@ -11,6 +11,10 @@ export const groupsApi = {
   adminAll: () => axiosClient.get('/groups/admin/all').then((r) => r.data),
   create: (body) => axiosClient.post('/groups/admin', body).then((r) => r.data),
   update: (id, body) => axiosClient.patch(`/groups/admin/${id}`, body).then((r) => r.data),
+  // The logo (Phase 39): an image the browser already shrank (a data URL).
+  setLogo: (id, image) =>
+    axiosClient.put(`/groups/admin/${id}/logo`, { image }).then((r) => r.data),
+  removeLogo: (id) => axiosClient.delete(`/groups/admin/${id}/logo`).then((r) => r.data),
 };
 
 const useViewerId = () => useSelector((state) => state.auth.user?._id || 'visitor');
@@ -33,6 +37,15 @@ export const useGroup = (slug) => {
 
 export const useAdminGroups = () =>
   useQuery({ queryKey: ['admin', 'groups'], queryFn: groupsApi.adminAll });
+
+/**
+ * A group's logo address (Phase 39), or null. The hash in the query changes whenever the image
+ * does, so the browser can keep each version for a year.
+ */
+export const groupLogoUrl = (group) =>
+  group?.logoHash && group?.slug
+    ? `${axiosClient.defaults.baseURL}/groups/${encodeURIComponent(group.slug)}/logo?v=${group.logoHash}`
+    : null;
 
 /** Create (no id) or update (id) a group; refreshes every list that shows groups. */
 export const useSaveGroup = () => {

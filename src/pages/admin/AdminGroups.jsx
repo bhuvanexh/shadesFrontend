@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
-import { useAdminGroups, useSaveGroup } from '../../api/groups';
+import { groupsApi, useAdminGroups, useSaveGroup } from '../../api/groups';
 import { instagramApi } from '../../api/drafts';
 import GroupFields from './GroupFields';
 import AdminGroupDrafts from './AdminGroupDrafts';
+import GroupMark from '../../components/events/GroupMark';
+import GroupLogoField from './GroupLogoField';
 
 const EMPTY = {
   name: '',
@@ -29,10 +31,22 @@ const AdminGroups = () => {
   const [open, setOpen] = useState(null); // id being edited
   const [draft, setDraft] = useState(null);
   const [next, setNext] = useState(EMPTY);
+  const [nextLogo, setNextLogo] = useState(null); // picked for a group not made yet
 
   const run = async (body, after) => {
     try {
       const saved = await save.mutateAsync(body);
+      // A logo picked while adding the group goes up as soon as the group exists (Phase 39).
+      if (!body.id && nextLogo && saved?._id) {
+        try {
+          await groupsApi.setLogo(saved._id, nextLogo.image);
+        } catch (e) {
+          toast.error(
+            e?.response?.data?.message || 'The group is made, but the logo didn’t upload',
+          );
+        }
+        setNextLogo(null);
+      }
       after?.();
       // Phase 32: a new group with an Instagram handle can be scanned for events straight away.
       if (!body.id && saved?.links?.instagram && saved.status === 'active') {
@@ -71,13 +85,7 @@ const AdminGroups = () => {
             {groups.map((g) => (
               <li key={g._id} className="admin-group-row" data-status={g.status}>
                 <div className="admin-group-summary">
-                  <span
-                    className="admin-group-emoji"
-                    style={{ background: g.color }}
-                    aria-hidden="true"
-                  >
-                    {g.emoji}
-                  </span>
+                  <GroupMark className="admin-group-emoji" group={g} />
                   <span>
                     <strong>{g.name}</strong>
                     <small>
@@ -123,6 +131,7 @@ const AdminGroups = () => {
                     }}
                   >
                     <GroupFields value={draft} onChange={setDraft} />
+                    <GroupLogoField group={g} />
                     <button type="submit" disabled={save.isPending}>
                       Save group
                     </button>
@@ -142,6 +151,11 @@ const AdminGroups = () => {
         >
           <h3>Add a group</h3>
           <GroupFields value={next} onChange={setNext} />
+          <GroupLogoField
+            group={{ emoji: next.emoji, color: next.color }}
+            pending={nextLogo}
+            onPicked={setNextLogo}
+          />
           <button type="submit" disabled={save.isPending}>
             Add group
           </button>

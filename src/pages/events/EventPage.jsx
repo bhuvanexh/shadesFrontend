@@ -25,6 +25,7 @@ import { kmText, kmTo } from '../../events/nearby';
 import { icsFor, icsName } from '../../events/calendar';
 import { directionsUrl } from '../../events/venue';
 import VOICE from '../../theme/voice';
+import GroupMark from '../../components/events/GroupMark';
 
 const download = (name, content) => {
   const url = URL.createObjectURL(new Blob([content], { type: 'text/calendar;charset=utf-8' }));
@@ -202,13 +203,7 @@ const EventPage = () => {
             )
           }
         >
-          <span
-            className="event-group-emoji"
-            style={{ background: event.group.color }}
-            aria-hidden="true"
-          >
-            {event.group.emoji}
-          </span>
+          <GroupMark className="event-group-emoji" group={event.group} />
           <span className="event-group-text">
             <span className="event-group-kicker">Organising group</span>
             <span className="event-group-name">{event.group.name}</span>
