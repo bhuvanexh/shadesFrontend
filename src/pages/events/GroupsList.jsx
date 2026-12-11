@@ -8,6 +8,7 @@ import { dayKey, dayLabel } from '../../events/time';
 import { popularOrder } from '../../events/popular';
 import { useEventsShell } from '../../shell/events/EventsContext';
 import VOICE from '../../theme/voice';
+import GroupMark from '../../components/events/GroupMark';
 
 /**
  * Every organising group (Phase 26, owner): the Catalogue's Groups tab. Groups with plans coming up
@@ -30,9 +31,7 @@ const GroupRow = ({ group, index, onOpen }) => (
     style={{ '--i': Math.min(index, 12) }}
     onClick={() => onOpen(group)}
   >
-    <span className="group-row-emoji" style={{ background: group.color }} aria-hidden="true">
-      {group.emoji}
-    </span>
+    <GroupMark className="group-row-emoji" group={group} />
     <span className="group-row-body">
       <span className="group-row-name">{group.name}</span>
       {group.description && <span className="group-row-about">{group.description}</span>}

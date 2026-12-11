@@ -5,6 +5,7 @@ import { ExternalLink, Globe, Instagram, MapPin, MessageCircle, Navigation, X } 
 import { priceLabel, whenLabel } from '../../events/format';
 import { directionsUrl } from '../../events/venue';
 import { joinLinks } from '../../events/joinLinks';
+import GroupMark from './GroupMark';
 
 /**
  * "I'm in" (Phase 28, owner): Shades is a catalogue, not the organiser, so tapping I'm in shows
@@ -102,7 +103,7 @@ const JoinSheet = ({ event, signedIn, onClose, onSignIn, search }) => {
             to={{ pathname: `/g/${event.group.slug}`, search }}
             onClick={onClose}
           >
-            More from {event.group.emoji} {event.group.name}
+            More from <GroupMark group={event.group} inline /> {event.group.name}
           </Link>
         )}
 

@@ -15,6 +15,7 @@ import { byDistance } from '../../events/nearby';
 import { venueLine } from '../../events/format';
 import { useSelector } from 'react-redux';
 import VOICE from '../../theme/voice';
+import GroupMark from '../../components/events/GroupMark';
 
 const PRICES = [
   { id: null, label: 'Any price' },
@@ -257,13 +258,7 @@ const Browse = () => {
                   )
                 }
               >
-                <span
-                  className="plans-group-emoji"
-                  style={{ background: g.color }}
-                  aria-hidden="true"
-                >
-                  {g.emoji}
-                </span>
+                <GroupMark className="plans-group-emoji" group={g} />
                 <span className="plans-group-name">{g.name}</span>
                 <span className="plans-group-meta">
                   {g.upcoming} upcoming{g.going ? ` · ${g.going} going` : ''}

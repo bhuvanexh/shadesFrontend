@@ -94,6 +94,25 @@
   border-width: 0 2px 2px 0;
 }
 
+/* ── Group logos (Phase 39): the same badge as the emoji, filled by the picture ─────────── */
+.group-mark {
+  overflow: hidden;
+}
+.group-mark-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+.group-mark-inline {
+  width: 1.15em;
+  height: 1.15em;
+  border-radius: 4px;
+  object-fit: cover;
+  vertical-align: -0.22em;
+}
+
 /* ── Small links get a real tap area (NOTICED N146) ──────────────────────── */
 .shade-credits a,
 .base-rules a,

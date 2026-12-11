@@ -1,6 +1,7 @@
 import { Users } from 'lucide-react';
 import { clockLabel, isLiveAt, venueLine, whenLabel } from '../../events/format';
 import { kmText } from '../../events/nearby';
+import GroupMark from './GroupMark';
 
 /**
  * One plan in a list (Plans panel, a venue's list, a group page, someone's plans): the type's
@@ -31,7 +32,7 @@ const EventRow = ({ event, now = new Date(), onOpen, showGroup = true, past = fa
           <span className="ev-row-meta">
             {showGroup && event.group && (
               <span className="ev-row-group">
-                {event.group.emoji} {event.group.name}
+                <GroupMark group={event.group} inline /> {event.group.name}
               </span>
             )}
             {event.interestCount > 0 && (
