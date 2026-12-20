@@ -1,9 +1,9 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useNavigate, useOutlet } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useOutlet } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
 import { useQueryClient } from '@tanstack/react-query';
-import { Crosshair, List as ListIcon, LocateFixed, Navigation2 } from 'lucide-react';
+import { Crosshair, List as ListIcon, LocateFixed, Navigation2, Rewind } from 'lucide-react';
 // mapbox-gl (~500 kB gzipped) is its own chunk: the shell and its chrome paint first, and the
 // download starts immediately (spec §17: initial JS before the map ≤ 200 kB gzipped).
 const loadMapView = () => import('../map/MapView');
@@ -979,6 +979,18 @@ const MapShell = () => {
           onToWorld={() => controlsRef.current?.flyToWorld()}
           onToDelhi={() => controlsRef.current?.flyToDelhi()}
         />
+        {/* Phones: Rewind sits in the round-button stack (the top bar is full there; Phase 40). */}
+        {rewindReady && (
+          <Link
+            to="/rewind?from=topbar"
+            className="map-locate map-rewind surf"
+            data-slot={peopleMode ? (selfDot ? 'people-dot' : 'people') : 'events'}
+            aria-label="Rewind: India, year by year"
+            title="Rewind"
+          >
+            <Rewind size={20} aria-hidden="true" />
+          </Link>
+        )}
 
         {recenterShown &&
           (() => {

@@ -1380,3 +1380,22 @@
   gap: 6px;
   flex-wrap: wrap;
 }
+
+/* Phones: the Rewind year menu takes the full width, the status pills sit in one row under it. */
+@media (max-width: 720px) {
+  .admin-rw-filters {
+    grid-template-columns: 1fr;
+  }
+  .admin-rw-filters .admin-subtabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0;
+  }
+  .admin-rw-filters .admin-pill {
+    flex: none;
+    min-height: 40px;
+  }
+  .admin-rw-card .admin-actions {
+    flex-wrap: wrap;
+  }
+}

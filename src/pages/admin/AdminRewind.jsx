@@ -335,7 +335,7 @@ const Cards = ({ summary }) => {
 
   return (
     <>
-      <div className="admin-filters">
+      <div className="admin-filters admin-rw-filters">
         <label>
           Year
           <select value={year} onChange={(e) => setYear(Number(e.target.value))}>

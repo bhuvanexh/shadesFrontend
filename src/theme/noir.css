@@ -3055,3 +3055,29 @@ button.area-love:focus-visible {
   background: rgb(158 167 182 / 0.85);
   background: color-mix(in srgb, var(--noir-muted, #9ea7b6) 85%, transparent);
 }
+
+/* Rewind (Phase 40): a top-bar button on desktop; on phones the bar is full, so it joins the round
+   map buttons on the right, under the last one in each mode. */
+.map-rewind {
+  display: none;
+}
+@media (max-width: 720px) {
+  .shell-top .shell-rewind {
+    display: none;
+  }
+  .map-rewind {
+    display: grid;
+    position: fixed;
+    z-index: 5;
+    color: var(--noir-text);
+  }
+  .map-rewind[data-slot='events'] {
+    top: calc(228px + env(safe-area-inset-top, 0px));
+  }
+  .map-rewind[data-slot='people'] {
+    top: calc(214px + env(safe-area-inset-top, 0px));
+  }
+  .map-rewind[data-slot='people-dot'] {
+    top: calc(270px + env(safe-area-inset-top, 0px));
+  }
+}
