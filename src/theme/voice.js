@@ -35,8 +35,6 @@ export const VOICE = {
     title: 'put a plan on the map',
     accent: 'map',
   },
-  fireflies: { kana: 'ホタル', kicker: 'fireflies', title: 'let one go', accent: 'go' },
-  postcard: { kana: 'ホタル', kicker: 'a firefly', title: 'you caught one', accent: 'caught' },
   shade: { kana: 'シェード' },
   interlinked: { kana: 'インターリンク', kicker: 'interlinked test' },
   empty: {

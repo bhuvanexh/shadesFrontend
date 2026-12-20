@@ -19,7 +19,7 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
 const busy = (map) =>
   document.hidden ||
   map.isMoving() ||
-  Boolean(document.querySelector('.shell-panel, .intro, .rewind-layer, .room-layer')) ||
+  Boolean(document.querySelector('.shell-panel, .intro, .rewind-layer, .room-layer, .sky-layer')) ||
   reducedMotion();
 
 const pick = (list, n) => {

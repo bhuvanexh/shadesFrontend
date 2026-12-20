@@ -28,8 +28,7 @@ const GroupPage = lazy(() => import('../pages/events/GroupPage.jsx'));
 const GroupsList = lazy(() => import('../pages/events/GroupsList.jsx'));
 const Rewind = lazy(() => import('../pages/rewind/index.jsx'));
 const Room = lazy(() => import('../pages/room/index.jsx'));
-const Fireflies = lazy(() => import('../pages/fireflies/index.jsx'));
-const FireflyPostcard = lazy(() => import('../pages/fireflies/Postcard.jsx'));
+const Sky = lazy(() => import('../pages/sky/index.jsx'));
 
 const UnlockRedirect = () => {
   const { shadeId } = useParams();
@@ -47,6 +46,11 @@ const signedIn = (Component) => <ProtectedRoute>{lazyPanel(Component)}</Protecte
 const room = (
   <Suspense fallback={null}>
     <Room />
+  </Suspense>
+);
+const sky = (
+  <Suspense fallback={null}>
+    <Sky />
   </Suspense>
 );
 
@@ -103,9 +107,12 @@ export const router = createBrowserRouter([
       { path: 'base', element: lazyPanel(Base) },
       // Shared event links (link previews, spec §11.4) open the event card on the map.
       { path: 'e/:id', element: lazyPanel(EventPage) },
-      // Fireflies (Phase 41): no account needed.
-      { path: 'fireflies', element: lazyPanel(Fireflies) },
-      { path: 'f/:id', element: lazyPanel(FireflyPostcard) },
+      // Shooting stars (Phase 43): the night sky over the globe, no account needed. MapShell draws
+      // it as its own layer. Fireflies (Phase 41) became stars; their old links land in the sky.
+      { path: 'sky', element: sky },
+      { path: 'sky/:id', element: sky },
+      { path: 'fireflies', element: <Navigate to="/sky" replace /> },
+      { path: 'f/:id', element: <Navigate to="/sky" replace /> },
       // Rewind (Phase 40): full screen over the map, not a panel (MapShell draws it on its own).
       {
         path: 'rewind/*',

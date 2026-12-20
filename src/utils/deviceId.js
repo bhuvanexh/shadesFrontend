@@ -1,5 +1,5 @@
-// A random id this browser keeps (Phase 41), sent only with firefly requests so the server can count
-// "this phone" (limits, one catch each, "your fireflies") without an account. It says nothing about
+// A random id this browser keeps (Phase 41), sent only with shooting-star requests so the server can
+// count "this phone" (limits, one catch each, "your stars") without an account. It says nothing about
 // the person and is hashed on arrival.
 const KEY = 'shades_device_id';
 let memo = null;

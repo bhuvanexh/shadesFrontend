@@ -1,15 +1,17 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { firefliesApi } from '../../api/fireflies';
+import { starsApi } from '../../api/stars';
 
-// Admin → Moderation → Fireflies (Phase 41): fireflies are not moderated before they fly (owner),
-// but an admin can hide one, and restore one that reports hid (3 phones hide it automatically).
+// Admin → Moderation → Shooting stars (Phase 43; fireflies in Phase 41). Stars aren't reviewed
+// before they fly (owner), but an admin can hide one, and restore one that reports hid (3 phones
+// hide it automatically). Stars are anonymous to everyone else; admins see the username if a
+// signed-in person sent it.
 
 const FILTERS = [
   ['', 'All'],
   ['true', 'Hidden'],
-  ['false', 'Flying'],
+  ['false', 'In the sky'],
 ];
 const when = (d) =>
   new Date(d).toLocaleString('en-IN', {
@@ -19,27 +21,21 @@ const when = (d) =>
     hour: 'numeric',
     minute: '2-digit',
   });
-const signedBy = (f) =>
-  f.signature === 'user'
-    ? `@${f.username}`
-    : f.signature === 'nickname'
-      ? `“${f.nickname}”`
-      : 'anonymous';
 
-const AdminFireflies = () => {
+const AdminStars = () => {
   const qc = useQueryClient();
   const [hidden, setHidden] = useState('');
   const params = hidden ? { hidden } : {};
   const { data = [], isPending } = useQuery({
-    queryKey: ['admin', 'fireflies', params],
-    queryFn: () => firefliesApi.adminAll(params),
+    queryKey: ['admin', 'stars', params],
+    queryFn: () => starsApi.adminAll(params),
   });
-  const toggle = async (f) => {
+  const toggle = async (s) => {
     try {
-      await firefliesApi.adminHide(f.id, !f.hidden);
-      qc.invalidateQueries({ queryKey: ['admin', 'fireflies'] });
-      qc.invalidateQueries({ queryKey: ['fireflies'] });
-      toast.success(f.hidden ? 'Back in the sky' : 'Hidden');
+      await starsApi.adminHide(s.id, !s.hidden);
+      qc.invalidateQueries({ queryKey: ['admin', 'stars'] });
+      qc.invalidateQueries({ queryKey: ['stars'] });
+      toast.success(s.hidden ? 'Back in the sky' : 'Hidden');
     } catch (err) {
       toast.error(err?.response?.data?.message || 'That didn’t work');
     }
@@ -47,7 +43,7 @@ const AdminFireflies = () => {
   return (
     <>
       <p className="admin-note">
-        Anyone can release a firefly; they aren’t reviewed first. Three reports from different
+        Anyone can send a shooting star; they aren’t reviewed first. Three reports from different
         phones hide one automatically. The newest 200 are listed.
       </p>
       <div className="admin-subtabs" role="group" aria-label="Show">
@@ -66,36 +62,34 @@ const AdminFireflies = () => {
       {isPending ? (
         <div className="admin-skeleton" />
       ) : !data.length ? (
-        <p className="admin-empty">No fireflies here.</p>
+        <p className="admin-empty">No stars here.</p>
       ) : (
         <div className="admin-table-wrap">
           <table className="admin-table">
             <thead>
               <tr>
-                <th>Carries</th>
-                <th>Note</th>
-                <th>Signed</th>
+                <th>Title</th>
+                <th>Line</th>
+                <th>Sent by</th>
                 <th>Catches</th>
                 <th>Reports</th>
-                <th>Released</th>
+                <th>Sent</th>
                 <th />
               </tr>
             </thead>
             <tbody>
-              {data.map((f) => (
-                <tr key={f.id}>
+              {data.map((s) => (
+                <tr key={s.id}>
+                  <td>{s.title}</td>
+                  <td>{s.line || '—'}</td>
+                  <td>{s.username ? `@${s.username}` : 'visitor'}</td>
+                  <td>{s.catches}</td>
+                  <td>{s.reports}</td>
+                  <td>{when(s.createdAt)}</td>
                   <td>
-                    {f.title} <span className="admin-note">({f.kind})</span>
-                  </td>
-                  <td>{f.note || '—'}</td>
-                  <td>{signedBy(f)}</td>
-                  <td>{f.catches}</td>
-                  <td>{f.reports}</td>
-                  <td>{when(f.createdAt)}</td>
-                  <td>
-                    <button type="button" className="btn-secondary" onClick={() => toggle(f)}>
-                      {f.hidden
-                        ? f.hiddenReason === 'reports'
+                    <button type="button" className="btn-secondary" onClick={() => toggle(s)}>
+                      {s.hidden
+                        ? s.hiddenReason === 'reports'
                           ? 'Restore (hid by reports)'
                           : 'Restore'
                         : 'Hide'}
@@ -111,4 +105,4 @@ const AdminFireflies = () => {
   );
 };
 
-export default AdminFireflies;
+export default AdminStars;
