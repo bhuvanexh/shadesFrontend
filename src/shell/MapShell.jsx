@@ -1,9 +1,9 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useNavigate, useOutlet } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useOutlet } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
 import { useQueryClient } from '@tanstack/react-query';
-import { Crosshair, List as ListIcon, LocateFixed, Navigation2 } from 'lucide-react';
+import { Crosshair, List as ListIcon, LocateFixed, Navigation2, Rewind } from 'lucide-react';
 // mapbox-gl (~500 kB gzipped) is its own chunk: the shell and its chrome paint first, and the
 // download starts immediately (spec §17: initial JS before the map ≤ 200 kB gzipped).
 const loadMapView = () => import('../map/MapView');
@@ -24,6 +24,7 @@ import VenueSheet from './events/VenueSheet';
 import GlobeToggle from '../components/map-ui/GlobeToggle';
 import EventCard from '../components/map-ui/EventCard';
 import IntroOverlay from '../intro/IntroOverlay';
+import { useRewindYears } from '../api/rewind';
 import OfflineBanner from '../components/feedback/OfflineBanner';
 import TopProgress from '../components/feedback/TopProgress';
 import { hasSeenIntro, markIntroSeen, shouldShowIntro, startModeFor } from '../intro/introState';
@@ -588,6 +589,12 @@ const MapShell = () => {
       const start = startModeFor(choice);
       track(EVENTS.INTRO_COMPLETED, { skipped, mode: start });
       setIntroOpen(false);
+      // Rewind (Phase 40): the events globe stays behind it.
+      if (choice === 'rewind' && !skipped) {
+        finishIntro('events');
+        navigate('/rewind?from=intro');
+        return;
+      }
       if (start === 'people' && !isAuthed) {
         finishIntro('events');
         askForPeople();
@@ -719,6 +726,11 @@ const MapShell = () => {
     location.pathname.endsWith('/edit') &&
     !location.search.includes('onboarding=1');
   const section = location.pathname.split('/')[1];
+  // Rewind (Phase 40) draws its own full-screen layer; the map chrome sleeps behind it.
+  const rewindOpen = section === 'rewind';
+  // Rewind's entry points show once at least one year has approved cards.
+  const rewindYears = useRewindYears();
+  const rewindReady = Boolean(rewindYears.data?.years?.some((y) => y.count > 0));
   const closePanel = useCallback(() => {
     if (backTo) navigate(-1);
     else if (editingShade) navigate('/me');
@@ -939,10 +951,16 @@ const MapShell = () => {
         <MissingToken />
       )}
       <div className="noir-grain" aria-hidden="true" />
-      {introOpen && <IntroOverlay onStart={loadMapView} onDone={handleIntroDone} />}
+      {introOpen && (
+        <IntroOverlay
+          onStart={loadMapView}
+          onDone={handleIntroDone}
+          available={{ rewind: rewindReady }}
+        />
+      )}
       <OfflineBanner />
       <TopProgress />
-      <div className="map-chrome" inert={introOpen || undefined}>
+      <div className="map-chrome" inert={introOpen || rewindOpen || undefined}>
         <ShellTopBar
           mode={peopleGate ? 'people' : mode}
           onMode={switchMode}
@@ -953,6 +971,7 @@ const MapShell = () => {
           themeMode={themeMode}
           onThemeMode={setThemeMode}
           onStats={openStats}
+          rewindReady={rewindReady}
           statsOpen={statsSection}
         />
         <GlobeToggle
@@ -960,6 +979,18 @@ const MapShell = () => {
           onToWorld={() => controlsRef.current?.flyToWorld()}
           onToDelhi={() => controlsRef.current?.flyToDelhi()}
         />
+        {/* Phones: Rewind sits in the round-button stack (the top bar is full there; Phase 40). */}
+        {rewindReady && (
+          <Link
+            to="/rewind?from=topbar"
+            className="map-locate map-rewind surf"
+            data-slot={peopleMode ? (selfDot ? 'people-dot' : 'people') : 'events'}
+            aria-label="Rewind: India, year by year"
+            title="Rewind"
+          >
+            <Rewind size={20} aria-hidden="true" />
+          </Link>
+        )}
 
         {recenterShown &&
           (() => {
@@ -1100,7 +1131,9 @@ const MapShell = () => {
         )}
       </div>
 
-      {outlet ? (
+      {rewindOpen ? (
+        outlet
+      ) : outlet ? (
         <MapControlsContext.Provider value={controlsRef}>
           <EventsContext.Provider value={eventsShell}>
             <PeopleContext.Provider value={peopleShell}>

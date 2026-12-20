@@ -1255,3 +1255,147 @@
   border-radius: 12px;
   object-fit: cover;
 }
+
+/* ── Rewind review (Phase 40) ─────────────────────────────────────────────── */
+.admin-rw-list {
+  display: grid;
+  gap: 16px;
+  margin-top: 14px;
+}
+.admin-rw-card {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 16px;
+  padding: 14px;
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+}
+.admin-rw-card[data-status='rejected'] {
+  opacity: 0.6;
+}
+.admin-rw-card[data-status='approved'] {
+  border-color: color-mix(in srgb, #a6ff4d 45%, var(--app-border));
+}
+@media (max-width: 720px) {
+  .admin-rw-card {
+    grid-template-columns: 1fr;
+  }
+}
+.admin-rw-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 12px;
+  aspect-ratio: 9 / 16;
+  max-height: 340px;
+  overflow: hidden;
+  color: #f2f4f8;
+  justify-content: center;
+}
+.admin-rw-preview strong {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.05;
+}
+.admin-rw-preview span {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.admin-rw-preview img {
+  border-radius: 8px;
+  object-fit: cover;
+}
+.admin-rw-kicker {
+  font-family: var(--font-mono);
+  font-size: 10px !important;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rw-accent);
+}
+.admin-rw-fields {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.admin-rw-fields label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.admin-rw-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+}
+.admin-rw-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.admin-rw-conf {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  border: 1px solid var(--app-border);
+}
+.admin-rw-conf.is-high {
+  color: #a6ff4d;
+}
+.admin-rw-conf.is-low {
+  color: #ff8a3d;
+  border-color: #ff8a3d;
+}
+.admin-rw-reviewer {
+  padding: 8px 10px;
+  border-left: 3px solid #ffb547;
+  background: color-mix(in srgb, #ffb547 10%, transparent);
+  font-size: 13px;
+}
+.admin-rw-over {
+  color: #ff5a5a;
+  font-weight: 700;
+}
+.admin-rw-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+}
+.admin-rw-sources a {
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+.admin-rw-move {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: auto;
+}
+.admin-rw-price-input {
+  width: 110px;
+}
+.admin-rw-price-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Phones: the Rewind year menu takes the full width, the status pills sit in one row under it. */
+@media (max-width: 720px) {
+  .admin-rw-filters {
+    grid-template-columns: 1fr;
+  }
+  .admin-rw-filters .admin-subtabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0;
+  }
+  .admin-rw-filters .admin-pill {
+    flex: none;
+    min-height: 40px;
+  }
+  .admin-rw-card .admin-actions {
+    flex-wrap: wrap;
+  }
+}

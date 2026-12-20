@@ -49,6 +49,14 @@ const introConfig = {
         callout: 'take part in the census',
         note: 'pro tip: you can use a guest account',
       },
+      {
+        // Phase 40: shown only once Rewind has approved years (MapShell passes `available`).
+        id: 'rewind',
+        label: 'Rewind',
+        kana: 'リワインド',
+        note: 'india, 1995 to now. no login, just nostalgia',
+        requires: 'rewind',
+      },
     ],
     skipLabel: 'Skip',
   },

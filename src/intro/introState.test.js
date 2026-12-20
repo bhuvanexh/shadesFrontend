@@ -46,8 +46,9 @@ describe('splitHighlight', () => {
 });
 
 describe('introConfig', () => {
-  it('offers Events and People, and highlights a word that is in the title', () => {
-    expect(introConfig.choose.options.map((o) => o.id)).toEqual(['events', 'people']);
+  it('offers Events and People (and Rewind once it has content), and highlights a word in the title', () => {
+    expect(introConfig.choose.options.map((o) => o.id)).toEqual(['events', 'people', 'rewind']);
+    expect(introConfig.choose.options.find((o) => o.id === 'rewind').requires).toBe('rewind');
     expect(introConfig.choose.title.toLowerCase()).toContain(introConfig.choose.highlight);
     expect(introConfig.peopleBanner.title).toBeTruthy();
   });
