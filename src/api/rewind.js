@@ -17,6 +17,11 @@ export const rewindApi = {
     axiosClient.patch(`/rewind/admin/cards/${id}`, body).then((r) => r.data),
   setCardStatus: (id, status) =>
     axiosClient.post(`/rewind/admin/cards/${id}/status`, { status }).then((r) => r.data),
+  // Phase 44: a card's animated template and image; Commons / GIPHY search for the picker.
+  updateVisual: (id, body) =>
+    axiosClient.patch(`/rewind/admin/cards/${id}/visual`, body).then((r) => r.data),
+  searchMedia: (provider, q) =>
+    axiosClient.get(`/rewind/admin/media/${provider}`, { params: { q } }).then((r) => r.data),
   setCardMatch: (id, body) =>
     axiosClient.post(`/rewind/admin/cards/${id}/match`, body).then((r) => r.data),
   approveHigh: (year) =>

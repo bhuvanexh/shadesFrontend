@@ -9,6 +9,8 @@ import {
   useRewindAdminSummary,
 } from '../../api/rewind';
 import { TYPE_LABEL, lookFor, rupees } from '../rewind/rewindLogic';
+import VisualEditor from './AdminRewindVisual';
+import { TEMPLATE_LABEL } from './rewindVisualForm';
 
 // Admin → Rewind (Phase 40, spec §11.5): review the imported cards and prices. Nothing is public
 // until it is approved here. Editing a card marks it edited, so a re-import never overwrites it.
@@ -216,6 +218,16 @@ const CardRow = ({ card, first, last, onMove }) => {
           <p className="admin-note">
             Changing the item looks it up in the catalogue again. Clear its title to remove it.
           </p>
+        </details>
+        {/* Phase 44: the animated scene and its picture (saved on its own). */}
+        <details className="admin-rv-wrap">
+          <summary>
+            Visual ·{' '}
+            {card.visual
+              ? `${TEMPLATE_LABEL[card.visual.template] || card.visual.template}${card.visual.image ? ' + picture' : ''}`
+              : 'none yet (the cover floats)'}
+          </summary>
+          <VisualEditor key={card._id + (card.visual?.template || '')} card={card} />
         </details>
         <p className="admin-rw-sources">
           Sources:{' '}

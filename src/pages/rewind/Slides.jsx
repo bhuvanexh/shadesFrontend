@@ -4,6 +4,7 @@ import { rewindCardImageUrl } from '../../api/rewind';
 import { TYPE_LABEL, chartPath, easeOut, hundredThen, rupees, timesMore } from './rewindLogic';
 import { useAddToShade, useShareImage } from './useRewindActions';
 import copy from './rewindCopy';
+import Visual, { Credit, YouTubeLink } from './visuals/Visual';
 
 // The slides of a Rewind story (Phase 40). Every element that animates carries `--d` (its place in
 // the reveal order); rewind.css turns that into a staggered entrance. Numbers count up by writing
@@ -50,12 +51,14 @@ const Shapes = ({ variant = 'a' }) => (
 
 const Words = ({ text, from = 1, className = '' }) => (
   <span className={className}>
-    {text.split(' ').map((w, i) => (
+    {/* The space goes between the words' boxes: inside an inline-block it would be dropped. */}
+    {text.split(' ').map((w, i) => [
+      i > 0 && ' ',
       // eslint-disable-next-line react/no-array-index-key
       <span key={i} className="rw-word" style={{ '--d': from + i * 0.6 }}>
-        {w}{' '}
-      </span>
-    ))}
+        {w}
+      </span>,
+    ])}
   </span>
 );
 
@@ -111,6 +114,7 @@ const CardActions = ({ card, quiet }) => {
           <Plus size={16} aria-hidden="true" /> {copy.addToShade}
         </button>
       )}
+      {!quiet && <YouTubeLink id={card.visual?.youtubeId} kind={card.item?.kind || card.type} />}
       {/* No share card for losses and tragedies: they're part of the story, not something to post. */}
       {!quiet && (
         <button
@@ -135,6 +139,7 @@ const CardActions = ({ card, quiet }) => {
           {copy.source}: {source.title || new URL(source.url).hostname}
         </a>
       )}
+      {!quiet && <Credit image={card.visual?.image} />}
     </div>
   );
 };
@@ -150,7 +155,12 @@ export const CardSlide = ({ card, index }) => {
       <p className="rw-kicker rw-in" style={{ '--d': 0 }}>
         <span className="rw-year-chip">{card.year}</span> {TYPE_LABEL[card.type] || card.type}
       </p>
-      <ItemCover catalog={item?.catalog} title={item?.title} />
+      {/* Phase 44: the card's animated scene; cards without one keep the floating cover. */}
+      {card.visual ? (
+        <Visual card={card} />
+      ) : (
+        <ItemCover catalog={item?.catalog} title={item?.title} />
+      )}
       <h2 className="rw-title">
         <Words text={card.title} from={2} />
       </h2>
