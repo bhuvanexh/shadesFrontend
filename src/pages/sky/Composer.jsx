@@ -41,7 +41,15 @@ const Composer = ({ onClose, onLaunched }) => {
       const body =
         kind === 'say'
           ? { kind, title: title.trim(), line: line.trim() }
-          : { kind, catalogItemId: item.id, line: line.trim() };
+          : item.id
+            ? { kind, catalogItemId: item.id, line: line.trim() }
+            : {
+                kind,
+                itemKind: item.kind,
+                provider: item.provider,
+                providerId: item.providerId,
+                line: line.trim(),
+              };
       onLaunched(await send.mutateAsync(body), rect);
     } catch (err) {
       setError(sendError(err));
@@ -148,7 +156,11 @@ const Composer = ({ onClose, onLaunched }) => {
                           <p>No results yet.</p>
                         ) : (
                           search.data.map((result) => (
-                            <button type="button" key={result.id} onClick={() => setItem(result)}>
+                            <button
+                              type="button"
+                              key={result.id || `${result.provider}:${result.providerId}`}
+                              onClick={() => setItem(result)}
+                            >
                               {result.thumbUrl && <img src={result.thumbUrl} alt="" />}
                               <span>
                                 <strong>{result.title}</strong>
