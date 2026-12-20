@@ -65,9 +65,10 @@ const useVisibleTimer = () => {
  * (scramble.js); screen readers get the plain lines instead.
  *
  *   onStart — called once on mount (the shell prefetches the map chunk here)
- *   onDone({ choice, skipped }) — called after the fade-out; choice is 'events' | 'people'
+ *   onDone({ choice, skipped }) — called after the fade-out; choice is 'events' | 'people' | 'rewind'
+ *   available — { rewind: true } shows the options that need it (Phase 40)
  */
-const IntroOverlay = ({ onStart, onDone }) => {
+const IntroOverlay = ({ onStart, onDone, available = {} }) => {
   const { hero, choose, timing, assets } = introConfig;
   const reduced = useRef(prefersReducedMotion()).current;
   const [step, setStep] = useState('first'); // first → glitch → second → choose → out
@@ -246,7 +247,9 @@ const IntroOverlay = ({ onStart, onDone }) => {
               )}
             </h2>
             <div className="intro-modes" role="group" aria-label={choose.title}>
-              {choose.options.map((option, index) => (
+              {choose.options
+                .filter((option) => !option.requires || available[option.requires])
+                .map((option, index) => (
                 <div key={option.id} className={`intro-mode-wrap intro-mode-${option.id}`}>
                   <button
                     ref={index === 0 ? firstOptionRef : undefined}

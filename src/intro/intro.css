@@ -632,6 +632,14 @@
 .intro-mode-people {
   --mode: var(--intro-pink);
 }
+/* Phase 40: Rewind, a wide card under the two. */
+.intro-mode-rewind {
+  --mode: var(--intro-cyan);
+  grid-column: 1 / -1;
+}
+.intro-mode-rewind .intro-mode {
+  min-height: 92px;
+}
 .intro-mode {
   position: relative;
   display: grid;

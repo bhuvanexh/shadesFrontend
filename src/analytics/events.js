@@ -19,7 +19,7 @@ export const EVENT_PROPS = Object.freeze({
   test_opened: {},
   test_completed: { verdict: ['Interlinked', 'Within baseline', 'Off baseline'] },
   card_shared: {
-    card: ['shade', 'all', 'interlinked'],
+    card: ['shade', 'all', 'interlinked', 'rewind', 'rewind_life'],
     shade: SHADE,
     via: ['shared', 'downloaded', 'copied'],
   },
@@ -31,6 +31,9 @@ export const EVENT_PROPS = Object.freeze({
   tips_done: { skipped: [true, false] },
   // Phase 37: the stats panel.
   stats_opened: { shade: SHADE },
+  // Phase 40: Rewind.
+  rewind_opened: { from: ['intro', 'topbar', 'link'] },
+  rewind_story: { kind: ['year', 'life', 'prices'], finished: [true, false] },
 });
 
 /** Pure: keep only known events and allowed property values. → { name, data } or null */

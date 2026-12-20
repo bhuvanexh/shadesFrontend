@@ -14,6 +14,7 @@ import AdminAudit from './AdminAudit';
 import AdminCatalogue from './AdminCatalogue';
 import AdminDrafts from './AdminDrafts';
 import AdminAi from './AdminAi';
+import AdminRewind from './AdminRewind';
 import { useDraftCounts } from '../../api/drafts';
 import OfflineBanner from '../../components/feedback/OfflineBanner';
 import './admin.css';
@@ -34,6 +35,7 @@ const TABS = [
   ['types', 'Event types'],
   ['venues', 'Places'],
   ['catalogue', 'Catalogue'],
+  ['rewind', 'Rewind'],
   ['ai', 'AI'],
   ['audit', 'Audit log'],
 ];
@@ -117,6 +119,7 @@ const Admin = () => {
       {tab === 'types' && <AdminTypes />}
       {tab === 'venues' && <AdminVenues />}
       {tab === 'catalogue' && <AdminCatalogue />}
+      {tab === 'rewind' && <AdminRewind />}
       {tab === 'ai' && <AdminAi />}
       {tab === 'audit' && <AdminAudit />}
     </main>

@@ -1,4 +1,5 @@
-import { BarChart3 } from 'lucide-react';
+import { BarChart3, Rewind } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import ClockHud from '../components/map-ui/ClockHud';
 import ThemeDial from '../components/map-ui/ThemeDial';
 import AccountButton from '../components/map-ui/AccountButton';
@@ -28,6 +29,7 @@ const ShellTopBar = ({
   onThemeMode,
   onStats,
   statsOpen = false,
+  rewindReady = false,
 }) => {
   const accent = mode === 'people' ? 'var(--noir-people)' : 'var(--noir-events)';
   return (
@@ -64,6 +66,17 @@ const ShellTopBar = ({
           >
             <BarChart3 size={18} aria-hidden="true" />
           </button>
+          {/* Rewind, India year by year (Phase 40): shown once a year is approved. */}
+          {rewindReady && (
+            <Link
+              to="/rewind?from=topbar"
+              className="shell-icon-btn shell-rewind surf"
+              aria-label="Rewind: India, year by year"
+              title="Rewind"
+            >
+              <Rewind size={18} aria-hidden="true" />
+            </Link>
+          )}
         </div>
         <div className="shell-top-right">
           <ThemeDial mode={themeMode} onChange={onThemeMode} inline />
