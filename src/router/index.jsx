@@ -32,6 +32,8 @@ const EventPage = lazy(() => import('../pages/events/EventPage.jsx'));
 const GroupPage = lazy(() => import('../pages/events/GroupPage.jsx'));
 const GroupsList = lazy(() => import('../pages/events/GroupsList.jsx'));
 const Rewind = lazy(() => import('../pages/rewind/index.jsx'));
+const Fireflies = lazy(() => import('../pages/fireflies/index.jsx'));
+const FireflyPostcard = lazy(() => import('../pages/fireflies/Postcard.jsx'));
 
 const UnlockRedirect = () => {
   const { shadeId } = useParams();
@@ -96,6 +98,9 @@ export const router = createBrowserRouter([
       { path: 'base', element: lazyPanel(Base) },
       // Shared event links (link previews, spec §11.4) open the event card on the map.
       { path: 'e/:id', element: lazyPanel(EventPage) },
+      // Fireflies (Phase 41): no account needed.
+      { path: 'fireflies', element: lazyPanel(Fireflies) },
+      { path: 'f/:id', element: lazyPanel(FireflyPostcard) },
       // Rewind (Phase 40): full screen over the map, not a panel (MapShell draws it on its own).
       { path: 'rewind/*', element: <Suspense fallback={null}><Rewind /></Suspense> },
       { path: 'connections', element: signedIn(Connections) },

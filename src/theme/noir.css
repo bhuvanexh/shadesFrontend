@@ -3058,26 +3058,30 @@ button.area-love:focus-visible {
 
 /* Rewind (Phase 40): a top-bar button on desktop; on phones the bar is full, so it joins the round
    map buttons on the right, under the last one in each mode. */
-.map-rewind {
+.map-stack-btn {
   display: none;
 }
+/* Phase 41: Fireflies stack under Rewind the same way (--stack-i is its place in the stack). */
 @media (max-width: 720px) {
-  .shell-top .shell-rewind {
+  .shell-top .shell-rewind,
+  .shell-top .shell-fireflies {
     display: none;
   }
-  .map-rewind {
+  .map-stack-btn {
     display: grid;
     position: fixed;
     z-index: 5;
     color: var(--noir-text);
+    --stack-top: 228px;
+    top: calc(var(--stack-top) + var(--stack-i, 0) * 56px + env(safe-area-inset-top, 0px));
   }
-  .map-rewind[data-slot='events'] {
-    top: calc(228px + env(safe-area-inset-top, 0px));
+  .map-stack-btn[data-slot='people'] {
+    --stack-top: 214px;
   }
-  .map-rewind[data-slot='people'] {
-    top: calc(214px + env(safe-area-inset-top, 0px));
+  .map-stack-btn[data-slot='people-dot'] {
+    --stack-top: 270px;
   }
-  .map-rewind[data-slot='people-dot'] {
-    top: calc(270px + env(safe-area-inset-top, 0px));
+  .map-fireflies {
+    color: #d9ff6b;
   }
 }

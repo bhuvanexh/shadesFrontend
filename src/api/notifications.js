@@ -54,6 +54,12 @@ export const notificationText = (n) => {
       return `${who} submitted ${n.data?.title ? `“${n.data.title}”` : 'an event'} for review`;
     case 'username_changed':
       return `An admin changed your username to @${n.data?.username || 'something new'}`;
+    case 'firefly_caught': {
+      const c = n.data?.catches || 1;
+      return c === 1
+        ? 'Someone caught your firefly'
+        : `Your firefly has been caught ${c} times and flown ${n.data?.km ?? 0} km`;
+    }
     default:
       return 'Something new';
   }
@@ -76,6 +82,8 @@ export const notificationLink = (n) => {
       return '/admin?tab=queue';
     case 'username_changed':
       return '/me/settings';
+    case 'firefly_caught':
+      return n.data?.fireflyId ? `/f/${n.data.fireflyId}` : '/fireflies';
     default:
       return '/';
   }
