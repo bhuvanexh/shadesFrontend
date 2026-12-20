@@ -1,4 +1,4 @@
-import { BarChart3, Rewind } from 'lucide-react';
+import { BarChart3, Rewind, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import ClockHud from '../components/map-ui/ClockHud';
 import ThemeDial from '../components/map-ui/ThemeDial';
@@ -77,6 +77,15 @@ const ShellTopBar = ({
               <Rewind size={18} aria-hidden="true" />
             </Link>
           )}
+          {/* Fireflies (Phase 41): send one, see yours, hide them. Phones: in the map buttons. */}
+          <Link
+            to="/fireflies"
+            className="shell-icon-btn shell-fireflies surf"
+            aria-label="Fireflies: send or hide them"
+            title="Fireflies"
+          >
+            <Sparkles size={18} aria-hidden="true" />
+          </Link>
         </div>
         <div className="shell-top-right">
           <ThemeDial mode={themeMode} onChange={onThemeMode} inline />

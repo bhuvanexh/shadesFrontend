@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useOutlet } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
 import { useQueryClient } from '@tanstack/react-query';
-import { Crosshair, List as ListIcon, LocateFixed, Navigation2, Rewind } from 'lucide-react';
+import { Crosshair, List as ListIcon, LocateFixed, Navigation2, Rewind, Sparkles } from 'lucide-react';
 // mapbox-gl (~500 kB gzipped) is its own chunk: the shell and its chrome paint first, and the
 // download starts immediately (spec §17: initial JS before the map ≤ 200 kB gzipped).
 const loadMapView = () => import('../map/MapView');
@@ -25,6 +25,7 @@ import GlobeToggle from '../components/map-ui/GlobeToggle';
 import EventCard from '../components/map-ui/EventCard';
 import IntroOverlay from '../intro/IntroOverlay';
 import { useRewindYears } from '../api/rewind';
+import { useFireflySky } from '../api/fireflies';
 import OfflineBanner from '../components/feedback/OfflineBanner';
 import TopProgress from '../components/feedback/TopProgress';
 import { hasSeenIntro, markIntroSeen, shouldShowIntro, startModeFor } from '../intro/introState';
@@ -110,6 +111,8 @@ const PANEL_LABELS = {
   plans: 'Catalogue',
   e: 'Event',
   g: 'Organising group',
+  fireflies: 'Fireflies',
+  f: 'A firefly',
 };
 
 /**
@@ -542,6 +545,13 @@ const MapShell = () => {
     !list &&
     !lightDotAsked;
   const handleOpenPerson = useCallback((id) => setPerson(id), [setPerson]);
+  // Fireflies (Phase 41): the sky over both modes, unless this device hid them.
+  const firefliesOn = useSelector((s) => s.ui.firefliesOn !== false);
+  const fireflySky = useFireflySky({ enabled: firefliesOn });
+  const handleOpenFirefly = useCallback(
+    (id) => navigate({ pathname: `/f/${id}`, search: location.search }),
+    [navigate, location.search],
+  );
   const handleOpenArea = useCallback(
     (area) => {
       // A merged cluster (a region or Delhi NCR) zooms in; only local areas open their list.
@@ -939,6 +949,9 @@ const MapShell = () => {
             onOpenArea={handleOpenArea}
             onViewportPeople={fetchScores}
             onViewportBounds={handleViewBounds}
+            fireflies={fireflySky.data}
+            firefliesOn={firefliesOn}
+            onOpenFirefly={handleOpenFirefly}
             onOpenEvent={handleOpenEvent}
             onCloseCard={handleCloseCard}
             introPending={introOpen}
@@ -983,7 +996,7 @@ const MapShell = () => {
         {rewindReady && (
           <Link
             to="/rewind?from=topbar"
-            className="map-locate map-rewind surf"
+            className="map-locate map-stack-btn map-rewind surf"
             data-slot={peopleMode ? (selfDot ? 'people-dot' : 'people') : 'events'}
             aria-label="Rewind: India, year by year"
             title="Rewind"
@@ -991,6 +1004,17 @@ const MapShell = () => {
             <Rewind size={20} aria-hidden="true" />
           </Link>
         )}
+        {/* Phones: Fireflies under Rewind (Phase 41); desktop has it in the top bar. */}
+        <Link
+          to="/fireflies"
+          className="map-locate map-stack-btn map-fireflies surf"
+          data-slot={peopleMode ? (selfDot ? 'people-dot' : 'people') : 'events'}
+          style={{ '--stack-i': rewindReady ? 1 : 0 }}
+          aria-label="Fireflies: send or hide them"
+          title="Fireflies"
+        >
+          <Sparkles size={20} aria-hidden="true" />
+        </Link>
 
         {recenterShown &&
           (() => {

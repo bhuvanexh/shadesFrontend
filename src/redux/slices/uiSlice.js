@@ -9,6 +9,8 @@ const initialState = {
   profileTab: 'shades',
   profileDrawer: { open: false, userId: null, username: null },
   shadeSwitcherOpen: false,
+  // Fireflies drifting over the map (Phase 41): on unless this device hid them.
+  firefliesOn: true,
 };
 
 const uiSlice = createSlice({
@@ -36,6 +38,9 @@ const uiSlice = createSlice({
     setShadeSwitcherOpen: (state, action) => {
       state.shadeSwitcherOpen = action.payload;
     },
+    setFirefliesOn: (state, action) => {
+      state.firefliesOn = Boolean(action.payload);
+    },
   },
 });
 
@@ -46,5 +51,6 @@ export const {
   openProfileDrawer,
   closeProfileDrawer,
   setShadeSwitcherOpen,
+  setFirefliesOn,
 } = uiSlice.actions;
 export default uiSlice.reducer;

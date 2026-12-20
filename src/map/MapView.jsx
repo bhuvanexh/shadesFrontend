@@ -13,6 +13,7 @@ import { PEOPLE } from './people/config';
 import { PEOPLE_IDS, PERSON_LAYERS, addPeopleLayers, paintPeople } from './people/layers';
 import { addFaceImages } from './people/faces';
 import createAmbient from './people/ambient';
+import createFireflies from './fireflies/layer';
 import { emptyFeatureCollection } from './style/overlays';
 import createTasteLabels from './people/tasteLabels';
 import createPills from './people/pills';
@@ -62,6 +63,7 @@ const countDomMarkers = () => {
  *   onOpenPerson, onOpenArea — taps on a dot / pill and on a taste label
  *   onViewportPeople — ids of people drawn in view, reported when the camera settles
  *   onViewportBounds — [west, south, east, north, bearing] of the view, reported when the camera settles
+ *   fireflies, firefliesOn, onOpenFirefly — the sky ({ now, fireflies }), the person's switch, a tap
  */
 const delhiFor = (mode) => (mode === 'people' ? { ...DELHI, zoom: PEOPLE.startZoom } : DELHI);
 const tierOf = (z) => (z < PEOPLE.tier1Max ? 1 : z >= PEOPLE.tier3Min ? 3 : 2);
@@ -87,6 +89,9 @@ const MapView = ({
   onOpenArea,
   onViewportPeople,
   onViewportBounds,
+  fireflies = null,
+  firefliesOn = true,
+  onOpenFirefly,
 }) => {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
@@ -129,6 +134,12 @@ const MapView = ({
   const tasteRef = useRef(null);
   const pillsRef = useRef(null);
   const ambientRef = useRef(null);
+  // Fireflies (Phase 41): drawn over both modes; the latest inputs are kept for when the map loads.
+  const firefliesRef = useRef(null);
+  const fireflyInputsRef = useRef({ fireflies, firefliesOn });
+  fireflyInputsRef.current = { fireflies, firefliesOn };
+  const openFireflyRef = useRef(onOpenFirefly);
+  openFireflyRef.current = onOpenFirefly;
 
   // Last reported threshold state. A flyTo fires 'zoom' on every animation frame,
   // so reporting the raw zoom would re-render the whole page a few hundred times per
@@ -376,6 +387,12 @@ const MapView = ({
       tasteRef.current.setAreas(latest.areas, latest.shade);
       pillsRef.current.setPeople(latest.people, latest.shade, latest.selfId);
       ambientRef.current.setPeople(latest.people, latest.shade, latest.selfId);
+      firefliesRef.current = createFireflies(map, {
+        onOpen: (id) => openFireflyRef.current?.(id),
+      });
+      const sky = fireflyInputsRef.current;
+      firefliesRef.current.setVisible(sky.firefliesOn);
+      firefliesRef.current.setFireflies(sky.fireflies?.fireflies, sky.fireflies?.now);
       applyMode();
       trafficCleanupRef.current = addTrafficLights(map, containerRef.current, themeRef.current);
       placeUserMarker();
@@ -464,6 +481,8 @@ const MapView = ({
       tasteRef.current?.destroy();
       pillsRef.current?.destroy();
       ambientRef.current?.destroy();
+      firefliesRef.current?.destroy();
+      firefliesRef.current = null;
       cityHint?.destroy();
       tasteRef.current = null;
       pillsRef.current = null;
@@ -755,6 +774,14 @@ const MapView = ({
     pillsRef.current?.setPeople(people, shade, selfId);
     ambientRef.current?.setPeople(people, shade, selfId);
   }, [people, shade, selfId]);
+
+  // ── Fireflies (Phase 41) ─────────────────────────────────────────────────
+  useEffect(() => {
+    firefliesRef.current?.setFireflies(fireflies?.fireflies, fireflies?.now);
+  }, [fireflies]);
+  useEffect(() => {
+    firefliesRef.current?.setVisible(firefliesOn);
+  }, [firefliesOn]);
 
   // ── Events → source data ────────────────────────────────────────────────
   useEffect(() => {

@@ -1,0 +1,406 @@
+/* Fireflies panels (Phase 41): the release sheet and the postcard. Phone first.
+   Animations: transform and opacity only; none with reduced motion. */
+
+.ff-page {
+  --ff: #d9ff6b;
+}
+.ff-section {
+  display: grid;
+  gap: 12px;
+}
+.ff-h {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ff);
+}
+.ff-hint,
+.ff-fine,
+.ff-stats {
+  font-size: 13px;
+  color: var(--noir-muted, #9ea7b6);
+}
+.ff-field {
+  display: grid;
+  gap: 6px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.ff-field > span,
+.ff-field legend {
+  font-size: 13px;
+  font-weight: 600;
+}
+.ff-field input,
+.ff-field textarea {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--noir-line, #2a3040);
+  background: var(--noir-surface, #10141c);
+  color: inherit;
+  padding: 10px 12px;
+  font-size: 16px; /* no zoom on iOS */
+}
+.ff-field small a {
+  text-decoration: underline;
+}
+.ff-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ff-chip {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--noir-line, #2a3040);
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+}
+.ff-chip[aria-checked='true'],
+.ff-chip[aria-pressed='true'] {
+  border-color: var(--ff);
+  background: color-mix(in srgb, var(--ff) 16%, transparent);
+}
+.ff-picked {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--ff) 40%, transparent);
+}
+.ff-picked img {
+  border-radius: 8px;
+  object-fit: cover;
+}
+.ff-picked span {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.ff-picked small {
+  color: var(--noir-muted, #9ea7b6);
+}
+
+/* The switch */
+.ff-switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--noir-line, #2a3040);
+  cursor: pointer;
+  min-height: 56px;
+}
+.ff-switch input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.ff-switch-track {
+  position: relative;
+  width: 44px;
+  height: 26px;
+  flex: none;
+  border-radius: 999px;
+  background: #ffffff22;
+  transition: background-color 0.2s ease;
+}
+.ff-switch-track::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #fff;
+  transition: transform 0.2s var(--ease-out, ease);
+}
+.ff-switch input:checked + .ff-switch-track {
+  background: #8fbf2a;
+}
+.ff-switch input:checked + .ff-switch-track::after {
+  transform: translateX(18px);
+}
+.ff-switch input:focus-visible + .ff-switch-track {
+  outline: 2px solid var(--ff);
+  outline-offset: 2px;
+}
+.ff-switch span:last-child {
+  display: grid;
+}
+.ff-switch small {
+  color: var(--noir-muted, #9ea7b6);
+}
+
+/* The jar */
+.ff-jar-wrap {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 8px 0;
+}
+.ff-jar {
+  position: relative;
+  width: 86px;
+  height: 104px;
+  touch-action: none;
+  cursor: grab;
+}
+.ff-jar-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px 22px 30px 30px;
+  border: 2px solid #ffffff33;
+  background: linear-gradient(180deg, #ffffff08, #ffffff14);
+}
+.ff-jar-glass::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 18px;
+  right: 18px;
+  height: 10px;
+  border-radius: 4px;
+  background: #ffffff2a;
+}
+.ff-jar-fly {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 999px;
+  background: radial-gradient(circle, #fbffd9, #d9ff6b 50%, #b6ff3c);
+  box-shadow:
+    0 0 14px 4px #d9ff6b99,
+    0 0 34px 12px #b6ff3c33;
+  opacity: 0.45;
+  animation: ff-jar-bob 2.4s ease-in-out infinite;
+  transition: opacity 0.3s ease;
+}
+.ff-jar.is-ready .ff-jar-fly {
+  opacity: 1;
+}
+.ff-jar.is-flying .ff-jar-fly {
+  animation: ff-jar-out 0.9s var(--ease-in, ease-in) forwards;
+}
+.ff-release {
+  min-width: 180px;
+  min-height: 44px;
+}
+@keyframes ff-jar-bob {
+  50% {
+    transform: translate(4px, -8px);
+  }
+}
+@keyframes ff-jar-out {
+  to {
+    transform: translate(30px, -260px) scale(0.6);
+    opacity: 0;
+  }
+}
+
+/* Your fireflies */
+.ff-mine {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+}
+.ff-mine li {
+  display: grid;
+  gap: 2px;
+}
+.ff-mine a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ff-mine small {
+  color: var(--noir-muted, #9ea7b6);
+}
+
+/* The postcard: a card that flips */
+.ff-card {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  aspect-ratio: 3 / 2;
+  min-height: 230px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  perspective: 1200px;
+  color: inherit;
+  text-align: left;
+}
+.ff-card-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.7s var(--ease-out, ease);
+}
+.ff-card.is-flipped .ff-card-inner {
+  transform: rotateY(180deg);
+}
+.ff-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow:
+    0 18px 50px #000000aa,
+    0 0 0 1px #ffffff1c;
+}
+.ff-front {
+  display: block;
+  background: #10141c;
+}
+.ff-front img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ff-type-cover {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 24px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(26px, 8vw, 40px);
+  line-height: 1;
+  text-align: center;
+  color: var(--ff);
+  background:
+    radial-gradient(circle at 70% 20%, #d9ff6b33, transparent 55%),
+    linear-gradient(160deg, #141a10, #0a0c10);
+  overflow-wrap: anywhere;
+}
+.ff-front-cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  padding: 28px 14px 12px;
+  background: linear-gradient(180deg, transparent, #000000d0);
+}
+.ff-front-cap small {
+  font-size: 12px;
+  color: #ffffffb0;
+}
+.ff-back {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 16px 18px;
+  transform: rotateY(180deg);
+  background:
+    repeating-linear-gradient(0deg, #00000008 0 1px, transparent 1px 22px),
+    linear-gradient(160deg, #f4efe1, #e6dcc4);
+  color: #1d1a14;
+}
+.ff-stamp {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border: 2px dashed #7d9a2a;
+  color: #5d7a12;
+  font-size: 20px;
+}
+.ff-back-item {
+  font-size: 13px;
+  padding-right: 54px;
+}
+.ff-note {
+  padding-right: 52px;
+  font-family: 'Segoe Print', 'Bradley Hand', cursive;
+  font-size: 19px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.ff-note a {
+  color: #2d5a8a;
+  text-decoration: underline;
+}
+.ff-note.is-empty {
+  color: #6b6455;
+}
+.ff-sig {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 14px;
+  color: #1d1a14;
+}
+.ff-sig img {
+  border-radius: 999px;
+}
+a.ff-sig {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ff-sig.is-anon {
+  font-weight: 400;
+  color: #6b6455;
+}
+.ff-postmark {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #6b6455;
+  border-top: 1px dashed #b8ad92;
+  padding-top: 6px;
+}
+.ff-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ff-actions > * {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ff-report {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  background: none;
+  border: 0;
+  color: var(--noir-muted, #9ea7b6);
+  font-size: 13px;
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ff-card-inner,
+  .ff-switch-track,
+  .ff-switch-track::after {
+    transition: none;
+  }
+  .ff-jar-fly,
+  .ff-jar.is-flying .ff-jar-fly {
+    animation: none;
+  }
+}

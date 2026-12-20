@@ -5,14 +5,16 @@ import { adminApi, errorText } from '../../api/admin';
 import { baseApi } from '../../api/base';
 import ConfirmDialog from '../../components/feedback/ConfirmDialog';
 import AdminState from './AdminState';
+import AdminFireflies from './AdminFireflies';
 
-// Moderation (spec §14): reports, people (ban, force-rename, mute) and Base chat.
+// Moderation (spec §14): reports, people (ban, force-rename, mute), Base chat and fireflies (Phase 41).
 // Every action is checked and audit-logged on the server.
 
 const SECTIONS = [
   ['reports', 'Reports'],
   ['people', 'People'],
   ['base', 'Base chat'],
+  ['fireflies', 'Fireflies'],
 ];
 const REPORT_STATUS = [
   ['pending', 'Waiting'],
@@ -400,6 +402,7 @@ const AdminModeration = ({ section, onSection }) => {
       )}
       {current === 'people' && <People q={q} setQ={setQ} />}
       {current === 'base' && <BaseChat />}
+      {current === 'fireflies' && <AdminFireflies />}
     </section>
   );
 };
