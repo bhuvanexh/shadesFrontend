@@ -16,7 +16,7 @@ const TOP_CLEAR = 84; // the top bar
 const BOTTOM_CLEAR = 96; // the dock / HUD
 const lowEnd = () => document.documentElement.dataset.lowend === 'true';
 const cap = () => (lowEnd() ? 10 : 20);
-const covered = () => Boolean(document.querySelector('.shell-panel, .intro, .rewind-layer'));
+const covered = () => Boolean(document.querySelector('.shell-panel, .intro, .rewind-layer, .room-layer'));
 
 export const createFireflies = (map, { onOpen }) => {
   const container = map.getContainer();

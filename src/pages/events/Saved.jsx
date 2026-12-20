@@ -21,7 +21,7 @@ const when = (value) =>
  * Saved events, as a panel over the map. Tapping one opens its card on the map. A saved weekly
  * event stays saved and shows its next date.
  */
-const SavedEvents = () => {
+const SavedEvents = ({ embedded = false }) => {
   const {
     data: events = [],
     isLoading,
@@ -32,15 +32,17 @@ const SavedEvents = () => {
     queryFn: eventsApi.saved,
   });
   return (
-    <div className="panel-page space-y-4 pt-2">
-      <PanelHead
-        kana={VOICE.saved.kana}
-        kicker={VOICE.saved.kicker}
-        title={VOICE.saved.title}
-        accent={VOICE.saved.accent}
-        sub="Events you kept for later."
-        accentColor="var(--noir-events)"
-      />
+    <div className={embedded ? 'space-y-4' : 'panel-page space-y-4 pt-2'}>
+      {!embedded && (
+        <PanelHead
+          kana={VOICE.saved.kana}
+          kicker={VOICE.saved.kicker}
+          title={VOICE.saved.title}
+          accent={VOICE.saved.accent}
+          sub="Events you kept for later."
+          accentColor="var(--noir-events)"
+        />
+      )}
       {isLoading ? (
         <PanelSkeleton rows={3} label="Loading your saved plans" />
       ) : isError ? (

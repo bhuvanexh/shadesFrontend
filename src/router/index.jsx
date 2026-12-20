@@ -16,22 +16,18 @@ const Welcome = lazy(() => import('../pages/onboarding/Welcome.jsx'));
 const WelcomeEvents = lazy(() => import('../pages/onboarding/WelcomeEvents.jsx'));
 const Stats = lazy(() => import('../pages/stats/index.jsx'));
 const StatsItem = lazy(() => import('../pages/stats/Item.jsx'));
-const Me = lazy(() => import('../pages/me/index.jsx'));
-const Settings = lazy(() => import('../pages/me/Settings.jsx'));
 const ShadeEditor = lazy(() => import('../pages/shades/ShadeEditor.jsx'));
-const PublicProfile = lazy(() => import('../pages/profile/PublicProfile.jsx'));
-const Connections = lazy(() => import('../pages/connections/index.jsx'));
 const Notifications = lazy(() => import('../pages/notifications/index.jsx'));
 const Interlinked = lazy(() => import('../pages/interlinked/index.jsx'));
 const Base = lazy(() => import('../pages/base/index.jsx'));
 const Admin = lazy(() => import('../pages/admin/index.jsx'));
-const SavedEvents = lazy(() => import('../pages/events/Saved.jsx'));
 const SubmitEvent = lazy(() => import('../pages/events/Submit.jsx'));
 const BrowsePlans = lazy(() => import('../pages/events/Browse.jsx'));
 const EventPage = lazy(() => import('../pages/events/EventPage.jsx'));
 const GroupPage = lazy(() => import('../pages/events/GroupPage.jsx'));
 const GroupsList = lazy(() => import('../pages/events/GroupsList.jsx'));
 const Rewind = lazy(() => import('../pages/rewind/index.jsx'));
+const Room = lazy(() => import('../pages/room/index.jsx'));
 const Fireflies = lazy(() => import('../pages/fireflies/index.jsx'));
 const FireflyPostcard = lazy(() => import('../pages/fireflies/Postcard.jsx'));
 
@@ -47,6 +43,12 @@ const lazyPanel = (Component) => (
   </Suspense>
 );
 const signedIn = (Component) => <ProtectedRoute>{lazyPanel(Component)}</ProtectedRoute>;
+// Full-screen layers (Rewind, Room) draw their own page; no panel skeleton.
+const room = (
+  <Suspense fallback={null}>
+    <Room />
+  </Suspense>
+);
 
 export const router = createBrowserRouter([
   {
@@ -76,9 +78,12 @@ export const router = createBrowserRouter([
       // Delhi's top picks and who picked one (Phase 37). Accounts only, like the People globe.
       { path: 'stats', element: signedIn(Stats) },
       { path: 'stats/item/:itemId', element: signedIn(StatsItem) },
-      { path: 'me', element: signedIn(Me) },
-      { path: 'me/settings', element: signedIn(Settings) },
-      { path: 'saved', element: signedIn(SavedEvents) },
+      // Room (Phase 42): your profile, plans, people and settings in one full-screen page. The old
+      // account pages redirect, so email links and shared links keep working.
+      { path: 'room/*', element: <ProtectedRoute>{room}</ProtectedRoute> },
+      { path: 'me', element: <Navigate to="/room" replace /> },
+      { path: 'me/settings', element: <Navigate to="/room/settings" replace /> },
+      { path: 'saved', element: <Navigate to="/room/plans" replace /> },
       // Open to everyone: visitors and guests see how to submit (spec §13).
       { path: 'events/submit', element: lazyPanel(SubmitEvent) },
       // Events (Phase 11): browse and filter, one event (shared /e/ links), an organising group.
@@ -90,7 +95,7 @@ export const router = createBrowserRouter([
       // v2 links: filling and editing are one editor now.
       { path: 'shades/:shadeId/unlock', element: <UnlockRedirect /> },
       // Public: visitors see the preview; the server applies the full-profile gate (spec §8).
-      { path: 'u/:username', element: lazyPanel(PublicProfile) },
+      { path: 'u/:username/*', element: room },
       { path: 'notifications', element: signedIn(Notifications) },
       // The Interlinked test (spec §11.2): public; signing in happens inside the flow.
       { path: 'i/:code', element: lazyPanel(Interlinked) },
@@ -102,8 +107,15 @@ export const router = createBrowserRouter([
       { path: 'fireflies', element: lazyPanel(Fireflies) },
       { path: 'f/:id', element: lazyPanel(FireflyPostcard) },
       // Rewind (Phase 40): full screen over the map, not a panel (MapShell draws it on its own).
-      { path: 'rewind/*', element: <Suspense fallback={null}><Rewind /></Suspense> },
-      { path: 'connections', element: signedIn(Connections) },
+      {
+        path: 'rewind/*',
+        element: (
+          <Suspense fallback={null}>
+            <Rewind />
+          </Suspense>
+        ),
+      },
+      { path: 'connections', element: <Navigate to="/room/people" replace /> },
       // 1:1 chat is behind FEATURE_CHAT_1TO1 (off): 'Chat · coming soon' (spec §9). The pages are
       // parked in src/pages/conversations.
       { path: 'conversations/*', element: <Navigate to="/connections" replace /> },

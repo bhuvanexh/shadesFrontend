@@ -116,7 +116,7 @@ const Welcome = () => {
       )}
 
       {data && !data.hasDot && (
-        <Link className="acct-note flex items-center gap-2" data-tone="warn" to="/me/settings">
+        <Link className="acct-note flex items-center gap-2" data-tone="warn" to="/room/settings">
           <MapPin className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>
             <strong>Add your area to light your dot.</strong> Without one you’re not on the globe

@@ -25,8 +25,8 @@ const AccountButton = () => {
   return (
     <Link
       className="map-account surf"
-      to="/me"
-      aria-label={`Your account, @${user.username}${isGuest ? ' (guest)' : ''}`}
+      to="/room"
+      aria-label={`Your room, @${user.username}${isGuest ? ' (guest)' : ''}`}
     >
       <Avatar avatarId={user.avatarId} username={user.username} size="xs" />
       <span className="account-name">{user.username}</span>

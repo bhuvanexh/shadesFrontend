@@ -69,11 +69,11 @@ export const notificationText = (n) => {
 export const notificationLink = (n) => {
   switch (n.type) {
     case 'bump_received':
-      return '/connections';
+      return '/room/people';
     case 'bump_accepted':
-      return n.actor ? `/u/${n.actor.username}` : '/connections';
+      return n.actor ? `/u/${n.actor.username}` : '/room/people';
     case 'bump_attempt':
-      return '/me';
+      return '/room';
     case 'submission_approved':
       return n.data?.eventId ? `/e/${n.data.eventId}` : '/?mode=events';
     case 'submission_rejected':
@@ -81,7 +81,7 @@ export const notificationLink = (n) => {
     case 'submission_new':
       return '/admin?tab=queue';
     case 'username_changed':
-      return '/me/settings';
+      return '/room/settings';
     case 'firefly_caught':
       return n.data?.fireflyId ? `/f/${n.data.fireflyId}` : '/fireflies';
     default:

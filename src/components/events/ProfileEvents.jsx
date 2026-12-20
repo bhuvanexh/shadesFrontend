@@ -58,7 +58,7 @@ const ProfileEvents = ({ username }) => {
     <div className="profile-events">
       {self && data.hidden && (
         <p className="profile-events-note">
-          Only you can see these. <Link to="/me/settings">Show them on your profile</Link>
+          Only you can see these. <Link to="/room/settings">Show them on your profile</Link>
         </p>
       )}
       {noPlans(data) ? (

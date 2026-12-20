@@ -73,7 +73,7 @@ const ShadeEditor = () => {
   }, [definition, mine.isSuccess, saved, state]);
 
   if (shadeId === OTHER_SHADE.id) return <ComingSoon />;
-  if (!definition) return <Navigate to="/me" replace />;
+  if (!definition) return <Navigate to="/room" replace />;
   if (!state) {
     return (
       <div className="panel-page pt-24 flex justify-center">
@@ -206,7 +206,7 @@ const ShadeEditor = () => {
           try {
             await remove.mutateAsync(shadeId);
             toast.success(`${definition.name} shade removed`);
-            navigate('/me');
+            navigate('/room');
           } catch (err) {
             toast.error(err?.response?.data?.message || 'Couldn’t remove the shade.');
           }
