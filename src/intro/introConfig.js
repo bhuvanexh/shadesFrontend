@@ -30,6 +30,7 @@ const introConfig = {
   // The choice after the intro (Phase 23): where to start. Events is open to everyone; People needs
   // an account (a guest account is enough), so it opens the sign-in sheet with `peopleBanner`.
   choose: {
+    skyLabel: '✦ Or look up — catch a shooting star',
     title: 'where do u wanna start ?', // a no-break space keeps the ? with its word
     // A word of the title shown in neon ('' for none).
     highlight: 'start',

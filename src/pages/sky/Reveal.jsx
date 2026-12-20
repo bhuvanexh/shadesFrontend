@@ -3,7 +3,7 @@ import toast from 'react-hot-toast';
 import { Flag, Reply, Share2, Sparkle, X } from 'lucide-react';
 import { starImageUrl, useCatchStar, useReportStar } from '../../api/stars';
 import { fetchPublicPng, sharePng } from '../../api/share';
-import { ago, burnsOut, caughtBy, textParts } from './skyLogic';
+import { ago, caughtBy, textParts } from './skyLogic';
 
 // A caught star (Phase 43): the meteor curves into the middle of the screen, flares, and the message
 // unfolds out of the light, with a small constellation drawn around it. Not a panel, not a card.
@@ -80,11 +80,11 @@ const Reveal = ({ shot, onClose, onAnother, onReply, canCatchMore }) => {
   const orbRef = useRef(null);
   const firstAction = useRef(null);
   const dialogRef = useRef(null);
-  const star = catchStar.data;
-  const gone = catchStar.isError;
+  const star = shot.saved || catchStar.data;
+  const gone = !shot.saved && catchStar.isError;
 
   useEffect(() => {
-    catchStar.mutate(shot.id);
+    if (!shot.saved) catchStar.mutate(shot.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one catch per shot
   }, [shot.id]);
 
@@ -157,8 +157,12 @@ const Reveal = ({ shot, onClose, onAnother, onReply, canCatchMore }) => {
 
   const doReport = async () => {
     if (!window.confirm('Report this star? Three reports take it out of the sky.')) return;
-    await report.mutateAsync(star.id).catch(() => {});
-    setReported(true);
+    try {
+      await report.mutateAsync(star.id);
+      setReported(true);
+    } catch {
+      toast.error('Couldn’t report this star. Try again.');
+    }
   };
 
   const points = constellation(shot.id);
@@ -192,6 +196,43 @@ const Reveal = ({ shot, onClose, onAnother, onReply, canCatchMore }) => {
           // The line, the meta and the buttons follow once the title has drifted in.
           style={{ '--after': `${Math.min(star?.title.length || 10, 40) * 22 + 180}ms` }}
         >
+          <button
+            type="button"
+            className="sky-reveal-icon sky-reveal-back"
+            onClick={onClose}
+            aria-label="Back to the sky"
+            title="Back to the sky"
+          >
+            <X size={19} />
+          </button>
+          {star && !gone && (
+            <div className="sky-reveal-tools">
+              <button
+                type="button"
+                className="sky-reveal-icon"
+                onClick={share}
+                disabled={sharing || new Date(star.expiresAt) <= new Date()}
+                aria-label="Share this star"
+                title="Share"
+              >
+                <Share2 size={17} />
+              </button>
+              {!star.mine && (
+                <button
+                  type="button"
+                  className="sky-reveal-icon"
+                  onClick={doReport}
+                  disabled={
+                    reported || star.you?.reported || new Date(star.expiresAt) <= new Date()
+                  }
+                  aria-label={reported || star.you?.reported ? 'Reported' : 'Report this star'}
+                  title={reported || star.you?.reported ? 'Reported' : 'Report'}
+                >
+                  <Flag size={17} />
+                </button>
+              )}
+            </div>
+          )}
           <svg
             className="sky-const"
             viewBox="0 0 100 100"
@@ -213,23 +254,33 @@ const Reveal = ({ shot, onClose, onAnother, onReply, canCatchMore }) => {
             <>
               <p className="sky-msg-kicker">gone</p>
               <h2 className="sky-msg-title">It burnt out before you got there.</h2>
-              <p className="sky-msg-line">Stars last seven days. Plenty more are up there.</p>
+              <p className="sky-msg-line">Plenty more are up there.</p>
             </>
           ) : (
             <>
               <p className="sky-msg-kicker">
-                {star.mine ? 'your star' : 'a star'} · fell {ago(star.createdAt)}
+                {star.kind === 'recommend'
+                  ? `a ${star.item?.kind} recommendation`
+                  : star.mine
+                    ? 'your star'
+                    : 'a star'}{' '}
+                · fell {ago(star.createdAt)}
               </p>
+              {star.item?.thumbUrl && (
+                <img className="sky-reveal-cover" src={star.item.thumbUrl} alt="" />
+              )}
               <h2 className="sky-msg-title">
                 <Letters text={star.title} />
               </h2>
+              {star.item?.subtitle && <p className="sky-msg-subtitle">{star.item.subtitle}</p>}
               {star.line && (
                 <p className="sky-msg-line">
                   <Text text={star.line} />
                 </p>
               )}
               <p className="sky-msg-meta">
-                {caughtBy(star.catches)} · {burnsOut(star.expiresAt)}
+                {caughtBy(star.catches)}
+                {new Date(star.expiresAt) <= new Date() ? ' · burnt out' : ''}
               </p>
             </>
           )}
@@ -237,7 +288,7 @@ const Reveal = ({ shot, onClose, onAnother, onReply, canCatchMore }) => {
             {canCatchMore && (
               <button
                 type="button"
-                className="sky-btn is-primary"
+                className="sky-btn"
                 ref={firstAction}
                 onClick={onAnother}
               >
@@ -246,40 +297,12 @@ const Reveal = ({ shot, onClose, onAnother, onReply, canCatchMore }) => {
             )}
             <button
               type="button"
-              className="sky-btn"
+              className="sky-btn is-primary"
               ref={canCatchMore ? undefined : firstAction}
               onClick={onReply}
             >
-              <Reply size={16} aria-hidden="true" /> {gone ? 'Send a star' : 'Send one back'}
+              <Reply size={16} aria-hidden="true" /> {gone ? 'Shoot a star' : 'Shoot one back'}
             </button>
-            {star && !gone && (
-              <button
-                type="button"
-                className="sky-btn is-icon"
-                onClick={share}
-                disabled={sharing}
-                aria-label="Share this star"
-                title="Share"
-              >
-                <Share2 size={16} aria-hidden="true" />
-              </button>
-            )}
-          </div>
-          <div className="sky-msg-foot">
-            <button type="button" className="sky-link" onClick={onClose}>
-              <X size={14} aria-hidden="true" /> Back to the sky
-            </button>
-            {star && !gone && !star.mine && (
-              <button
-                type="button"
-                className="sky-link is-quiet"
-                onClick={doReport}
-                disabled={reported || star.you?.reported}
-              >
-                <Flag size={13} aria-hidden="true" />{' '}
-                {reported || star.you?.reported ? 'Reported. Thank you.' : 'Report'}
-              </button>
-            )}
           </div>
         </div>
       )}

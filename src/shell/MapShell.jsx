@@ -3,7 +3,14 @@ import { Link, useLocation, useNavigate, useOutlet } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
 import { useQueryClient } from '@tanstack/react-query';
-import { Crosshair, List as ListIcon, LocateFixed, Navigation2, Rewind, Sparkles } from 'lucide-react';
+import {
+  Crosshair,
+  List as ListIcon,
+  LocateFixed,
+  Navigation2,
+  Rewind,
+  Sparkles,
+} from 'lucide-react';
 // mapbox-gl (~500 kB gzipped) is its own chunk: the shell and its chrome paint first, and the
 // download starts immediately (spec §17: initial JS before the map ≤ 200 kB gzipped).
 const loadMapView = () => import('../map/MapView');
@@ -590,9 +597,9 @@ const MapShell = () => {
       track(EVENTS.INTRO_COMPLETED, { skipped, mode: start });
       setIntroOpen(false);
       // Rewind (Phase 40): the events globe stays behind it.
-      if (choice === 'rewind' && !skipped) {
+      if ((choice === 'rewind' || choice === 'sky') && !skipped) {
         finishIntro('events');
-        navigate('/rewind?from=intro');
+        navigate(choice === 'sky' ? '/sky' : '/rewind?from=intro');
         return;
       }
       if (start === 'people' && !isAuthed) {

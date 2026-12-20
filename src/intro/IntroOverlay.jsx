@@ -235,6 +235,10 @@ const IntroOverlay = ({ onStart, onDone, available = {} }) => {
 
         {shown === 'choose' && (
           <section className="intro-pick" aria-labelledby="intro-pick-title">
+            <button type="button" className="intro-sky-pill" onClick={() => finish('sky')}>
+              {choose.skyLabel}
+              <span className="intro-sky-streak" aria-hidden="true" />
+            </button>
             <h2 id="intro-pick-title">
               {splitHighlight(choose.title, choose.highlight).map((part, i) =>
                 part.hot ? (
@@ -250,39 +254,39 @@ const IntroOverlay = ({ onStart, onDone, available = {} }) => {
               {choose.options
                 .filter((option) => !option.requires || available[option.requires])
                 .map((option, index) => (
-                <div key={option.id} className={`intro-mode-wrap intro-mode-${option.id}`}>
-                  <button
-                    ref={index === 0 ? firstOptionRef : undefined}
-                    type="button"
-                    className="intro-mode"
-                    aria-describedby={`intro-note-${option.id}`}
-                    onClick={() => finish(option.id)}
-                  >
-                    <span className="intro-mode-num" aria-hidden="true">
-                      0{index + 1}
-                    </span>
-                    {option.kana && (
-                      <span className="intro-mode-kana" aria-hidden="true">
-                        {option.kana}
+                  <div key={option.id} className={`intro-mode-wrap intro-mode-${option.id}`}>
+                    <button
+                      ref={index === 0 ? firstOptionRef : undefined}
+                      type="button"
+                      className="intro-mode"
+                      aria-describedby={`intro-note-${option.id}`}
+                      onClick={() => finish(option.id)}
+                    >
+                      <span className="intro-mode-num" aria-hidden="true">
+                        0{index + 1}
                       </span>
-                    )}
-                    {option.callout && (
-                      <span className="intro-mode-callout" data-text={option.callout}>
-                        {option.callout}
+                      {option.kana && (
+                        <span className="intro-mode-kana" aria-hidden="true">
+                          {option.kana}
+                        </span>
+                      )}
+                      {option.callout && (
+                        <span className="intro-mode-callout" data-text={option.callout}>
+                          {option.callout}
+                        </span>
+                      )}
+                      <span className="intro-mode-label" data-text={option.label}>
+                        {option.label}
                       </span>
-                    )}
-                    <span className="intro-mode-label" data-text={option.label}>
-                      {option.label}
-                    </span>
-                    <span className="intro-mode-arrow" aria-hidden="true">
-                      →
-                    </span>
-                  </button>
-                  <p id={`intro-note-${option.id}`} className="intro-mode-note">
-                    {option.note}
-                  </p>
-                </div>
-              ))}
+                      <span className="intro-mode-arrow" aria-hidden="true">
+                        →
+                      </span>
+                    </button>
+                    <p id={`intro-note-${option.id}`} className="intro-mode-note">
+                      {option.note}
+                    </p>
+                  </div>
+                ))}
             </div>
             <div className="intro-actions">
               <button

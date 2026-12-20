@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Plus, Sparkle, X } from 'lucide-react';
-import { useMyStars, useSky } from '../../api/stars';
+import { useCaughtStars, useMyStars, useSky } from '../../api/stars';
 import { useMapControls } from '../../shell/mapControls';
 import createMeteors, { colorFor } from './meteors';
 import Reveal from './Reveal';
 import Composer from './Composer';
+import Constellation from './Constellation';
 import { burnsOut, caughtBy, skyCount } from './skyLogic';
 import './sky.css';
 
@@ -100,6 +101,8 @@ const Sky = () => {
   const controls = useMapControls();
   const sky = useSky();
   const mine = useMyStars();
+  const caught = useCaughtStars();
+  const collectionOpen = linkedId === 'constellation';
   const canvasRef = useRef(null);
   const engineRef = useRef(null);
   const caughtRef = useRef(new Set());
@@ -183,7 +186,7 @@ const Sky = () => {
   const closeShot = () => {
     setShot(null);
     engineRef.current?.setTimeScale(1);
-    if (linkedId) navigate('/sky', { replace: true });
+    if (linkedId && !collectionOpen) navigate('/sky', { replace: true });
     // Every star in this sky caught: ask for the next ones (the server leaves out what you caught).
     if (!engineRef.current?.count()) sky.refetch();
     window.setTimeout(() => catchBtnRef.current?.focus({ preventScroll: true }), 0);
@@ -195,6 +198,7 @@ const Sky = () => {
   };
   const reply = () => {
     setShot(null);
+    if (collectionOpen) navigate('/sky');
     engineRef.current?.setTimeScale(1);
     setComposing(true);
   };
@@ -220,7 +224,7 @@ const Sky = () => {
             <span aria-hidden="true">ナガレボシ</span> shooting stars
           </p>
           <h1>
-            Delhi finally has <em>stars</em>.
+            Catch a <em>star</em>. See what it says.
           </h1>
           <p className="sky-sub">
             {live === null ? 'Looking up…' : skyCount(live)}
@@ -264,7 +268,7 @@ const Sky = () => {
           ) : (
             <>
               <p className="sky-empty-title">You’ve caught every star tonight.</p>
-              <p className="sky-note">New ones fall all the time. Send one of your own?</p>
+              <p className="sky-note">New ones fall all the time. Shoot one of your own?</p>
             </>
           )}
         </div>
@@ -285,10 +289,32 @@ const Sky = () => {
           <Sparkle size={18} aria-hidden="true" /> Catch one
         </button>
         <button type="button" className="sky-btn is-big" onClick={() => setComposing(true)}>
-          <Plus size={18} aria-hidden="true" /> Send a star
+          <Plus size={18} aria-hidden="true" /> Shoot a star
+        </button>
+        <button type="button" className="sky-btn" onClick={() => navigate('/sky/constellation')}>
+          Your constellation ({caught.data?.length || 0})
         </button>
       </div>
 
+      {collectionOpen && !shot && (
+        <Constellation
+          stars={caught.data || []}
+          loading={caught.isPending}
+          error={caught.isError}
+          onClose={() => navigate('/sky')}
+          onOpen={(saved) =>
+            open({
+              id: saved.id,
+              saved,
+              x: window.innerWidth / 2,
+              y: window.innerHeight / 2,
+              dx: 0,
+              dy: 0,
+              color: colorFor(saved.id),
+            })
+          }
+        />
+      )}
       {shot && (
         <Reveal
           key={shot.id}
@@ -308,7 +334,7 @@ const Sky = () => {
           text={launch.text}
           onDone={() => {
             setLaunch(null);
-            setStatus('Your star is crossing Delhi’s sky. It burns out in 7 days.');
+            setStatus('Your star is crossing Delhi’s sky.');
             window.setTimeout(() => setStatus(''), 6000);
           }}
         />

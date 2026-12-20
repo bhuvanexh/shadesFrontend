@@ -854,3 +854,48 @@
     display: none;
   }
 }
+.intro-sky-pill {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #9cecff;
+  border-radius: 999px;
+  background: #152539;
+  color: #e8fbff;
+  padding: 9px 16px;
+  margin-bottom: 15px;
+  box-shadow: 0 0 20px #3de8ff44;
+}
+.intro-sky-pill:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+.intro-sky-streak {
+  position: absolute;
+  top: 25%;
+  left: -30%;
+  width: 35px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #fff);
+  transform: rotate(-12deg);
+  animation: intro-meteor 6s ease-in infinite;
+}
+@keyframes intro-meteor {
+  0%,
+  70% {
+    opacity: 0;
+    transform: translateX(0) rotate(-12deg);
+  }
+  73% {
+    opacity: 1;
+  }
+  83%,
+  100% {
+    opacity: 0;
+    transform: translateX(360px) rotate(-12deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro-sky-streak {
+    display: none;
+  }
+}
