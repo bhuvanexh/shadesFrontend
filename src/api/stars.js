@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useSelector } from 'react-redux';
 import axiosClient from '../redux/axiosClient';
 import { deviceId } from '../utils/deviceId';
 
@@ -10,6 +11,9 @@ export const starsApi = {
   sky: () => axiosClient.get('/stars/sky', withDevice()).then((r) => r.data),
   get: (id) => axiosClient.get(`/stars/${id}`, withDevice()).then((r) => r.data),
   mine: () => axiosClient.get('/stars/mine', withDevice()).then((r) => r.data),
+  caught: () => axiosClient.get('/stars/caught', withDevice()).then((r) => r.data),
+  search: (kind, q) =>
+    axiosClient.get('/stars/search', { params: { kind, q } }).then((r) => r.data),
   send: (body) => axiosClient.post('/stars', body, withDevice()).then((r) => r.data),
   catch: (id) => axiosClient.post(`/stars/${id}/catch`, {}, withDevice()).then((r) => r.data),
   report: (id) => axiosClient.post(`/stars/${id}/report`, {}, withDevice()).then((r) => r.data),
@@ -31,7 +35,28 @@ export const useSky = ({ enabled = true } = {}) =>
 export const useMyStars = ({ enabled = true } = {}) =>
   useQuery({ queryKey: ['stars', 'mine'], queryFn: starsApi.mine, enabled, staleTime: 30_000 });
 
-export const useCatchStar = () => useMutation({ mutationFn: starsApi.catch });
+export const useCaughtStars = () => {
+  const viewerId = useSelector((state) => state.auth.user?._id || 'visitor');
+  return useQuery({
+    queryKey: ['stars', 'caught', viewerId],
+    queryFn: starsApi.caught,
+    staleTime: 30_000,
+  });
+};
+export const useStarSearch = (kind, q) =>
+  useQuery({
+    queryKey: ['stars', 'search', kind, q],
+    queryFn: () => starsApi.search(kind, q),
+    enabled: Boolean(kind && q.trim().length >= 2),
+    staleTime: 60_000,
+  });
+export const useCatchStar = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: starsApi.catch,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['stars', 'caught'] }),
+  });
+};
 
 export const useSendStar = () => {
   const qc = useQueryClient();
@@ -41,7 +66,13 @@ export const useSendStar = () => {
   });
 };
 
-export const useReportStar = () => useMutation({ mutationFn: starsApi.report });
+export const useReportStar = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: starsApi.report,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['stars', 'caught'] }),
+  });
+};
 
 const API = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1').replace(/\/$/, '');
 /** The public share image of a live star. */

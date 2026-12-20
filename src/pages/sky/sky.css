@@ -673,6 +673,7 @@
   }
   .sky-letter {
     animation: sky-fade 0.2s forwards;
+    opacity: 1;
   }
   .sky-const polyline {
     animation: none;
@@ -685,4 +686,204 @@
   .map-chrome {
     transition: none;
   }
+}
+.sky-dock {
+  flex-wrap: wrap;
+  justify-content: center;
+  width: min(600px, calc(100vw - 24px));
+}
+.sky-msg-title {
+  font-size: clamp(35px, 9.8vw, 62px);
+  overflow-wrap: anywhere;
+}
+.sky-msg-line {
+  font-size: 19px;
+  color: #f2f6ff;
+}
+.sky-reveal-dim {
+  background: radial-gradient(ellipse at 50% 42%, rgba(4, 8, 18, 0.9), rgba(2, 4, 10, 0.94) 70%);
+}
+.sky-reveal-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: #f2f6ff;
+  border: 1px solid #9aa6b8;
+  border-radius: 50%;
+  background: #101a2c;
+}
+.sky-reveal-icon:focus-visible,
+.sky-collection-dot:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.sky-reveal-back {
+  position: absolute;
+  top: -16px;
+  left: 0;
+}
+.sky-reveal-tools {
+  position: absolute;
+  top: -16px;
+  right: 0;
+  display: flex;
+  gap: 8px;
+}
+.sky-reveal-cover {
+  display: block;
+  max-height: min(24vh, 190px);
+  max-width: 180px;
+  margin: 12px auto 0;
+  object-fit: contain;
+  border-radius: 4px;
+  box-shadow: 0 0 30px #8cdfff44;
+}
+.sky-msg-subtitle {
+  color: #cbd8eb;
+  margin-top: 6px;
+}
+.sky-compose {
+  max-height: calc(100dvh - 110px);
+  overflow-y: auto;
+}
+.sky-kind-choices {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+.sky-kind-choices .sky-btn {
+  flex: 1;
+  min-height: 80px;
+}
+.sky-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0;
+  border: 0;
+}
+.sky-types legend {
+  margin-bottom: 8px;
+}
+.sky-types label {
+  text-transform: capitalize;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 11px;
+  border: 1px solid #708297;
+  border-radius: 999px;
+  background: #152237;
+}
+.sky-types label:has(input:checked) {
+  border-color: #9cecff;
+  background: #28445c;
+}
+.sky-types label:has(input:focus-visible) {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.sky-picked,
+.sky-results button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+.sky-picked img,
+.sky-results img {
+  width: 40px;
+  height: 52px;
+  object-fit: cover;
+}
+.sky-results {
+  max-height: 180px;
+  overflow-y: auto;
+  background: #111a2b;
+}
+.sky-results button {
+  width: 100%;
+  padding: 7px;
+  color: #fff;
+}
+.sky-results button:hover,
+.sky-results button:focus-visible {
+  background: #31415b;
+}
+.sky-collection {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: #080f20;
+  padding: max(20px, env(safe-area-inset-top)) 20px;
+}
+.sky-collection header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.sky-collection h2 {
+  font-family: var(--font-display);
+  font-size: 32px;
+}
+.sky-collection > p {
+  margin-top: 40vh;
+  text-align: center;
+}
+.sky-collection-map {
+  position: relative;
+  height: calc(100% - 80px);
+  max-width: 900px;
+  margin: auto;
+}
+.sky-collection-map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.sky-collection-map polyline {
+  fill: none;
+  stroke: #7edbed;
+  stroke-width: 0.16;
+  opacity: 0.25;
+  vector-effect: non-scaling-stroke;
+}
+.sky-collection-dot {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+.sky-collection-dot::before {
+  content: '';
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: auto;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 12px 4px #85eaff;
+}
+.sky-collection-dot span {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: max-content;
+  max-width: 180px;
+  white-space: normal;
+  background: #17263c;
+  padding: 4px 8px;
+  border-radius: 4px;
+  z-index: 2;
+}
+.sky-collection-dot:hover span,
+.sky-collection-dot:focus-visible span {
+  display: block;
 }
