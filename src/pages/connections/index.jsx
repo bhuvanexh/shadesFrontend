@@ -40,7 +40,8 @@ const Person = ({ user, children, aside }) => (
 );
 
 /** The account panel's connections (spec §9): bumps waiting for you, bumps you sent, connections. */
-const Connections = () => {
+/** Fist bumps and connections. `embedded`: inside Room (Phase 42), which draws the header. */
+const Connections = ({ embedded = false }) => {
   const me = useSelector((s) => s.auth.user);
   const isGuest = me?.role === 'guest';
   const incoming = useIncomingBumps({ enabled: !isGuest });
@@ -54,13 +55,15 @@ const Connections = () => {
 
   if (isGuest) {
     return (
-      <div className="panel-page space-y-5 pt-2">
-        <PanelHead
-          kana={VOICE.connections.kana}
-          kicker={VOICE.connections.kicker}
-          title={VOICE.connections.title}
-          accent={VOICE.connections.accent}
-        />
+      <div className={embedded ? 'space-y-5' : 'panel-page space-y-5 pt-2'}>
+        {!embedded && (
+          <PanelHead
+            kana={VOICE.connections.kana}
+            kicker={VOICE.connections.kicker}
+            title={VOICE.connections.title}
+            accent={VOICE.connections.accent}
+          />
+        )}
         {me.bumpAttemptCount > 0 && (
           <p className="guest-bump-nudge" role="status">
             {me.bumpAttemptCount} {me.bumpAttemptCount === 1 ? 'person' : 'people'} wanted to
@@ -77,13 +80,15 @@ const Connections = () => {
 
   const loading = incoming.isLoading || outgoing.isLoading || connections.isLoading;
   return (
-    <div className="panel-page space-y-6 pt-2">
-      <PanelHead
-        kana={VOICE.connections.kana}
-        kicker={VOICE.connections.kicker}
-        title={VOICE.connections.title}
-        accent={VOICE.connections.accent}
-      />
+    <div className={embedded ? 'space-y-6' : 'panel-page space-y-6 pt-2'}>
+      {!embedded && (
+        <PanelHead
+          kana={VOICE.connections.kana}
+          kicker={VOICE.connections.kicker}
+          title={VOICE.connections.title}
+          accent={VOICE.connections.accent}
+        />
+      )}
       {loading && <PanelSkeleton label="Loading connections" />}
 
       <section className="space-y-2" aria-labelledby="bumps-in">

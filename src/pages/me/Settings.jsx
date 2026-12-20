@@ -152,7 +152,8 @@ const LocationSection = ({ me }) => {
   );
 };
 
-const Settings = () => {
+/** Settings. `embedded`: inside Room (Phase 42), which draws the header and the page. */
+const Settings = ({ embedded = false }) => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { data: me } = useMe();
@@ -161,16 +162,22 @@ const Settings = () => {
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   return (
-    <div className="panel-page max-w-xl mx-auto pt-24 pb-12 px-4 space-y-6">
-      <SecondaryButton onClick={() => navigate('/me')} className="text-xs">
-        ← Back to your profile
-      </SecondaryButton>
-      <PanelHead
-        kana={VOICE.settings.kana}
-        kicker={VOICE.settings.kicker}
-        title={VOICE.settings.title}
-        accent={VOICE.settings.accent}
-      />
+    <div
+      className={embedded ? 'space-y-6' : 'panel-page max-w-xl mx-auto pt-24 pb-12 px-4 space-y-6'}
+    >
+      {!embedded && (
+        <>
+          <SecondaryButton onClick={() => navigate('/room')} className="text-xs">
+            ← Back to your room
+          </SecondaryButton>
+          <PanelHead
+            kana={VOICE.settings.kana}
+            kicker={VOICE.settings.kicker}
+            title={VOICE.settings.title}
+            accent={VOICE.settings.accent}
+          />
+        </>
+      )}
 
       {me && (
         <>

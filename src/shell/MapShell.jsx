@@ -736,14 +736,15 @@ const MapShell = () => {
     location.pathname.endsWith('/edit') &&
     !location.search.includes('onboarding=1');
   const section = location.pathname.split('/')[1];
-  // Rewind (Phase 40) draws its own full-screen layer; the map chrome sleeps behind it.
-  const rewindOpen = section === 'rewind';
+  // Rewind (Phase 40) and Room (Phase 42) draw their own full-screen layers; the map chrome
+  // sleeps behind them.
+  const rewindOpen = ['rewind', 'room', 'u'].includes(section);
   // Rewind's entry points show once at least one year has approved cards.
   const rewindYears = useRewindYears();
   const rewindReady = Boolean(rewindYears.data?.years?.some((y) => y.count > 0));
   const closePanel = useCallback(() => {
     if (backTo) navigate(-1);
-    else if (editingShade) navigate('/me');
+    else if (editingShade) navigate('/room');
     // Closing the welcome box after the first shade is "Start exploring": light the dot.
     else if (section === 'welcome' && location.pathname !== '/welcome/events')
       navigate({ pathname: '/', search }, { state: { lightDot: true } });

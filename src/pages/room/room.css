@@ -1,0 +1,394 @@
+/* Room (Phase 42): a person's page, full screen over the map.
+   Phones: one column, tabs at the bottom, the three walls swipe sideways.
+   Desktop: a centred page, tabs under the header, the walls side by side.
+   Transform and opacity only for motion; none with reduced motion. */
+
+.room-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 64; /* over the map chrome; under Rewind (65) and the offline banner (70) */
+  background: var(--noir-bg, #07090e);
+  color: var(--noir-text, #eef1f6);
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  animation: room-in 0.3s var(--ease-out, ease) both;
+}
+.room-page {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 92px);
+}
+.room-error {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding-top: 40px;
+}
+
+/* Header */
+.room-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: relative;
+  padding-right: 48px;
+}
+.room-who {
+  min-width: 0;
+}
+.room-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--noir-people, #3de8ff);
+}
+.room-kana {
+  opacity: 0.8;
+}
+.room-who h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(26px, 7vw, 38px);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+.room-sub {
+  font-size: 14px;
+  color: var(--noir-muted, #9ea7b6);
+}
+.room-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.room-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #ffffff12;
+  color: inherit;
+}
+
+/* Tabs: a bar at the bottom on phones, under the header on desktop */
+.room-tabs {
+  position: fixed;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  padding: 8px 8px calc(env(safe-area-inset-bottom) + 8px);
+  gap: 4px;
+  background: color-mix(in srgb, var(--noir-bg, #07090e) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--noir-line, #ffffff14);
+}
+.room-tabs a {
+  flex: 1;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--noir-muted, #9ea7b6);
+}
+.room-tabs a[aria-current='page'] {
+  color: var(--noir-text, #eef1f6);
+  background: color-mix(in srgb, var(--noir-people, #3de8ff) 16%, transparent);
+}
+@media (min-width: 768px) {
+  .room-page {
+    padding-bottom: 48px;
+  }
+  .room-tabs {
+    position: static;
+    justify-content: flex-start;
+    margin: 20px 0 4px;
+    padding: 0;
+    background: none;
+    backdrop-filter: none;
+    border: 0;
+    border-bottom: 1px solid var(--noir-line, #ffffff14);
+    border-radius: 0;
+  }
+  .room-tabs a {
+    flex: none;
+    padding: 0 18px;
+    border-radius: 12px 12px 0 0;
+  }
+}
+.room-body {
+  padding-top: 18px;
+}
+.room-actions,
+.room-quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.room-actions > button,
+.room-actions > a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.room-note {
+  font-size: 14px;
+  color: var(--noir-muted, #9ea7b6);
+}
+.room-note a {
+  text-decoration: underline;
+}
+
+/* ── The walls ─────────────────────────────────────────────────────────── */
+
+.room-walls {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  margin: 0 -16px;
+  padding: 4px 16px 10px;
+  scrollbar-width: none;
+}
+.room-walls::-webkit-scrollbar {
+  display: none;
+}
+.room-wall {
+  position: relative;
+  flex: 0 0 86%;
+  scroll-snap-align: center;
+  min-height: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 14px 16px;
+  border-radius: 18px;
+  overflow: hidden;
+  --wall: #3de8ff;
+  background:
+    radial-gradient(
+      circle at 20% 0%,
+      color-mix(in srgb, var(--wall) 18%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(180deg, #121722, #0b0e15);
+  border: 1px solid color-mix(in srgb, var(--wall) 25%, transparent);
+}
+.room-wall.is-posters {
+  --wall: #ff4f96;
+}
+.room-wall.is-shelf {
+  --wall: #ffb547;
+}
+@media (min-width: 900px) {
+  .room-walls {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
+    margin: 0;
+    padding: 4px 0 10px;
+  }
+}
+.room-wall-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.room-wall-head h3 {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--wall);
+}
+.room-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 13px;
+  color: var(--noir-muted, #9ea7b6);
+}
+.room-items {
+  display: grid;
+  gap: 12px;
+  align-items: end;
+}
+.room-item {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 0.2s var(--ease-out, ease);
+}
+.room-item:hover,
+.room-item:focus-visible {
+  transform: rotate(0deg) scale(1.04);
+  z-index: 1;
+}
+.room-item img,
+.room-noart {
+  display: block;
+  width: 100%;
+  box-shadow:
+    0 10px 24px #000000aa,
+    0 0 0 1px #ffffff14;
+}
+.room-noart {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--wall);
+  background: linear-gradient(160deg, #1a2030, #0d1018);
+  overflow-wrap: anywhere;
+}
+
+/* The crate: square sleeves in a box */
+.is-crate .room-items {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.is-crate .room-item img,
+.is-crate .room-noart {
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.is-crate .room-surface {
+  display: block;
+  height: 18px;
+  margin-top: -18px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #5a3b22, #3b2414);
+  box-shadow: inset 0 2px 0 #ffffff22;
+}
+
+/* The wall: posters taped up */
+.is-posters .room-items {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.is-posters .room-item img,
+.is-posters .room-noart {
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 2px;
+}
+.is-posters .room-item::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 34px;
+  height: 12px;
+  margin-left: -17px;
+  background: #f4efe1aa;
+  transform: rotate(-4deg);
+  z-index: 1;
+}
+
+/* The shelf: books standing on a plank */
+.is-shelf .room-items {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.is-shelf .room-item {
+  transform: rotate(calc(var(--tilt, 0deg) / 3));
+}
+.is-shelf .room-item img,
+.is-shelf .room-noart {
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 2px 4px 4px 2px;
+}
+.is-shelf .room-noart {
+  font-size: 11px;
+}
+.is-shelf .room-surface {
+  display: block;
+  height: 12px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #7a5532, #4a311b);
+  box-shadow: 0 8px 18px #00000088;
+}
+
+/* Name plaques (artists, directors, authors) */
+.room-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  list-style: none;
+  padding: 0;
+}
+.room-names button {
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--wall) 40%, transparent);
+  background: #ffffff08;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* An empty wall: a frame and an invitation */
+.room-empty {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 14px;
+  text-align: center;
+  color: var(--noir-muted, #9ea7b6);
+}
+.room-frame {
+  width: 120px;
+  height: 150px;
+  border: 2px dashed color-mix(in srgb, var(--wall) 45%, transparent);
+  border-radius: 6px;
+}
+.room-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--wall);
+  color: var(--noir-text, #eef1f6);
+  font-weight: 600;
+}
+
+@keyframes room-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room-layer {
+    animation: none;
+  }
+  .room-item {
+    transition: none;
+  }
+}
