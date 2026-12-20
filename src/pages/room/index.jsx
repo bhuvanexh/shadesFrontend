@@ -24,7 +24,7 @@ import { THEME_DIAL } from '../../theme/copy';
 import Settings from '../me/Settings';
 import Connections from '../connections/index';
 import SavedEvents from '../events/Saved';
-import RoomWalls from './RoomWalls';
+import RoomScene from './scene/RoomScene';
 import { tabFrom, tabsFor } from './roomLogic';
 import '../me/me.css';
 import './room.css';
@@ -85,6 +85,7 @@ const MyRoom = ({ profile, me }) => {
   const shades = profile.unlockedShades || (profile.shades || []).map((s) => s.shade);
   return (
     <div className="space-y-5">
+      <RoomScene profile={profile} editable />
       {isGuest && me?.bumpAttemptCount > 0 && (
         <p className="guest-bump-nudge" role="status">
           {me.bumpAttemptCount} {me.bumpAttemptCount === 1 ? 'person' : 'people'} wanted to
@@ -110,14 +111,13 @@ const MyRoom = ({ profile, me }) => {
           />
         </div>
       )}
-      <RoomWalls profile={profile} editable />
       {isGuest && <SaveDotWithGoogle guestUsername={profile.username} />}
     </div>
   );
 };
 
 /** Someone else's room: the match, the bump, socials, the walls, block and report. */
-const TheirRoom = ({ profile, onBlocked }) => {
+const TheirRoom = ({ profile, onBlocked, onLeave }) => {
   const viewer = useSelector((s) => s.auth.user);
   const location = useLocation();
   const block = useBlock();
@@ -139,6 +139,7 @@ const TheirRoom = ({ profile, onBlocked }) => {
 
   return (
     <div className="space-y-5">
+      <RoomScene profile={profile} onLeave={onLeave} />
       {profile.canViewFull && <MatchBlock userId={profile._id} />}
       <FistBumpButton profile={profile} />
       {profile.socials && Object.values(profile.socials).some(Boolean) && (
@@ -161,7 +162,6 @@ const TheirRoom = ({ profile, onBlocked }) => {
           </Link>
         </section>
       )}
-      <RoomWalls profile={profile} />
       {/* Blocking and reporting need an account (the server checks it too). */}
       {viewer && (
         <div className="room-actions">
@@ -301,7 +301,7 @@ const Room = () => {
                 (isSelf ? (
                   <MyRoom profile={profile} me={me} />
                 ) : (
-                  <TheirRoom profile={profile} onBlocked={leave} />
+                  <TheirRoom profile={profile} onBlocked={leave} onLeave={leave} />
                 ))}
               {tab === 'plans' && (
                 <div className="space-y-6">

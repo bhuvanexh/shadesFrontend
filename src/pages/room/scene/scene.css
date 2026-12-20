@@ -1,0 +1,510 @@
+/* The room (Phase 45). The SVG takes its colours from these variables (Night and Day, from the art
+   kit). Phones: the room at full height, panning sideways. Desktop: the whole room. Zoom is one CSS
+   transform on the stage; nothing re-renders per frame. */
+
+.rs {
+  --room-wall: #22212d;
+  --ceiling: #171722;
+  --baseboard: #38313a;
+  --wall-line: #514451;
+  --floor: #4b3435;
+  --floor-line: #302a30;
+  --rug: #454451;
+  --rug-edge: #79707a;
+  --frame: #191b26;
+  --empty: #393541;
+  --empty-line: #9f8c8c;
+  --edge: #a19598;
+  --wood-dark: #4a3031;
+  --wood: #856050;
+  --shelf-back: #352d34;
+  --window-trim: #7c6b69;
+  --window-light: #8bbce8;
+  --lamp-light: #ffca78;
+  --tape: #d1b899;
+  --cork: #9b7156;
+  --pin: #f17c86;
+  --metal: #53525c;
+  --mug: #b98e81;
+  --shadow: #181722;
+  --lamp: #d2a574;
+  --accent: #ffb547;
+  --bed-frame: #4a353d;
+  --bedding: #a79ba2;
+  --pillow: #d1bfc0;
+  --blanket: #68566b;
+  --blanket-line: #b596a6;
+  --door-frame: #3f3239;
+  --door: #755955;
+  --door-line: #9d7b6c;
+  --cable: #25202a;
+  --pot: #b0745f;
+  --plant-stem: #59735f;
+  --plant: #698777;
+  position: relative;
+  margin: 0 -16px;
+  color: #f2ece4;
+}
+.rs[data-lit='day'] {
+  --room-wall: #f1e5d3;
+  --ceiling: #fff4df;
+  --baseboard: #bca391;
+  --wall-line: #bda995;
+  --floor: #ccaa87;
+  --floor-line: #a88469;
+  --rug: #d4b7ae;
+  --rug-edge: #a47d7a;
+  --frame: #493b3b;
+  --empty: #e6d8c4;
+  --empty-line: #ae9586;
+  --edge: #79655b;
+  --wood-dark: #725144;
+  --wood: #ba8b6c;
+  --shelf-back: #c4aa94;
+  --window-trim: #efe2cf;
+  --window-light: #ffdca2;
+  --lamp-light: #ffd589;
+  --tape: #f4e3b7;
+  --cork: #c79468;
+  --pin: #c65d6b;
+  --metal: #817a75;
+  --mug: #e1a990;
+  --shadow: #786053;
+  --lamp: #e7b777;
+  --accent: #d99036;
+  --bed-frame: #a67868;
+  --bedding: #f4e6d4;
+  --pillow: #fff3df;
+  --blanket: #c6999d;
+  --blanket-line: #a57680;
+  --door-frame: #a98870;
+  --door: #d1ad8b;
+  --door-line: #ad896f;
+  --cable: #806d65;
+  --pot: #ce8a71;
+  --plant-stem: #768c6a;
+  --plant: #86a17b;
+}
+
+.rs-view {
+  position: relative;
+  height: min(64dvh, 560px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  background: var(--room-wall);
+}
+.rs-view::-webkit-scrollbar {
+  display: none;
+}
+.rs[data-zoom] .rs-view {
+  overflow: hidden;
+}
+.rs-stage {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 2400 / 1350;
+  transform-origin: 0 0;
+  transition: transform 0.65s var(--ease-out, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+@media (min-width: 768px) {
+  .rs {
+    margin: 0;
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  .rs-view {
+    height: auto;
+    aspect-ratio: 2400 / 1350;
+  }
+  .rs-stage {
+    width: 100%;
+    height: auto;
+  }
+}
+.rs-art,
+.rs-art svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Day and night through the window; the lamp. */
+.rs[data-lit='night'] #window-day,
+.rs[data-lit='day'] #window-night {
+  display: none;
+}
+.rs #lamp-glow {
+  transition: opacity 0.5s;
+}
+.rs[data-lamp='off'] #lamp-glow,
+.rs[data-lit='day'] #lamp-glow {
+  opacity: 0;
+}
+.rs[data-lit='night'] #window-night circle {
+  animation: rs-twinkle 3.2s ease-in-out infinite alternate;
+}
+.rs[data-lit='night'] #window-night circle:nth-of-type(3n) {
+  animation-delay: -1.1s;
+}
+.rs[data-lit='night'] #window-night circle:nth-of-type(3n + 1) {
+  animation-delay: -2.3s;
+}
+
+/* Night mood: darker corners, warm around the lamp, cool by the window. */
+.rs-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.6s;
+  background:
+    radial-gradient(ellipse 22% 30% at 42% 62%, #ffb45a18, transparent 70%),
+    radial-gradient(ellipse 60% 70% at 50% 45%, transparent 40%, #05040acc 100%);
+}
+.rs[data-lamp='off'] .rs-shade {
+  background: radial-gradient(ellipse 60% 70% at 52% 40%, #0a102033 20%, #04030aee 100%);
+}
+.rs[data-lit='day'] .rs-shade {
+  background: radial-gradient(ellipse 70% 80% at 50% 45%, transparent 55%, #6b4a3233 100%);
+}
+
+/* Things on the walls (HTML over the art, so covers stay sharp). */
+.rs-thing,
+.rs-ticket,
+.rs-screen,
+.rs-phone,
+.rs-lamp,
+.rs-door,
+.rs-zone {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+.rs-thing {
+  z-index: 1;
+  transform-origin: center;
+  transition: filter 0.2s;
+}
+.rs-thing img,
+.rs-noart {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: calc(var(--u) * 2);
+  box-shadow: 0 calc(var(--u) * 6) calc(var(--u) * 14) #0008;
+}
+.rs-thing.is-record img,
+.rs-thing.is-album img {
+  border-radius: calc(var(--u) * 1);
+}
+.rs-noart {
+  display: grid;
+  place-items: center;
+  padding: calc(var(--u) * 4);
+  overflow: hidden;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: calc(var(--u) * 11);
+  line-height: 1.05;
+  color: #f2ece4;
+  background: linear-gradient(160deg, #6b4a5e, #2a2232);
+  overflow-wrap: anywhere;
+}
+.rs-plaque {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0 calc(var(--u) * 4);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--font-mono);
+  font-size: calc(var(--u) * 13);
+  letter-spacing: 0.04em;
+  color: #f6e7c8;
+  background: linear-gradient(180deg, #5b4636, #3b2c22);
+  border-radius: calc(var(--u) * 2);
+}
+.rs[data-lit='day'] .rs-plaque {
+  color: #3b2a1d;
+  background: linear-gradient(180deg, #e8d2ae, #c9ab82);
+}
+.rs-thing:focus-visible,
+.rs-ticket:focus-visible,
+.rs-screen:focus-visible,
+.rs-phone:focus-visible,
+.rs-lamp:focus-visible,
+.rs-door:focus-visible,
+.rs-zone:focus-visible {
+  outline: 3px solid var(--noir-people, #3de8ff);
+  outline-offset: 2px;
+}
+
+/* Tickets pinned to the corkboard. */
+.rs-ticket {
+  z-index: 1;
+  display: grid;
+  align-content: start;
+  gap: calc(var(--u) * 6);
+  padding: calc(var(--u) * 10) calc(var(--u) * 8);
+  text-align: left;
+  background:
+    radial-gradient(circle at 0 70%, transparent calc(var(--u) * 6), #f4ead6 calc(var(--u) * 6.5))
+      left / 51% 100% no-repeat,
+    radial-gradient(
+        circle at 100% 70%,
+        transparent calc(var(--u) * 6),
+        #f4ead6 calc(var(--u) * 6.5)
+      )
+      right / 51% 100% no-repeat;
+  color: #2a2018;
+  box-shadow: 0 calc(var(--u) * 4) calc(var(--u) * 10) #0007;
+}
+.rs-ticket-date {
+  font-family: var(--font-mono);
+  font-size: calc(var(--u) * 10);
+  color: #b2442f;
+  text-transform: uppercase;
+}
+.rs-ticket-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: calc(var(--u) * 14);
+  line-height: 1.05;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+}
+
+/* The monitor: the next plan. */
+.rs-screen {
+  z-index: 1;
+  display: grid;
+  align-content: center;
+  gap: calc(var(--u) * 6);
+  padding: calc(var(--u) * 18);
+  text-align: left;
+  background: radial-gradient(ellipse at 30% 20%, #1d3a55, #0b1522 75%);
+  box-shadow: inset 0 0 calc(var(--u) * 30) #000a;
+}
+.rs-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(#ffffff06 0 2px, transparent 2px 4px);
+  pointer-events: none;
+}
+.rs-screen-kicker {
+  font-family: var(--font-mono);
+  font-size: calc(var(--u) * 13);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #7de3ff;
+}
+.rs-screen-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: calc(var(--u) * 30);
+  line-height: 1.05;
+  color: #fff;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+.rs-screen-date {
+  font-family: var(--font-mono);
+  font-size: calc(var(--u) * 13);
+  color: #ffd38a;
+}
+.rs-phone {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  transform: rotate(13deg);
+  border-radius: calc(var(--u) * 6);
+  background: linear-gradient(160deg, #233a5c, #101828);
+  color: #7de3ff;
+}
+.rs-phone svg {
+  width: 55%;
+  height: auto;
+}
+
+/* The lamp and the door: quiet until hovered or focused. */
+.rs-lamp,
+.rs-door {
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  color: transparent;
+}
+.rs-lamp svg {
+  width: 30%;
+  height: auto;
+  opacity: 0;
+}
+.rs-lamp:hover svg,
+.rs-lamp:focus-visible svg {
+  opacity: 0.9;
+  color: #ffd38a;
+}
+.rs-door-sign {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 6);
+  padding: calc(var(--u) * 6) calc(var(--u) * 8);
+  border-radius: calc(var(--u) * 4);
+  font-family: var(--font-mono);
+  font-size: calc(var(--u) * 15);
+  color: #f6e7c8;
+  background: #2a1f1acc;
+  transform: rotate(-90deg);
+  white-space: nowrap;
+}
+.rs-door-sign svg {
+  width: calc(var(--u) * 18);
+  height: auto;
+}
+
+/* Signs of life: steam from the mug, the record turning. */
+.rs-steam {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+.rs-steam i {
+  position: absolute;
+  bottom: 0;
+  left: 40%;
+  width: calc(var(--u) * 6);
+  height: 70%;
+  border-radius: 50%;
+  border-left: calc(var(--u) * 2.5) solid #ffffff55;
+  opacity: 0;
+  animation: rs-steam 3.4s ease-in-out infinite;
+}
+.rs-steam i:nth-child(2) {
+  left: 20%;
+  animation-delay: -1.1s;
+}
+.rs-steam i:nth-child(3) {
+  left: 60%;
+  animation-delay: -2.2s;
+}
+/* The record is drawn flat (an ellipse); the shine turns in a circle squashed to match. */
+.rs-vinyl {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  transform: scaleY(0.28);
+}
+.rs-vinyl i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    transparent 0 40deg,
+    #ffffff38 50deg,
+    transparent 60deg 220deg,
+    #ffffff28 230deg,
+    transparent 240deg
+  );
+  animation: rs-spin 1.8s linear infinite;
+}
+
+/* The overview: each part of the room is a button. */
+.rs-zone {
+  z-index: 3;
+  border-radius: calc(var(--u) * 12);
+  cursor: zoom-in;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.rs-zone:hover {
+  background: #ffffff0d;
+  box-shadow: inset 0 0 0 calc(var(--u) * 3) #ffffff30;
+}
+
+/* Under the room: how to get around, or the way back. */
+.rs-hint,
+.rs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-height: 52px;
+  padding: 8px 16px;
+  font-size: 13px;
+  color: var(--noir-muted, #9ea7b6);
+}
+.rs-bar-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--noir-text, #eef1f6);
+}
+.rs-back,
+.rs-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--noir-text, #eef1f6);
+  background: #ffffff14;
+}
+.rs-edit {
+  margin-left: auto;
+}
+
+@keyframes rs-twinkle {
+  from {
+    opacity: 0.25;
+  }
+}
+@keyframes rs-steam {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scaleY(0.6);
+  }
+  30% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-60%) scaleY(1.1) translateX(20%);
+  }
+}
+@keyframes rs-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rs-stage {
+    transition: none;
+  }
+  .rs-steam,
+  .rs-vinyl {
+    display: none;
+  }
+  .rs #window-night circle {
+    animation: none;
+  }
+}
