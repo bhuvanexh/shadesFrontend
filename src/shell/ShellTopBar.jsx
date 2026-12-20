@@ -77,12 +77,12 @@ const ShellTopBar = ({
               <Rewind size={18} aria-hidden="true" />
             </Link>
           )}
-          {/* Fireflies (Phase 41): send one, see yours, hide them. Phones: in the map buttons. */}
+          {/* Shooting stars (Phase 43): catch one, send one. Phones: in the map buttons. */}
           <Link
-            to="/fireflies"
-            className="shell-icon-btn shell-fireflies surf"
-            aria-label="Fireflies: send or hide them"
-            title="Fireflies"
+            to="/sky"
+            className="shell-icon-btn shell-sky surf"
+            aria-label="Shooting stars over Delhi"
+            title="Shooting stars"
           >
             <Sparkles size={18} aria-hidden="true" />
           </Link>

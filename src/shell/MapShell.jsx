@@ -25,7 +25,6 @@ import GlobeToggle from '../components/map-ui/GlobeToggle';
 import EventCard from '../components/map-ui/EventCard';
 import IntroOverlay from '../intro/IntroOverlay';
 import { useRewindYears } from '../api/rewind';
-import { useFireflySky } from '../api/fireflies';
 import OfflineBanner from '../components/feedback/OfflineBanner';
 import TopProgress from '../components/feedback/TopProgress';
 import { hasSeenIntro, markIntroSeen, shouldShowIntro, startModeFor } from '../intro/introState';
@@ -111,8 +110,6 @@ const PANEL_LABELS = {
   plans: 'Catalogue',
   e: 'Event',
   g: 'Organising group',
-  fireflies: 'Fireflies',
-  f: 'A firefly',
 };
 
 /**
@@ -545,13 +542,6 @@ const MapShell = () => {
     !list &&
     !lightDotAsked;
   const handleOpenPerson = useCallback((id) => setPerson(id), [setPerson]);
-  // Fireflies (Phase 41): the sky over both modes, unless this device hid them.
-  const firefliesOn = useSelector((s) => s.ui.firefliesOn !== false);
-  const fireflySky = useFireflySky({ enabled: firefliesOn });
-  const handleOpenFirefly = useCallback(
-    (id) => navigate({ pathname: `/f/${id}`, search: location.search }),
-    [navigate, location.search],
-  );
   const handleOpenArea = useCallback(
     (area) => {
       // A merged cluster (a region or Delhi NCR) zooms in; only local areas open their list.
@@ -736,9 +726,10 @@ const MapShell = () => {
     location.pathname.endsWith('/edit') &&
     !location.search.includes('onboarding=1');
   const section = location.pathname.split('/')[1];
-  // Rewind (Phase 40) and Room (Phase 42) draw their own full-screen layers; the map chrome
-  // sleeps behind them.
-  const rewindOpen = ['rewind', 'room', 'u'].includes(section);
+  // Rewind (Phase 40), Room (Phase 42) and the shooting-star sky (Phase 43) draw their own
+  // full-screen layers; the map chrome sleeps behind them (and fades away for the sky).
+  const skyOpen = section === 'sky';
+  const rewindOpen = ['rewind', 'room', 'u', 'sky'].includes(section);
   // Rewind's entry points show once at least one year has approved cards.
   const rewindYears = useRewindYears();
   const rewindReady = Boolean(rewindYears.data?.years?.some((y) => y.count > 0));
@@ -950,9 +941,6 @@ const MapShell = () => {
             onOpenArea={handleOpenArea}
             onViewportPeople={fetchScores}
             onViewportBounds={handleViewBounds}
-            fireflies={fireflySky.data}
-            firefliesOn={firefliesOn}
-            onOpenFirefly={handleOpenFirefly}
             onOpenEvent={handleOpenEvent}
             onCloseCard={handleCloseCard}
             introPending={introOpen}
@@ -974,7 +962,10 @@ const MapShell = () => {
       )}
       <OfflineBanner />
       <TopProgress />
-      <div className="map-chrome" inert={introOpen || rewindOpen || undefined}>
+      <div
+        className={`map-chrome${skyOpen ? ' is-away' : ''}`}
+        inert={introOpen || rewindOpen || undefined}
+      >
         <ShellTopBar
           mode={peopleGate ? 'people' : mode}
           onMode={switchMode}
@@ -1005,14 +996,14 @@ const MapShell = () => {
             <Rewind size={20} aria-hidden="true" />
           </Link>
         )}
-        {/* Phones: Fireflies under Rewind (Phase 41); desktop has it in the top bar. */}
+        {/* Phones: shooting stars under Rewind (Phase 43); desktop has them in the top bar. */}
         <Link
-          to="/fireflies"
-          className="map-locate map-stack-btn map-fireflies surf"
+          to="/sky"
+          className="map-locate map-stack-btn map-sky surf"
           data-slot={peopleMode ? (selfDot ? 'people-dot' : 'people') : 'events'}
           style={{ '--stack-i': rewindReady ? 1 : 0 }}
-          aria-label="Fireflies: send or hide them"
-          title="Fireflies"
+          aria-label="Shooting stars over Delhi"
+          title="Shooting stars"
         >
           <Sparkles size={20} aria-hidden="true" />
         </Link>
@@ -1157,7 +1148,7 @@ const MapShell = () => {
       </div>
 
       {rewindOpen ? (
-        outlet
+        <MapControlsContext.Provider value={controlsRef}>{outlet}</MapControlsContext.Provider>
       ) : outlet ? (
         <MapControlsContext.Provider value={controlsRef}>
           <EventsContext.Provider value={eventsShell}>

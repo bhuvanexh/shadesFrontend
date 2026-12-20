@@ -3061,10 +3061,11 @@ button.area-love:focus-visible {
 .map-stack-btn {
   display: none;
 }
-/* Phase 41: Fireflies stack under Rewind the same way (--stack-i is its place in the stack). */
+/* Shooting stars (Phase 43; fireflies in 41) stack under Rewind the same way (--stack-i is its
+   place in the stack). */
 @media (max-width: 720px) {
   .shell-top .shell-rewind,
-  .shell-top .shell-fireflies {
+  .shell-top .shell-sky {
     display: none;
   }
   .map-stack-btn {
@@ -3081,7 +3082,7 @@ button.area-love:focus-visible {
   .map-stack-btn[data-slot='people-dot'] {
     --stack-top: 270px;
   }
-  .map-fireflies {
-    color: #d9ff6b;
+  .map-sky {
+    color: #bff6ff;
   }
 }
