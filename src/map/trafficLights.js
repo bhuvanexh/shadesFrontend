@@ -31,6 +31,8 @@ export const addTrafficLights = (map, host, initialTheme = 'night') => {
     theme === 'night' &&
     !motion.matches &&
     !document.hidden &&
+    // A full-screen page (the room) covers the map: nothing to light (Phase 48).
+    !document.documentElement.hasAttribute('data-map-covered') &&
     !moving &&
     map.getZoom() >= 10;
   const clear = () => {
@@ -158,6 +160,11 @@ export const addTrafficLights = (map, host, initialTheme = 'night') => {
   map.on('idle', refresh);
   map.on('resize', refresh);
   motion.addEventListener('change', refresh);
+  const covered = new MutationObserver(refresh);
+  covered.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-map-covered'],
+  });
   document.addEventListener('visibilitychange', refresh);
   refresh();
   return {
@@ -175,6 +182,7 @@ export const addTrafficLights = (map, host, initialTheme = 'night') => {
       map.off('idle', refresh);
       map.off('resize', refresh);
       motion.removeEventListener('change', refresh);
+      covered.disconnect();
       document.removeEventListener('visibilitychange', refresh);
       canvas.remove();
     },
