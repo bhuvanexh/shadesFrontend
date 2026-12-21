@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { Flag, LogOut, Plus, Share2, Shield, ShieldOff, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, Flag, LogOut, Moon, Plus, Share2, Shield, ShieldOff, Sun, X } from 'lucide-react';
 import { usePublicProfile } from '../../api/users';
 import { useMe } from '../../api/users';
 import { useLogout } from '../../api/auth';
@@ -25,7 +25,7 @@ import Settings from '../me/Settings';
 import Connections from '../connections/index';
 import SavedEvents from '../events/Saved';
 import RoomScene from './scene/RoomScene';
-import { tabFrom, tabsFor } from './roomLogic';
+import { tabFrom } from './roomLogic';
 import '../me/me.css';
 import './room.css';
 
@@ -34,7 +34,9 @@ import './room.css';
 // else's room: Room · Plans, with the match, fist bump and socials as before. The server decides
 // what a viewer may see (canViewFull, socials); this page draws whatever comes back.
 
-const Header = ({ profile, onClose }) => (
+const Header = ({ profile, onClose }) => {
+  const { theme, setMode } = useTimeTheme();
+  return (
   <header className="room-head">
     <Avatar avatarId={profile.avatarId} username={profile.username} size="xl" />
     <div className="room-who">
@@ -57,26 +59,15 @@ const Header = ({ profile, onClose }) => (
         {profile.isGuest && <span className="profile-badge">Guest dot</span>}
       </div>
     </div>
+    <button type="button" className="room-light" aria-label={theme === 'day' ? 'Switch to Night' : 'Switch to Day'} onClick={() => setMode(theme === 'day' ? 'night' : 'day')}>
+      {theme === 'day' ? <Moon size={18} /> : <Sun size={18} />}
+    </button>
     <button type="button" className="room-close" aria-label="Close room" onClick={onClose}>
       <X size={20} />
     </button>
   </header>
-);
-
-const Tabs = ({ tabs, current, base }) => (
-  <nav className="room-tabs" aria-label="Room sections">
-    {tabs.map((t) => (
-      <Link
-        key={t.id || 'room'}
-        to={t.id ? `${base}/${t.id}` : base}
-        replace
-        aria-current={current === t.id ? 'page' : undefined}
-      >
-        {t.label}
-      </Link>
-    ))}
-  </nav>
-);
+  );
+};
 
 /** Your room: sharing, the walls, and the guest nudges. */
 const MyRoom = ({ profile, me }) => {
@@ -85,7 +76,6 @@ const MyRoom = ({ profile, me }) => {
   const shades = profile.unlockedShades || (profile.shades || []).map((s) => s.shade);
   return (
     <div className="space-y-5">
-      <RoomScene profile={profile} editable />
       {isGuest && me?.bumpAttemptCount > 0 && (
         <p className="guest-bump-nudge" role="status">
           {me.bumpAttemptCount} {me.bumpAttemptCount === 1 ? 'person' : 'people'} wanted to
@@ -117,7 +107,7 @@ const MyRoom = ({ profile, me }) => {
 };
 
 /** Someone else's room: the match, the bump, socials, the walls, block and report. */
-const TheirRoom = ({ profile, onBlocked, onLeave }) => {
+const TheirRoom = ({ profile, onBlocked }) => {
   const viewer = useSelector((s) => s.auth.user);
   const location = useLocation();
   const block = useBlock();
@@ -139,7 +129,6 @@ const TheirRoom = ({ profile, onBlocked, onLeave }) => {
 
   return (
     <div className="space-y-5">
-      <RoomScene profile={profile} onLeave={onLeave} />
       {profile.canViewFull && <MatchBlock userId={profile._id} />}
       <FistBumpButton profile={profile} />
       {profile.socials && Object.values(profile.socials).some(Boolean) && (
@@ -254,9 +243,13 @@ const Room = () => {
   const { data: profile, isLoading, isError, refetch } = usePublicProfile(username);
   const { data: me } = useMe({ enabled: Boolean(ownRoute && authUser) });
   const opened = useRef(false);
+  const surfaceHeading = useRef(null);
   const segment = (params['*'] || '').split('/')[0];
+  const { theme } = useTimeTheme();
+  useEffect(() => {
+    if (segment) surfaceHeading.current?.focus({ preventScroll: true });
+  }, [segment, profile]);
 
-  const close = () => (location.key !== 'default' ? navigate(-1) : navigate('/'));
   // Back to the globe, never back into a tab of the same room.
   const leave = () => navigate({ pathname: '/', search: '' });
 
@@ -278,6 +271,7 @@ const Room = () => {
   return (
     <div
       className="room-layer"
+      data-lit={theme}
       role="dialog"
       aria-modal="true"
       aria-label={username ? `@${username}’s room` : 'Room'}
@@ -294,15 +288,26 @@ const Room = () => {
           </div>
         ) : (
           <>
-            <Header profile={profile} onClose={close} />
-            <Tabs tabs={tabsFor(isSelf)} current={tab} base={base} />
+            <Header profile={profile} onClose={leave} />
             <main className="room-body">
-              {tab === '' &&
-                (isSelf ? (
+              <RoomScene profile={profile} editable={isSelf} onLeave={leave} section={tab} />
+              {tab === '' && <details className="room-welcome" open={!isSelf || undefined}>
+                <summary><BookOpen size={17} aria-hidden="true" /> {isSelf ? 'Make yourself at home' : `Meet @${profile.username}`}</summary>
+                <div className="room-welcome-content">
+                {isSelf ? (
                   <MyRoom profile={profile} me={me} />
                 ) : (
-                  <TheirRoom profile={profile} onBlocked={leave} onLeave={leave} />
-                ))}
+                  <TheirRoom profile={profile} onBlocked={leave} />
+                )}
+                </div>
+              </details>}
+              {tab !== '' && <section className={`room-surface is-${tab}`} aria-labelledby="room-section-title">
+                <header className="room-surface-head">
+                  <Link to={base} className="room-surface-back" aria-label="Back to the whole room"><ArrowLeft size={20} /></Link>
+                  <div><p>{tab === 'plans' ? 'PINNED TO YOUR CORKBOARD' : tab === 'people' ? 'THE PHONE ON YOUR DESK' : 'A NOTE ON THE DOOR'}</p>
+                  <h2 id="room-section-title" ref={surfaceHeading} tabIndex={-1}>{tab === 'plans' ? 'Plans worth stepping out for' : tab === 'people' ? 'Your people' : 'Make it yours'}</h2></div>
+                </header>
+                <div className="room-surface-content">
               {tab === 'plans' && (
                 <div className="space-y-6">
                   <ProfileEvents username={profile.username} />
@@ -311,6 +316,8 @@ const Room = () => {
               )}
               {tab === 'people' && isSelf && <Connections embedded />}
               {tab === 'settings' && isSelf && <SettingsTab me={me} />}
+                </div>
+              </section>}
             </main>
           </>
         )}

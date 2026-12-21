@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Plus, Sparkle, X } from 'lucide-react';
+import { Orbit, Send, Sparkle, X } from 'lucide-react';
 import { useCaughtStars, useMyStars, useSky } from '../../api/stars';
 import { useMapControls } from '../../shell/mapControls';
 import createMeteors, { colorFor } from './meteors';
@@ -289,10 +289,10 @@ const Sky = () => {
           <Sparkle size={18} aria-hidden="true" /> Catch one
         </button>
         <button type="button" className="sky-btn is-big" onClick={() => setComposing(true)}>
-          <Plus size={18} aria-hidden="true" /> Shoot a star
+          <Send size={18} aria-hidden="true" /> Shoot a star
         </button>
         <button type="button" className="sky-btn" onClick={() => navigate('/sky/constellation')}>
-          Your constellation ({caught.data?.length || 0})
+          <Orbit size={18} aria-hidden="true" /> Your constellation {caught.data && <span className="sky-dock-count">{caught.data.length}</span>}
         </button>
       </div>
 
@@ -301,6 +301,7 @@ const Sky = () => {
           stars={caught.data || []}
           loading={caught.isPending}
           error={caught.isError}
+          onRetry={() => caught.refetch()}
           onClose={() => navigate('/sky')}
           onOpen={(saved) =>
             open({
