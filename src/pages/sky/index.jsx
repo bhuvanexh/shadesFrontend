@@ -117,7 +117,9 @@ const Sky = () => {
   const [reduced] = useState(reducedMotion);
   const layerRef = useRef(null);
   useEffect(() => {
-    const visibility = () => { if (layerRef.current) layerRef.current.dataset.paused = String(document.hidden); };
+    const visibility = () => {
+      if (layerRef.current) layerRef.current.dataset.paused = String(document.hidden);
+    };
     visibility();
     document.addEventListener('visibilitychange', visibility);
     return () => document.removeEventListener('visibilitychange', visibility);
@@ -225,85 +227,85 @@ const Sky = () => {
   return (
     <div ref={layerRef} className="sky-layer" aria-label="Shooting stars over Delhi">
       <div inert={Boolean(shot || composing || showMine || collectionOpen) || undefined}>
-      <canvas ref={canvasRef} className="sky-canvas" aria-hidden="true" />
-      <header className="sky-head">
-        <div className="sky-who">
-          <p className="sky-kicker">
-            <span aria-hidden="true">ナガレボシ</span> shooting stars
-          </p>
-          <h1>
-            Catch a <em>star</em>. See what it says.
-          </h1>
-          <p className="sky-sub">
-            {live === null ? 'Looking up…' : skyCount(live)}
-            {mineCount > 0 && (
+        <canvas ref={canvasRef} className="sky-canvas" aria-hidden="true" />
+        <header className="sky-head">
+          <div className="sky-who">
+            <p className="sky-kicker">
+              <span aria-hidden="true">ナガレボシ</span> shooting stars
+            </p>
+            <h1>
+              Catch a <em>star</em>. See what it says.
+            </h1>
+            <p className="sky-sub">
+              {live === null ? 'Looking up…' : skyCount(live)}
+              {mineCount > 0 && (
+                <>
+                  {' · '}
+                  <button
+                    type="button"
+                    className="sky-link is-inline"
+                    onClick={() => setShowMine(true)}
+                  >
+                    your stars ({mineCount})
+                  </button>
+                </>
+              )}
+            </p>
+          </div>
+          <button type="button" className="sky-close" aria-label="Close the sky" onClick={close}>
+            <X size={20} />
+          </button>
+        </header>
+
+        <p className={`sky-hint${hint ? ' is-on' : ''}`} aria-hidden={!hint}>
+          Tap a star to catch it
+        </p>
+
+        {(empty || allCaught || sky.isError) && !shot && (
+          <div className="sky-empty" role="status">
+            {sky.isError ? (
               <>
-                {' · '}
-                <button
-                  type="button"
-                  className="sky-link is-inline"
-                  onClick={() => setShowMine(true)}
-                >
-                  your stars ({mineCount})
+                <p className="sky-empty-title">Couldn’t reach the sky.</p>
+                <button type="button" className="sky-btn" onClick={() => sky.refetch()}>
+                  Try again
                 </button>
               </>
+            ) : empty ? (
+              <>
+                <p className="sky-empty-title">Clear skies tonight.</p>
+                <p className="sky-note">Be the first star over Delhi.</p>
+              </>
+            ) : (
+              <>
+                <p className="sky-empty-title">You’ve caught every star tonight.</p>
+                <p className="sky-note">New ones fall all the time. Shoot one of your own?</p>
+              </>
             )}
-          </p>
+          </div>
+        )}
+
+        <p className="sky-status" role="status">
+          {status}
+        </p>
+
+        <div className="sky-dock">
+          <button
+            type="button"
+            ref={catchBtnRef}
+            className="sky-btn is-primary is-big"
+            onClick={catchOne}
+            disabled={!left || Boolean(shot)}
+          >
+            <Sparkle size={18} aria-hidden="true" /> Catch one
+          </button>
+          <button type="button" className="sky-btn is-big" onClick={() => setComposing(true)}>
+            <Send size={18} aria-hidden="true" /> Shoot a star
+          </button>
+          <button type="button" className="sky-btn" onClick={() => navigate('/sky/constellation')}>
+            <Orbit size={18} aria-hidden="true" /> Your constellation{' '}
+            {caught.data && <span className="sky-dock-count">{caught.data.length}</span>}
+          </button>
         </div>
-        <button type="button" className="sky-close" aria-label="Close the sky" onClick={close}>
-          <X size={20} />
-        </button>
-      </header>
-
-      <p className={`sky-hint${hint ? ' is-on' : ''}`} aria-hidden={!hint}>
-        Tap a star to catch it
-      </p>
-
-      {(empty || allCaught || sky.isError) && !shot && (
-        <div className="sky-empty" role="status">
-          {sky.isError ? (
-            <>
-              <p className="sky-empty-title">Couldn’t reach the sky.</p>
-              <button type="button" className="sky-btn" onClick={() => sky.refetch()}>
-                Try again
-              </button>
-            </>
-          ) : empty ? (
-            <>
-              <p className="sky-empty-title">Clear skies tonight.</p>
-              <p className="sky-note">Be the first star over Delhi.</p>
-            </>
-          ) : (
-            <>
-              <p className="sky-empty-title">You’ve caught every star tonight.</p>
-              <p className="sky-note">New ones fall all the time. Shoot one of your own?</p>
-            </>
-          )}
-        </div>
-      )}
-
-      <p className="sky-status" role="status">
-        {status}
-      </p>
-
-      <div className="sky-dock">
-        <button
-          type="button"
-          ref={catchBtnRef}
-          className="sky-btn is-primary is-big"
-          onClick={catchOne}
-          disabled={!left || Boolean(shot)}
-        >
-          <Sparkle size={18} aria-hidden="true" /> Catch one
-        </button>
-        <button type="button" className="sky-btn is-big" onClick={() => setComposing(true)}>
-          <Send size={18} aria-hidden="true" /> Shoot a star
-        </button>
-        <button type="button" className="sky-btn" onClick={() => navigate('/sky/constellation')}>
-          <Orbit size={18} aria-hidden="true" /> Your constellation {caught.data && <span className="sky-dock-count">{caught.data.length}</span>}
-        </button>
-      </div>
-
       </div>
       {collectionOpen && !shot && (
         <Constellation

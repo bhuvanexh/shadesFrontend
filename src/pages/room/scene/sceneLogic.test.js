@@ -104,8 +104,8 @@ describe('the camera', () => {
     expect(sectionZone('')).toBeNull();
   });
   it('clamps camera motion and keeps invalid pointer values still', () => {
-    expect(parallax(100,-100)).toEqual([1.2,1.8]);
-    expect(parallax(-100,100)).toEqual([-1.2,-1.8]);
-    expect(parallax(NaN,Infinity)).toEqual([0,0]);
+    expect(parallax(100, -100)).toEqual([1.2, 1.8]);
+    expect(parallax(-100, 100)).toEqual([-1.2, -1.8]);
+    expect(parallax(NaN, Infinity)).toEqual([0, 0]);
   });
 });

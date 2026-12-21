@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowUpRight, Check, MessageCircle, Search, Send, Sparkles, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Check,
+  MessageCircle,
+  Search,
+  Send,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import StarIcon from './StarIcon';
 import { useSendStar, useStarSearch } from '../../api/stars';
 import { LIMITS, sendError } from './skyLogic';
@@ -33,19 +42,33 @@ const Composer = ({ onClose, onLaunched }) => {
     const previous = document.activeElement;
     dialog.current?.querySelector('button')?.focus({ preventScroll: true });
     const key = (e) => {
-      if (e.key === 'Escape') { e.preventDefault(); onClose(); }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
       if (e.key === 'Tab') {
         const nodes = [...dialog.current.querySelectorAll('button:not(:disabled),input,textarea')];
-        const first = nodes[0], last = nodes.at(-1);
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+        const first = nodes[0],
+          last = nodes.at(-1);
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last?.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first?.focus();
+        }
       }
     };
     window.addEventListener('keydown', key);
-    return () => { window.removeEventListener('keydown', key); previous?.focus({ preventScroll: true }); };
+    return () => {
+      window.removeEventListener('keydown', key);
+      previous?.focus({ preventScroll: true });
+    };
   }, [onClose]);
   useEffect(() => () => window.clearTimeout(launchTimer.current), []);
-  useEffect(() => { if (kind) dialog.current?.querySelector(kind === 'say' ? '#sky-title' : '#sky-search')?.focus(); }, [kind]);
+  useEffect(() => {
+    if (kind) dialog.current?.querySelector(kind === 'say' ? '#sky-title' : '#sky-search')?.focus();
+  }, [kind]);
   const submit = async (e) => {
     e.preventDefault();
     if (send.isPending || launching || (kind === 'say' ? !title.trim() : !item)) return;
@@ -84,26 +107,81 @@ const Composer = ({ onClose, onLaunched }) => {
         onSubmit={submit}
       >
         <div className="sky-compose-top">
-          {kind ? <button type="button" className="sky-reveal-icon" aria-label="Choose again" onClick={() => { setKind(''); setItem(null); setError(''); }}><ArrowLeft size={18} /></button> : <Sparkles size={23} aria-hidden="true" />}
+          {kind ? (
+            <button
+              type="button"
+              className="sky-reveal-icon"
+              aria-label="Choose again"
+              onClick={() => {
+                setKind('');
+                setItem(null);
+                setError('');
+              }}
+            >
+              <ArrowLeft size={18} />
+            </button>
+          ) : (
+            <Sparkles size={23} aria-hidden="true" />
+          )}
           <span className="sky-step">{kind ? '02 / MAKE IT YOURS' : '01 / A LITTLE LIGHT'}</span>
-          <button type="button" className="sky-reveal-icon" aria-label="Close composer" onClick={onClose}><X size={18} /></button>
+          <button
+            type="button"
+            className="sky-reveal-icon"
+            aria-label="Close composer"
+            onClick={onClose}
+          >
+            <X size={18} />
+          </button>
         </div>
-        <h2 id="sky-compose-head" className="sky-compose-head">{!kind ? 'Shoot a star.' : kind === 'say' ? 'What’s on your mind?' : 'Pass a favourite on.'}</h2>
-        <p className="sky-compose-intro">{!kind ? 'A small light. Someone else’s good night.' : kind === 'say' ? 'Somewhere in Delhi, someone is looking up.' : 'The things that stay with you deserve company.'}</p>
+        <h2 id="sky-compose-head" className="sky-compose-head">
+          {!kind
+            ? 'Shoot a star.'
+            : kind === 'say'
+              ? 'What’s on your mind?'
+              : 'Pass a favourite on.'}
+        </h2>
+        <p className="sky-compose-intro">
+          {!kind
+            ? 'A small light. Someone else’s good night.'
+            : kind === 'say'
+              ? 'Somewhere in Delhi, someone is looking up.'
+              : 'The things that stay with you deserve company.'}
+        </p>
         {!kind ? (
           <div className="sky-kind-choices">
             <button type="button" className="sky-choice" onClick={() => setKind('recommend')}>
-              <span className="sky-choice-icon"><Sparkles size={24} /></span><span><strong>Recommend something</strong><small>A film, a song, a book that stayed.</small></span><ArrowUpRight size={18} />
+              <span className="sky-choice-icon">
+                <Sparkles size={24} />
+              </span>
+              <span>
+                <strong>Recommend something</strong>
+                <small>A film, a song, a book that stayed.</small>
+              </span>
+              <ArrowUpRight size={18} />
             </button>
             <button type="button" className="sky-choice" onClick={() => setKind('say')}>
-              <span className="sky-choice-icon"><MessageCircle size={24} /></span><span><strong>Say something</strong><small>A thought, a little hope, a hello.</small></span><ArrowUpRight size={18} />
+              <span className="sky-choice-icon">
+                <MessageCircle size={24} />
+              </span>
+              <span>
+                <strong>Say something</strong>
+                <small>A thought, a little hope, a hello.</small>
+              </span>
+              <ArrowUpRight size={18} />
             </button>
           </div>
         ) : (
           <>
             {kind === 'say' ? (
               <>
-                <label className="sky-field-label" htmlFor="sky-title">Your message {title.length >= 45 && <span>{title.length}/{LIMITS.title}</span>}</label>
+                <label className="sky-field-label" htmlFor="sky-title">
+                  Your message{' '}
+                  {title.length >= 45 && (
+                    <span>
+                      {title.length}/{LIMITS.title}
+                    </span>
+                  )}
+                </label>
                 <input
                   id="sky-title"
                   className="sky-input is-title"
@@ -137,11 +215,18 @@ const Composer = ({ onClose, onLaunched }) => {
                 </fieldset>
                 {item ? (
                   <div className="sky-picked">
-                    {item.thumbUrl ? <img src={item.thumbUrl} alt="" /> : <StarIcon kind={type} size={30} />}
+                    {item.thumbUrl ? (
+                      <img src={item.thumbUrl} alt="" />
+                    ) : (
+                      <StarIcon kind={type} size={30} />
+                    )}
                     <span>
                       <strong>{item.title}</strong>
                       <br />
-                      <small>{item.subtitle}</small><small className="sky-picked-check"><Check size={12} /> Ready to recommend</small>
+                      <small>{item.subtitle}</small>
+                      <small className="sky-picked-check">
+                        <Check size={12} /> Ready to recommend
+                      </small>
                     </span>
                     <button type="button" className="sky-link" onClick={() => setItem(null)}>
                       Change
@@ -149,23 +234,35 @@ const Composer = ({ onClose, onLaunched }) => {
                   </div>
                 ) : (
                   <>
-                    <label className="sky-field-label" htmlFor="sky-search">Find your {type}</label>
-                    <div className="sky-search-field"><Search size={18} aria-hidden="true" />
-                    <input
-                      id="sky-search"
-                      className="sky-input"
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      autoComplete="off"
-                      placeholder={`Search ${type === 'film' ? 'films' : type === 'book' ? 'books' : `${type}s`}…`}
-                    />
+                    <label className="sky-field-label" htmlFor="sky-search">
+                      Find your {type}
+                    </label>
+                    <div className="sky-search-field">
+                      <Search size={18} aria-hidden="true" />
+                      <input
+                        id="sky-search"
+                        className="sky-input"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        autoComplete="off"
+                        placeholder={`Search ${type === 'film' ? 'films' : type === 'book' ? 'books' : `${type}s`}…`}
+                      />
                     </div>
                     {query.trim().length >= 2 && debounced === query && (
                       <div className="sky-results">
                         {search.isFetching ? (
                           <p>Searching…</p>
                         ) : search.isError ? (
-                          <p role="status">Search is taking a break. <button type="button" className="sky-link" onClick={() => search.refetch()}>Try again</button></p>
+                          <p role="status">
+                            Search is taking a break.{' '}
+                            <button
+                              type="button"
+                              className="sky-link"
+                              onClick={() => search.refetch()}
+                            >
+                              Try again
+                            </button>
+                          </p>
                         ) : !search.data?.length ? (
                           <p role="status">Nothing found. Try a title or another spelling.</p>
                         ) : (
@@ -175,7 +272,11 @@ const Composer = ({ onClose, onLaunched }) => {
                               key={result.id || `${result.provider}:${result.providerId}`}
                               onClick={() => setItem(result)}
                             >
-                              {result.thumbUrl ? <img src={result.thumbUrl} alt="" /> : <StarIcon kind={type} />}
+                              {result.thumbUrl ? (
+                                <img src={result.thumbUrl} alt="" />
+                              ) : (
+                                <StarIcon kind={type} />
+                              )}
                               <span>
                                 <strong>{result.title}</strong>
                                 <br />
@@ -191,8 +292,14 @@ const Composer = ({ onClose, onLaunched }) => {
               </>
             )}
             <label className="sky-field-label" htmlFor="sky-line">
-              {kind === 'recommend' ? 'Why it stayed with you (optional)' : 'A little more (optional)'}
-              {line.length >= 110 && <span>{line.length}/{LIMITS.line}</span>}
+              {kind === 'recommend'
+                ? 'Why it stayed with you (optional)'
+                : 'A little more (optional)'}
+              {line.length >= 110 && (
+                <span>
+                  {line.length}/{LIMITS.line}
+                </span>
+              )}
             </label>
             <textarea
               id="sky-line"
@@ -204,7 +311,11 @@ const Composer = ({ onClose, onLaunched }) => {
               onChange={(e) => setLine(e.target.value)}
             />
             <div className="sky-compose-foot">
-              <span className="sky-count">No name.<br />Just your little light.</span>
+              <span className="sky-count">
+                No name.
+                <br />
+                Just your little light.
+              </span>
               <button
                 type="submit"
                 className="sky-btn is-primary"

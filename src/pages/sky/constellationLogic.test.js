@@ -16,7 +16,18 @@ describe('constellation geometry', () => {
   });
   it('connects to nearby earlier stars without cycles or self-links', () => {
     expect(starLinks([])).toEqual([]);
-    expect(starLinks([{x:1,y:2}])).toEqual([]);
-    expect(starLinks([{x:0,y:0},{x:10,y:0},{x:11,y:0},{x:1,y:0}])).toEqual([[0,1],[1,2],[0,3]]);
+    expect(starLinks([{ x: 1, y: 2 }])).toEqual([]);
+    expect(
+      starLinks([
+        { x: 0, y: 0 },
+        { x: 10, y: 0 },
+        { x: 11, y: 0 },
+        { x: 1, y: 0 },
+      ]),
+    ).toEqual([
+      [0, 1],
+      [1, 2],
+      [0, 3],
+    ]);
   });
 });

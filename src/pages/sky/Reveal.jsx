@@ -259,7 +259,8 @@ const Reveal = ({ shot, onClose, onAnother, onReply, canCatchMore }) => {
             </>
           ) : (
             <>
-              <p className="sky-msg-kicker"><StarIcon kind={star.item?.kind} size={14} />
+              <p className="sky-msg-kicker">
+                <StarIcon kind={star.item?.kind} size={14} />
                 {star.kind === 'recommend'
                   ? `a ${star.item?.kind} recommendation`
                   : star.mine
@@ -287,12 +288,7 @@ const Reveal = ({ shot, onClose, onAnother, onReply, canCatchMore }) => {
           )}
           <div className="sky-msg-actions">
             {canCatchMore && (
-              <button
-                type="button"
-                className="sky-btn"
-                ref={firstAction}
-                onClick={onAnother}
-              >
+              <button type="button" className="sky-btn" ref={firstAction} onClick={onAnother}>
                 <Sparkle size={16} aria-hidden="true" /> Catch another
               </button>
             )}

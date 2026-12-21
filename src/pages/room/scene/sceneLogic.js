@@ -121,11 +121,12 @@ export const zoneOfSlot = (slot) =>
 export const startScroll = (stageW, viewW) =>
   Math.max(0, Math.round(stageW * (1248 / 2400) - viewW / 2));
 /** The URL chooses a place; visitors' permissions still come from tabFrom and the API. */
-export const sectionZone = (section) => ({ plans: 'board', people: 'desk', settings: 'door' })[section] || null;
+export const sectionZone = (section) =>
+  ({ plans: 'board', people: 'desk', settings: 'door' })[section] || null;
 
 /** Gentle pointer/scroll camera rotation, never enough to disrupt hit targets. */
 export const parallax = (x, y) => {
-  const clamp = n => Number.isFinite(n) ? Math.max(-1, Math.min(1, n)) : 0;
-  const clean = n => Object.is(n,-0) ? 0 : n;
+  const clamp = (n) => (Number.isFinite(n) ? Math.max(-1, Math.min(1, n)) : 0);
+  const clean = (n) => (Object.is(n, -0) ? 0 : n);
   return [clean(-clamp(y) * 1.2), clean(clamp(x) * 1.8)];
 };
