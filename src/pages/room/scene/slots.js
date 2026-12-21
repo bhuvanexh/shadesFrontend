@@ -55,4 +55,5 @@ export const ZONES = Object.freeze({
   desk: { x: 860, y: 560, w: 760, h: 360, label: 'the desk' },
   board: { x: 1560, y: 170, w: 340, h: 420, label: 'the corkboard' },
   music: { x: 1780, y: 170, w: 520, h: 1000, label: 'the music corner', shade: 'music' },
+  door: { x: 2290, y: 95, w: 110, h: 820, label: 'the door' },
 });

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Flag, Reply, Share2, Sparkle, X } from 'lucide-react';
+import { Flag, Reply, Share2, Sparkle, Users, X } from 'lucide-react';
+import StarIcon from './StarIcon';
 import { starImageUrl, useCatchStar, useReportStar } from '../../api/stars';
 import { fetchPublicPng, sharePng } from '../../api/share';
 import { ago, caughtBy, textParts } from './skyLogic';
@@ -259,13 +260,14 @@ const Reveal = ({ shot, onClose, onAnother, onReply, canCatchMore }) => {
           ) : (
             <>
               <p className="sky-msg-kicker">
+                <StarIcon kind={star.item?.kind} size={14} />
                 {star.kind === 'recommend'
                   ? `a ${star.item?.kind} recommendation`
                   : star.mine
                     ? 'your star'
-                    : 'a star'}{' '}
-                · fell {ago(star.createdAt)}
+                    : 'a message'}
               </p>
+              <p className="sky-msg-age">Fell {ago(star.createdAt)}</p>
               {star.item?.thumbUrl && (
                 <img className="sky-reveal-cover" src={star.item.thumbUrl} alt="" />
               )}
@@ -279,19 +281,14 @@ const Reveal = ({ shot, onClose, onAnother, onReply, canCatchMore }) => {
                 </p>
               )}
               <p className="sky-msg-meta">
-                {caughtBy(star.catches)}
+                <Users size={13} aria-hidden="true" /> {caughtBy(star.catches)}
                 {new Date(star.expiresAt) <= new Date() ? ' · burnt out' : ''}
               </p>
             </>
           )}
           <div className="sky-msg-actions">
             {canCatchMore && (
-              <button
-                type="button"
-                className="sky-btn"
-                ref={firstAction}
-                onClick={onAnother}
-              >
+              <button type="button" className="sky-btn" ref={firstAction} onClick={onAnother}>
                 <Sparkle size={16} aria-hidden="true" /> Catch another
               </button>
             )}

@@ -1,13 +1,26 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { ArrowLeft, DoorOpen, Lamp, PenLine, Smartphone } from 'lucide-react';
+import {
+  ArrowLeft,
+  BookOpen,
+  Clapperboard,
+  Disc3,
+  DoorOpen,
+  Lamp,
+  Map,
+  PenLine,
+  Settings2,
+  Smartphone,
+  Ticket,
+} from 'lucide-react';
 import { useUserPlans } from '../../../api/groups';
 import useTimeTheme from '../../../theme/useTimeTheme';
 import ItemPopover from '../../../components/shades/ItemPopover';
-import roomSvg from './room.svg?raw';
+import { roomPlanes } from './sceneArt';
+import useRoomDepth from './useRoomDepth';
 import { ROOM_H, ROOM_W, ZONES } from './slots';
-import { furnish, startScroll, ticketDate, zoneOfSlot, zoomTo } from './sceneLogic';
+import { furnish, sectionZone, startScroll, ticketDate, zoneOfSlot, zoomTo } from './sceneLogic';
 import './scene.css';
 
 // The room (Phase 45, spec §8): a person's shades as an actual room. The art is one inline SVG (our
@@ -20,7 +33,7 @@ const pct = (slot) => ({
   top: `${(slot.y / ROOM_H) * 100}%`,
   width: `${(slot.w / ROOM_W) * 100}%`,
   height: `${(slot.h / ROOM_H) * 100}%`,
-  transform: slot.rotate ? `rotate(${slot.rotate}deg)` : undefined,
+  '--tilt': `${slot.rotate || 0}deg`,
 });
 const box = (x, y, w, h) => pct({ x, y, w, h, rotate: 0 });
 
@@ -58,8 +71,9 @@ const Thing = ({ thing, onTap, focusable }) => {
   );
 };
 
-const RoomScene = ({ profile, editable = false, onLeave }) => {
+const RoomScene = ({ profile, editable = false, onLeave, section = '' }) => {
   const navigate = useNavigate();
+  const location = useLocation();
   const signedIn = useSelector((s) => s.auth.isAuthenticated);
   const { data: plans } = useUserPlans(profile.username, { enabled: signedIn });
   const { theme } = useTimeTheme();
@@ -68,6 +82,7 @@ const RoomScene = ({ profile, editable = false, onLeave }) => {
 
   const viewRef = useRef(null);
   const stageRef = useRef(null);
+  const worldRef = useRef(null);
   const [size, setSize] = useState(null); // { stage: {w,h}, view: {w,h} }
   const [zone, setZone] = useState(null);
   const [scrollX, setScrollX] = useState(0);
@@ -75,6 +90,14 @@ const RoomScene = ({ profile, editable = false, onLeave }) => {
   const [open, setOpen] = useState(null);
   const lastTrigger = useRef(null);
   const placed = useRef(false);
+  const directory = useRef(null);
+  const activeZone = sectionZone(section) || zone;
+  useRoomDepth(viewRef, worldRef, activeZone);
+  useEffect(() => {
+    setOpen(null);
+    setZone(location.state?.roomZone || null);
+    setScrollX(viewRef.current?.scrollLeft || 0);
+  }, [section, location.state]);
 
   // Measure the view and the stage (the room at the view's height on phones, its width on desktop).
   useLayoutEffect(() => {
@@ -109,13 +132,17 @@ const RoomScene = ({ profile, editable = false, onLeave }) => {
   }, []);
 
   useEffect(() => {
-    if (!zone) return undefined;
+    if (!zone && !section) return undefined;
     const onKey = (e) => {
-      if (e.key === 'Escape' && !open) back();
+      if (e.key === 'Escape' && !open) {
+        e.preventDefault();
+        if (section) navigate(base);
+        else back();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [zone, open, back]);
+  }, [zone, section, open, back, navigate, base]);
 
   const tapThing = (button, thing) => {
     const z = zoneOfSlot(thing.slot);
@@ -131,7 +158,7 @@ const RoomScene = ({ profile, editable = false, onLeave }) => {
     );
   };
 
-  const t = zone && size ? zoomTo(ZONES[zone], size.stage, size.view) : null;
+  const t = activeZone && size ? zoomTo(ZONES[activeZone], size.stage, size.view) : null;
   const stageStyle = {
     '--u': size ? `${size.stage.w / ROOM_W}px` : '0.4px',
     transform: t ? `translate(${t.x + scrollX}px, ${t.y}px) scale(${t.scale})` : undefined,
@@ -140,157 +167,241 @@ const RoomScene = ({ profile, editable = false, onLeave }) => {
   const words = zoneInfo?.shade ? SHADE_WORDS[zoneInfo.shade] : null;
   const more = zoneInfo?.shade ? room.more[zoneInfo.shade] : 0;
   const empty = zoneInfo?.shade ? room.empty[zoneInfo.shade] : false;
-  const goPlans = () => navigate(`${base}/plans`, { replace: true });
+  const goPlans = () => navigate(`${base}/plans`);
+  const visit = (id) => {
+    if (directory.current) directory.current.open = false;
+    if (section) navigate(base, { state: { roomZone: id } });
+    if (!section) walkTo(id);
+  };
 
   return (
     <section
       className="rs"
       data-lit={theme === 'day' ? 'day' : 'night'}
       data-lamp={lamp ? 'on' : 'off'}
-      data-zoom={zone || undefined}
+      data-zoom={activeZone || undefined}
+      data-section={section || undefined}
       aria-label={`@${profile.username}’s room`}
     >
-      <div className="rs-view" ref={viewRef}>
+      <div className="rs-view" ref={viewRef} inert={section ? true : undefined}>
         <div className="rs-stage" ref={stageRef} style={stageStyle}>
-          {/* Our own art (the room kit); a static asset, never user content. */}
-          <div
-            className="rs-art"
-            aria-hidden="true"
-            dangerouslySetInnerHTML={{ __html: roomSvg }}
-          />
-
-          {room.things.map((thing) => (
-            <Thing
-              key={thing.slot.id}
-              thing={thing}
-              onTap={tapThing}
-              focusable={zone === zoneOfSlot(thing.slot)}
-            />
-          ))}
-
-          {/* The corkboard: upcoming plans as tickets. */}
-          {room.plans.tickets.map(({ slot, event }) => (
-            <button
-              key={slot.id}
-              type="button"
-              className="rs-ticket"
-              style={pct(slot)}
-              tabIndex={zone === 'board' ? 0 : -1}
-              onClick={() => (zone === 'board' ? goPlans() : walkTo('board'))}
-              aria-label={`${event.title}, ${ticketDate(event.startsAt)}`}
-            >
-              <span className="rs-ticket-date">{ticketDate(event.startsAt)}</span>
-              <span className="rs-ticket-title">{event.title}</span>
-            </button>
-          ))}
-
-          {/* The monitor: the next plan. */}
-          <button
-            type="button"
-            className="rs-screen"
-            style={box(1043, 622, 320, 200)}
-            tabIndex={zone === 'desk' ? 0 : -1}
-            onClick={() => (zone === 'desk' ? goPlans() : walkTo('desk'))}
-            aria-label={room.plans.next ? `Up next: ${room.plans.next.title}` : 'Plans'}
-          >
-            <span className="rs-screen-kicker">{room.plans.next ? 'up next' : 'plans'}</span>
-            <span className="rs-screen-title">
-              {room.plans.next
-                ? room.plans.next.title
-                : room.plans.hidden
-                  ? 'Kept private'
-                  : !signedIn
-                    ? 'Sign in to see plans'
-                    : editable
-                      ? 'Nothing planned yet'
-                      : 'No plans yet'}
-            </span>
-            {room.plans.next && (
-              <span className="rs-screen-date">{ticketDate(room.plans.next.startsAt)}</span>
-            )}
-          </button>
-
-          {/* Your phone on the desk: fist bumps and connections. */}
-          {editable && (
-            <Link
-              to="/room/people"
-              replace
-              className="rs-phone"
-              style={box(1450, 777, 45, 95)}
-              tabIndex={zone === 'desk' ? 0 : -1}
-              aria-label="People: fist bumps and connections"
-            >
-              <Smartphone aria-hidden="true" />
-            </Link>
-          )}
-
-          {/* The lamp switches; the door is Settings in your room and the way out in theirs. */}
-          <button
-            type="button"
-            className="rs-lamp"
-            style={box(900, 650, 110, 230)}
-            aria-label={lamp ? 'Switch the lamp off' : 'Switch the lamp on'}
-            aria-pressed={lamp}
-            tabIndex={zone === 'desk' || !zone ? 0 : -1}
-            onClick={() => setLamp((v) => !v)}
-          >
-            <Lamp aria-hidden="true" />
-          </button>
-          {editable ? (
-            <Link
-              to="/room/settings"
-              replace
-              className="rs-door"
-              style={box(2290, 95, 110, 820)}
-              tabIndex={zone ? -1 : 0}
-              aria-label="Settings"
-            >
-              <span className="rs-door-sign">Settings</span>
-            </Link>
-          ) : (
-            <button
-              type="button"
-              className="rs-door"
-              style={box(2290, 95, 110, 820)}
-              tabIndex={zone ? -1 : 0}
-              aria-label="Leave the room"
-              onClick={onLeave}
-            >
-              <span className="rs-door-sign">
-                <DoorOpen aria-hidden="true" /> Leave
-              </span>
-            </button>
-          )}
-
-          {/* Small signs of life. */}
-          <span className="rs-steam" style={box(1376, 720, 40, 90)} aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
-          {room.nowPlaying && (
-            <span className="rs-vinyl" style={box(1953, 555, 130, 130)} aria-hidden="true">
-              <i />
-            </span>
-          )}
-          <span className="rs-shade" aria-hidden="true" />
-
-          {/* The overview: each part of the room is one big button. */}
-          {!zone &&
-            Object.entries(ZONES).map(([id, z]) => (
-              <button
-                key={id}
-                type="button"
-                className="rs-zone"
-                style={box(z.x, z.y, z.w, z.h)}
-                aria-label={`Walk up to ${z.label}`}
-                onClick={() => walkTo(id)}
+          <div className="rs-world" ref={worldRef}>
+            {roomPlanes.map((art, i) => (
+              <div
+                key={i}
+                className={`rs-art rs-plane-${i}`}
+                aria-hidden="true"
+                dangerouslySetInnerHTML={{ __html: art }}
               />
             ))}
+            <div className="rs-side-wall" aria-hidden="true" />
+            <div className="rs-floor-plane" aria-hidden="true" />
+            <div className="rs-lamp-cone" aria-hidden="true" />
+
+            {room.things.map((thing) => (
+              <Thing
+                key={thing.slot.id}
+                thing={thing}
+                onTap={tapThing}
+                focusable={zone === zoneOfSlot(thing.slot)}
+              />
+            ))}
+
+            {/* The corkboard: upcoming plans as tickets. */}
+            {room.plans.tickets.map(({ slot, event }) => (
+              <button
+                key={slot.id}
+                type="button"
+                className="rs-ticket"
+                style={pct(slot)}
+                tabIndex={zone === 'board' ? 0 : -1}
+                onClick={() => (zone === 'board' ? goPlans() : walkTo('board'))}
+                aria-label={`${event.title}, ${ticketDate(event.startsAt)}`}
+              >
+                <span className="rs-ticket-date">{ticketDate(event.startsAt)}</span>
+                <span className="rs-ticket-title">{event.title}</span>
+              </button>
+            ))}
+
+            {/* The monitor: the next plan. */}
+            <button
+              type="button"
+              className="rs-screen"
+              style={box(1043, 622, 320, 200)}
+              tabIndex={zone === 'desk' ? 0 : -1}
+              onClick={() => (zone === 'desk' ? goPlans() : walkTo('desk'))}
+              aria-label={room.plans.next ? `Up next: ${room.plans.next.title}` : 'Plans'}
+            >
+              <span className="rs-screen-kicker">{room.plans.next ? 'up next' : 'plans'}</span>
+              <span className="rs-screen-title">
+                {room.plans.next
+                  ? room.plans.next.title
+                  : room.plans.hidden
+                    ? 'Kept private'
+                    : !signedIn
+                      ? 'Sign in to see plans'
+                      : editable
+                        ? 'Nothing planned yet'
+                        : 'No plans yet'}
+              </span>
+              {room.plans.next && (
+                <span className="rs-screen-date">{ticketDate(room.plans.next.startsAt)}</span>
+              )}
+            </button>
+
+            {/* Your phone on the desk: fist bumps and connections. */}
+            {editable && (
+              <Link
+                to="/room/people"
+                className="rs-phone"
+                style={box(1450, 777, 45, 95)}
+                tabIndex={zone === 'desk' ? 0 : -1}
+                aria-label="People: fist bumps and connections"
+              >
+                <Smartphone aria-hidden="true" />
+              </Link>
+            )}
+
+            {/* The lamp switches; the door is Settings in your room and the way out in theirs. */}
+            <button
+              type="button"
+              className="rs-lamp"
+              style={box(900, 650, 110, 230)}
+              aria-label={lamp ? 'Switch the lamp off' : 'Switch the lamp on'}
+              aria-pressed={lamp}
+              tabIndex={zone === 'desk' || !zone ? 0 : -1}
+              onClick={() => setLamp((v) => !v)}
+            >
+              <Lamp aria-hidden="true" />
+            </button>
+            {editable ? (
+              <Link
+                to="/room/settings"
+                className="rs-door"
+                style={box(2290, 95, 110, 820)}
+                tabIndex={zone ? -1 : 0}
+                aria-label="Settings"
+              >
+                <span className="rs-door-sign">Settings</span>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                className="rs-door"
+                style={box(2290, 95, 110, 820)}
+                tabIndex={zone ? -1 : 0}
+                aria-label="Leave the room"
+                onClick={onLeave}
+              >
+                <span className="rs-door-sign">
+                  <DoorOpen aria-hidden="true" /> Leave
+                </span>
+              </button>
+            )}
+
+            {/* Small signs of life. */}
+            <span className="rs-steam" style={box(1376, 720, 40, 90)} aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+            {room.nowPlaying && (
+              <span className="rs-vinyl" style={box(1953, 555, 130, 130)} aria-hidden="true">
+                <i />
+              </span>
+            )}
+            <span className="rs-shade" aria-hidden="true" />
+
+            {/* The overview: each part of the room is one big button. */}
+            {!activeZone &&
+              Object.entries(ZONES)
+                .filter(([id]) => id !== 'door')
+                .map(([id, z]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className="rs-zone"
+                    style={box(z.x, z.y, z.w, z.h)}
+                    aria-label={`Walk up to ${z.label}`}
+                    onClick={() => (id === 'board' ? goPlans() : walkTo(id))}
+                  >
+                    <span className="rs-zone-label">
+                      {id === 'shelf' ? (
+                        <BookOpen size={16} />
+                      ) : id === 'posters' ? (
+                        <Clapperboard size={16} />
+                      ) : id === 'music' ? (
+                        <Disc3 size={16} />
+                      ) : id === 'board' ? (
+                        <Ticket size={16} />
+                      ) : (
+                        <Lamp size={16} />
+                      )}
+                      {id === 'board'
+                        ? 'Plans'
+                        : id === 'shelf'
+                          ? 'Books'
+                          : id === 'posters'
+                            ? 'Films'
+                            : id === 'music'
+                              ? 'Music'
+                              : 'The desk'}
+                    </span>
+                  </button>
+                ))}
+          </div>
         </div>
       </div>
 
-      {zone ? (
+      <details className="rs-directory" ref={directory}>
+        <summary>
+          <Map size={17} aria-hidden="true" /> Explore the room
+        </summary>
+        <nav aria-label="Places in the room">
+          <button type="button" onClick={() => visit('shelf')}>
+            <BookOpen size={18} /> Bookshelf <span>Books</span>
+          </button>
+          <button type="button" onClick={() => visit('posters')}>
+            <Clapperboard size={18} /> Poster wall <span>Films</span>
+          </button>
+          <button type="button" onClick={() => visit('music')}>
+            <Disc3 size={18} /> Record corner <span>Music</span>
+          </button>
+          <Link
+            to={`${base}/plans`}
+            onClick={() => {
+              directory.current.open = false;
+            }}
+          >
+            <Ticket size={18} /> Corkboard <span>Plans</span>
+          </Link>
+          {editable && (
+            <Link
+              to="/room/people"
+              onClick={() => {
+                directory.current.open = false;
+              }}
+            >
+              <Smartphone size={18} /> Desk phone <span>People</span>
+            </Link>
+          )}
+          {editable ? (
+            <Link
+              to="/room/settings"
+              onClick={() => {
+                directory.current.open = false;
+              }}
+            >
+              <Settings2 size={18} /> Door note <span>Settings</span>
+            </Link>
+          ) : (
+            <button type="button" onClick={onLeave}>
+              <DoorOpen size={18} /> The door <span>Leave</span>
+            </button>
+          )}
+        </nav>
+      </details>
+      {zone && !section ? (
         <div className="rs-bar">
           <button type="button" className="rs-back" onClick={back}>
             <ArrowLeft size={16} aria-hidden="true" /> The room
@@ -314,7 +425,11 @@ const RoomScene = ({ profile, editable = false, onLeave }) => {
           )}
         </div>
       ) : (
-        <p className="rs-hint">Tap the shelf, the posters or the records to walk up to them.</p>
+        !section && (
+          <p className="rs-hint">
+            A room made of everything you love. <span>Pan to explore. Tap to step closer.</span>
+          </p>
+        )
       )}
 
       {open && (
