@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { furnish, startScroll, upcomingPlans, zoneOfSlot, zoomTo } from './sceneLogic';
 import { SLOTS } from './slots';
+import { parallax, sectionZone } from './sceneLogic';
 
 const item = (kind, n) => ({
   id: `${kind}-${n}`,
@@ -95,5 +96,16 @@ describe('the camera', () => {
     for (const s of SLOTS) expect(zoneOfSlot(s)).not.toBeNull();
     expect(startScroll(924, 390)).toBe(Math.round(924 * 0.52 - 195));
     expect(startScroll(300, 390)).toBe(0);
+  });
+  it('moves deep links to their corresponding furniture', () => {
+    expect(sectionZone('plans')).toBe('board');
+    expect(sectionZone('people')).toBe('desk');
+    expect(sectionZone('settings')).toBe('door');
+    expect(sectionZone('')).toBeNull();
+  });
+  it('clamps camera motion and keeps invalid pointer values still', () => {
+    expect(parallax(100,-100)).toEqual([1.2,1.8]);
+    expect(parallax(-100,100)).toEqual([-1.2,-1.8]);
+    expect(parallax(NaN,Infinity)).toEqual([0,0]);
   });
 });

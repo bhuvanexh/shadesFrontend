@@ -126,5 +126,6 @@ export const sectionZone = (section) => ({ plans: 'board', people: 'desk', setti
 /** Gentle pointer/scroll camera rotation, never enough to disrupt hit targets. */
 export const parallax = (x, y) => {
   const clamp = n => Number.isFinite(n) ? Math.max(-1, Math.min(1, n)) : 0;
-  return [-clamp(y) * 1.2, clamp(x) * 1.8];
+  const clean = n => Object.is(n,-0) ? 0 : n;
+  return [clean(-clamp(y) * 1.2), clean(clamp(x) * 1.8)];
 };

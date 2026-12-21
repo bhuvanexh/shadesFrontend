@@ -243,6 +243,7 @@ const Room = () => {
   const { data: profile, isLoading, isError, refetch } = usePublicProfile(username);
   const { data: me } = useMe({ enabled: Boolean(ownRoute && authUser) });
   const opened = useRef(false);
+  const entered = useRef(window.history.state?.idx || 0);
   const surfaceHeading = useRef(null);
   const segment = (params['*'] || '').split('/')[0];
   const { theme } = useTimeTheme();
@@ -252,6 +253,7 @@ const Room = () => {
 
   // Back to the globe, never back into a tab of the same room.
   const leave = () => navigate({ pathname: '/', search: '' });
+  const close = () => entered.current > 0 ? navigate(entered.current - (window.history.state?.idx || 0)) : leave();
 
   useEffect(() => {
     if (!profile || profile.isSelf || opened.current) return;
@@ -275,6 +277,15 @@ const Room = () => {
       role="dialog"
       aria-modal="true"
       aria-label={username ? `@${username}’s room` : 'Room'}
+      onKeyDown={(e) => {
+        if (e.key !== 'Tab' || e.target.closest('[role="dialog"]') !== e.currentTarget) return;
+        const focusable = [...e.currentTarget.querySelectorAll('a[href],button:not(:disabled),summary,input,select,textarea')].filter(el => {
+          const r = el.getBoundingClientRect();
+          return el.tabIndex >= 0 && !el.closest('[inert]') && r.width && r.height && r.right > 0 && r.left < window.innerWidth && r.bottom > 0 && r.top < window.innerHeight;
+        });
+        if (e.shiftKey && document.activeElement === focusable[0]) { e.preventDefault(); focusable.at(-1)?.focus(); }
+        else if (!e.shiftKey && document.activeElement === focusable.at(-1)) { e.preventDefault(); focusable[0]?.focus(); }
+      }}
     >
       <div className="room-page">
         {isLoading ? (
@@ -288,7 +299,7 @@ const Room = () => {
           </div>
         ) : (
           <>
-            <Header profile={profile} onClose={leave} />
+            <Header profile={profile} onClose={close} />
             <main className="room-body">
               <RoomScene profile={profile} editable={isSelf} onLeave={leave} section={tab} />
               {tab === '' && <details className="room-welcome" open={!isSelf || undefined}>

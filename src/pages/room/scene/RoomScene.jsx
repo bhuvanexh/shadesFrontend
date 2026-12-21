@@ -123,6 +123,7 @@ const RoomScene = ({ profile, editable = false, onLeave, section = '' }) => {
     if (!zone && !section) return undefined;
     const onKey = (e) => {
       if (e.key === 'Escape' && !open) {
+        e.preventDefault();
         if (section) navigate(base);
         else back();
       }
@@ -170,7 +171,7 @@ const RoomScene = ({ profile, editable = false, onLeave, section = '' }) => {
       data-section={section || undefined}
       aria-label={`@${profile.username}’s room`}
     >
-      <div className="rs-view" ref={viewRef}>
+      <div className="rs-view" ref={viewRef} inert={section ? true : undefined}>
         <div className="rs-stage" ref={stageRef} style={stageStyle}>
           <div className="rs-world" ref={worldRef}>
           {roomPlanes.map((art, i) => <div key={i} className={`rs-art rs-plane-${i}`} aria-hidden="true" dangerouslySetInnerHTML={{__html: art}} />)}

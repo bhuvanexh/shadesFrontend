@@ -115,6 +115,13 @@ const Sky = () => {
   const [status, setStatus] = useState('');
   const [hint, setHint] = useState(false);
   const [reduced] = useState(reducedMotion);
+  const layerRef = useRef(null);
+  useEffect(() => {
+    const visibility = () => { if (layerRef.current) layerRef.current.dataset.paused = String(document.hidden); };
+    visibility();
+    document.addEventListener('visibilitychange', visibility);
+    return () => document.removeEventListener('visibilitychange', visibility);
+  }, []);
 
   // The camera: out to the whole Earth while the sky is open, back to where you were after.
   useEffect(() => {
@@ -216,7 +223,8 @@ const Sky = () => {
   const mineCount = mine.data?.length || 0;
 
   return (
-    <div className="sky-layer" aria-label="Shooting stars over Delhi">
+    <div ref={layerRef} className="sky-layer" aria-label="Shooting stars over Delhi">
+      <div inert={Boolean(shot || composing || showMine || collectionOpen) || undefined}>
       <canvas ref={canvasRef} className="sky-canvas" aria-hidden="true" />
       <header className="sky-head">
         <div className="sky-who">
@@ -296,6 +304,7 @@ const Sky = () => {
         </button>
       </div>
 
+      </div>
       {collectionOpen && !shot && (
         <Constellation
           stars={caught.data || []}

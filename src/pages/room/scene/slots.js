@@ -50,10 +50,10 @@ export const SLOTS = Object.freeze([
 
 // The parts of the room you can walk up to (tap to zoom), in viewBox units.
 export const ZONES = Object.freeze({
-  door: { x: 2050, y: 90, w: 350, h: 950, label: 'the door' },
   shelf: { x: 110, y: 120, w: 530, h: 770, label: 'the bookshelf', shade: 'books' },
   posters: { x: 630, y: 130, w: 330, h: 470, label: 'the poster wall', shade: 'film' },
   desk: { x: 860, y: 560, w: 760, h: 360, label: 'the desk' },
   board: { x: 1560, y: 170, w: 340, h: 420, label: 'the corkboard' },
   music: { x: 1780, y: 170, w: 520, h: 1000, label: 'the music corner', shade: 'music' },
+  door: { x: 2290, y: 95, w: 110, h: 820, label: 'the door' },
 });
