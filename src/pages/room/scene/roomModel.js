@@ -1,13 +1,18 @@
 import { roomWalls } from '../roomLogic';
 
-// The room in 3D (Phase 48, spec §8). Pure helpers, unit-tested: what stands where, and where the
-// camera goes. The room is a box of flat CSS planes (four walls, floor, ceiling); a "camera" is one
-// transform on the world. Units are CSS px at depth 0.
+// The room in 3D (Phases 48–49, spec §8). Pure helpers, unit-tested: what stands where, and where
+// the camera goes. The room is a box of flat CSS planes (four walls, floor, ceiling); the camera is
+// one transform on the world. Units are CSS px at depth 0.
 //
-//   x → east, y ↓ (floor at +H/2), z → south. The north wall has the desk and window, the east wall
-//   the posters, the south wall the music corner and the door, the west wall the bookshelf.
+//   x → east, y ↓ (floor at +H/2), z → south. North: the window and the desk. East: the posters
+//   and the bed. South: the music corner and the door. West: the bookcase.
+//
+// Phase 49: the camera has a real position and it always stays inside the room. A turn moves that
+// position in a straight line and turns on the spot, and a box is convex, so no path leaves it.
 
-export const ROOM = Object.freeze({ W: 900, D: 1300, H: 1000 });
+export const ROOM = Object.freeze({ W: 1200, D: 1400, H: 1200 });
+/** How close the camera may come to a wall. */
+export const MARGIN = 80;
 
 /** Each wall: which way the camera looks to face it, and its width (u runs left → right). */
 export const WALLS3D = Object.freeze({
@@ -22,15 +27,42 @@ export const WALLS3D = Object.freeze({
  * `ring` spots are what a swipe turns between; the others are "walk up to it" spots.
  */
 export const SPOTS = Object.freeze({
-  room: { wall: 'n', u: 450, v: 520, w: 900, h: 1000, ring: 0, pitch: 3, label: 'The room' },
-  posters: { wall: 'e', u: 650, v: 430, w: 1000, h: 760, ring: 1, label: 'The poster wall' },
-  corner: { wall: 's', u: 450, v: 520, w: 900, h: 1000, ring: 2, label: 'Music and the door' },
-  shelf: { wall: 'w', u: 650, v: 520, w: 880, h: 860, ring: 3, label: 'The bookshelf' },
-  desk: { wall: 'n', u: 450, v: 590, w: 620, h: 420, label: 'The desk' },
-  board: { wall: 'n', u: 770, v: 330, w: 250, h: 330, label: 'The corkboard' },
-  phone: { wall: 'n', u: 640, v: 640, w: 240, h: 200, label: 'Your phone' },
-  music: { wall: 's', u: 270, v: 600, w: 470, h: 560, label: 'The music corner' },
-  door: { wall: 's', u: 680, v: 600, w: 440, h: 820, label: 'The door' },
+  room: {
+    wall: 'n',
+    u: 600,
+    v: 620,
+    w: 1200,
+    h: 1100,
+    ring: 0,
+    pitch: 2,
+    label: 'The desk and window',
+  },
+  posters: {
+    wall: 'e',
+    u: 700,
+    v: 560,
+    w: 1000,
+    h: 760,
+    ring: 1,
+    pitch: 2,
+    label: 'The poster wall',
+  },
+  corner: {
+    wall: 's',
+    u: 600,
+    v: 660,
+    w: 1200,
+    h: 1100,
+    ring: 2,
+    pitch: 2,
+    label: 'Music and the door',
+  },
+  shelf: { wall: 'w', u: 700, v: 690, w: 940, h: 1000, ring: 3, label: 'The bookcase' },
+  desk: { wall: 'n', u: 600, v: 770, w: 640, h: 460, label: 'The desk' },
+  board: { wall: 'n', u: 1040, v: 440, w: 280, h: 360, label: 'The corkboard' },
+  phone: { wall: 'n', u: 790, v: 800, w: 280, h: 230, label: 'Your phone' },
+  music: { wall: 's', u: 350, v: 760, w: 600, h: 720, label: 'The music corner' },
+  door: { wall: 's', u: 800, v: 760, w: 560, h: 900, label: 'The door' },
 });
 export const RING = Object.freeze(['room', 'posters', 'corner', 'shelf']);
 
@@ -55,44 +87,45 @@ export const wallPoint = (wall, u, v) => {
   if (wall === 's') return [W / 2 - u, y, D / 2];
   return [-W / 2, y, D / 2 - u];
 };
+/** The way into the room from each wall. */
+const NORMAL = { n: [0, 0, 1], e: [-1, 0, 0], s: [0, 0, -1], w: [1, 0, 0] };
 
-/**
- * How far the camera may stand back from a wall. The wall behind the camera (and everything on it)
- * steps aside, so the camera can back out through it and see the room like a doll's house.
- */
-const maxDistance = (wall) => (wall === 'n' || wall === 's' ? ROOM.D : ROOM.W) + 700;
+/** Keeps a camera position inside the room, MARGIN px from every wall (height is left alone). */
+export const clampInside = ([x, y, z]) => {
+  const cx = ROOM.W / 2 - MARGIN;
+  const cz = ROOM.D / 2 - MARGIN;
+  return [Math.max(-cx, Math.min(cx, x)), y, Math.max(-cz, Math.min(cz, z))];
+};
+export const isInside = ([x, , z]) =>
+  Math.abs(x) <= ROOM.W / 2 - MARGIN + 1e-6 && Math.abs(z) <= ROOM.D / 2 - MARGIN + 1e-6;
 
-/** The perspective (focal length in px): wide on phones (a tall view), a longer lens on desktop. */
+/** The perspective (focal length in px): wide on phones (a tall view), a natural lens on desktop. */
 export const perspectiveFor = (view) =>
-  Math.round(view.w < 720 ? Math.min(view.h * 0.85, view.w * 1.1) : view.h * 1.25);
+  Math.round(view.w < 720 ? Math.min(view.h * 0.85, view.w * 1.1) : view.h * 0.95);
 
 /**
  * The camera for a spot in a view ({ w, h } of the free area, CSS px).
- * → { P, d, yaw, pitch, target: [x, y, z] }. `fill` leaves a margin around the spot (default: by screen size).
+ * → { P, yaw, pitch, pos: [x, y, z] }. It stands back from the spot until the spot fits (`fill`
+ * leaves a margin; default by screen size), but never further than the room allows.
  */
 export const cameraFor = (spotId, view, fill) => {
   const spot = SPOTS[spotId] || SPOTS.room;
-  // Phones fill the screen; desktop steps back so the side walls frame the view.
-  if (fill == null) fill = view.w < 720 ? 0.94 : RING.includes(spotId) ? 0.84 : 0.62;
+  if (fill == null) fill = view.w < 720 ? 0.94 : RING.includes(spotId) ? 0.86 : 0.7;
   const P = perspectiveFor(view);
-  const fit = Math.max((spot.w * P) / (view.w * fill), (spot.h * P) / (view.h * fill));
-  const d = Math.round(Math.max(160, Math.min(fit, maxDistance(spot.wall))));
-  return {
-    P,
-    d,
-    yaw: WALLS3D[spot.wall].yaw,
-    pitch: spot.pitch || 0,
-    target: wallPoint(spot.wall, spot.u, spot.v),
-  };
+  const d = Math.max(170, (spot.w * P) / (view.w * fill), (spot.h * P) / (view.h * fill));
+  const t = wallPoint(spot.wall, spot.u, spot.v);
+  const n = NORMAL[spot.wall];
+  const pos = clampInside([t[0] + n[0] * d, t[1], t[2] + n[2] * d]).map(Math.round);
+  return { P, yaw: WALLS3D[spot.wall].yaw, pitch: spot.pitch || 0, pos };
 };
 
 /** The yaw closest to `prev` that faces the same way as `target` (so turns take the short way). */
 export const nearestYaw = (prev, target) => prev + ((((target - prev) % 360) + 540) % 360) - 180;
 
-/** The world transform for a camera. `extraYaw` follows a finger while dragging. */
-export const cameraTransform = ({ P, d, yaw, pitch, target }, extraYaw = 0) =>
-  `translateZ(${P - d}px) rotateX(${-pitch}deg) rotateY(${yaw + extraYaw}deg) ` +
-  `translate3d(${-target[0]}px, ${-target[1]}px, ${-target[2]}px)`;
+/** The world transform for a camera. `extraYaw` follows a finger while dragging (a look, in place). */
+export const cameraTransform = ({ P, yaw, pitch, pos }, extraYaw = 0) =>
+  `translateZ(${P}px) rotateX(${-pitch}deg) rotateY(${yaw + extraYaw}deg) ` +
+  `translate3d(${-pos[0]}px, ${-pos[1]}px, ${-pos[2]}px)`;
 
 /** Which wall is behind the camera (its furniture is hidden so nothing stands in front of the lens). */
 export const behind = (wall) => ({ n: 's', s: 'n', e: 'w', w: 'e' })[wall];
