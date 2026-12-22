@@ -61,7 +61,7 @@ const ListSheet = lazy(() => import('./people/ListSheet'));
 
 // Panels that belong to the events globe (Phase 11): they switch the map to Events and keep it
 // visible (no backdrop), since the place matters.
-const EVENT_SECTIONS = ['plans', 'e', 'g'];
+const EVENT_SECTIONS = ['plans', 'e', 'g', 'roulette'];
 // Account creation and the welcome boxes open as a box in the middle of the screen on desktop
 // (Phase 36); phones keep the bottom sheet.
 const CENTER_SECTIONS = ['login', 'onboarding', 'welcome'];
@@ -103,6 +103,7 @@ const MissingToken = () => (
 
 const PANEL_LABELS = {
   login: 'Sign in',
+  roulette: 'Weekend Roulette',
   onboarding: 'Fill your first shade',
   welcome: 'Welcome',
   stats: 'Delhi’s top picks',

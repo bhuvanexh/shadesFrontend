@@ -1,4 +1,5 @@
-import { SlidersHorizontal } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { SlidersHorizontal, Ticket } from 'lucide-react';
 import SurpriseButton from '../../components/map-ui/SurpriseButton';
 
 const WHEN_TEXT = {
@@ -25,6 +26,15 @@ const EventsDock = ({
 }) => (
   <section className="events-dock" ref={dockRef} aria-label="Events">
     <SurpriseButton onClick={onSurprise} rolling={rolling} />
+    <Link
+      to="/roulette"
+      className="events-dock-plans surf"
+      aria-label="Fix my Delhi weekend ticket roulette"
+      title="Fix my weekend (3 ticket roulette)"
+    >
+      <Ticket size={16} aria-hidden="true" />
+      <span className="events-dock-plans-label">Roulette</span>
+    </Link>
     <p className="events-dock-count surf" aria-live="polite">
       {rolling ? (
         <span className="dock-rolling">

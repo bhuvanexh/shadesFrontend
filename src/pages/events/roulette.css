@@ -1,0 +1,306 @@
+/* Phase 52: Tactile Perforated Ticket Roulette & Discrete Going-Solo Lobbies */
+
+.rl-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.rl-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: #ffb547;
+}
+.rl-head h1 {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+  margin-top: 2px;
+}
+.rl-sub {
+  font-size: 13px;
+  color: #aab2c2;
+  margin-top: 4px;
+}
+
+.rl-machine {
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid #ffb54738;
+  background: linear-gradient(180deg, #191520, #0e0c14);
+  box-shadow: inset 0 1px 0 #ffffff14;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rl-switch-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rl-switch-label {
+  width: 54px;
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: #98a1b4;
+}
+.rl-switches {
+  flex: 1;
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.rl-sw {
+  flex: 1;
+  min-width: 64px;
+  min-height: 34px;
+  padding: 0 8px;
+  border-radius: 9px;
+  border: 1px solid #ffffff1a;
+  background: #09080e;
+  color: #c6cddb;
+  font-size: 12px;
+  font-weight: 700;
+}
+.rl-sw.is-on {
+  border-color: #ffb547;
+  background: #2b1d09;
+  color: #ffd38a;
+  box-shadow: 0 0 12px #ffb5472b;
+}
+
+.rl-lever {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 2px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ffb547, #ff6a3d);
+  color: #1a0c04;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  box-shadow: 0 10px 26px #ff8a3d40;
+  transition: transform 0.12s ease;
+}
+.rl-lever:active,
+.rl-lever.is-spinning {
+  transform: scale(0.97);
+}
+
+.rl-empty {
+  text-align: center;
+  padding: 20px 10px;
+  color: #aab2c2;
+  font-size: 14px;
+}
+
+/* Perforated cinema/gig paper ticket stubs */
+.rl-tickets {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.rl-ticket {
+  position: relative;
+  padding: 13px 15px 12px;
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 0 68%, transparent 8px, #f5ecd9 8.5px) left top / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 68%, transparent 8px, #f5ecd9 8.5px) right top / 51% 100% no-repeat;
+  color: #1b1610;
+  box-shadow: 0 14px 32px #0008;
+}
+.rl-ticket-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rl-serial {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #6b5b47;
+}
+.rl-price-stamp {
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1.5px solid #c93b2b;
+  color: #b52b1c;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+}
+.rl-ticket-title {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.05;
+  color: #16110b;
+  text-decoration: none;
+}
+.rl-ticket-title:hover {
+  text-decoration: underline;
+}
+.rl-ticket-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #4f4335;
+}
+.rl-metro-row {
+  margin-top: 8px;
+}
+.rl-metro-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #1a1714;
+  color: #f6f1e7;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+.rl-metro-badge i {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--m-color, #ffcb05);
+  box-shadow: 0 0 6px var(--m-color, #ffcb05);
+}
+
+.rl-perf {
+  margin: 10px -6px 9px;
+  border-top: 2px dashed #1b161030;
+}
+
+.rl-ticket-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rl-stub-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.rl-stub-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #1b161017;
+  color: #1b1610;
+  font-size: 11px;
+  font-weight: 700;
+}
+.rl-stub-btn.is-share {
+  background: #1b1610;
+  color: #f5ecd9;
+}
+
+/* Discrete Going-Solo Lobby Widget (used on EventPage, EventCard & Roulette stubs) */
+.solo-lobby {
+  margin-top: 8px;
+}
+.solo-lobby.is-compact {
+  margin-top: 0;
+}
+.solo-lobby-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.solo-lobby-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px dashed #3de8ff66;
+  background: #0b1c26cc;
+  color: #bfefff;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+.rl-ticket .solo-lobby-btn {
+  background: #181410;
+  border-color: #181410;
+  color: #ffe29e;
+}
+.solo-lobby-btn.has-pulse {
+  border-style: solid;
+  border-color: #3de8ff;
+  box-shadow: 0 0 16px #3de8ff30;
+}
+.solo-lobby-btn.is-on {
+  border-style: solid;
+  border-color: #a6ff4d;
+  background: #11260e;
+  color: #d7ffb0;
+}
+.solo-lobby-peek {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #a6ff4d;
+  color: #0d1a05;
+  font-size: 11px;
+  font-weight: 800;
+}
+.solo-lobby-crew {
+  list-style: none;
+  padding: 8px;
+  margin: 7px 0 0;
+  border-radius: 12px;
+  background: #111622;
+  border: 1px solid #ffffff1a;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.solo-lobby-crew li a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #eef1f7;
+  font-size: 12px;
+  text-decoration: none;
+}
+.solo-room-tag {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #3de8ff;
+}

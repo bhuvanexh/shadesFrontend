@@ -14,6 +14,8 @@ import {
   Share2,
 } from 'lucide-react';
 import TasteLine from '../../components/events/TasteLine';
+import SoloLobbyBox from '../../components/events/SoloLobbyBox';
+import '../../pages/events/roulette.css';
 import Avatar from '../../components/data-display/Avatar';
 import PanelSkeleton from '../../components/feedback/PanelSkeleton';
 import { eventsApi, useEvent } from '../../api/events';
@@ -231,6 +233,12 @@ const EventPage = () => {
           <ChevronRight size={16} aria-hidden="true" />
         </button>
         <TasteLine taste={event.taste} />
+        <SoloLobbyBox
+          event={event}
+          signedIn={signedIn}
+          onSignIn={ctx.signIn}
+          search={ctx.search}
+        />
         {people && (
           <ul className="event-people">
             {people.length ? (
