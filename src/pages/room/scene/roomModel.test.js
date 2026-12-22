@@ -7,6 +7,8 @@ import {
   behind,
   cameraFor,
   cameraTransform,
+  clampInside,
+  isInside,
   nearestYaw,
   perspectiveFor,
   ringOf,
@@ -65,29 +67,42 @@ describe('swipes', () => {
 
 describe('the camera', () => {
   it('puts wall points where the walls are', () => {
-    expect(wallPoint('n', 450, 500)).toEqual([0, 0, -650]);
-    expect(wallPoint('e', 650, 500)).toEqual([450, 0, 0]);
-    expect(wallPoint('s', 0, 0)).toEqual([450, -500, 650]);
-    expect(wallPoint('w', 0, 1000)).toEqual([-450, 500, 650]);
+    expect(wallPoint('n', 600, 600)).toEqual([0, 0, -700]);
+    expect(wallPoint('e', 700, 600)).toEqual([600, 0, 0]);
+    expect(wallPoint('s', 0, 0)).toEqual([600, -600, 700]);
+    expect(wallPoint('w', 0, 1200)).toEqual([-600, 600, 700]);
   });
-  it('uses a wide lens on phones and a longer one on desktop', () => {
+  it('uses a wide lens on phones and a natural one on desktop', () => {
     expect(perspectiveFor(phone)).toBe(429);
-    expect(perspectiveFor(desktop)).toBe(910);
+    expect(perspectiveFor(desktop)).toBe(692);
   });
-  it('frames a spot: faces its wall and stands back far enough to fit it', () => {
+  it('always stands inside the room, for every spot and screen', () => {
+    for (const view of [phone, desktop, { w: 320, h: 480 }, { w: 2560, h: 1300 }])
+      for (const id of Object.keys(SPOTS)) expect(isInside(cameraFor(id, view).pos)).toBe(true);
+    expect(clampInside([5000, 3, -5000])).toEqual([520, 3, -620]);
+  });
+  it('a turn moves in a straight line between two inside points, so it never leaves the room', () => {
+    for (let i = 0; i < RING.length; i++) {
+      const a = cameraFor(RING[i], phone).pos;
+      const b = cameraFor(RING[(i + 1) % RING.length], phone).pos;
+      for (let t = 0; t <= 1; t += 0.1)
+        expect(isInside(a.map((v, k) => v + (b[k] - v) * t))).toBe(true);
+    }
+  });
+  it('frames a spot: faces its wall and fits it on a phone', () => {
     const cam = cameraFor('room', phone);
     expect(cam.yaw).toBe(0);
-    expect(cam.target).toEqual(wallPoint('n', 450, 520));
-    // The wall's width fits the phone (900 px wide at depth d is 900·P/d on screen).
-    expect((900 * cam.P) / cam.d).toBeLessThanOrEqual(phone.w);
+    // Facing north from inside: the whole 1200 px wall fits the phone's width from where it stands.
+    const d = cam.pos[2] - -700;
+    expect((1200 * cam.P) / d).toBeLessThanOrEqual(phone.w + 1);
     expect(cameraFor('shelf', phone).yaw).toBe(270);
-    // A close-up stands nearer than the whole wall.
-    expect(cameraFor('desk', phone).d).toBeLessThan(cam.d);
+    // A close-up stands nearer its wall than the whole-wall view.
+    expect(cameraFor('desk', phone).pos[2]).toBeLessThan(cam.pos[2]);
   });
   it('writes one transform', () => {
-    const t = cameraTransform({ P: 400, d: 900, yaw: 90, pitch: 3, target: [450, 0, 0] }, 10);
+    const t = cameraTransform({ P: 400, yaw: 90, pitch: 3, pos: [-300, 0, 10] }, 10);
     expect(t).toBe(
-      'translateZ(-500px) rotateX(-3deg) rotateY(100deg) translate3d(-450px, 0px, 0px)',
+      'translateZ(400px) rotateX(-3deg) rotateY(100deg) translate3d(300px, 0px, -10px)',
     );
   });
 });

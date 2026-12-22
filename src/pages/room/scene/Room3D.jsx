@@ -6,12 +6,12 @@ import {
   ChevronLeft,
   ChevronRight,
   Hand,
-  Share2,
-  Sparkles,
   Moon,
   PenLine,
   Plus,
+  Share2,
   Smartphone,
+  Sparkles,
   Sun,
   X,
 } from 'lucide-react';
@@ -38,10 +38,11 @@ import {
 } from './roomModel';
 import './room3d.css';
 
-// The room (Phase 48, spec §8): a person's whole profile as a small 3D room. CSS planes only (no 3D
-// engine): four walls, floor and ceiling, furniture as flat boxes. One transform on the world is
-// the camera. Swipe (or drag, or the arrows) to turn around; tap a thing to walk up to it; plans,
-// people and settings open on their objects (the corkboard, the phone, the door).
+// The room (Phases 48–49, spec §8): a person's whole profile as a small 3D room. CSS planes only (no
+// 3D engine): four walls, floor and ceiling, furniture as flat boxes. One transform on the world is
+// the camera, and the camera always stays inside the room. Swipe (or drag, or the arrows) to turn
+// around; tap a piece of furniture to walk up to it; plans, people and settings open on their
+// objects (the corkboard, the phone, the door). Decoration never takes a tap.
 
 const SWIPED_KEY = 'shades_room_swiped_v1';
 const readSwiped = () => {
@@ -54,28 +55,24 @@ const readSwiped = () => {
 const reducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+const { W, D, H } = ROOM;
 const WALL_FRAME = {
-  n: `translate3d(${-ROOM.W / 2}px, ${-ROOM.H / 2}px, ${-ROOM.D / 2}px)`,
-  e: `translate3d(${ROOM.W / 2}px, ${-ROOM.H / 2}px, ${-ROOM.D / 2}px) rotateY(-90deg)`,
-  s: `translate3d(${ROOM.W / 2}px, ${-ROOM.H / 2}px, ${ROOM.D / 2}px) rotateY(180deg)`,
-  w: `translate3d(${-ROOM.W / 2}px, ${-ROOM.H / 2}px, ${ROOM.D / 2}px) rotateY(90deg)`,
+  n: `translate3d(${-W / 2}px, ${-H / 2}px, ${-D / 2}px)`,
+  e: `translate3d(${W / 2}px, ${-H / 2}px, ${-D / 2}px) rotateY(-90deg)`,
+  s: `translate3d(${W / 2}px, ${-H / 2}px, ${D / 2}px) rotateY(180deg)`,
+  w: `translate3d(${-W / 2}px, ${-H / 2}px, ${D / 2}px) rotateY(90deg)`,
 };
 
 /** A flat thing in a wall's own space: left/top/width/height in wall px, plus a 3D transform. */
-const at = (u, v, w, h, transform) => ({
-  left: u,
-  top: v,
-  width: w,
-  height: h,
-  transform,
-});
+const at = (u, v, w, h, transform) => ({ left: u, top: v, width: w, height: h, transform });
 /** A plane parallel to the wall, `depth` px into the room. */
 const out = (u, v, w, h, depth) => at(u, v, w, h, `translateZ(${depth}px)`);
-/** A horizontal plane (a shelf, a desk top) at height v, reaching `depth` px into the room. */
+/** A horizontal plane (a shelf, a desk top) at height v, from `lift` to `lift + depth` into the room. */
 const flat = (u, v, w, depth, lift = 0) =>
   at(u, v, w, depth, `translateZ(${lift}px) rotateX(90deg)`);
 /** A side panel at u, reaching `depth` px into the room. */
-const side = (u, v, depth, h) => at(u, v, depth, h, 'rotateY(-90deg)');
+const side = (u, v, depth, h, lift = 0) =>
+  at(u, v, depth, h, `translateZ(${lift}px) rotateY(-90deg)`);
 
 const Cover = ({ thing, className = '', style, onTap, tabbable, label }) => (
   <button
@@ -96,7 +93,7 @@ const Cover = ({ thing, className = '', style, onTap, tabbable, label }) => (
 
 /** One shelf row: real books face out, decorative spines fill the rest. */
 const ShelfRow = ({ books, row, top, onTap, tabbable, addLink }) => {
-  const fill = spines(spineCount(788 - books.length * 140 - (addLink ? 140 : 0)), row);
+  const fill = spines(spineCount(828 - books.length * 140 - (addLink ? 140 : 0)), row);
   return (
     <div className="r3-shelf-row" style={{ top }}>
       {books.map((b) => (
@@ -119,6 +116,15 @@ const ShelfRow = ({ books, row, top, onTap, tabbable, addLink }) => {
     </div>
   );
 };
+
+/** Crown moulding and skirting on every wall. */
+const Trim = () => (
+  <>
+    <span className="r3-crown" aria-hidden="true" />
+    <span className="r3-skirting" aria-hidden="true" />
+    <span className="r3-shadow-corners" aria-hidden="true" />
+  </>
+);
 
 const Room3D = ({
   profile,
@@ -146,12 +152,12 @@ const Room3D = ({
   const [aboutOpen, setAboutOpen] = useState(false);
   const [swiped, setSwiped] = useState(readSwiped);
   const lastTrigger = useRef(null);
+  const drag = useRef(null);
+  const suppressClick = useRef(false);
   const finePointer = useMemo(
     () => typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches,
     [],
   );
-  const drag = useRef(null);
-  const suppressClick = useRef(false);
 
   // The room covers the map: tell the map's own animations to rest while it's open.
   useEffect(() => {
@@ -164,7 +170,6 @@ const Room3D = ({
     if (SECTION_SPOT[section]) setSpot(SECTION_SPOT[section]);
   }, [section]);
 
-  // The free area between the top bar and the bottom controls.
   useLayoutEffect(() => {
     const el = viewRef.current;
     if (!el) return undefined;
@@ -180,7 +185,7 @@ const Room3D = ({
     if (!size) return null;
     const phone = size.w < 720;
     const top = phone ? 64 : 76;
-    const bottom = phone ? (section ? Math.round(size.h * 0.6) : 118) : 96;
+    const bottom = phone ? (section ? Math.round(size.h * 0.6) : 150) : 110;
     return { w: size.w, h: Math.max(160, size.h - top - bottom), top };
   }, [size, section]);
 
@@ -208,22 +213,20 @@ const Room3D = ({
     },
     [section, onSection],
   );
-  const markSwiped = () => {
-    if (swiped) return;
+  const markSwiped = useCallback(() => {
     setSwiped(true);
     try {
       localStorage.setItem(SWIPED_KEY, '1');
     } catch {
       /* private mode: the hint just shows again next time */
     }
-  };
+  }, []);
   const turnBy = useCallback(
     (dir) => {
       markSwiped();
       walkTo(turn(spot, dir));
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- markSwiped only reads `swiped`
-    [spot, walkTo, swiped],
+    [spot, walkTo, markSwiped],
   );
   const back = useCallback(() => {
     if (open) return setOpen(null);
@@ -248,7 +251,8 @@ const Room3D = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, section, spot, back, turnBy]);
 
-  // Swipe / drag to turn around. The world follows the finger a little, then snaps.
+  // Swipe / drag to turn around. While the finger moves, the camera looks left or right from where
+  // it stands (it never moves), then the turn snaps to the next wall.
   const onPointerDown = (e) => {
     if (section || e.button > 0) return;
     drag.current = {
@@ -265,7 +269,7 @@ const Room3D = ({
     const dx = e.clientX - d.x;
     const dy = e.clientY - d.y;
     if (!d.moving) {
-      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy)) return;
+      if (Math.abs(dx) < 14 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
       d.moving = true;
       viewRef.current?.setPointerCapture?.(e.pointerId);
       viewRef.current?.classList.add('is-dragging');
@@ -273,7 +277,7 @@ const Room3D = ({
     if (!reducedMotion() && worldRef.current)
       worldRef.current.style.transform = cameraTransform(
         cam,
-        Math.max(-40, Math.min(40, -dx * 0.16)),
+        Math.max(-28, Math.min(28, -dx * 0.12)),
       );
   };
   const onPointerUp = (e) => {
@@ -316,6 +320,24 @@ const Room3D = ({
           : { item: thing.item, shade: thing.shade, anchor: button.getBoundingClientRect() },
       );
     })();
+  const toggleLamp = (e) => {
+    if (suppressClick.current) return;
+    e.stopPropagation();
+    setLamp((v) => !v);
+  };
+
+  /** A big invisible tap area over a piece of furniture: one tap walks up to it. */
+  const zone = (id, style, label) =>
+    !section && spot !== id ? (
+      <button
+        type="button"
+        className="r3-zone"
+        style={style}
+        tabIndex={facing === SPOTS[id].wall ? 0 : -1}
+        aria-label={label}
+        onClick={() => !suppressClick.current && walkTo(id)}
+      />
+    ) : null;
 
   const addLink = (shade, label, className) =>
     editable ? (
@@ -331,45 +353,55 @@ const Room3D = ({
       </Link>
     ) : null;
 
-  // Books: 3 shelves of up to 5.
   const rows = [0, 1, 2].map((r) => room.books.slice(r * 5, r * 5 + 5));
   const night = theme !== 'day';
+  const count = (n, one, many) => `+${n} more ${n === 1 ? one : many}`;
   const words = {
     shelf: room.empty.books
       ? editable
-        ? 'Your shelf is waiting for books.'
-        : 'No books on this shelf yet.'
+        ? 'Your shelf is waiting for books'
+        : 'No books on this shelf yet'
       : room.more.books
-        ? `+${room.more.books} more books`
-        : 'Tap a book to open it.',
+        ? count(room.more.books, 'book', 'books')
+        : 'Tap a book to open it',
     posters: room.empty.film
       ? editable
-        ? 'Put up your first poster.'
-        : 'No posters up yet.'
+        ? 'Put up your first poster'
+        : 'No posters up yet'
       : room.more.film
-        ? `+${room.more.film} more films`
-        : 'Tap a poster to open it.',
+        ? count(room.more.film, 'film', 'films')
+        : 'Tap a poster to open it',
     music: room.empty.music
       ? editable
-        ? 'Nothing on the turntable yet.'
-        : 'No records yet.'
+        ? 'Nothing on the turntable yet'
+        : 'No records yet'
       : room.more.music
-        ? `+${room.more.music} more records`
-        : 'Tap a record to open it.',
+        ? count(room.more.music, 'record', 'records')
+        : 'Tap a record to open it',
   };
   const hint = {
     room: 'Tap the desk or the corkboard',
     posters: words.posters,
-    corner: editable ? 'The records, or the door to Settings' : 'The records, or the door out',
+    corner: editable ? 'Tap the records, or the door for Settings' : 'Tap the records, or the door',
     shelf: words.shelf,
     desk: editable
       ? 'The monitor shows your next plan; the phone, your people'
       : 'The monitor shows their next plan',
-    board: 'Tap a ticket to see the plans',
+    board: 'Tap the board to see the plans',
+    phone: 'Tap the phone for your people',
     music: words.music,
-    door: editable ? 'Open it for Settings' : 'The way out',
+    door: editable ? 'Tap the door for Settings' : 'Tap the door to leave',
   }[spot];
-  const editShade = { shelf: 'books', posters: 'film', music: 'music' }[spot];
+  const editShade = { shelf: 'books', posters: 'film', music: 'music', corner: 'music' }[spot];
+  const plansText = room.plans.next
+    ? room.plans.next.title
+    : room.plans.hidden
+      ? 'Kept private'
+      : !signedIn
+        ? 'Sign in to see plans'
+        : editable
+          ? 'Nothing planned yet'
+          : 'No plans yet';
 
   return (
     <section
@@ -413,66 +445,82 @@ const Room3D = ({
           <div
             className="r3-floor"
             style={{
-              width: ROOM.W,
-              height: ROOM.D,
-              transform: `translate3d(${-ROOM.W / 2}px, ${ROOM.H / 2}px, ${-ROOM.D / 2}px) rotateX(90deg)`,
+              width: W,
+              height: D,
+              transform: `translate3d(${-W / 2}px, ${H / 2}px, ${-D / 2}px) rotateX(90deg)`,
             }}
           >
-            <span className="r3-rug" />
-            <span className="r3-floor-light" />
+            <span className="r3-window-light" />
+            <span className="r3-rug">
+              <i />
+            </span>
+            <span className="r3-floor-glow" />
           </div>
           <div
             className="r3-ceiling"
             style={{
-              width: ROOM.W,
-              height: ROOM.D,
-              transform: `translate3d(${-ROOM.W / 2}px, ${-ROOM.H / 2}px, ${ROOM.D / 2}px) rotateX(-90deg)`,
+              width: W,
+              height: D,
+              transform: `translate3d(${-W / 2}px, ${-H / 2}px, ${D / 2}px) rotateX(-90deg)`,
             }}
-          />
+          >
+            <span className="r3-ceiling-light" />
+          </div>
 
-          {/* North: window, desk, corkboard */}
+          {/* ── North: window, desk, corkboard ── */}
           <div className="r3-wall is-n" style={{ transform: WALL_FRAME.n }}>
-            <div className="r3-skin" style={{ width: ROOM.W, height: ROOM.H }}>
-              <span className="r3-lights" aria-hidden="true">
-                {Array.from({ length: 11 }, (_, i) => (
+            <div className="r3-skin" style={{ width: W, height: H }}>
+              <span className="r3-lights" style={at(60, 104, 1080, 70)} aria-hidden="true">
+                {Array.from({ length: 15 }, (_, i) => (
                   <i
                     key={i}
                     style={{
-                      left: `${4 + i * 9.2}%`,
-                      top: `${Math.sin((i / 10) * Math.PI) * 26 + 6}px`,
+                      left: `${3 + i * 6.7}%`,
+                      top: `${Math.sin((i / 14) * Math.PI) * 30 + 4}px`,
                     }}
                   />
                 ))}
               </span>
-              <div className="r3-window" style={at(255, 140, 380, 400)} aria-hidden="true">
+              <span className="r3-clock" style={at(150, 240, 96, 96)} aria-hidden="true">
+                <i className="h" />
+                <i className="m" />
+              </span>
+              <span className="r3-frame is-a" style={at(96, 400, 150, 190)} aria-hidden="true" />
+              <span className="r3-frame is-b" style={at(130, 620, 110, 120)} aria-hidden="true" />
+              <span className="r3-rod" style={at(300, 196, 600, 10)} aria-hidden="true" />
+              <span className="r3-curtain is-l" style={at(312, 204, 96, 600)} aria-hidden="true" />
+              <span className="r3-curtain is-r" style={at(792, 204, 96, 600)} aria-hidden="true" />
+              <div className="r3-window" style={at(380, 232, 440, 470)} aria-hidden="true">
                 <span className="r3-sky" />
                 <span className="r3-moon" />
                 <span className="r3-stars">
-                  {Array.from({ length: 14 }, (_, i) => (
+                  {Array.from({ length: 16 }, (_, i) => (
                     <i
                       key={i}
                       style={{
                         left: `${(i * 37) % 96}%`,
-                        top: `${(i * 23) % 52}%`,
+                        top: `${(i * 23) % 50}%`,
                         animationDelay: `${(i % 5) * 0.7}s`,
                       }}
                     />
                   ))}
                 </span>
-                <svg className="r3-skyline" viewBox="0 0 380 120" preserveAspectRatio="none">
-                  <path d="M0 120V78h22V60h18v18h16V44h14V30h6v14h12v34h20V64l14-10 14 10v14h18V52h10V36l6-8 6 8v16h10v26h24V58h16v-8h10v8h12v20h22V70h20V48h16v30h22V62h14v58Z" />
+                <svg className="r3-skyline" viewBox="0 0 440 130" preserveAspectRatio="none">
+                  <path d="M0 130V84h26V64h20v20h18V48h16V32h6v16h14v36h22V70l16-11 16 11v14h20V56h12V40l6-9 6 9v16h12v28h26V62h18v-9h12v9h14v22h24V75h22V52h18v32h24V66h16v64Z" />
                   <g className="r3-windows">
-                    {[30, 76, 132, 196, 250, 312, 350].map((x, i) => (
-                      <rect key={x} x={x} y={84 + (i % 3) * 9} width="4" height="5" />
+                    {[34, 88, 150, 222, 286, 352, 404].map((x, i) => (
+                      <rect key={x} x={x} y={92 + (i % 3) * 10} width="5" height="6" />
                     ))}
                   </g>
                 </svg>
                 <span className="r3-pane" />
               </div>
+              <span className="r3-sill" style={at(366, 700, 468, 20)} aria-hidden="true" />
+              <span className="r3-succulent" style={at(398, 652, 52, 50)} aria-hidden="true" />
               <button
                 type="button"
                 className="r3-board"
-                style={at(655, 180, 230, 300)}
+                style={at(920, 270, 240, 330)}
                 tabIndex={tabbableOn('n') ? 0 : -1}
                 aria-label="The corkboard: plans"
                 onClick={reach(['board', 'desk'], () => onSection?.('plans'))}
@@ -495,78 +543,69 @@ const Room3D = ({
                 )}
                 <span className="r3-pin p1" />
                 <span className="r3-pin p2" />
+                <span className="r3-polaroid" />
               </button>
-              <span className="r3-glow" aria-hidden="true" />
-              <span className="r3-shadow-corners" aria-hidden="true" />
+              <span className="r3-glow" style={at(160, 520, 620, 560)} aria-hidden="true" />
+              <Trim />
             </div>
-            {/* Plant, standing on the floor in the corner */}
-            <div className="r3-plant" style={out(28, 700, 170, 300, 110)} aria-hidden="true">
-              <svg viewBox="0 0 170 300">
-                <path className="leaf" d="M85 170C60 120 30 110 18 70c35 8 60 40 67 100Z" />
-                <path className="leaf" d="M85 170c10-60 40-90 70-110-2 45-30 85-70 110Z" />
-                <path className="leaf" d="M85 175C80 110 90 60 110 20c10 50 0 110-25 155Z" />
-                <path className="leaf dark" d="M85 180c-30-30-62-30-80-20 25 20 55 25 80 20Z" />
-                <path className="pot" d="M45 190h80l-10 100H55Z" />
+            <div className="r3-decor r3-plant" style={out(60, 860, 190, 340, 130)}>
+              <svg viewBox="0 0 190 340" aria-hidden="true">
+                <path className="leaf" d="M95 200C66 140 32 128 18 82c40 9 68 46 77 118Z" />
+                <path className="leaf" d="M95 200c12-70 46-104 80-128-2 52-34 98-80 128Z" />
+                <path className="leaf" d="M95 205C90 130 100 72 124 24c12 58 0 128-29 181Z" />
+                <path className="leaf dark" d="M95 212c-36-34-72-34-92-22 28 24 64 28 92 22Z" />
+                <path className="leaf dark" d="M95 210c30-26 64-30 90-18-26 22-60 26-90 18Z" />
+                <path className="pot" d="M50 220h90l-12 116H62Z" />
+                <path className="rim" d="M44 214h102v16H44Z" />
               </svg>
             </div>
             {/* The desk */}
-            <div className="r3-desk-top" style={flat(140, 700, 620, 260)}>
+            <div className="r3-desk-top" style={flat(330, 860, 540, 280)}>
               <span className="r3-lamp-pool" />
+              <span className="r3-notebook" />
             </div>
-            <div className="r3-desk-front" style={out(140, 700, 620, 34, 260)} />
-            <div className="r3-leg" style={out(156, 734, 16, 266, 244)} />
-            <div className="r3-leg" style={out(728, 734, 16, 266, 244)} />
-            <div className="r3-leg is-back" style={out(156, 734, 16, 266, 30)} />
-            <div className="r3-leg is-back" style={out(728, 734, 16, 266, 30)} />
+            <div className="r3-desk-front" style={out(330, 860, 540, 36, 280)}>
+              <i />
+            </div>
+            <div className="r3-decor r3-leg" style={out(348, 896, 16, 304, 262)} />
+            <div className="r3-decor r3-leg" style={out(836, 896, 16, 304, 262)} />
+            <div className="r3-decor r3-leg is-back" style={out(348, 896, 16, 304, 26)} />
+            <div className="r3-decor r3-leg is-back" style={out(836, 896, 16, 304, 26)} />
             <button
               type="button"
               className="r3-monitor"
-              style={out(300, 470, 300, 196, 70)}
+              style={out(450, 650, 300, 196, 80)}
               tabIndex={tabbableOn('n') ? 0 : -1}
               aria-label={room.plans.next ? `Up next: ${room.plans.next.title}` : 'Plans'}
               onClick={reach(['desk', 'phone', 'board'], () => onSection?.('plans'))}
             >
               <span className="r3-screen">
                 <small>{room.plans.next ? 'up next' : 'plans'}</small>
-                <strong>
-                  {room.plans.next
-                    ? room.plans.next.title
-                    : room.plans.hidden
-                      ? 'Kept private'
-                      : !signedIn
-                        ? 'Sign in to see plans'
-                        : editable
-                          ? 'Nothing planned yet'
-                          : 'No plans yet'}
-                </strong>
+                <strong>{plansText}</strong>
                 {room.plans.next && <em>{ticketDate(room.plans.next.startsAt)}</em>}
               </span>
             </button>
-            <div className="r3-stand" style={out(432, 666, 36, 34, 74)} aria-hidden="true" />
+            <div className="r3-decor r3-stand" style={out(584, 844, 32, 18, 84)} />
             <button
               type="button"
               className="r3-lamp"
-              style={out(170, 520, 110, 180, 80)}
+              style={out(342, 676, 110, 184, 92)}
               tabIndex={tabbableOn('n') ? 0 : -1}
               aria-label={lamp ? 'Switch the lamp off' : 'Switch the lamp on'}
               aria-pressed={lamp}
-              onClick={(e) => {
-                if (suppressClick.current) return;
-                e.stopPropagation();
-                setLamp((v) => !v);
-              }}
+              onClick={toggleLamp}
             >
-              <svg viewBox="0 0 110 180" aria-hidden="true">
-                <path className="arm" d="M30 176h50M55 176V120L30 70l40-30" />
-                <path className="shade" d="M52 22l40 8-14 38-40-6Z" />
-                <circle className="bulb" cx="62" cy="62" r="9" />
+              <svg viewBox="0 0 110 184" aria-hidden="true">
+                <path className="arm" d="M30 180h50M55 180V124L30 74l40-30" />
+                <path className="shade" d="M52 24l40 8-14 38-40-6Z" />
+                <circle className="bulb" cx="62" cy="64" r="9" />
               </svg>
             </button>
             {editable ? (
               <button
                 type="button"
                 className="r3-phone"
-                style={out(636, 618, 52, 82, 150)}
+                style={out(760, 778, 52, 82, 172)}
                 tabIndex={tabbableOn('n') ? 0 : -1}
                 aria-label="Your phone: people, fist bumps and connections"
                 onClick={reach(['desk', 'phone'], () => onSection?.('people'))}
@@ -574,22 +613,42 @@ const Room3D = ({
                 <Smartphone aria-hidden="true" />
               </button>
             ) : (
-              <span
-                className="r3-phone is-decor"
-                style={out(636, 618, 52, 82, 150)}
-                aria-hidden="true"
-              />
+              <span className="r3-decor r3-phone is-decor" style={out(760, 778, 52, 82, 172)} />
             )}
-            <span className="r3-mug" style={out(706, 650, 40, 50, 190)} aria-hidden="true">
+            <span className="r3-decor r3-mug" style={out(822, 810, 40, 50, 206)}>
               <i className="steam" />
               <i className="steam" />
             </span>
+            {/* A stool at the desk */}
+            <div
+              className="r3-decor r3-stool-seat"
+              data-hide="e w"
+              style={flat(530, 990, 140, 140, 390)}
+            />
+            <div
+              className="r3-decor r3-stool-leg"
+              data-hide="e w"
+              style={out(546, 1000, 10, 200, 404)}
+            />
+            <div
+              className="r3-decor r3-stool-leg"
+              data-hide="e w"
+              style={out(644, 1000, 10, 200, 404)}
+            />
+            <div
+              className="r3-decor r3-stool-leg"
+              data-hide="e w"
+              style={out(595, 1000, 10, 200, 516)}
+            />
+            {/* Two areas, so the lamp stays switchable from across the room. */}
+            {zone('desk', out(462, 620, 418, 250, 300), 'Walk up to the desk')}
+            {zone('desk', out(320, 870, 560, 330, 300), 'Walk up to the desk')}
           </div>
 
-          {/* East: the poster wall, and the bed */}
+          {/* ── East: the poster wall, the bed, a floor lamp ── */}
           <div className="r3-wall is-e" style={{ transform: WALL_FRAME.e }}>
-            <div className="r3-skin" style={{ width: ROOM.D, height: ROOM.H }}>
-              <div className="r3-posters">
+            <div className="r3-skin" style={{ width: D, height: H }}>
+              <div className="r3-posters" style={at(250, 210, 920, 570)}>
                 {room.films.map((f, i) => (
                   <Cover
                     key={f.key}
@@ -610,25 +669,44 @@ const Room3D = ({
                 {addLink('film', room.empty.film ? 'Add films' : 'Add', 'is-poster')}
               </div>
               {room.directors.length > 0 && (
-                <span className="r3-plaque is-film">
+                <span className="r3-plaque is-film" style={at(660, 806, 480, 36)}>
                   {room.directors.map((n) => n.title).join(' · ')}
                 </span>
               )}
-              <span className="r3-shadow-corners" aria-hidden="true" />
+              <span className="r3-headboard" style={at(0, 760, 600, 190)} aria-hidden="true" />
+              <Trim />
             </div>
-            <div className="r3-bed-top" data-hide="n s w" style={flat(0, 760, 520, 400)}>
+            <div className="r3-decor r3-bed-top" data-hide="s w" style={flat(0, 950, 600, 460)}>
               <span className="r3-pillow" />
               <span className="r3-blanket" />
+              <span className="r3-throw" />
             </div>
-            <div className="r3-bed-front" data-hide="n s w" style={out(0, 760, 520, 240, 400)} />
-            <div className="r3-bed-end" data-hide="n s w" style={side(520, 760, 400, 240)} />
+            <div
+              className="r3-decor r3-bed-front"
+              data-hide="s w"
+              style={out(0, 950, 600, 250, 460)}
+            />
+            <div className="r3-decor r3-bed-end" data-hide="s w" style={side(600, 950, 460, 250)} />
+            {/* The nightstand and its little lamp */}
+            <div className="r3-decor r3-stand-top" style={flat(630, 1030, 140, 170)} />
+            <div className="r3-decor r3-stand-front" style={out(630, 1030, 140, 170, 170)}>
+              <i />
+            </div>
+            <div className="r3-decor r3-mini-lamp" style={out(656, 916, 80, 114, 70)} />
+            {/* A floor lamp in the corner */}
+            <div className="r3-decor r3-floor-lamp" style={out(1250, 620, 100, 580, 90)}>
+              <svg viewBox="0 0 100 580" aria-hidden="true">
+                <path className="pole" d="M50 120V570M20 572h60" />
+                <path className="lampshade" d="M18 24h64l12 96H6Z" />
+              </svg>
+            </div>
           </div>
 
-          {/* South: the music corner and the door */}
+          {/* ── South: the music corner and the door ── */}
           <div className="r3-wall is-s" style={{ transform: WALL_FRAME.s }}>
-            <div className="r3-skin" style={{ width: ROOM.W, height: ROOM.H }}>
-              <span className="r3-plank" style={at(30, 470, 530, 16)} />
-              <div className="r3-records" style={at(44, 330, 510, 140)}>
+            <div className="r3-skin" style={{ width: W, height: H }}>
+              <span className="r3-plank" style={at(96, 560, 510, 18)} />
+              <div className="r3-records" style={at(112, 436, 480, 124)}>
                 {room.records.map((r) => (
                   <Cover
                     key={r.key}
@@ -641,35 +719,42 @@ const Room3D = ({
                 {room.empty.music && addLink('music', 'Add music', 'is-record')}
               </div>
               {room.artists.length > 0 && (
-                <span className="r3-plaque is-music" style={at(130, 270, 340, 34)}>
+                <span className="r3-plaque is-music" style={at(170, 600, 360, 36)}>
                   {room.artists.map((n) => n.title).join(' · ')}
                 </span>
               )}
-              <span className="r3-doorway" style={at(590, 190, 250, 810)} />
-              <span className="r3-shadow-corners" aria-hidden="true" />
+              <span className="r3-frame is-c" style={at(250, 230, 200, 140)} aria-hidden="true" />
+              <span className="r3-doorway" style={at(808, 318, 264, 882)} />
+              <Trim />
             </div>
-            {/* The cabinet with the turntable */}
-            <div className="r3-cabinet-top" style={flat(40, 700, 440, 230)}>
+            {/* The cabinet: speakers, the turntable, the record you're playing */}
+            <div className="r3-cabinet-top" style={flat(110, 880, 480, 240)}>
               <span className={`r3-turntable${room.nowPlaying ? ' is-playing' : ''}`}>
                 <i className="r3-vinyl" />
                 <i className="r3-arm" />
               </span>
             </div>
-            <div className="r3-cabinet-front" style={out(40, 700, 440, 300, 230)}>
+            <div className="r3-cabinet-front" style={out(110, 880, 480, 320, 240)}>
               <i />
               <i />
             </div>
-            <div className="r3-cabinet-side" style={side(40, 700, 230, 300)} />
+            <div className="r3-decor r3-cabinet-side" style={side(110, 880, 240, 320)} />
+            <div className="r3-decor r3-speaker" style={out(124, 742, 74, 138, 34)} />
+            <div className="r3-decor r3-speaker" style={out(502, 742, 74, 138, 34)} />
             {room.nowPlaying && (
               <Cover
                 thing={room.nowPlaying}
                 className="is-sleeve"
-                style={out(290, 520, 170, 170, 28)}
+                style={out(258, 706, 168, 168, 30)}
                 onTap={tapCover('music')}
                 tabbable={tabbableOn('music')}
                 label={`Now playing: ${room.nowPlaying.title}`}
               />
             )}
+            {/* A crate of records on the floor */}
+            <div className="r3-decor r3-crate-front" style={out(630, 1086, 150, 114, 160)} />
+            <div className="r3-decor r3-crate-records" style={out(640, 1040, 130, 60, 96)} />
+            {zone('music', out(96, 420, 520, 780, 250), 'Walk up to the music corner')}
             {/* The door: Settings in your room, the way out in theirs */}
             {editable ? (
               <Link
@@ -677,10 +762,10 @@ const Room3D = ({
                 replace
                 className="r3-door"
                 style={at(
-                  600,
-                  200,
-                  230,
-                  800,
+                  820,
+                  330,
+                  240,
+                  870,
                   section === 'settings' ? 'translateZ(2px) rotateY(-62deg)' : undefined,
                 )}
                 tabIndex={tabbableOn('s') ? 0 : -1}
@@ -700,7 +785,7 @@ const Room3D = ({
               <button
                 type="button"
                 className="r3-door"
-                style={at(600, 200, 230, 800)}
+                style={at(820, 330, 240, 870)}
                 tabIndex={tabbableOn('s') ? 0 : -1}
                 aria-label="Leave the room"
                 onClick={reach('door', onLeave)}
@@ -710,17 +795,35 @@ const Room3D = ({
                 <span className="r3-door-sign">Leave</span>
               </button>
             )}
+            <button
+              type="button"
+              className="r3-switch"
+              style={out(1094, 690, 40, 60, 3)}
+              tabIndex={tabbableOn('s') ? 0 : -1}
+              aria-label={lamp ? 'Switch the lights off' : 'Switch the lights on'}
+              aria-pressed={lamp}
+              onClick={toggleLamp}
+            >
+              <i />
+            </button>
           </div>
 
-          {/* West: the bookshelf */}
+          {/* ── West: the bookcase ── */}
           <div className="r3-wall is-w" style={{ transform: WALL_FRAME.w }}>
-            <div className="r3-skin" style={{ width: ROOM.D, height: ROOM.H }}>
-              <div className="r3-bookcase" style={at(230, 130, 840, 840)}>
+            <div className="r3-skin" style={{ width: D, height: H }}>
+              <span className="r3-frame is-d" style={at(70, 400, 130, 170)} aria-hidden="true" />
+              <div className="r3-bookcase" style={at(260, 180, 880, 1000)}>
+                <span className="r3-case-decor" aria-hidden="true">
+                  <i className="globe" />
+                  <i className="photo" />
+                  <i className="pot" />
+                  <i className="stack" />
+                </span>
                 {rows.map((books, r) => (
                   <ShelfRow
                     key={r}
                     row={r}
-                    top={30 + r * 270}
+                    top={250 + r * 245}
                     books={books}
                     onTap={tapCover('shelf')}
                     tabbable={tabbableOn('shelf')}
@@ -733,20 +836,28 @@ const Room3D = ({
                   />
                 ))}
               </div>
-              <span className="r3-shadow-corners" aria-hidden="true" />
+              <Trim />
             </div>
-            {[130, 382, 652, 922].map((v) => (
-              <div key={v} className="r3-shelf" style={flat(230, v, 840, 70)} />
+            {[180, 410, 655, 900, 1145].map((v) => (
+              <div key={v} className="r3-decor r3-shelf" style={flat(260, v, 880, 72)} />
             ))}
-            {[382, 652, 922].map((v, i) => (
-              <div key={v} className="r3-shelf-edge" style={out(230, v, 840, 26, 70)}>
+            {[655, 900, 1145].map((v, i) => (
+              <div key={v} className="r3-decor r3-shelf-edge" style={out(260, v, 880, 26, 72)}>
                 {room.authors[i] && (
                   <span className="r3-plaque is-book">{room.authors[i].title}</span>
                 )}
               </div>
             ))}
-            <div className="r3-case-side" style={side(230, 130, 70, 840)} />
-            <div className="r3-case-side is-right" style={side(1070, 130, 70, 840)} />
+            <div className="r3-decor r3-case-side" style={side(260, 180, 72, 1000)} />
+            <div className="r3-decor r3-case-side is-right" style={side(1140, 180, 72, 1000)} />
+            <div className="r3-decor r3-trailing" style={out(310, 70, 150, 120, 40)}>
+              <svg viewBox="0 0 150 120" aria-hidden="true">
+                <path className="leaf" d="M40 70c-20 10-30 30-26 48 10-14 22-26 26-48Z" />
+                <path className="leaf" d="M70 72c-6 16-4 32 6 44 4-16 0-30-6-44Z" />
+                <path className="leaf dark" d="M100 70c14 12 20 28 16 44-10-12-16-26-16-44Z" />
+                <path className="pot" d="M36 40h80l-8 34H44Z" />
+              </svg>
+            </div>
           </div>
         </div>
       </div>
@@ -784,6 +895,14 @@ const Room3D = ({
       {/* The bottom: turn around (ring) or step back (close-up), with a hint. */}
       {!section && (
         <nav className="r3-nav" aria-label="Look around the room">
+          <button type="button" className="r3-meet" onClick={() => setAboutOpen(true)}>
+            {editable ? (
+              <Share2 size={15} aria-hidden="true" />
+            ) : (
+              <Sparkles size={15} aria-hidden="true" />
+            )}
+            {editable ? 'Share your room' : `Meet @${profile.username}`}
+          </button>
           {RING.includes(spot) ? (
             <div className="r3-turn">
               <button
@@ -821,14 +940,6 @@ const Room3D = ({
               </div>
             </div>
           )}
-          <button type="button" className="r3-meet" onClick={() => setAboutOpen(true)}>
-            {editable ? (
-              <Share2 size={15} aria-hidden="true" />
-            ) : (
-              <Sparkles size={15} aria-hidden="true" />
-            )}
-            {editable ? 'Share your room' : `Meet @${profile.username}`}
-          </button>
           <p className="r3-hint">
             {!swiped && RING.includes(spot) ? (
               <>

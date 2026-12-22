@@ -523,6 +523,8 @@ const MapView = ({
     const map = mapRef.current;
     if (!map || !loadedRef.current || !owesIntroFlyRef.current) return;
     owesIntroFlyRef.current = false;
+    // The sky is open (e.g. /sky opened from a link): its camera owns the globe; no fly to Delhi.
+    if (skyWantedRef.current) return;
     const camera = delhiFor(modeRef.current);
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) map.jumpTo(camera);
     else map.flyTo({ ...camera, duration: FLY.intro, curve: 1.6, essential: true });

@@ -126,12 +126,23 @@ const Sky = () => {
   }, []);
 
   // The camera: out to the whole Earth while the sky is open, back to where you were after.
+  // Opened straight from a link, the map's controls may not exist yet: keep asking until they do.
   useEffect(() => {
-    const c = controls?.current;
-    c?.enterSky?.();
+    let raf = 0;
+    let entered = null;
+    const started = performance.now();
+    const tryEnter = () => {
+      const c = controls?.current;
+      if (c?.enterSky) {
+        c.enterSky();
+        entered = c;
+      } else if (performance.now() - started < 15000) raf = requestAnimationFrame(tryEnter);
+    };
+    tryEnter();
     document.documentElement.dataset.sky = 'on';
     return () => {
-      c?.leaveSky?.();
+      cancelAnimationFrame(raf);
+      entered?.leaveSky?.();
       delete document.documentElement.dataset.sky;
     };
   }, [controls]);
