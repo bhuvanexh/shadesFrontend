@@ -5,20 +5,30 @@ import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
+  Disc3,
   Hand,
   Moon,
+  Palette,
+  Pause,
   PenLine,
+  Play,
   Plus,
   Share2,
   Smartphone,
   Sparkles,
+  StickyNote,
   Sun,
   X,
+  Zap,
 } from 'lucide-react';
 import { useUserPlans } from '../../../api/groups';
+import { useRoomNotes, useUpdateMe } from '../../../api/users';
+import { audioPlayer, playTick, trackKeyOf } from '../../../audio/player';
 import useTimeTheme from '../../../theme/useTimeTheme';
 import Avatar from '../../../components/data-display/Avatar';
 import ItemPopover from '../../../components/shades/ItemPopover';
+import StickyNotesSheet from './StickyNotesSheet';
+import { ROOM_SKIN_LIST, nextSkinId, skinMeta } from './roomSkins';
 import {
   RING,
   ROOM,
@@ -129,6 +139,9 @@ const Trim = () => (
 const Room3D = ({
   profile,
   editable = false,
+  previewMode = false,
+  skinOverride = null,
+  onSkinChange = null,
   section = '',
   onLeave,
   onClose,
@@ -138,10 +151,15 @@ const Room3D = ({
   aboutLabel,
 }) => {
   const signedIn = useSelector((s) => s.auth.isAuthenticated);
-  const { data: plans } = useUserPlans(profile.username, { enabled: signedIn });
+  const { data: plans } = useUserPlans(profile.username, {
+    enabled: Boolean(signedIn && !previewMode && profile.username),
+  });
+  const { data: notesData } = useRoomNotes(previewMode ? null : profile.username);
+  const updateMe = useUpdateMe();
   const { theme, setMode } = useTimeTheme();
   const room = useMemo(() => stock(profile, plans), [profile, plans]);
 
+  const sectionRef = useRef(null);
   const viewRef = useRef(null);
   const worldRef = useRef(null);
   const [size, setSize] = useState(null); // the view's { w, h }
@@ -150,7 +168,57 @@ const Room3D = ({
   const [lamp, setLamp] = useState(true);
   const [open, setOpen] = useState(null);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [notesOpen, setNotesOpen] = useState(false);
+  const [skinMenuOpen, setSkinMenuOpen] = useState(false);
+  const [localSkin, setLocalSkin] = useState(null);
+  const [audioState, setAudioState] = useState(() => audioPlayer.getState());
   const [swiped, setSwiped] = useState(readSwiped);
+
+  const activeSkin = skinOverride || localSkin || profile.roomSkin || 'noir';
+  const activeSkinInfo = skinMeta(activeSkin);
+  const approvedNotes = notesData?.approved || [];
+  const pendingNotesCount = notesData?.pending?.length || 0;
+
+  useEffect(() => audioPlayer.subscribe(setAudioState), []);
+  useEffect(() => {
+    if (!sectionRef.current) return undefined;
+    return audioPlayer.attachBeatTarget(sectionRef.current);
+  }, []);
+
+  const roomTrackKey = room.nowPlaying ? trackKeyOf(room.nowPlaying.item || room.nowPlaying) : '';
+  const isSpinningAudio =
+    Boolean(roomTrackKey) &&
+    audioState.status === 'playing' &&
+    trackKeyOf(audioState.track) === roomTrackKey;
+  const isLoadingAudio =
+    Boolean(roomTrackKey) &&
+    audioState.status === 'loading' &&
+    trackKeyOf(audioState.track) === roomTrackKey;
+
+  const toggleTurntable = (e) => {
+    e?.stopPropagation?.();
+    if (!room.nowPlaying) return;
+    const raw = room.nowPlaying.item || room.nowPlaying;
+    audioPlayer.toggle(
+      {
+        ...raw,
+        title: room.nowPlaying.title,
+        subtitle: room.nowPlaying.subtitle,
+        thumbUrl: room.nowPlaying.thumbUrl,
+        source: `room:${profile.username}`,
+      },
+      { needle: true },
+    );
+  };
+
+  const pickSkin = (nextId) => {
+    playTick();
+    setLocalSkin(nextId);
+    onSkinChange?.(nextId);
+    if (editable && !previewMode && signedIn) {
+      updateMe.mutate({ roomSkin: nextId });
+    }
+  };
   const lastTrigger = useRef(null);
   const drag = useRef(null);
   const suppressClick = useRef(false);
@@ -405,9 +473,12 @@ const Room3D = ({
 
   return (
     <section
+      ref={sectionRef}
       className="r3"
       data-lit={night ? 'night' : 'day'}
+      data-skin={activeSkin}
       data-lamp={lamp ? 'on' : 'off'}
+      data-audio={isSpinningAudio ? 'playing' : undefined}
       data-spot={spot}
       data-facing={facing}
       data-behind={behind(facing)}
@@ -538,9 +609,20 @@ const Room3D = ({
                       ? 'Plans kept private'
                       : editable
                         ? 'No plans pinned yet'
-                        : 'No plans yet'}
+                        : 'Tap to slap a sticky note'}
                   </span>
                 )}
+                {approvedNotes.slice(0, 4).map((n, idx) => (
+                  <span
+                    key={n.id}
+                    className={`r3-postit is-${n.color} n${idx}`}
+                    style={{ '--tilt': `${n.tilt || 0}deg` }}
+                    title={`${n.text} — ${n.authorName}`}
+                  >
+                    <b>{n.text}</b>
+                    <i>— {n.authorName}</i>
+                  </span>
+                ))}
                 <span className="r3-pin p1" />
                 <span className="r3-pin p2" />
                 <span className="r3-polaroid" />
@@ -729,10 +811,22 @@ const Room3D = ({
             </div>
             {/* The cabinet: speakers, the turntable, the record you're playing */}
             <div className="r3-cabinet-top" style={flat(110, 880, 480, 240)}>
-              <span className={`r3-turntable${room.nowPlaying ? ' is-playing' : ''}`}>
+              <button
+                type="button"
+                className={`r3-turntable${room.nowPlaying ? ' is-playing' : ''}${isSpinningAudio ? ' is-audio-live' : ''}`}
+                onClick={room.nowPlaying ? toggleTurntable : undefined}
+                tabIndex={room.nowPlaying && tabbableOn('s') ? 0 : -1}
+                aria-label={
+                  room.nowPlaying
+                    ? isSpinningAudio
+                      ? `Pause ${room.nowPlaying.title}`
+                      : `Drop needle on ${room.nowPlaying.title}`
+                    : 'Turntable'
+                }
+              >
                 <i className="r3-vinyl" />
                 <i className="r3-arm" />
-              </span>
+              </button>
             </div>
             <div className="r3-cabinet-front" style={out(110, 880, 480, 320, 240)}>
               <i />
@@ -878,6 +972,47 @@ const Room3D = ({
           </span>
         </button>
         <div className="r3-top-actions">
+          <div className="r3-skin-wrap">
+            <button
+              type="button"
+              className="r3-skin-pill"
+              aria-label={`Room vibe: ${activeSkinInfo.label}`}
+              aria-expanded={skinMenuOpen}
+              onClick={() => setSkinMenuOpen((v) => !v)}
+              onDoubleClick={() => pickSkin(nextSkinId(activeSkin))}
+            >
+              <span
+                className="r3-skin-dot"
+                style={{ background: activeSkinInfo.swatch }}
+                aria-hidden="true"
+              />
+              <Palette size={14} aria-hidden="true" />
+              <span className="r3-skin-label">{activeSkinInfo.label}</span>
+            </button>
+            {skinMenuOpen && (
+              <div className="r3-skin-menu" role="menu" aria-label="Choose room pop-culture vibe">
+                {ROOM_SKIN_LIST.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={activeSkin === s.id}
+                    className={`r3-skin-opt${activeSkin === s.id ? ' is-on' : ''}`}
+                    onClick={() => {
+                      pickSkin(s.id);
+                      setSkinMenuOpen(false);
+                    }}
+                  >
+                    <span className="r3-skin-dot" style={{ background: s.swatch }} />
+                    <span>
+                      <strong>{s.label}</strong>
+                      <small>{s.era}</small>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           <button
             type="button"
             className="r3-icon"
@@ -892,17 +1027,72 @@ const Room3D = ({
         </div>
       </header>
 
+      {/* Floating vinyl needle bar: 1-tap audio for IG-bio visitors & owners */}
+      {room.nowPlaying && !section && (
+        <button
+          type="button"
+          className={`r3-vinyl-pill${isSpinningAudio ? ' is-spinning' : ''}`}
+          onClick={toggleTurntable}
+          aria-pressed={isSpinningAudio}
+        >
+          <Disc3 size={16} className="r3-vinyl-pill-disc" aria-hidden="true" />
+          <span className="r3-vinyl-pill-text">
+            <small>
+              {isLoadingAudio
+                ? 'Dropping needle…'
+                : isSpinningAudio
+                  ? 'Now spinning in room'
+                  : 'Tap to drop needle'}
+            </small>
+            <strong>{room.nowPlaying.title}</strong>
+          </span>
+          {isSpinningAudio ? <Pause size={14} /> : <Play size={14} />}
+        </button>
+      )}
+
       {/* The bottom: turn around (ring) or step back (close-up), with a hint. */}
       {!section && (
         <nav className="r3-nav" aria-label="Look around the room">
-          <button type="button" className="r3-meet" onClick={() => setAboutOpen(true)}>
-            {editable ? (
-              <Share2 size={15} aria-hidden="true" />
-            ) : (
-              <Sparkles size={15} aria-hidden="true" />
+          <div className="r3-action-row">
+            {!previewMode && (
+              <button
+                type="button"
+                className="r3-meet"
+                onClick={() => {
+                  setNotesOpen(false);
+                  setAboutOpen(true);
+                }}
+              >
+                {editable ? (
+                  <Share2 size={15} aria-hidden="true" />
+                ) : (
+                  <Sparkles size={15} aria-hidden="true" />
+                )}
+                {editable ? 'Share your room' : `Meet @${profile.username}`}
+              </button>
             )}
-            {editable ? 'Share your room' : `Meet @${profile.username}`}
-          </button>
+            {!previewMode && (
+              <button
+                type="button"
+                className="r3-meet is-note-btn"
+                onClick={() => {
+                  setAboutOpen(false);
+                  setNotesOpen((v) => !v);
+                }}
+              >
+                <StickyNote size={15} aria-hidden="true" />
+                {editable ? 'Sticky notes' : 'Leave a note'}
+                {editable && pendingNotesCount > 0 && (
+                  <span className="r3-note-badge">{pendingNotesCount}</span>
+                )}
+              </button>
+            )}
+            {!editable && !previewMode && (
+              <Link to="/build" className="r3-meet is-build-cta">
+                <Zap size={14} aria-hidden="true" /> Build yours in 15s
+              </Link>
+            )}
+          </div>
           {RING.includes(spot) ? (
             <div className="r3-turn">
               <button
@@ -971,6 +1161,15 @@ const Room3D = ({
           </button>
           {about}
         </div>
+      )}
+
+      {notesOpen && !section && !previewMode && (
+        <StickyNotesSheet
+          username={profile.username}
+          isSelf={editable}
+          notesData={notesData}
+          onClose={() => setNotesOpen(false)}
+        />
       )}
 
       {/* A section opens on its object: a page off the corkboard, the phone, a note behind the door. */}

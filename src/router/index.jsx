@@ -29,6 +29,7 @@ const GroupsList = lazy(() => import('../pages/events/GroupsList.jsx'));
 const Rewind = lazy(() => import('../pages/rewind/index.jsx'));
 const Room = lazy(() => import('../pages/room/index.jsx'));
 const Sky = lazy(() => import('../pages/sky/index.jsx'));
+const QuickBuilder = lazy(() => import('../pages/build/QuickBuilder.jsx'));
 
 const UnlockRedirect = () => {
   const { shadeId } = useParams();
@@ -51,6 +52,11 @@ const room = (
 const sky = (
   <Suspense fallback={null}>
     <Sky />
+  </Suspense>
+);
+const quickBuilder = (
+  <Suspense fallback={null}>
+    <QuickBuilder />
   </Suspense>
 );
 
@@ -111,6 +117,7 @@ export const router = createBrowserRouter([
       // it as its own layer. Fireflies (Phase 41) became stars; their old links land in the sky.
       { path: 'sky', element: sky },
       { path: 'sky/:id', element: sky },
+      { path: 'build', element: quickBuilder },
       { path: 'fireflies', element: <Navigate to="/sky" replace /> },
       { path: 'f/:id', element: <Navigate to="/sky" replace /> },
       // Rewind (Phase 40): full screen over the map, not a panel (MapShell draws it on its own).

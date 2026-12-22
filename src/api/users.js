@@ -3,6 +3,7 @@ import { useDispatch } from 'react-redux';
 import toast from 'react-hot-toast';
 import axiosClient from '../redux/axiosClient';
 import { updateUser } from '../redux/slices/authSlice';
+import { deviceId } from '../utils/deviceId';
 
 export const usersApi = {
   me: () => axiosClient.get('/users/me').then((r) => r.data),
@@ -14,6 +15,14 @@ export const usersApi = {
   usernameAvailable: (u) =>
     axiosClient.get('/users/username-available', { params: { u } }).then((r) => r.data),
   publicProfile: (username) => axiosClient.get(`/users/${username}`).then((r) => r.data),
+  roomNotes: (username) => axiosClient.get(`/users/${username}/notes`).then((r) => r.data),
+  createRoomNote: (username, body) =>
+    axiosClient
+      .post(`/users/${username}/notes`, body, { headers: { 'x-device-id': deviceId() } })
+      .then((r) => r.data),
+  approveRoomNote: (noteId) =>
+    axiosClient.patch(`/users/me/notes/${noteId}/approve`).then((r) => r.data),
+  deleteRoomNote: (noteId) => axiosClient.delete(`/users/me/notes/${noteId}`).then((r) => r.data),
   deleteMe: () => axiosClient.delete('/users/me').then((r) => r.data),
 };
 
@@ -59,5 +68,38 @@ export const useDeleteMe = () => {
   return useMutation({
     mutationFn: usersApi.deleteMe,
     onSuccess: () => qc.clear(),
+  });
+};
+
+export const useRoomNotes = (username, options = {}) =>
+  useQuery({
+    queryKey: ['room-notes', username],
+    queryFn: () => usersApi.roomNotes(username),
+    enabled: Boolean(username),
+    staleTime: 20_000,
+    ...options,
+  });
+
+export const useCreateRoomNote = (username) => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body) => usersApi.createRoomNote(username, body),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['room-notes', username] }),
+  });
+};
+
+export const useApproveRoomNote = (username) => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (noteId) => usersApi.approveRoomNote(noteId),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['room-notes', username] }),
+  });
+};
+
+export const useDeleteRoomNote = (username) => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (noteId) => usersApi.deleteRoomNote(noteId),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['room-notes', username] }),
   });
 };

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { ArrowLeft, Flag, LogOut, Plus, Share2, Shield, ShieldOff } from 'lucide-react';
+import { ArrowLeft, Copy, Flag, LogOut, Plus, Share2, Shield, ShieldOff } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { usePublicProfile } from '../../api/users';
 import { useMe } from '../../api/users';
 import { useLogout } from '../../api/auth';
@@ -75,6 +76,21 @@ const MyRoom = ({ profile, me }) => {
         <div className="room-actions">
           <button type="button" className="btn-primary" onClick={() => setSharing(true)}>
             <Share2 size={16} aria-hidden="true" /> Share my card
+          </button>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={async () => {
+              const url = `${window.location.origin}/u/${profile.username}`;
+              try {
+                await navigator.clipboard?.writeText(url);
+                toast.success('Copied your 3D room link for IG bio!');
+              } catch {
+                toast(url);
+              }
+            }}
+          >
+            <Copy size={15} aria-hidden="true" /> Copy IG-bio room link
           </button>
           <InterlinkedInviteButton username={profile.username} />
           <ShareCardDialog

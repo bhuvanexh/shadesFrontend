@@ -1,0 +1,428 @@
+/* Phase 50: 15-Second Tactile Crate-Digging 3D Room Builder (/build) */
+
+.qb-layer,
+.qb-preview-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 66;
+  background:
+    radial-gradient(circle at 85% 0%, #ff4f962b, transparent 45%),
+    radial-gradient(circle at 10% 100%, #3de8ff24, transparent 45%),
+    #08070d;
+  color: #f3f4f8;
+  display: flex;
+  justify-content: center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.qb-shell {
+  width: 100%;
+  max-width: 780px;
+  min-height: 100dvh;
+  padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 96px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.qb-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.qb-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: #ff4f96;
+}
+.qb-head h1 {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 7vw, 42px);
+  font-weight: 700;
+  line-height: 1;
+  margin-top: 4px;
+}
+.qb-sub {
+  font-size: 14px;
+  color: #b1b8c9;
+  margin-top: 4px;
+}
+.qb-close {
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  background: #ffffff14;
+  color: #f3f4f8;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.qb-skins-bar {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.qb-skins-bar::-webkit-scrollbar {
+  display: none;
+}
+.qb-skin-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid #ffffff1f;
+  background: #13111c;
+  color: #d5dbe8;
+  font-size: 12px;
+  font-weight: 600;
+}
+.qb-skin-chip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+}
+.qb-skin-chip.is-on {
+  border-color: #ff4f96;
+  background: #281122;
+  color: #fff;
+}
+
+.qb-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.qb-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 14px;
+  border: 1px solid #ffffff1a;
+  background: #12101a;
+  color: #b7bfd0;
+  font-weight: 700;
+  font-size: 13px;
+}
+.qb-tab.is-on {
+  border-color: #3de8ff;
+  background: #0d202b;
+  color: #fff;
+}
+.qb-tab b {
+  display: inline-grid;
+  place-items: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #ff4f96;
+  color: #12040b;
+  font-size: 11px;
+}
+
+.qb-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (min-width: 560px) {
+  .qb-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.qb-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-align: left;
+  padding: 8px;
+  border-radius: 14px;
+  border: 1.5px solid #ffffff14;
+  background: #13111c;
+  color: inherit;
+  transition:
+    transform 0.16s ease,
+    border-color 0.16s ease;
+}
+.qb-card:active {
+  transform: scale(0.96);
+}
+.qb-card.is-picked {
+  border-color: var(--qb-accent, #ff4f96);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--qb-accent, #ff4f96) 32%, transparent);
+  transform: translateY(-2px);
+}
+.qb-card-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--qb-bg, #1c1224);
+}
+.qb-card.is-film .qb-card-art,
+.qb-card.is-books .qb-card-art {
+  aspect-ratio: 3 / 4;
+}
+.qb-card-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.qb-card-typo {
+  height: 100%;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background:
+    radial-gradient(circle at 80% 15%, color-mix(in srgb, var(--qb-accent) 42%, transparent), transparent 62%),
+    var(--qb-bg);
+}
+.qb-card-typo span {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--qb-accent);
+}
+.qb-card-typo strong {
+  font-family: var(--font-display);
+  font-size: 21px;
+  line-height: 0.98;
+  color: #fff;
+}
+.qb-card-badge {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #0a0910cc;
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+.qb-card.is-picked .qb-card-badge {
+  background: var(--qb-accent, #ff4f96);
+  color: #10060c;
+}
+.qb-card-meta strong {
+  display: block;
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.qb-card-meta small {
+  display: block;
+  font-size: 11px;
+  color: #9ba3b5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.qb-custom {
+  display: flex;
+  gap: 8px;
+}
+.qb-custom input {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid #ffffff22;
+  background: #0e0c15;
+  color: #f3f4f8;
+  font-size: 15px;
+}
+.qb-custom button {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: #ffffff1c;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+}
+.qb-custom button:disabled {
+  opacity: 0.4;
+}
+
+.qb-foot {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px);
+  background: linear-gradient(180deg, #08070d00, #08070df2 28%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.qb-count {
+  font-size: 13px;
+  color: #cbd1df;
+}
+.qb-count strong {
+  color: #ff4f96;
+  font-size: 16px;
+}
+.qb-enter-btn,
+.qb-claim-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff4f96, #ff8a3d);
+  color: #14050c;
+  font-weight: 800;
+  font-size: 14px;
+  box-shadow: 0 10px 30px #ff4f9655;
+}
+.qb-enter-btn:disabled {
+  opacity: 0.4;
+}
+
+/* Preview dock & 1-step claim modal */
+.qb-preview-dock {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  top: calc(env(safe-area-inset-top) + 64px);
+  z-index: 8;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+.qb-preview-dock > * {
+  pointer-events: auto;
+}
+.qb-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid #ffffff2b;
+  background: #0d0b14d9;
+  backdrop-filter: blur(10px);
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.qb-claim-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  background: #000000a8;
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.qb-claim-box {
+  width: 100%;
+  max-width: 420px;
+  padding: 20px;
+  border-radius: 22px;
+  border: 1px solid #ff4f9655;
+  background: #120f1c;
+  box-shadow: 0 30px 80px #000e;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.qb-claim-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.qb-claim-box h2 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.05;
+}
+.qb-claim-box > p {
+  font-size: 13px;
+  color: #b1b8c9;
+}
+.qb-handle-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 1px solid #ffffff26;
+  background: #09080f;
+}
+.qb-handle-prefix {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: #8f98ab;
+}
+.qb-handle-row input {
+  flex: 1;
+  min-width: 110px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  outline: none;
+}
+.qb-avatar-cycle {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #ffffff17;
+  color: #f3f4f8;
+  font-size: 12px;
+  font-weight: 700;
+}
+.qb-age-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  color: #b8c0d0;
+}
+.qb-claim-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  border-radius: 999px;
+  background: #3de8ff;
+  color: #051820;
+  font-weight: 800;
+  font-size: 15px;
+}
+.qb-claim-submit:disabled {
+  opacity: 0.45;
+}

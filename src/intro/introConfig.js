@@ -31,6 +31,7 @@ const introConfig = {
   // an account (a guest account is enough), so it opens the sign-in sheet with `peopleBanner`.
   choose: {
     skyLabel: '✦ Or look up — catch a shooting star',
+    buildLabel: '⚡ Build your 3D room in 15s (no login)',
     title: 'where do u wanna start ?', // a no-break space keeps the ? with its word
     // A word of the title shown in neon ('' for none).
     highlight: 'start',

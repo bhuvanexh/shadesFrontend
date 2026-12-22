@@ -596,10 +596,12 @@ const MapShell = () => {
       const start = startModeFor(choice);
       track(EVENTS.INTRO_COMPLETED, { skipped, mode: start });
       setIntroOpen(false);
-      // Rewind (Phase 40): the events globe stays behind it.
-      if ((choice === 'rewind' || choice === 'sky') && !skipped) {
+      // Rewind (Phase 40), Sky (Phase 43) and Quick Room Builder (Phase 50): the events globe stays behind.
+      if ((choice === 'rewind' || choice === 'sky' || choice === 'build') && !skipped) {
         finishIntro('events');
-        navigate(choice === 'sky' ? '/sky' : '/rewind?from=intro');
+        navigate(
+          choice === 'sky' ? '/sky' : choice === 'build' ? '/build' : '/rewind?from=intro',
+        );
         return;
       }
       if (start === 'people' && !isAuthed) {
@@ -736,7 +738,7 @@ const MapShell = () => {
   // Rewind (Phase 40), Room (Phase 42) and the shooting-star sky (Phase 43) draw their own
   // full-screen layers; the map chrome sleeps behind them (and fades away for the sky).
   const skyOpen = section === 'sky';
-  const rewindOpen = ['rewind', 'room', 'u', 'sky'].includes(section);
+  const rewindOpen = ['rewind', 'room', 'u', 'sky', 'build'].includes(section);
   // Rewind's entry points show once at least one year has approved cards.
   const rewindYears = useRewindYears();
   const rewindReady = Boolean(rewindYears.data?.years?.some((y) => y.count > 0));
