@@ -13,6 +13,7 @@ import {
   PenLine,
   Play,
   Plus,
+  Radio,
   Share2,
   Smartphone,
   Sparkles,
@@ -29,6 +30,8 @@ import Avatar from '../../../components/data-display/Avatar';
 import ItemPopover from '../../../components/shades/ItemPopover';
 import StickyNotesSheet from './StickyNotesSheet';
 import { ROOM_SKIN_LIST, nextSkinId, skinMeta } from './roomSkins';
+import { PIRATE_CRATES } from '../../../radio/stations';
+import { playStaticSweep } from '../../../audio/player';
 import {
   RING,
   ROOM,
@@ -1013,6 +1016,20 @@ const Room3D = ({
               </div>
             )}
           </div>
+          <button
+            type="button"
+            className="r3-icon"
+            title="Tune into Delhi Night Radio (98.3 FM)"
+            aria-label="Play Delhi Night Radio"
+            onClick={() => {
+              playStaticSweep();
+              const crate = PIRATE_CRATES['98.3'];
+              const pick = crate[Math.floor(Math.random() * crate.length)];
+              audioPlayer.play({ ...pick, source: 'radio:98.3' });
+            }}
+          >
+            <Radio size={17} />
+          </button>
           <button
             type="button"
             className="r3-icon"

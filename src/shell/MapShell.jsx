@@ -32,6 +32,7 @@ import GlobeToggle from '../components/map-ui/GlobeToggle';
 import EventCard from '../components/map-ui/EventCard';
 import IntroOverlay from '../intro/IntroOverlay';
 import { useRewindYears } from '../api/rewind';
+import NightRadio from '../radio/NightRadio';
 import OfflineBanner from '../components/feedback/OfflineBanner';
 import TopProgress from '../components/feedback/TopProgress';
 import { hasSeenIntro, markIntroSeen, shouldShowIntro, startModeFor } from '../intro/introState';
@@ -993,6 +994,7 @@ const MapShell = () => {
           onToWorld={() => controlsRef.current?.flyToWorld()}
           onToDelhi={() => controlsRef.current?.flyToDelhi()}
         />
+        <NightRadio onFlyTo={(pos) => controlsRef.current?.flyToPerson?.(pos)} />
         {/* Phones: Rewind sits in the round-button stack (the top bar is full there; Phase 40). */}
         {rewindReady && (
           <Link

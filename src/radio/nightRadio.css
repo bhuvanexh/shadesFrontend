@@ -1,0 +1,276 @@
+/* Phase 51: Delhi Night Radio — analog car-stereo / pirate-FM tuner over the globe */
+
+.nr-anchor {
+  position: fixed;
+  left: 12px;
+  top: calc(env(safe-area-inset-top) + 64px);
+  z-index: 25;
+}
+
+.nr-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid #ffffff1f;
+  background: #0b0a12d9;
+  backdrop-filter: blur(12px);
+  color: #eef1f7;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 8px 24px #0008;
+}
+.nr-pill.is-live {
+  border-color: var(--nr-accent, #a6ff4d);
+  box-shadow:
+    0 0 18px color-mix(in srgb, var(--nr-accent, #a6ff4d) 32%, transparent),
+    0 8px 24px #0008;
+}
+.nr-pill-icon {
+  color: var(--nr-accent, #a6ff4d);
+}
+.nr-pill-freq {
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+}
+.nr-pill-tag {
+  color: #9aa3b6;
+  font-weight: 500;
+}
+
+.nr-mini-eq,
+.nr-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+.nr-eq {
+  height: 16px;
+  margin-left: auto;
+  margin-right: 6px;
+}
+.nr-mini-eq i,
+.nr-eq i {
+  width: 3px;
+  height: 35%;
+  border-radius: 2px;
+  background: var(--nr-accent, #a6ff4d);
+}
+.nr-pill.is-live .nr-mini-eq i,
+.nr-deck.is-live .nr-eq i {
+  animation: nr-bounce 0.65s ease-in-out infinite alternate;
+}
+.nr-mini-eq i:nth-child(2),
+.nr-eq i:nth-child(2) {
+  animation-delay: -0.22s;
+}
+.nr-mini-eq i:nth-child(3),
+.nr-eq i:nth-child(3) {
+  animation-delay: -0.42s;
+}
+.nr-eq i:nth-child(4) {
+  animation-delay: -0.15s;
+}
+.nr-eq i:nth-child(5) {
+  animation-delay: -0.34s;
+}
+@keyframes nr-bounce {
+  from {
+    height: 22%;
+  }
+  to {
+    height: 100%;
+  }
+}
+
+.nr-deck {
+  position: fixed;
+  left: 12px;
+  top: calc(env(safe-area-inset-top) + 64px);
+  z-index: 28;
+  width: min(326px, calc(100vw - 24px));
+  padding: 12px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--nr-accent, #a6ff4d) 45%, #ffffff1a);
+  background:
+    linear-gradient(180deg, #161422f2, #0b0a12f5);
+  backdrop-filter: blur(18px);
+  color: #f3f5fa;
+  box-shadow:
+    0 20px 55px #000c,
+    inset 0 1px 0 #ffffff14;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nr-deck-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #05060b;
+  border: 1px solid #ffffff12;
+}
+.nr-led {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.nr-led-freq {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--nr-accent, #a6ff4d);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--nr-accent, #a6ff4d) 65%, transparent);
+}
+.nr-led-mhz {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: #9ba3b6;
+}
+.nr-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #ffffff12;
+  color: #cfd6e4;
+  display: grid;
+  place-items: center;
+}
+
+.nr-presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.nr-preset {
+  padding: 6px 4px;
+  border-radius: 10px;
+  border: 1px solid #ffffff17;
+  background: #100f19;
+  color: #c2c9d9;
+  text-align: center;
+  transition: border-color 0.15s ease;
+}
+.nr-preset strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: #fff;
+}
+.nr-preset small {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  color: #959eb2;
+}
+.nr-preset.is-on {
+  border-color: var(--st-color, #a6ff4d);
+  background: color-mix(in srgb, var(--st-color, #a6ff4d) 15%, #100f19);
+}
+.nr-preset.is-on strong {
+  color: var(--st-color, #a6ff4d);
+}
+
+.nr-now {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nr-art {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #1c1a29;
+  border: 1px solid #ffffff1a;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--nr-accent);
+  flex: none;
+}
+.nr-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.nr-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.nr-meta strong {
+  font-size: 14px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nr-meta span {
+  font-size: 12px;
+  color: #b7bfd1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nr-meta small {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--nr-accent);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nr-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: #ffffff14;
+  color: #f2f4f8;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.nr-btn.is-main {
+  flex: 1;
+  background: var(--nr-accent, #a6ff4d);
+  color: #0b1206;
+}
+
+.nr-foot-note {
+  font-size: 11px;
+  color: #9da6b9;
+  border-top: 1px solid #ffffff12;
+  padding-top: 7px;
+}
+.nr-foot-note a {
+  color: var(--nr-accent);
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nr-pill.is-live .nr-mini-eq i,
+  .nr-deck.is-live .nr-eq i {
+    animation: none;
+    height: 75%;
+  }
+}

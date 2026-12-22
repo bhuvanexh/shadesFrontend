@@ -25,6 +25,8 @@ export const peopleApi = {
     axiosClient.get('/people/top', { params: { shade, period } }).then((r) => r.data),
   /** Who on the globe picked an item → { item, people: [{ id, rank, list }] }. */
   byItem: (itemId) => axiosClient.get(`/people/by-item/${itemId}`).then((r) => r.data),
+  /** Phase 51: Delhi Night Radio live room broadcasts. */
+  radio: () => axiosClient.get('/people/radio').then((r) => r.data),
 };
 
 const useViewerId = () => useSelector((state) => state.auth.user?._id || 'visitor');
@@ -118,6 +120,16 @@ export const useByItem = (itemId) => {
     queryKey: ['people', 'by-item', itemId, viewer],
     queryFn: () => peopleApi.byItem(itemId),
     enabled: Boolean(itemId),
+    staleTime: 60_000,
+  });
+};
+
+export const useNightRadio = ({ enabled = true } = {}) => {
+  const viewer = useViewerId();
+  return useQuery({
+    queryKey: ['people', 'radio', viewer],
+    queryFn: peopleApi.radio,
+    enabled,
     staleTime: 60_000,
   });
 };
