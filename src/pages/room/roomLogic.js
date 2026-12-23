@@ -53,10 +53,15 @@ export const roomWalls = (profile) => {
     if (shade) {
       covers = wall.covers.flatMap((listId) => (shade.lists?.[listId] || []).map(entryOf(listId)));
       names = (shade.lists?.[wall.names] || []).map(entryOf(wall.names));
-    } else if (!profile?.canViewFull && profile?.topItems?.[wall.shade]) {
-      // A gated visitor sees the #1 pick only, as on the preview.
-      const top = profile.topItems[wall.shade];
-      covers = [entryOf('top')({ rank: 1, item: top })];
+    } else if (!profile?.canViewFull) {
+      // A gated visitor (e.g. from an IG-bio link) sees the #1 cover/record per wall (spec §8).
+      const previewKey =
+        wall.shade === 'music' ? 'nowPlaying' : wall.shade === 'film' ? 'film' : 'book';
+      const top = profile?.roomPreview?.[previewKey] || profile?.topItems?.[wall.shade];
+      if (top) {
+        const listTag = wall.shade === 'music' && top.kind === 'song' ? 'songs' : 'top';
+        covers = [entryOf(listTag)({ rank: 1, item: top })];
+      }
     }
     return {
       shade: wall.shade,
@@ -68,13 +73,6 @@ export const roomWalls = (profile) => {
       empty: covers.length === 0 && names.length === 0,
     };
   });
-};
-
-/** A small, stable tilt for a cover (−3° to 3°), so the wall looks hung by hand. */
-export const tiltFor = (text) => {
-  let h = 0;
-  for (const ch of String(text)) h = (h * 31 + ch.codePointAt(0)) | 0;
-  return ((Math.abs(h) % 61) - 30) / 10;
 };
 
 /** Room's tabs. Visitors see the room and plans; you also see people and settings. */

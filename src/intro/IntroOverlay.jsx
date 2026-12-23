@@ -235,10 +235,17 @@ const IntroOverlay = ({ onStart, onDone, available = {} }) => {
 
         {shown === 'choose' && (
           <section className="intro-pick" aria-labelledby="intro-pick-title">
-            <button type="button" className="intro-sky-pill" onClick={() => finish('sky')}>
-              {choose.skyLabel}
-              <span className="intro-sky-streak" aria-hidden="true" />
-            </button>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <button type="button" className="intro-sky-pill" onClick={() => finish('sky')}>
+                {choose.skyLabel}
+                <span className="intro-sky-streak" aria-hidden="true" />
+              </button>
+              {choose.buildLabel && (
+                <button type="button" className="intro-sky-pill" onClick={() => finish('build')}>
+                  {choose.buildLabel}
+                </button>
+              )}
+            </div>
             <h2 id="intro-pick-title">
               {splitHighlight(choose.title, choose.highlight).map((part, i) =>
                 part.hot ? (

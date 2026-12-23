@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { roomWalls, tabFrom, tabsFor, tiltFor } from './roomLogic';
+import { roomWalls, tabFrom, tabsFor } from './roomLogic';
 
 const entry = (rank, title, thumbUrl = null) => ({ rank, item: { id: title, title, thumbUrl } });
 
@@ -47,15 +47,7 @@ describe('roomWalls', () => {
   });
 });
 
-describe('tilt and tabs', () => {
-  it('tilts the same title the same way, within ±3°', () => {
-    expect(tiltFor('Masaan')).toBe(tiltFor('Masaan'));
-    for (const t of ['a', 'Blonde', 'Kho Gaye Hum Kahan', '']) {
-      expect(tiltFor(t)).toBeGreaterThanOrEqual(-3);
-      expect(tiltFor(t)).toBeLessThanOrEqual(3);
-    }
-  });
-
+describe('tabs', () => {
   it('gives visitors two tabs and you four', () => {
     expect(tabsFor(false).map((t) => t.label)).toEqual(['Room', 'Plans']);
     expect(tabsFor(true).map((t) => t.label)).toEqual(['Room', 'Plans', 'People', 'Settings']);

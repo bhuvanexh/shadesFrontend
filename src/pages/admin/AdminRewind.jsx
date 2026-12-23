@@ -28,6 +28,8 @@ const STATUS_FILTERS = [
 const LIMITS = { title: 60, line: 140, detail: 280 };
 const SERIES_LABEL = {
   petrol_delhi: 'Petrol, Delhi',
+  momos_plate: 'Street momos, plate',
+  maggi_pack: 'Maggi Masala pack',
   usd_inr: 'US dollar',
   gold_10g: 'Gold, 10 g',
 };

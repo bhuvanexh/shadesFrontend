@@ -11,6 +11,8 @@ export const eventsApi = {
   interested: (id) => axiosClient.get(`/events/${id}/people`).then((r) => r.data),
   toggleInterest: (id) => axiosClient.post(`/events/${id}/interest`).then((r) => r.data),
   toggleSave: (id) => axiosClient.post(`/events/${id}/save`).then((r) => r.data),
+  toggleSolo: (id) => axiosClient.post(`/events/${encodeURIComponent(id)}/solo`).then((r) => r.data),
+  soloCrew: (id) => axiosClient.get(`/events/${encodeURIComponent(id)}/solo`).then((r) => r.data),
   saved: () => axiosClient.get('/events/saved/mine').then((r) => r.data),
 
   // Submissions (Google users, behind eventSubmissions)

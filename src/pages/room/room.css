@@ -1,5 +1,5 @@
 /* Room (Phase 42 → 48): a person's whole page, full screen over the map. The page is the 3D room
-   (scene/room3d.css); sections open as sheets over it, shaped like the object they come from.
+   (diorama/, Phase 54); sections open as sheets over it, shaped like the object they come from.
    Transform and opacity only for motion; none with reduced motion. */
 
 .room-layer {
@@ -9,12 +9,9 @@
   height: 100dvh;
   overflow: hidden;
   overscroll-behavior: contain;
-  background: #17131d;
+  background: #0f0a1a;
   color: var(--noir-text, #eef1f6);
   animation: room-in 0.35s var(--ease-out, ease) both;
-}
-.room-layer[data-lit='day'] {
-  background: #e8dccb;
 }
 .room-page {
   position: absolute;

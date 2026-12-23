@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pause, Play, X } from 'lucide-react';
+import { Pause, Play, Volume2, VolumeX, X } from 'lucide-react';
 import { step, swipeDirection, tapDirection } from './rewindLogic';
 import copy from './rewindCopy';
 
@@ -24,7 +24,17 @@ const DEFAULT_MS = 6000;
  *   onFinish()        — tapped past the last slide (defaults to onClose)
  *   startAt           — first slide index
  */
-const StoryPlayer = ({ slides, onClose, onFinish, startAt = 0, label }) => {
+const StoryPlayer = ({
+  slides,
+  onClose,
+  onFinish,
+  onSlideChange,
+  era,
+  soundOn,
+  onToggleSound,
+  startAt = 0,
+  label,
+}) => {
   const reduced = useRef(prefersReducedMotion()).current;
   const [index, setIndex] = useState(() => Math.min(startAt, Math.max(0, slides.length - 1)));
   const [dir, setDir] = useState(1);
@@ -39,6 +49,10 @@ const StoryPlayer = ({ slides, onClose, onFinish, startAt = 0, label }) => {
   useEffect(() => {
     setIndex((i) => Math.min(i, Math.max(0, count - 1)));
   }, [count]);
+
+  useEffect(() => {
+    onSlideChange?.(index, slides[index]);
+  }, [index, slides, onSlideChange]);
 
   const go = useCallback(
     (d) => {
@@ -116,6 +130,7 @@ const StoryPlayer = ({ slides, onClose, onFinish, startAt = 0, label }) => {
       aria-label={label}
       tabIndex={-1}
       style={{ '--rw-bg': bg, '--rw-accent': accent }}
+      data-era={era || undefined}
       data-held={held || undefined}
     >
       <div className="rw-bars" aria-hidden="true">
@@ -143,6 +158,17 @@ const StoryPlayer = ({ slides, onClose, onFinish, startAt = 0, label }) => {
       <div className="rw-top">
         <span className="rw-top-label">{copy.brand}</span>
         <div className="rw-top-actions">
+          {onToggleSound && (
+            <button
+              type="button"
+              className="rw-icon"
+              aria-label={soundOn ? 'Mute era soundtrack' : 'Unmute era soundtrack'}
+              aria-pressed={soundOn}
+              onClick={onToggleSound}
+            >
+              {soundOn ? <Volume2 size={18} /> : <VolumeX size={18} />}
+            </button>
+          )}
           {auto && (
             <button
               type="button"

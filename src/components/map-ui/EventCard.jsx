@@ -5,6 +5,8 @@ import { shadeOf } from '../../constants/shadeCatalog';
 import { shareLink } from '../../api/share';
 import { recurrenceLabel } from '../../events/time';
 import TasteLine from '../events/TasteLine';
+import SoloLobbyBox from '../events/SoloLobbyBox';
+import '../../pages/events/roulette.css';
 import Avatar from '../data-display/Avatar';
 
 /**
@@ -17,7 +19,17 @@ import PriceChip from '../events/PriceChip';
 import { directionsUrl } from '../../events/venue';
 import VOICE from '../../theme/voice';
 
-const EventCard = ({ event, onClose, onGoing, onPeople, onSave, onMore, now, signedIn = true }) => {
+const EventCard = ({
+  event,
+  onClose,
+  onGoing,
+  onPeople,
+  onSave,
+  onMore,
+  onSignIn,
+  now,
+  signedIn = true,
+}) => {
   const open = Boolean(event);
   // The address is tucked away until asked for; a new event starts collapsed.
   const [showAddress, setShowAddress] = useState(false);
@@ -190,6 +202,12 @@ const EventCard = ({ event, onClose, onGoing, onPeople, onSave, onMore, now, sig
             <ChevronRight size={16} aria-hidden="true" />
           </button>
           <TasteLine taste={event.taste} />
+          <SoloLobbyBox
+            key={event.id || event._id}
+            event={event}
+            signedIn={signedIn}
+            onSignIn={onSignIn}
+          />
 
           {/* Two actions: the plan, and the way there. */}
           <div className="ec-actions">

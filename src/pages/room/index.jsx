@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { ArrowLeft, Flag, LogOut, Plus, Share2, Shield, ShieldOff } from 'lucide-react';
+import { ArrowLeft, Copy, Flag, LogOut, Plus, Share2, Shield, ShieldOff } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { usePublicProfile } from '../../api/users';
 import { useMe } from '../../api/users';
 import { useLogout } from '../../api/auth';
@@ -24,7 +25,7 @@ import { THEME_DIAL } from '../../theme/copy';
 import Settings from '../me/Settings';
 import Connections from '../connections/index';
 import SavedEvents from '../events/Saved';
-import Room3D from './scene/Room3D';
+import Diorama from './diorama/Diorama';
 import { tabFrom } from './roomLogic';
 import '../me/me.css';
 import './room.css';
@@ -75,6 +76,21 @@ const MyRoom = ({ profile, me }) => {
         <div className="room-actions">
           <button type="button" className="btn-primary" onClick={() => setSharing(true)}>
             <Share2 size={16} aria-hidden="true" /> Share my card
+          </button>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={async () => {
+              const url = `${window.location.origin}/u/${profile.username}`;
+              try {
+                await navigator.clipboard?.writeText(url);
+                toast.success('Copied your 3D room link for IG bio!');
+              } catch {
+                toast(url);
+              }
+            }}
+          >
+            <Copy size={15} aria-hidden="true" /> Copy IG-bio room link
           </button>
           <InterlinkedInviteButton username={profile.username} />
           <ShareCardDialog
@@ -218,9 +234,9 @@ const SettingsTab = ({ me }) => {
 };
 
 const SECTION_TITLES = {
-  plans: ['Off the corkboard', 'Plans worth stepping out for'],
-  people: ['On your phone', 'Your people'],
-  settings: ['Behind the door', 'Make it yours'],
+  plans: ['Going out', 'Plans worth stepping out for'],
+  people: ['Your people', 'Fist bumps and connections'],
+  settings: ['Settings', 'Make it yours'],
 };
 
 const Room = () => {
@@ -307,11 +323,10 @@ const Room = () => {
             </button>
           </div>
         ) : (
-          <Room3D
+          <Diorama
             profile={profile}
             editable={isSelf}
             section={tab}
-            onLeave={leave}
             onClose={close}
             onSection={(next) => navigate(next ? `${base}/${next}` : base, { replace: true })}
             aboutLabel={isSelf ? 'About your room' : `Meet @${profile.username}`}

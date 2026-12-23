@@ -1,0 +1,205 @@
+/* Notes left in someone's room (Phase 50): the composer and the list. */
+.r3-notes-head {
+  padding-right: 36px;
+  margin-bottom: 14px;
+}
+.r3-notes-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: #fff28c;
+}
+.r3-notes-head h2 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.1;
+  margin-top: 4px;
+}
+.r3-notes-sub {
+  font-size: 13px;
+  color: #b4bccb;
+  margin-top: 4px;
+}
+.r3-note-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.r3-note-swatches {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.r3-note-swatch {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--note-bg);
+  border: 2px solid transparent;
+  transition: transform 0.15s ease;
+}
+.r3-note-swatch.is-picked {
+  transform: scale(1.14) rotate(-4deg);
+  border-color: #fff;
+  box-shadow: 0 0 0 2px #0008;
+}
+.r3-note-counter {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #9ba3b5;
+}
+.r3-note-pad {
+  padding: 12px;
+  border-radius: 6px 6px 18px 6px;
+  background: #fff28c;
+  color: #1f1a09;
+  box-shadow: 0 12px 28px #0007;
+}
+.r3-note-pad.is-pink {
+  background: #ff9fd1;
+  color: #260818;
+}
+.r3-note-pad.is-cyan {
+  background: #97f2ff;
+  color: #062028;
+}
+.r3-note-pad.is-lime {
+  background: #c8ff87;
+  color: #122205;
+}
+.r3-note-pad textarea {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.3;
+  resize: none;
+  outline: none;
+}
+.r3-note-pad textarea::placeholder {
+  color: currentColor;
+  opacity: 0.48;
+}
+.r3-note-sign {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-top: 1px dashed #00000026;
+  padding-top: 6px;
+  margin-top: 4px;
+  font-size: 13px;
+}
+.r3-note-sign input {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  font-size: 13px;
+  outline: none;
+}
+.r3-note-sign input::placeholder {
+  color: currentColor;
+  opacity: 0.5;
+}
+.r3-note-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: 999px;
+  background: #fff28c;
+  color: #181406;
+  font-weight: 800;
+  font-size: 14px;
+}
+.r3-note-submit:disabled {
+  opacity: 0.45;
+}
+.r3-notes-block {
+  margin-top: 18px;
+}
+.r3-notes-block h3 {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #aab2c2;
+  margin-bottom: 8px;
+}
+.r3-notes-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.r3-note-card {
+  padding: 10px;
+  border-radius: 4px 4px 14px 4px;
+  background: #fff28c;
+  color: #1e1908;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  box-shadow: 0 8px 20px #0006;
+}
+.r3-note-card.is-pink {
+  background: #ff9fd1;
+  color: #260818;
+}
+.r3-note-card.is-cyan {
+  background: #97f2ff;
+  color: #062028;
+}
+.r3-note-card.is-lime {
+  background: #c8ff87;
+  color: #122205;
+}
+.r3-note-card p {
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.25;
+}
+.r3-note-card footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+}
+.r3-note-card-actions {
+  display: inline-flex;
+  gap: 4px;
+}
+.r3-note-card-actions button,
+.r3-note-peel {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: #0000001f;
+  color: inherit;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.r3-notes-sheet .r3-note-pad :is(textarea, input)::placeholder {
+  color: #3d3110;
+  opacity: 0.62;
+  font-style: normal;
+}
+.r3-note-submit:disabled {
+  opacity: 0.55;
+}

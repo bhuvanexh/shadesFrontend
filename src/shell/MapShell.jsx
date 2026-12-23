@@ -32,6 +32,7 @@ import GlobeToggle from '../components/map-ui/GlobeToggle';
 import EventCard from '../components/map-ui/EventCard';
 import IntroOverlay from '../intro/IntroOverlay';
 import { useRewindYears } from '../api/rewind';
+import NightRadio from '../radio/NightRadio';
 import OfflineBanner from '../components/feedback/OfflineBanner';
 import TopProgress from '../components/feedback/TopProgress';
 import { hasSeenIntro, markIntroSeen, shouldShowIntro, startModeFor } from '../intro/introState';
@@ -60,7 +61,7 @@ const ListSheet = lazy(() => import('./people/ListSheet'));
 
 // Panels that belong to the events globe (Phase 11): they switch the map to Events and keep it
 // visible (no backdrop), since the place matters.
-const EVENT_SECTIONS = ['plans', 'e', 'g'];
+const EVENT_SECTIONS = ['plans', 'e', 'g', 'roulette'];
 // Account creation and the welcome boxes open as a box in the middle of the screen on desktop
 // (Phase 36); phones keep the bottom sheet.
 const CENTER_SECTIONS = ['login', 'onboarding', 'welcome'];
@@ -102,6 +103,7 @@ const MissingToken = () => (
 
 const PANEL_LABELS = {
   login: 'Sign in',
+  roulette: 'Weekend Roulette',
   onboarding: 'Fill your first shade',
   welcome: 'Welcome',
   stats: 'Delhi’s top picks',
@@ -596,10 +598,10 @@ const MapShell = () => {
       const start = startModeFor(choice);
       track(EVENTS.INTRO_COMPLETED, { skipped, mode: start });
       setIntroOpen(false);
-      // Rewind (Phase 40): the events globe stays behind it.
-      if ((choice === 'rewind' || choice === 'sky') && !skipped) {
+      // Rewind (Phase 40), Sky (Phase 43) and Quick Room Builder (Phase 50): the events globe stays behind.
+      if ((choice === 'rewind' || choice === 'sky' || choice === 'build') && !skipped) {
         finishIntro('events');
-        navigate(choice === 'sky' ? '/sky' : '/rewind?from=intro');
+        navigate(choice === 'sky' ? '/sky' : choice === 'build' ? '/build' : '/rewind?from=intro');
         return;
       }
       if (start === 'people' && !isAuthed) {
@@ -736,7 +738,7 @@ const MapShell = () => {
   // Rewind (Phase 40), Room (Phase 42) and the shooting-star sky (Phase 43) draw their own
   // full-screen layers; the map chrome sleeps behind them (and fades away for the sky).
   const skyOpen = section === 'sky';
-  const rewindOpen = ['rewind', 'room', 'u', 'sky'].includes(section);
+  const rewindOpen = ['rewind', 'room', 'u', 'sky', 'build'].includes(section);
   // Rewind's entry points show once at least one year has approved cards.
   const rewindYears = useRewindYears();
   const rewindReady = Boolean(rewindYears.data?.years?.some((y) => y.count > 0));
@@ -991,6 +993,11 @@ const MapShell = () => {
           onToWorld={() => controlsRef.current?.flyToWorld()}
           onToDelhi={() => controlsRef.current?.flyToDelhi()}
         />
+        <NightRadio
+          // Phones: the People globe has its shade filter under the top bar; sit below it.
+          low={mode === 'people'}
+          onFlyTo={(pos) => controlsRef.current?.flyToPerson?.(pos)}
+        />
         {/* Phones: Rewind sits in the round-button stack (the top bar is full there; Phase 40). */}
         {rewindReady && (
           <Link
@@ -1129,6 +1136,7 @@ const MapShell = () => {
               onGoing={handleInterest}
               onPeople={handlePeople}
               signedIn={isAuthed}
+              onSignIn={signIn}
               onSave={handleSave}
               now={now}
             />
