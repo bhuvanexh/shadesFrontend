@@ -45,11 +45,17 @@ import {
   NOTES_AT,
   SCREEN_AT,
   TAP_BOXES,
+  HIP,
+  JOINTS,
   buildRoom,
   buildShell,
+  buildSleeper,
+  buildWalker,
   fairyLights,
 } from './furniture';
+import { BED, catAt, napLength, planTrip, turnTowards } from './cat';
 import Kit from './kit';
+import { KINDS, enliven } from './outdoors';
 import {
   CELLS,
   SURFACE,
@@ -69,8 +75,9 @@ import {
 } from './paint';
 
 // The room's 3D view (Phase 54). One canvas, about a dozen draw calls, and nothing is drawn while
-// nothing moves, so a room that's just open costs the phone nothing. Slow phones get fewer pixels,
-// never fewer frames. React only calls the functions this returns.
+// nothing moves, so a room nobody is looking at costs the phone nothing. Slow phones get fewer pixels,
+// never fewer frames. The small movements (snow, the cat, a record) run at a reduced rate and rest
+// when nobody is there. React only calls the functions this returns.
 
 const DEG = Math.PI / 180;
 const FOV = 24;
@@ -161,6 +168,8 @@ const artCells = () => [
   { id: 'notes', w: 488, h: 400 },
   { id: 'screen', w: 512, h: 296 },
   { id: 'plain', w: 24, h: 24 },
+  // Colours for the filler spines: painted, so the covers' own glow doesn't bleach them.
+  ...SPINES.map((_, i) => ({ id: `spine${i}`, w: 24, h: 24 })),
 ];
 
 /**
@@ -270,7 +279,12 @@ export default function createDiorama(
   // ── Light: the view outside, what it throws on the floor, neon, glows ──
   const views = {};
   const viewOf = (m) => (views[m] ||= own(paintView(m)));
-  const outside = mesh(new PlaneGeometry(1.12, 1.26), new MeshBasicMaterial({ toneMapped: false }));
+  const uTime = { value: 0 };
+  const uKind = { value: 0 };
+  const outside = mesh(
+    new PlaneGeometry(1.12, 1.26),
+    enliven(new MeshBasicMaterial({ toneMapped: false }), uTime, uKind),
+  );
   outside.position.set(0.27, 1.84, -S + 0.012);
   const beamKit = new Kit(PLAIN);
   const half = (geo, right) => {
@@ -337,9 +351,9 @@ export default function createDiorama(
     own(glowGeo),
     own(
       new ShaderMaterial({
-        uniforms: { uScale: { value: 1 }, uPower: { value: 1 } },
-        vertexShader: `attribute vec2 info; attribute vec3 color; varying vec3 vC; varying float vA; uniform float uScale;
-          void main() { vC = color; vA = info.y; vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        uniforms: { uScale: { value: 1 }, uPower: { value: 1 }, uTime },
+        vertexShader: `attribute vec2 info; attribute vec3 color; varying vec3 vC; varying float vA; uniform float uScale; uniform float uTime;
+          void main() { vC = color; vA = info.y * (info.x < 0.3 ? 0.78 + 0.22 * sin(uTime * 1.4 + position.x * 7.0 + position.z * 5.0) : 1.0); vec4 mv = modelViewMatrix * vec4(position, 1.0);
           gl_PointSize = info.x * uScale / -mv.z; gl_Position = projectionMatrix * mv; }`,
         fragmentShader: `varying vec3 vC; varying float vA; uniform float uPower;
           void main() { float d = 1.0 - min(1.0, length(gl_PointCoord - 0.5) * 2.0); gl_FragColor = vec4(vC * d * d * d * vA * uPower, 1.0);
@@ -409,6 +423,167 @@ export default function createDiorama(
   armSpin.add(arm);
   deck.add(armSpin);
   scene.add(deck);
+
+  // ── The cat: curled up, or on its feet with every joint turned on the graphics chip ──
+  const sleepKit = new Kit(PLAIN);
+  sleepKit.pop = [0, 0, 0, 0.5];
+  buildSleeper(sleepKit);
+  const sleeper = mesh(
+    sleepKit.geometry('matte'),
+    popping(new MeshLambertMaterial({ vertexColors: true }), uT),
+    { cast: true, receive: true },
+  );
+  sleeper.position.set(BED.x, BED.y, BED.z);
+  sleeper.rotation.y = BED.heading;
+  const walkKit = new Kit(PLAIN);
+  buildWalker(walkKit);
+  const joints = Array.from({ length: 7 }, () => new Vector2()); // x: up and down, y: side to side
+  const walkMat = new MeshLambertMaterial({
+    vertexColors: true,
+    emissive: '#6b3a14',
+    emissiveIntensity: 0.55,
+  });
+  walkMat.onBeforeCompile = (shader) => {
+    shader.uniforms.uJoint = { value: joints };
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        attribute vec4 aPop;
+        uniform vec2 uJoint[7];
+        vec3 bend(vec3 v, vec2 a) {
+          v.xy = mat2(cos(a.x), sin(a.x), -sin(a.x), cos(a.x)) * v.xy;
+          v.xz = mat2(cos(a.y), -sin(a.y), sin(a.y), cos(a.y)) * v.xz;
+          return v;
+        }`,
+      )
+      .replace(
+        '#include <beginnormal_vertex>',
+        '#include <beginnormal_vertex>\nvec2 joint = uJoint[int(aPop.w + 0.5)];\nobjectNormal = bend(objectNormal, joint);',
+      )
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\ntransformed = aPop.xyz + bend(transformed - aPop.xyz, joint);',
+      );
+  };
+  walkMat.customProgramCacheKey = () => 'cat';
+  const walker = mesh(walkKit.geometry('matte'), walkMat, { receive: true });
+  const cat = new Group();
+  const tilt = new Group();
+  walker.position.set(-HIP[0], -HIP[1], 0);
+  tilt.add(walker);
+  cat.add(tilt);
+  cat.visible = false;
+  scene.add(cat);
+  // Its shadow is a soft patch that follows it: redrawing real shadows every frame would cost far more.
+  const catShade = mesh(
+    new PlaneGeometry(0.52, 0.3),
+    new MeshBasicMaterial({
+      map: blob,
+      color: '#000',
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -3,
+    }),
+    { order: 2 },
+  );
+  catShade.rotation.order = 'YXZ';
+  catShade.visible = false;
+  let trip = null;
+  let outings = 0;
+  let nap = napLength(0);
+  let out = 0;
+  let heading = 0;
+  let surprise = 0;
+  const CAT = 1.18;
+  const wakeCat = () => {
+    if (trip) {
+      surprise = 0.35;
+      return;
+    }
+    trip = planTrip(outings === 0 ? 0 : Math.floor(Math.random() * 3));
+    outings += 1;
+    out = 0;
+    heading = 1.25;
+    sleeper.visible = false;
+    cat.visible = true;
+    redrawShadow();
+  };
+  const moveCat = (dt, t) => {
+    if (!trip) {
+      const b = 1 + Math.sin(t * 1.7) * 0.022;
+      sleeper.scale.set(1 + (1 - b) * 0.4, b, 1 + (b - 1) * 0.6);
+      nap -= dt;
+      if (nap < 0 && clock > popEnd) wakeCat();
+      return;
+    }
+    out += dt;
+    if (out >= trip.length) {
+      trip = null;
+      nap = napLength(outings);
+      cat.visible = false;
+      catShade.visible = false;
+      sleeper.visible = true;
+      redrawShadow();
+      return;
+    }
+    const c = catAt(trip, out);
+    surprise = Math.max(0, surprise - dt);
+    const hop = Math.sin((surprise / 0.35) * Math.PI) * 0.07;
+    heading = turnTowards(heading, c.heading, dt * (c.air ? 12 : 4.5));
+    const ground = c.y > 0.02 ? c.y : 0.026;
+    const swing = Math.sin((c.stride / 0.25) * Math.PI * 2) * (c.stride ? 0.5 : 0);
+    const lean = c.sit * 0.42;
+    cat.position.set(c.x, ground + hop + Math.abs(swing) * 0.008, c.z);
+    cat.rotation.y = heading;
+    cat.scale.set(CAT, CAT * (0.6 + 0.4 * c.up), CAT);
+    tilt.position.set(HIP[0], HIP[1] - c.sit * 0.062, 0);
+    tilt.rotation.z = lean + c.air * 0.12;
+    const set = (name, up, side = 0) => joints[JOINTS[name]].set(up, side);
+    set('head', -lean * 0.8 + Math.sin(t * 0.9) * 0.05, Math.sin(t * 0.6) * (c.sit ? 0.5 : 0.12));
+    set('frontLeft', swing - lean + c.air * 0.9);
+    set('frontRight', -swing - lean + c.air * 0.7);
+    set('backLeft', -swing + c.sit * (1.4 - lean) - c.air * 0.8);
+    set('backRight', swing + c.sit * (1.4 - lean) - c.air * 1);
+    set('tail', c.sit * 0.7 - lean, Math.sin(t * (c.sit ? 1.6 : 3)) * 0.45);
+    catShade.visible = ground < 0.3;
+    catShade.position.set(c.x, (ground < 0.1 ? 0.027 : ground) + 0.002, c.z);
+    catShade.rotation.set(-Math.PI / 2, heading, 0);
+    catShade.material.opacity = 0.5 * (1 - c.air * 0.6);
+  };
+
+  // ── Snow drifting round the box at night ──
+  let snow = null;
+  const makeSnow = () => {
+    const rnd = seeded(53);
+    const at = [];
+    while (at.length < 110 * 3) {
+      const [x, z] = [-5 + rnd() * 9, -5 + rnd() * 9];
+      if (x > -S - 0.2 && z > -S - 0.2 && x < S + 0.2 && z < S + 0.2) continue;
+      at.push(x, rnd() * 8, z);
+    }
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(new Float32Array(at), 3));
+    snow = new Points(
+      own(g),
+      own(
+        new ShaderMaterial({
+          uniforms: { uTime, uScale: glows.material.uniforms.uScale },
+          vertexShader: `uniform float uTime; uniform float uScale; void main() { vec3 p = position;
+            p.y = mod(position.y - uTime * (0.32 + fract(position.x * 7.3) * 0.2), 8.0) - 2.4;
+            p.x += sin(uTime * 0.5 + position.z * 3.0) * 0.18; vec4 mv = modelViewMatrix * vec4(p, 1.0);
+            gl_PointSize = (0.035 + fract(position.z * 5.1) * 0.035) * uScale / -mv.z; gl_Position = projectionMatrix * mv; }`,
+          fragmentShader:
+            'void main() { float d = 1.0 - min(1.0, length(gl_PointCoord - 0.5) * 2.0); gl_FragColor = vec4(0.9, 0.92, 1.0, d * 0.62); }',
+          transparent: true,
+          depthWrite: false,
+        }),
+      ),
+    );
+    snow.frustumCulled = false;
+    scene.add(snow);
+  };
 
   // ── Rain round the box ──
   let rain = null;
@@ -519,11 +694,12 @@ export default function createDiorama(
           0.036,
           tall,
           0.19,
-          SPINES[(i * 3 + n) % SPINES.length],
+          '#fff',
           p[0] - 0.085 + n * 0.041,
           p[1] - h / 2 + tall / 2 - 0.004,
           p[2] - 0.085,
           0.004,
+          { cell: `spine${(i * 3 + n) % SPINES.length}` },
         );
       }
     }
@@ -543,6 +719,11 @@ export default function createDiorama(
     const mine = generation;
     pen.fillStyle = '#fff';
     pen.fillRect(rects.plain.x - 4, rects.plain.y - 4, rects.plain.w + 8, rects.plain.h + 8);
+    SPINES.forEach((c, i) => {
+      const { x, y, w, h } = rects[`spine${i}`];
+      pen.fillStyle = c;
+      pen.fillRect(x - 4, y - 4, w + 8, h + 8);
+    });
     drawNotes(pen, rects.notes, next.notes, next.notesEmpty);
     drawScreen(pen, rects.screen, next.screen);
     const waiting = [];
@@ -625,6 +806,9 @@ export default function createDiorama(
     soft.material.opacity = m.floorShade;
     if (mood === 'rain' && !rain) makeRain();
     if (rain) rain.visible = mood === 'rain';
+    uKind.value = KINDS.indexOf(mood);
+    if (mood === 'night' && !snow && !lowEnd && !still) makeSnow();
+    if (snow) snow.visible = mood === 'night';
     if (contents) {
       nameTex?.dispose();
       nameTex = paintNeon(contents.name, m.neon);
@@ -714,6 +898,9 @@ export default function createDiorama(
   let frames = 0;
   let shown = false;
   let dead = false;
+  // After two minutes with nobody touching anything, the small movements rest until someone does.
+  let seen = performance.now();
+  const REST_AFTER = 120_000;
   const ask = () => {
     if (raf || dead || !shown) return;
     last = 0;
@@ -728,15 +915,16 @@ export default function createDiorama(
     for (const p of Object.keys(cur))
       if (Math.abs(goal[p] - cur[p]) > (p[0] === 'd' ? 0.4 : 0.0015)) moving = true;
     if (picked ? lifted < 1 : lift.visible) moving = true;
-    const ambient = !still && (playing || mood === 'rain');
-    // Rain and a turning record alone don't need every frame.
-    if (!moving && ambient && gap < 0.03) {
+    const ambient = !still && (playing || trip || now - seen < REST_AFTER);
+    // Small movements don't need every frame: 30 a second for the cat, a record or rain, 20 for snow.
+    const every = trip || playing || mood === 'rain' ? 0.031 : 0.048;
+    if (!moving && ambient && gap < (lowEnd ? every * 1.5 : every)) {
       last ||= now;
       raf = requestAnimationFrame(tick);
       return;
     }
     last = now;
-    const dt = Math.min(0.05, gap);
+    const dt = Math.min(0.1, gap);
     const ease = still ? 1 : 1 - Math.exp(-dt * 5.2);
     for (const p of Object.keys(cur)) {
       const d = goal[p] - cur[p];
@@ -759,6 +947,10 @@ export default function createDiorama(
       lift.position.set(...p).addScaledVector(new Vector3(...n), 0.004 + lifted * 0.13);
       lift.scale.setScalar(1 + lifted * 0.1);
       if (!lifted && !picked) lift.visible = false;
+    }
+    if (!still) {
+      uTime.value = (now / 1000) % 3600;
+      moveCat(dt, now / 1000);
     }
     if (playing && !still) {
       vinyl.rotation.y -= dt * 3.5;
@@ -793,8 +985,13 @@ export default function createDiorama(
   };
   const watcher = new ResizeObserver(resize);
   watcher.observe(host);
-  const wake = () => !document.hidden && ask();
+  const wake = () => {
+    seen = performance.now();
+    if (!document.hidden) ask();
+  };
   document.addEventListener('visibilitychange', wake);
+  const SIGNS = ['pointerdown', 'pointermove', 'keydown'];
+  SIGNS.forEach((e) => window.addEventListener(e, wake, { passive: true }));
 
   // ── Touch: drag turns the room, pinch or wheel comes closer, a tap picks ──
   const ray = new Raycaster();
@@ -815,6 +1012,9 @@ export default function createDiorama(
     );
   };
   const hit = new Vector3();
+  const hit2 = new Vector3();
+  const catBox = new Box3();
+  const catSize = new Vector3(0.36, 0.3, 0.36);
   const under = (e) => {
     const r = canvas.getBoundingClientRect();
     point.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
@@ -826,6 +1026,8 @@ export default function createDiorama(
       if (!best || d < best.d) best = { d, ...answer };
     };
     for (const [id, box] of boxes) test(box, { id });
+    const at = trip ? cat.position : sleeper.position;
+    test(catBox.setFromCenterAndSize(hit2.copy(at).setY(at.y + 0.1), catSize), { id: 'cat' }, 0.4);
     for (const list of ['films', 'books', 'music'])
       for (let i = 0; i < counts[list]; i += 1)
         test(coverBox(COVERS[list][i]), { id: list, item: [list, i] }, 0.35);
@@ -876,6 +1078,11 @@ export default function createDiorama(
     start = null;
     if (!tapped || e.type === 'pointercancel') return;
     const found = under(e);
+    if (found?.id === 'cat') {
+      if (!still) wakeCat();
+      onFirstTouch?.();
+      return;
+    }
     onTap?.(found?.id || null, found?.item || null);
   };
   const wheel = (e) => {
@@ -925,6 +1132,7 @@ export default function createDiorama(
       cancelAnimationFrame(raf);
       watcher.disconnect();
       document.removeEventListener('visibilitychange', wake);
+      SIGNS.forEach((e) => window.removeEventListener(e, wake));
       nameTex?.dispose();
       trash.forEach((x) => x.dispose());
       gl.dispose();

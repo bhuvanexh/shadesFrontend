@@ -101,7 +101,6 @@ export const fairyLights = () => {
 
 export const buildRoom = (k) => {
   const rnd = seeded(4242);
-  const still = { still: true };
 
   // Floor, rug and the pale edge where the walls are cut open.
   k.sheetOf(S * 2, S * 2, '#ffffff', 0, 0.002, 0, { r: lay, cell: 'floor' });
@@ -331,38 +330,6 @@ export const buildRoom = (k) => {
     k.box(0.46, 0.15, 0.32, '#ffc77f', 0.25, 0.53, -0.6, 0.07, { r: [0.4, -0.1, 0] });
     k.box(0.3, 0.12, 0.24, '#7d62c9', 0.04, 0.6, -0.47, 0.055, { r: [0.62, 0.2, 0] });
     k.add(cloth(1.15, 0.07, 0.38, 0.008), '#2f7f9f', 0.02, 0.56, 0.62, { cell: 'knit' });
-    // the cat, asleep
-    const fur = '#eca75f';
-    const dark = '#c97a3c';
-    k.piece(
-      0.2,
-      0.592,
-      0.6,
-      38,
-      () => {
-        k.ball(0.15, fur, 0, 0.055, 0, [1.25, 0.7, 0.95]);
-        k.ball(0.08, fur, 0.155, 0.062, 0.07, [1.05, 0.88, 0.95]);
-        for (const s of [-1, 1]) {
-          k.add(new ConeGeometry(0.028, 0.055, 4), dark, 0.15 + s * 0.038, 0.136, 0.06, {
-            r: [0, 0.8, -s * 0.25],
-          });
-          k.ball(
-            0.007,
-            INK,
-            0.232 - (s > 0 ? 0 : 0.012),
-            0.07,
-            0.07 + s * 0.028,
-            [0.5, 0.35, 1.4],
-            { seg: 6 },
-          );
-        }
-        k.ball(0.009, '#ff8f9f', 0.241, 0.056, 0.07, undefined, { seg: 6 });
-        k.ring(0.125, 0.027, dark, 0.03, 0.028, 0.02, { r: [Math.PI / 2, 0, -0.2], arc: 2.5 });
-        for (const x of [-0.08, -0.015, 0.05])
-          k.ring(0.104, 0.009, dark, x, 0.06, 0, { r: [0, Math.PI / 2, 0.4], arc: 2.4, seg: 14 });
-      },
-      still,
-    );
   });
 
   // ── Bedside: a stool with a mushroom lamp and chai ──
@@ -457,6 +424,88 @@ export const buildRoom = (k) => {
   }
   for (const p of bulbs)
     k.ball(0.02, '#ffe0a0', p.x, p.y - 0.022, p.z, [1, 1.25, 1], { seg: 8, ...LIT });
+};
+
+const FUR = '#eca75f';
+const STRIPE = '#c97a3c';
+
+/** The cat curled up asleep, on its own so it can breathe and get up. */
+export const buildSleeper = (k) => {
+  k.ball(0.15, FUR, 0, 0.055, 0, [1.25, 0.7, 0.95]);
+  k.ball(0.08, FUR, 0.155, 0.062, 0.07, [1.05, 0.88, 0.95]);
+  for (const s of [-1, 1]) {
+    k.add(new ConeGeometry(0.028, 0.055, 4), STRIPE, 0.15 + s * 0.038, 0.136, 0.06, {
+      r: [0, 0.8, -s * 0.25],
+    });
+    k.ball(0.007, INK, 0.232 - (s > 0 ? 0 : 0.012), 0.07, 0.07 + s * 0.028, [0.5, 0.35, 1.4], {
+      seg: 6,
+    });
+  }
+  k.ball(0.009, '#ff8f9f', 0.241, 0.056, 0.07, undefined, { seg: 6 });
+  k.ring(0.125, 0.027, STRIPE, 0.03, 0.028, 0.02, { r: [Math.PI / 2, 0, -0.2], arc: 2.5 });
+  for (const x of [-0.08, -0.015, 0.05])
+    k.ring(0.104, 0.009, STRIPE, x, 0.06, 0, { r: [0, Math.PI / 2, 0.4], arc: 2.4, seg: 14 });
+};
+
+/** Joints of the walking cat, in the order the engine poses them. */
+export const JOINTS = {
+  body: 0,
+  head: 1,
+  frontLeft: 2,
+  frontRight: 3,
+  backLeft: 4,
+  backRight: 5,
+  tail: 6,
+};
+export const HIP = [-0.095, 0.12];
+/** The cat on its feet, looking along +x. Each part turns about its joint on the graphics chip. */
+export const buildWalker = (k) => {
+  const part = (joint, x, y, z, build) => {
+    k.pop = [x, y, z, JOINTS[joint]];
+    build();
+  };
+  part('body', 0, 0, 0, () => {
+    k.ball(0.068, FUR, 0, 0.146, 0, [1.95, 1, 0.9]);
+    k.ball(0.062, FUR, 0.075, 0.15, 0, [1.1, 1.08, 0.95]);
+    k.ball(0.066, FUR, -0.08, 0.142, 0, [1.12, 1.06, 1]);
+    for (const x of [-0.07, -0.02, 0.03])
+      k.ring(0.064, 0.007, STRIPE, x, 0.15, 0, { r: [0, Math.PI / 2, 0], arc: Math.PI, seg: 12 });
+  });
+  part('head', 0.115, 0.185, 0, () => {
+    k.ball(0.056, FUR, 0.155, 0.212, 0, [1, 0.94, 1.06]);
+    k.ball(0.028, CREAM, 0.196, 0.196, 0, [0.9, 0.75, 1.15], { seg: 10 });
+    k.ball(0.007, '#ff8f9f', 0.22, 0.205, 0, undefined, { seg: 6 });
+    for (const s of [-1, 1]) {
+      k.add(new ConeGeometry(0.022, 0.05, 4), STRIPE, 0.145, 0.268, s * 0.034, {
+        r: [s * 0.2, 0.8, 0],
+      });
+      k.ball(0.009, INK, 0.2, 0.223, s * 0.024, [0.6, 1.15, 0.9], { seg: 8 });
+    }
+  });
+  for (const [joint, x, z] of [
+    ['frontLeft', 0.085, -0.034],
+    ['frontRight', 0.085, 0.034],
+    ['backLeft', -0.095, -0.038],
+    ['backRight', -0.095, 0.038],
+  ])
+    part(joint, x, 0.12, z, () => {
+      k.tube(0.024, 0.015, 0.11, FUR, x, 0.068, z, { seg: 9 });
+      k.ball(0.02, CREAM, x + 0.007, 0.013, z, [1.25, 0.65, 1], { seg: 8 });
+    });
+  part('tail', -0.14, 0.165, 0, () => {
+    for (let i = 0; i < 9; i += 1) {
+      const t = i / 8;
+      k.ball(
+        0.019 - t * 0.006,
+        i > 6 ? CREAM : i % 2 ? STRIPE : FUR,
+        -0.145 - Math.sin(t * 1.5) * 0.085,
+        0.165 + t * 0.15,
+        0,
+        [1, 1.2, 1],
+        { seg: 8 },
+      );
+    }
+  });
 };
 
 /** The outside of the box: a slab and two thick walls with a pale cut edge. */
