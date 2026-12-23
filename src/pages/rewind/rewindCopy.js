@@ -46,9 +46,9 @@ const copy = {
   anyYear: 'Rewind any year',
 
   pricesCta: 'Street inflation, 1995 → now',
-  pricesLine: 'Momos, Maggi, Delhi petrol, the dollar & gold.',
+  pricesLine: 'What the same hundred rupees used to buy.',
   pricesIntroLead: 'remember when',
-  pricesIntroLine: '₹20 bought a plate of momos. Here’s how everything climbed.',
+  pricesIntroLine: 'Everything cost less. Here’s how much less.',
   pricesThen: (y) => `in ${y}`,
   pricesNow: (y) => `in ${y}`,
   timesMore: (x) => `${x} more`,

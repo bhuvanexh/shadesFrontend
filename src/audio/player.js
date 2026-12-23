@@ -38,31 +38,59 @@ const writeCachedUrl = (key, url) => {
   }
 };
 
+const artistOf = (track) =>
+  String(track?.artist || track?.creator || track?.subtitle || '')
+    .split('·')[0]
+    .trim();
+const payloadOf = (hit, track) => ({
+  previewUrl: hit.previewUrl,
+  thumbUrl:
+    track.thumbUrl ||
+    (hit.artworkUrl100 ? hit.artworkUrl100.replace(/\/\d+x\d+bb\./, '/600x600bb.') : null),
+  trackName: hit.trackName || track.title,
+  artistName: hit.artistName || track.subtitle,
+});
+
 /** Build a clean search query from a catalogue/track object. Pure. */
 export const buildPreviewQuery = (track) => {
   if (!track) return '';
   const title = String(track.title || '').trim();
-  const artist = String(track.artist || track.creator || track.subtitle || '')
-    .split('·')[0]
-    .trim();
-  return [title, artist].filter(Boolean).join(' ').trim();
+  return [title, artistOf(track)].filter(Boolean).join(' ').trim();
 };
 
-/** Pick the best matching iTunes song result with a previewUrl. Pure. */
-export const pickBestPreview = (results = [], wantTitle = '') => {
+const norm = (s) =>
+  String(s || '')
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')
+    .trim();
+/** One title contains the other ("Labon Ko" ~ "Labon Ko (From …)"). Empty never matches. */
+const sameTitle = (a, b) => {
+  const x = norm(a);
+  const y = norm(b);
+  return Boolean(x && y) && (x === y || x.includes(y) || y.includes(x));
+};
+
+/**
+ * The iTunes result that really is this track, or null: never a different song under this title.
+ * Prefers a result by the wanted artist. `album` also accepts any song from that album. Pure.
+ */
+export const pickBestPreview = (
+  results = [],
+  wantTitle = '',
+  { artist = '', album = false } = {},
+) => {
   const songs = (results || []).filter((r) => r?.previewUrl);
-  if (!songs.length) return null;
-  const norm = (s) =>
-    String(s || '')
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, ' ')
-      .trim();
-  const target = norm(wantTitle);
-  if (target) {
-    const exact = songs.find((r) => norm(r.trackName).includes(target) || target.includes(norm(r.trackName)));
-    if (exact) return exact;
-  }
-  return songs[0];
+  if (!norm(wantTitle)) return songs[0] || null;
+  const matches = songs.filter(
+    (r) => sameTitle(r.trackName, wantTitle) || (album && sameTitle(r.collectionName, wantTitle)),
+  );
+  const words = norm(artist)
+    .split(' ')
+    .filter((w) => w.length > 2);
+  const byArtist = (r) => words.some((w) => norm(r.artistName).split(' ').includes(w));
+  if (words.length) return matches.find(byArtist) || null;
+  return matches[0] || null;
 };
 
 /**
@@ -106,16 +134,10 @@ export const resolvePreview = async (track, { fetchImpl = globalThis.fetch } = {
         const res = await fetchImpl(url, { signal: AbortSignal.timeout?.(4500) });
         if (res.ok) {
           const data = await res.json();
-          const hit = pickBestPreview(data.results, track.title);
+          // Looked up by Apple's own id: any song it returns belongs to this track or album.
+          const hit = pickBestPreview(data.results);
           if (hit) {
-            const payload = {
-              previewUrl: hit.previewUrl,
-              thumbUrl:
-                track.thumbUrl ||
-                (hit.artworkUrl100 ? hit.artworkUrl100.replace(/\/\d+x\d+bb\./, '/600x600bb.') : null),
-              trackName: hit.trackName || track.title,
-              artistName: hit.artistName || track.subtitle,
-            };
+            const payload = payloadOf(hit, track);
             writeCachedUrl(cacheKey, JSON.stringify(payload));
             return payload;
           }
@@ -126,21 +148,17 @@ export const resolvePreview = async (track, { fetchImpl = globalThis.fetch } = {
           term: query,
           entity: 'song',
           country: 'IN',
-          limit: '5',
+          limit: '12',
         })}`;
         const res = await fetchImpl(url, { signal: AbortSignal.timeout?.(4500) });
         if (res.ok) {
           const data = await res.json();
-          const hit = pickBestPreview(data.results, track.title);
+          const hit = pickBestPreview(data.results, track.title, {
+            artist: artistOf(track),
+            album: track.kind === 'album',
+          });
           if (hit) {
-            const payload = {
-              previewUrl: hit.previewUrl,
-              thumbUrl:
-                track.thumbUrl ||
-                (hit.artworkUrl100 ? hit.artworkUrl100.replace(/\/\d+x\d+bb\./, '/600x600bb.') : null),
-              trackName: hit.trackName || track.title,
-              artistName: hit.artistName || track.subtitle,
-            };
+            const payload = payloadOf(hit, track);
             writeCachedUrl(cacheKey, JSON.stringify(payload));
             return payload;
           }
@@ -242,7 +260,8 @@ export const playNeedleDrop = () => {
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
     const d = buf.getChannelData(0);
     for (let i = 0; i < len; i += 1) {
-      d[i] = Math.random() > 0.988 ? (Math.random() * 2 - 1) * 0.45 : (Math.random() * 2 - 1) * 0.02;
+      d[i] =
+        Math.random() > 0.988 ? (Math.random() * 2 - 1) * 0.45 : (Math.random() * 2 - 1) * 0.02;
     }
     const noise = ctx.createBufferSource();
     noise.buffer = buf;
@@ -339,17 +358,31 @@ const startBeatLoop = () => {
   beatRaf = requestAnimationFrame(tick);
 };
 
+// Safari only lets an <audio> play after a tap has started it once, and the preview's address arrives
+// after a network call, too late for that. So the first play() starts a silent clip inside the tap.
+const SILENCE =
+  'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+let unlocked = false;
+const isSilence = () => String(audioEl?.src || '').startsWith('data:');
+const unlock = (el) => {
+  if (unlocked || !el) return;
+  unlocked = true;
+  el.src = SILENCE;
+  Promise.resolve(el.play?.()).catch(() => {});
+};
+
 const ensureAudio = () => {
   if (audioEl || typeof Audio === 'undefined') return audioEl;
   audioEl = new Audio();
   audioEl.preload = 'auto';
   audioEl.volume = 0.82;
   audioEl.addEventListener('timeupdate', () => {
-    if (!audioEl.duration) return;
+    if (!audioEl.duration || isSilence()) return;
     current = { ...current, progress: Math.min(1, audioEl.currentTime / audioEl.duration) };
     emit();
   });
   audioEl.addEventListener('playing', () => {
+    if (isSilence()) return;
     setState({ status: 'playing' });
     startBeatLoop();
   });
@@ -358,12 +391,14 @@ const ensureAudio = () => {
     if (current.status === 'playing') setState({ status: 'paused' });
   });
   audioEl.addEventListener('ended', () => {
+    if (isSilence()) return;
     stopBeatLoop();
     const cb = onEndedCallback;
     setState({ status: 'idle', progress: 0 });
     cb?.();
   });
   audioEl.addEventListener('error', () => {
+    if (isSilence() || !audioEl.getAttribute('src')) return;
     stopBeatLoop();
     setState({ status: 'unavailable', progress: 0 });
   });
@@ -408,6 +443,8 @@ export const audioPlayer = {
   },
 
   pause: () => {
+    // Also cancels a song that is still loading, so it can't start after the pause.
+    playToken += 1;
     audioEl?.pause();
     stopBeatLoop();
     if (current.track) setState({ status: 'paused' });
@@ -426,15 +463,22 @@ export const audioPlayer = {
 
   play: async (track, { needle = false, onEnded = null } = {}) => {
     if (!track) return false;
-    const token = ++playToken;
-    onEndedCallback = onEnded;
     const el = ensureAudio();
     const key = trackKeyOf(track);
-    const same = trackKeyOf(current.track) === key && el?.src;
+    const same = trackKeyOf(current.track) === key;
+
+    // Already on: asking again never restarts it.
+    if (same && (current.status === 'playing' || current.status === 'loading')) {
+      if (onEnded) onEndedCallback = onEnded;
+      return true;
+    }
+    const token = ++playToken;
+    // Resuming keeps what should happen at the end (the radio's next song).
+    if (onEnded || !same) onEndedCallback = onEnded;
 
     if (needle) playNeedleDrop();
 
-    if (same && current.status === 'paused') {
+    if (same && current.status === 'paused' && el?.src && !isSilence()) {
       try {
         await el.play();
         return true;
@@ -444,6 +488,7 @@ export const audioPlayer = {
       }
     }
 
+    unlock(el);
     setState({ status: 'loading', track: { ...track, key }, progress: 0 });
     const resolved = await resolvePreview(track);
     if (token !== playToken) return false;

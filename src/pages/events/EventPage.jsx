@@ -234,6 +234,7 @@ const EventPage = () => {
         </button>
         <TasteLine taste={event.taste} />
         <SoloLobbyBox
+          key={event.id || event._id}
           event={event}
           signedIn={signedIn}
           onSignIn={ctx.signIn}

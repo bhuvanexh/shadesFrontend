@@ -1,11 +1,7 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Check, Sparkles, StickyNote, Trash2, X } from 'lucide-react';
-import {
-  useApproveRoomNote,
-  useCreateRoomNote,
-  useDeleteRoomNote,
-} from '../../../api/users';
+import { useApproveRoomNote, useCreateRoomNote, useDeleteRoomNote } from '../../../api/users';
 import { playTapeSlap } from '../../../audio/player';
 import { NOTE_SWATCHES } from './roomSkins';
 
@@ -48,7 +44,11 @@ const StickyNotesSheet = ({ username, isSelf, notesData, onClose }) => {
   };
 
   return (
-    <div className="r3-sheet is-about r3-notes-sheet" role="dialog" aria-label="Corkboard sticky notes">
+    <div
+      className="r3-sheet is-about r3-notes-sheet"
+      role="dialog"
+      aria-label="Corkboard sticky notes"
+    >
       <button
         type="button"
         className="r3-sheet-close r3-icon"

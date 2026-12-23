@@ -76,10 +76,13 @@ export const createAmbient = (map, { onOpen }) => {
     });
     return { el, marker };
   });
+  /** A full-screen page (the room) covers the map: nothing to animate (N178). */
+  const covered = () => document.documentElement.hasAttribute('data-map-covered');
+
   const twinkle = () => {
     // Low-end phones skip the twinkle: <html data-lowend="true"> (set by the theme, as for the grain).
     if (document.documentElement.dataset.lowend === 'true') return;
-    if (!active || busy(map)) return;
+    if (!active || busy(map) || covered()) return;
     const lit = pick(inView(), PEOPLE.twinkleCount);
     lit.forEach((p, i) => {
       const { el, marker } = glows[i];
@@ -145,7 +148,7 @@ export const createAmbient = (map, { onOpen }) => {
   };
 
   const bubble = () => {
-    if (!active || busy(map)) return;
+    if (!active || busy(map) || covered()) return;
     const zoom = map.getZoom();
     // Close up the pills already name everyone; far out there are too few pixels.
     if (zoom >= PEOPLE.tier3Min || zoom < PEOPLE.levels.localMin - 0.5) {
@@ -165,7 +168,7 @@ export const createAmbient = (map, { onOpen }) => {
     const item = pillItem(person, shade);
     hideBubble();
     window.setTimeout(() => {
-      if (!active || busy(map)) return;
+      if (!active || busy(map) || covered()) return;
       face.src = avatarSrc(person.avatarId, 'sm') || '';
       name.textContent = `@${person.username}`;
       icon.innerHTML = SHADE_SVG[item.shade] || ''; // constant markup from shadeIcons.js

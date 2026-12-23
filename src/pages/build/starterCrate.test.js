@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   STARTER_DECKS,
   buildPreviewProfile,
+  mergeIntoShades,
   toShadePayloads,
   toggleCratePick,
 } from './starterCrate';
@@ -22,9 +23,57 @@ describe('Phase 50 15-second crate-digging room builder helpers', () => {
     expect(removed.picks).toHaveLength(4);
   });
 
+  it('adds to an existing shade and never drops what is in it', () => {
+    const mine = [
+      {
+        shade: 'music',
+        lists: {
+          artists: [{ rank: 1, item: { title: 'FKJ', provider: 'itunes', providerId: '1' } }],
+          songs: [
+            { rank: 1, item: { title: 'Mine', provider: 'itunes', providerId: '7' } },
+            { rank: 2, item: { title: 'Typed', provider: 'text', providerId: 'x' } },
+          ],
+        },
+      },
+    ];
+    const add = [
+      { provider: 'itunes', providerId: '7' },
+      { provider: 'itunes', providerId: '9' },
+      { text: 'typed' },
+    ];
+    expect(mergeIntoShades([{ shadeId: 'music', lists: { songs: add } }], mine)).toEqual([
+      {
+        shadeId: 'music',
+        lists: {
+          artists: [{ provider: 'itunes', providerId: '1' }],
+          songs: [
+            { provider: 'itunes', providerId: '7' },
+            { text: 'Typed' },
+            { provider: 'itunes', providerId: '9' },
+          ],
+        },
+      },
+    ]);
+    const full = [
+      {
+        shade: 'film',
+        lists: { films: Array.from({ length: 5 }, (_, i) => ({ item: { title: `F${i}` } })) },
+      },
+    ];
+    expect(
+      mergeIntoShades([{ shadeId: 'film', lists: { films: [{ text: 'New' }] } }], full)[0].lists
+        .films,
+    ).toEqual(Array.from({ length: 5 }, (_, i) => ({ text: `F${i}` })));
+  });
+
   it('builds a Room3D-compatible preview profile and clean save payloads', () => {
     const picks = [
-      { ...STARTER_DECKS.music[0], provider: 'itunes', providerId: '12345', thumbUrl: 'https://img/1.jpg' },
+      {
+        ...STARTER_DECKS.music[0],
+        provider: 'itunes',
+        providerId: '12345',
+        thumbUrl: 'https://img/1.jpg',
+      },
       STARTER_DECKS.film[0],
       STARTER_DECKS.books[0],
     ];

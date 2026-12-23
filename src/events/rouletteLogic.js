@@ -14,69 +14,56 @@ export const METRO_LINES = Object.freeze({
 const RULES = [
   {
     line: 'yellow',
-    rx: /hauz khas|saket|malviya|green park|qutab|chhatarpur|vasant kunj|gurgaon|gurugram|cyber|iffco|sikanderpur|mg road|civil lines|vishwavidyalaya|north campus|gtb|chandni chowk|ina|jor bagh|patel chowk/i,
+    rx: /\b(hauz khas|saket|malviya|green park|qutab|chhatarpur|iffco|sikanderpur|mg road|civil lines|vishwavidyalaya|north campus|gtb nagar|chandni chowk|ina|jor bagh|patel chowk)\b/i,
   },
   {
     line: 'violet',
-    rx: /lodhi|khan market|mandi house|ito|jangpura|lajpat|moolchand|kailash|nehru place|kalkaji|cr park|okhla|jasola|faridabad|habitat|sunder nursery/i,
+    rx: /\b(lodhi|khan market|mandi house|ito|jangpura|lajpat|moolchand|kailash colony|nehru place|kalkaji|jasola|faridabad|habitat centre|sunder nursery)\b/i,
   },
   {
     line: 'magenta',
-    rx: /vasant vihar|munirka|iit|panchsheel|greater kailash|chirag delhi|jamia|janakpuri|botanical/i,
+    rx: /\b(vasant vihar|munirka|iit|panchsheel|greater kailash|cr park|chirag delhi|jamia|okhla|botanical garden)\b/i,
   },
   {
     line: 'pink',
-    rx: /south ex|sarojini|bhikaji|dilli haat|nizamuddin|ashram|mayur vihar|anand vihar|punjabi bagh|netaji subhash/i,
+    rx: /\b(south ex(tension)?|sarojini|bhikaji|nizamuddin|ashram|punjabi bagh|netaji subhash)\b/i,
   },
   {
     line: 'blue',
-    rx: /connaught|cp\b|rajiv chowk|barakhamba|janpath|karol bagh|rajendra|patel nagar|rajouri|tagore|dwarka|laxmi nagar|preet vihar|noida|yamuna/i,
+    rx: /\b(connaught|cp|rajiv chowk|barakhamba|karol bagh|rajendra place|patel nagar|rajouri|tagore garden|dwarka|laxmi nagar|noida|yamuna bank|janakpuri|mayur vihar|anand vihar)\b/i,
   },
   {
     line: 'red',
-    rx: /shahdara|kashmere|tis hazari|rohini|pitampura|rithala|dilshad/i,
+    rx: /\b(shahdara|kashmere|tis hazari|rohini|pitampura|rithala|dilshad)\b/i,
   },
 ];
 
-/** Map an event's area/venue/coordinates to a Delhi Metro line badge. Pure. */
+/** The Metro line for an event's area or venue, or null when we don't know it (never a guess). Pure. */
 export const metroForEvent = (event = {}) => {
-  const hay = `${event.area || ''} ${event.venueName || ''} ${event.address || ''}`;
-  for (const r of RULES) {
-    if (r.rx.test(hay)) return METRO_LINES[r.line];
-  }
-  const [lng, lat] = event.location?.coordinates || [];
-  if (Number.isFinite(lat) && Number.isFinite(lng)) {
-    if (lat < 28.51 || lng < 77.12) return METRO_LINES.yellow; // Gurgaon / Chhatarpur corridor
-    if (lng > 77.28) return METRO_LINES.blue; // Noida / East Delhi corridor
-    if (lat < 28.57) return METRO_LINES.magenta; // South Delhi belt
-  }
-  return METRO_LINES.yellow;
+  const hay = `${event.area || ''} ${event.venueName || ''}`;
+  const rule = RULES.find((r) => r.rx.test(hay));
+  return rule ? METRO_LINES[rule.line] : null;
 };
+
+const SOUTH =
+  /\b(hauz khas|saket|malviya|lodhi|kailash|vasant|lajpat|nehru place|green park|sunder nursery|habitat|qutab|chhatarpur|safdarjung|mehrauli|okhla|south ex|panchsheel|munirka|defence colony|shahpur jat|cr park|kalkaji)\b/i;
 
 export const matchesBudget = (event, budget = 'any') => {
   if (budget === 'any') return true;
   const kind = event.price?.kind || event.priceKind || 'unknown';
   const amt = event.price?.amountInr ?? event.priceAmount ?? null;
   if (budget === 'free') return kind === 'free' || amt === 0;
-  if (budget === 'under500') return kind === 'free' || (Number.isFinite(amt) && amt >= 0 && amt <= 500);
+  if (budget === 'under500')
+    return kind === 'free' || (Number.isFinite(amt) && amt >= 0 && amt <= 500);
   return true;
 };
 
 export const matchesCorridor = (event, corridor = 'any') => {
   if (corridor === 'any') return true;
-  const line = metroForEvent(event);
-  const hay = `${event.area || ''} ${event.venueName || ''}`.toLowerCase();
-  if (corridor === 'south') {
-    return (
-      line.id === 'magenta' ||
-      line.id === 'yellow' ||
-      /hauz khas|saket|malviya|lodhi|greater kailash|vasant|lajpat|nehru place|green park|sunder|habitat/.test(
-        hay,
-      )
-    );
-  }
-  if (corridor === 'yellow') return line.id === 'yellow';
-  if (corridor === 'central_blue') return line.id === 'blue' || line.id === 'violet' || line.id === 'red';
+  if (corridor === 'south') return SOUTH.test(`${event.area || ''} ${event.venueName || ''}`);
+  const line = metroForEvent(event)?.id;
+  if (corridor === 'yellow') return line === 'yellow';
+  if (corridor === 'central_blue') return ['blue', 'violet', 'red'].includes(line);
   return true;
 };
 

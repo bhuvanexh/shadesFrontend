@@ -11,7 +11,7 @@ import './nightRadio.css';
  * Compact pill when closed (fits 360px phones below the top bar); expands into a 3-frequency
  * analog LED deck with FM static sweeps, auto-advance, globe fly-to, and 1-tap room peek.
  */
-const NightRadio = ({ onFlyTo }) => {
+const NightRadio = ({ onFlyTo, low = false }) => {
   const [open, setOpen] = useState(false);
   const [freq, setFreq] = useState('98.3');
   const [cursor, setCursor] = useState(0);
@@ -31,20 +31,22 @@ const NightRadio = ({ onFlyTo }) => {
   const isPlaying = isRadioTrackActive && audio.status === 'playing';
 
   const spinIndex = useCallback(
-    (nextIndex, nextList = playlist, { withStatic = false } = {}) => {
+    (nextIndex, nextList = playlist, { withStatic = false, tries = 1 } = {}) => {
       if (!nextList.length) return;
       const safe = ((nextIndex % nextList.length) + nextList.length) % nextList.length;
       const target = nextList[safe];
       setCursor(safe);
       if (withStatic) playStaticSweep();
-      audioPlayer.play(
-        { ...target, source: `radio:${freq}` },
-        {
-          onEnded: () => {
-            spinIndex(safe + 1, nextList, { withStatic: false });
-          },
-        },
-      );
+      audioPlayer
+        .play(
+          { ...target, source: `radio:${freq}` },
+          { onEnded: () => spinIndex(safe + 1, nextList) },
+        )
+        .then((ok) => {
+          // No preview for this one: move on instead of going silent (at most once round the list).
+          if (!ok && tries < nextList.length && audioPlayer.getState().status === 'unavailable')
+            spinIndex(safe + 1, nextList, { tries: tries + 1 });
+        });
     },
     [freq, playlist],
   );
@@ -72,7 +74,7 @@ const NightRadio = ({ onFlyTo }) => {
 
   if (!open) {
     return (
-      <div className="nr-anchor" style={{ '--nr-accent': station.accent }}>
+      <div className={`nr-anchor${low ? ' is-low' : ''}`} style={{ '--nr-accent': station.accent }}>
         <button
           type="button"
           className={`nr-pill surf${isPlaying ? ' is-live' : ''}`}
@@ -99,7 +101,7 @@ const NightRadio = ({ onFlyTo }) => {
 
   return (
     <aside
-      className={`nr-deck surf${isPlaying ? ' is-live' : ''}`}
+      className={`nr-deck surf${isPlaying ? ' is-live' : ''}${low ? ' is-low' : ''}`}
       style={{ '--nr-accent': station.accent }}
       aria-label="Delhi Night Radio tuner"
     >
@@ -146,9 +148,19 @@ const NightRadio = ({ onFlyTo }) => {
         <div className="nr-now">
           <div className="nr-art">
             {audio.track?.thumbUrl && isRadioTrackActive ? (
-              <img src={audio.track.thumbUrl} alt="" decoding="async" referrerPolicy="no-referrer" />
+              <img
+                src={audio.track.thumbUrl}
+                alt=""
+                decoding="async"
+                referrerPolicy="no-referrer"
+              />
             ) : currentTrack.thumbUrl ? (
-              <img src={currentTrack.thumbUrl} alt="" decoding="async" referrerPolicy="no-referrer" />
+              <img
+                src={currentTrack.thumbUrl}
+                alt=""
+                decoding="async"
+                referrerPolicy="no-referrer"
+              />
             ) : (
               <span>FM</span>
             )}
@@ -159,7 +171,7 @@ const NightRadio = ({ onFlyTo }) => {
             <small>
               {currentTrack.isLiveRoom
                 ? `Live from @${currentTrack.username}’s room · ${currentTrack.locality}`
-                : `Signal over ${currentTrack.locality || 'Delhi NCR'}`}
+                : `From our crate, picked for ${currentTrack.locality || 'Delhi NCR'}`}
             </small>
           </div>
         </div>

@@ -28,6 +28,31 @@ describe('Phase 50 audio preview & beat engine', () => {
     expect(hit.previewUrl).toBe('https://cdn.example/2.m4a');
   });
 
+  it('never returns a different song: no match, wrong artist, or a script it can’t read', () => {
+    const songs = [
+      { trackName: 'Come Through', artistName: 'Umair', previewUrl: 'https://cdn.example/1.m4a' },
+      { trackName: 'Nanchaku', artistName: 'Jazzy Nanu', previewUrl: 'https://cdn.example/2.m4a' },
+    ];
+    expect(pickBestPreview(songs, 'Nanchaku', { artist: 'Seedhe Maut' })).toBeNull();
+    expect(pickBestPreview(songs, 'Something Else')).toBeNull();
+    expect(pickBestPreview(songs, 'दिल से')).toBeNull();
+    expect(pickBestPreview(songs, 'Nanchaku').previewUrl).toBe('https://cdn.example/2.m4a');
+    expect(
+      pickBestPreview(
+        [
+          {
+            trackName: 'Weird Fishes',
+            collectionName: 'In Rainbows',
+            artistName: 'Radiohead',
+            previewUrl: 'x',
+          },
+        ],
+        'In Rainbows',
+        { artist: 'Radiohead', album: true },
+      ),
+    ).toBeTruthy();
+  });
+
   it('resolves a preview via mocked fetch and upgrades artwork to 600px', async () => {
     const fakeFetch = async () => ({
       ok: true,

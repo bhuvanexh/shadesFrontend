@@ -34,11 +34,7 @@ import {
   YearOutroSlide,
   YearPricesSlide,
 } from './Slides';
-import {
-  adjacentPlayableYear,
-  defaultPlayableYear,
-  eraProfileFor,
-} from './eraThemes';
+import { adjacentPlayableYear, defaultPlayableYear, eraProfileFor } from './eraThemes';
 import { lookFor, readBorn } from './rewindLogic';
 import { useShareImage } from './useRewindActions';
 import copy from './rewindCopy';
@@ -218,11 +214,7 @@ const Home = ({ onClose }) => {
       )}
 
       {crateCount > 0 && (
-        <button
-          type="button"
-          className="rw-tile is-crate"
-          onClick={() => navigate('/build')}
-        >
+        <button type="button" className="rw-tile is-crate" onClick={() => navigate('/build')}>
           <h2>
             <DoorOpen size={20} aria-hidden="true" /> {crateCount} kept{' '}
             {crateCount === 1 ? 'classic' : 'classics'} in your room crate
@@ -249,15 +241,13 @@ const YearStory = ({ year, onClose }) => {
   const navigate = useNavigate();
   const { data, isPending, isError } = useRewindYear(year);
   const years = useRewindYears();
-  const ready = useMemo(
-    () => (years.data?.years || []).filter((y) => y.count > 0),
-    [years.data],
-  );
+  const ready = useMemo(() => (years.data?.years || []).filter((y) => y.count > 0), [years.data]);
   const [run, setRun] = useState(0);
   const [duelChoice, setDuelChoice] = useState(null);
   const [guessPick, setGuessPick] = useState(null);
   const [crateCount, setCrateCount] = useState(() => readSavedCrate().length);
   const [soundOn, setSoundOn] = useState(() => !audioPlayer.getState().muted);
+  const quietRef = useRef(false);
 
   const eraProfile = useMemo(() => eraProfileFor(year), [year]);
   const prevPlayable = useMemo(() => adjacentPlayableYear(ready, year, -1), [ready, year]);
@@ -271,15 +261,18 @@ const YearStory = ({ year, onClose }) => {
   const refreshCrate = useCallback(() => setCrateCount(readSavedCrate().length), []);
 
   const toggleSound = useCallback(() => {
-    setSoundOn((cur) => {
-      const next = !cur;
-      audioPlayer.setMuted(!next);
-      if (next && audioPlayer.getState().status !== 'playing' && eraProfile.anthem) {
-        audioPlayer.play({ ...eraProfile.anthem, source: `rewind:${year}` });
-      }
-      return next;
-    });
-  }, [eraProfile, year]);
+    const next = !soundOn;
+    setSoundOn(next);
+    audioPlayer.setMuted(!next);
+    // Unmuting never starts music on a loss or a tragedy.
+    if (
+      next &&
+      !quietRef.current &&
+      audioPlayer.getState().status !== 'playing' &&
+      eraProfile.anthem
+    )
+      audioPlayer.play({ ...eraProfile.anthem, source: `rewind:${year}` });
+  }, [soundOn, eraProfile, year]);
 
   const slides = useMemo(() => {
     if (!data) return [];
@@ -290,9 +283,7 @@ const YearStory = ({ year, onClose }) => {
         look: [eraProfile.bg, eraProfile.accent],
         duration: 3400,
         track: eraProfile.anthem,
-        render: () => (
-          <YearIntroSlide year={year} count={cards.length} eraProfile={eraProfile} />
-        ),
+        render: () => <YearIntroSlide year={year} count={cards.length} eraProfile={eraProfile} />,
       },
     ];
 
@@ -402,6 +393,7 @@ const YearStory = ({ year, onClose }) => {
   const handleSlideChange = useCallback(
     (_idx, slide) => {
       if (!slide) return;
+      quietRef.current = Boolean(slide.quiet);
       // Respectful silence on loss & tragedy diya slides.
       if (slide.quiet) {
         audioPlayer.pause();
@@ -410,7 +402,10 @@ const YearStory = ({ year, onClose }) => {
       if (!soundOn) return;
       if (slide.track) {
         audioPlayer.play({ ...slide.track, source: `rewind:${year}` });
-      } else if (audioPlayer.getState().status === 'idle' && eraProfile.anthem) {
+      } else if (
+        !['playing', 'loading'].includes(audioPlayer.getState().status) &&
+        eraProfile.anthem
+      ) {
         audioPlayer.play({ ...eraProfile.anthem, source: `rewind:${year}` });
       }
     },
@@ -588,7 +583,14 @@ const RewindPage = () => {
     track(EVENTS.REWIND_OPENED, { from: ['intro', 'topbar'].includes(from) ? from : 'link' });
   }, []);
 
-  useEffect(() => () => audioPlayer.stop(), []);
+  // Leaving: stop, and give the sound back (muting Rewind must not mute rooms and the radio).
+  useEffect(
+    () => () => {
+      audioPlayer.stop();
+      audioPlayer.setMuted(false);
+    },
+    [],
+  );
 
   let view;
   if (rest === '' || rest === '/') view = <Home onClose={close} />;

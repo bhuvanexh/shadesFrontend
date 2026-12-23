@@ -95,8 +95,7 @@
   padding: 12px;
   border-radius: 18px;
   border: 1px solid color-mix(in srgb, var(--nr-accent, #a6ff4d) 45%, #ffffff1a);
-  background:
-    linear-gradient(180deg, #161422f2, #0b0a12f5);
+  background: linear-gradient(180deg, #161422f2, #0b0a12f5);
   backdrop-filter: blur(18px);
   color: #f3f5fa;
   box-shadow:
@@ -272,5 +271,13 @@
   .nr-deck.is-live .nr-eq i {
     animation: none;
     height: 75%;
+  }
+}
+
+/* People globe on phones: below the shade filter. */
+@media (max-width: 767px) {
+  .nr-anchor.is-low,
+  .nr-deck.is-low {
+    top: calc(env(safe-area-inset-top) + 118px);
   }
 }

@@ -77,7 +77,8 @@ export const ERA_PROFILES = Object.freeze({
         { label: '₹650', value: 650 },
       ],
       answer: '~₹250 / GB',
-      punchline: 'We rationing-toggled mobile data off after every WhatsApp text — until September 2016.',
+      punchline:
+        'We rationing-toggled mobile data off after every WhatsApp text — until September 2016.',
     },
   },
   2020: {
@@ -91,8 +92,16 @@ export const ERA_PROFILES = Object.freeze({
     duel: {
       kicker: '2020 LOCKDOWN 1:30 AM',
       prompt: 'Midnight during lockdown — pick your arena:',
-      a: { id: 'ludo', title: 'Ludo King Betrayals', sub: 'Cutting your cousin’s token at home stretch' },
-      b: { id: 'amongus', title: 'Among Us on Discord', sub: 'Swearing you were doing wires in Electrical' },
+      a: {
+        id: 'ludo',
+        title: 'Ludo King Betrayals',
+        sub: 'Cutting your cousin’s token at home stretch',
+      },
+      b: {
+        id: 'amongus',
+        title: 'Among Us on Discord',
+        sub: 'Swearing you were doing wires in Electrical',
+      },
     },
     guess: {
       kicker: '2020 DELHI METRO CHECK',
@@ -103,7 +112,8 @@ export const ERA_PROFILES = Object.freeze({
         { label: '169 days', value: 169, correct: true },
       ],
       answer: '169 days',
-      punchline: 'Trains stopped on 22 March and didn’t roll again until the Yellow Line opened on 7 September.',
+      punchline:
+        'Trains stopped on 22 March and didn’t roll again until the Yellow Line opened on 7 September.',
     },
   },
 });
@@ -146,7 +156,9 @@ export const adjacentPlayableYear = (ready = [], currentYear, dir = 1) => {
   if (!list.length) return null;
   const idx = list.indexOf(Number(currentYear));
   if (idx === -1) {
-    return dir > 0 ? list.find((y) => y > currentYear) ?? null : [...list].reverse().find((y) => y < currentYear) ?? null;
+    return dir > 0
+      ? (list.find((y) => y > currentYear) ?? null)
+      : ([...list].reverse().find((y) => y < currentYear) ?? null);
   }
   return list[idx + dir] ?? null;
 };

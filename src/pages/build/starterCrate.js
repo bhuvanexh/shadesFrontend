@@ -44,7 +44,7 @@ export const STARTER_DECKS = Object.freeze({
       shade: 'music',
       list: 'songs',
       kind: 'song',
-      title: 'Nanchaku',
+      title: 'Namastute',
       subtitle: 'Seedhe Maut · 2021',
       accent: '#a6ff4d',
       bg: '#102109',
@@ -312,13 +312,18 @@ export const toggleCratePick = (picks, rawItem) => {
   const item = normalizePick(rawItem);
   if (!item) return { picks, status: 'invalid' };
   const exists = picks.some(
-    (p) => p.id === item.id || (p.shade === item.shade && p.title.toLowerCase() === item.title.toLowerCase()),
+    (p) =>
+      p.id === item.id ||
+      (p.shade === item.shade && p.title.toLowerCase() === item.title.toLowerCase()),
   );
   if (exists) {
     return {
       picks: picks.filter(
         (p) =>
-          !(p.id === item.id || (p.shade === item.shade && p.title.toLowerCase() === item.title.toLowerCase())),
+          !(
+            p.id === item.id ||
+            (p.shade === item.shade && p.title.toLowerCase() === item.title.toLowerCase())
+          ),
       ),
       status: 'removed',
     };
@@ -331,8 +336,15 @@ export const toggleCratePick = (picks, rawItem) => {
 };
 
 /** Build a mock `profile` shape so `<Room3D previewMode profile={...} />` renders immediately! Pure. */
-export const buildPreviewProfile = (picks, { username = 'your_room', avatarId = 'av04', roomSkin = 'chungking' } = {}) => {
-  const byShade = { music: { albums: [], songs: [], artists: [] }, film: { films: [], directors: [] }, books: { books: [], authors: [] } };
+export const buildPreviewProfile = (
+  picks,
+  { username = 'your_room', avatarId = 'av04', roomSkin = 'chungking' } = {},
+) => {
+  const byShade = {
+    music: { albums: [], songs: [], artists: [] },
+    film: { films: [], directors: [] },
+    books: { books: [], authors: [] },
+  };
   for (const p of picks) {
     const bucket = byShade[p.shade]?.[p.list];
     if (!bucket) continue;
@@ -380,6 +392,40 @@ export const toShadePayloads = (picks) => {
   }
   return Object.entries(grouped).map(([shadeId, lists]) => ({ shadeId, lists }));
 };
+
+const entryOf = (item) =>
+  item?.provider && item.provider !== 'text' && item.providerId
+    ? { provider: item.provider, providerId: String(item.providerId) }
+    : { text: item?.title };
+const sameEntry = (e) =>
+  e.text ? `t:${e.text.trim().toLowerCase()}` : `${e.provider}:${e.providerId}`;
+
+/**
+ * Add crate picks to the shades someone already has: saving a shade replaces it, so everything in it
+ * goes back first, in order, and new picks join at the end (up to `max` per list, as the server allows). Pure.
+ * mine: GET /users/me/shades → [{ shade, lists: { songs: [{ rank, item }] } }].
+ */
+export const mergeIntoShades = (payloads, mine = [], max = MAX_PER_SHADE) =>
+  payloads.map(({ shadeId, lists }) => {
+    const have = mine.find((s) => s.shade === shadeId);
+    const out = {};
+    for (const [id, entries] of Object.entries(have?.lists || {}))
+      if (entries?.length) out[id] = entries.map((e) => entryOf(e.item));
+    for (const [id, entries] of Object.entries(lists)) {
+      const kept = out[id] || [];
+      const titles = new Set(
+        (have?.lists?.[id] || []).map((e) => e.item?.title?.trim().toLowerCase()),
+      );
+      const keys = new Set(kept.map(sameEntry));
+      out[id] = [
+        ...kept,
+        ...entries.filter(
+          (e) => !keys.has(sameEntry(e)) && !(e.text && titles.has(e.text.trim().toLowerCase())),
+        ),
+      ].slice(0, Math.max(max, kept.length));
+    }
+    return { shadeId, lists: out };
+  });
 
 export const readSavedCrate = () => {
   try {

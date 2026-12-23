@@ -26,7 +26,7 @@ export const RADIO_STATIONS = Object.freeze([
 ]);
 
 export const PIRATE_CRATES = Object.freeze({
-  '98.3': [
+  98.3: [
     {
       id: 'fm983-pcrc',
       title: 'Memory Box',
@@ -36,7 +36,7 @@ export const PIRATE_CRATES = Object.freeze({
     },
     {
       id: 'fm983-sm',
-      title: 'Nanchaku',
+      title: 'Namastute',
       subtitle: 'Seedhe Maut',
       locality: 'Malviya Nagar',
       pos: [77.2095, 28.5342],
@@ -77,7 +77,7 @@ export const PIRATE_CRATES = Object.freeze({
       pos: [77.2281, 28.5841],
     },
   ],
-  '102.4': [
+  102.4: [
     {
       id: 'fm1024-kk',
       title: 'Labon Ko',

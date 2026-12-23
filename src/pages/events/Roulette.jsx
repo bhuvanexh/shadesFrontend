@@ -69,7 +69,7 @@ const Roulette = () => {
   const shareStub = async (ev, metro) => {
     const url = `${window.location.origin}/e/${encodeURIComponent(ev.id)}`;
     const when = whenLabel(ev.startsAt, ctx.now);
-    const text = `🎟️ ${ev.title} (${when} · ${ev.venueName || ev.area} · ${metro.label})`;
+    const text = `🎟️ ${ev.title} (${when} · ${ev.venueName || ev.area}${metro ? ` · ${metro.label}` : ''})`;
     const how = await shareLink({ title: ev.title, text, url });
     if (how === 'copied') toast.success('Ticket link copied for WhatsApp!');
   };
@@ -157,6 +157,9 @@ const Roulette = () => {
         </button>
       </section>
 
+      {!query.isPending && !query.data?.length && sourceEvents.length > 0 && (
+        <p className="rl-empty">Nothing on then yet, so here’s what’s coming up.</p>
+      )}
       {query.isPending ? (
         <p className="rl-empty">Warming up the ticket machine…</p>
       ) : tickets.length === 0 ? (
@@ -204,16 +207,24 @@ const Roulette = () => {
                 </div>
 
                 <div className="rl-metro-row">
-                  <span className="rl-metro-badge" style={{ '--m-color': metro.color }}>
-                    <i />
-                    {metro.label} · {ev.area}
-                  </span>
+                  {metro ? (
+                    <span className="rl-metro-badge" style={{ '--m-color': metro.color }}>
+                      <i />
+                      {metro.label} · {ev.area}
+                    </span>
+                  ) : (
+                    <span className="rl-metro-badge" style={{ '--m-color': '#8a8f9c' }}>
+                      <i />
+                      {ev.area}
+                    </span>
+                  )}
                 </div>
 
                 <div className="rl-perf" aria-hidden="true" />
 
                 <div className="rl-ticket-bottom">
                   <SoloLobbyBox
+                    key={ev.id}
                     event={ev}
                     signedIn={signedIn}
                     onSignIn={ctx.signIn}

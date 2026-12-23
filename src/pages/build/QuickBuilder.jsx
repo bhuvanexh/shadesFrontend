@@ -26,6 +26,7 @@ import { ROOM_SKIN_LIST } from '../room/scene/roomSkins';
 import {
   STARTER_DECKS,
   buildPreviewProfile,
+  mergeIntoShades,
   readSavedCrate,
   toShadePayloads,
   toggleCratePick,
@@ -62,12 +63,15 @@ const QuickBuilder = () => {
   const [claimOpen, setClaimOpen] = useState(false);
   const [username, setUsername] = useState('');
   const [avatarIdx, setAvatarIdx] = useState(1);
-  const [ageOk, setAgeOk] = useState(true);
+  const [ageOk, setAgeOk] = useState(false);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     writeSavedCrate(picks);
   }, [picks]);
+
+  // The previews belong to this page.
+  useEffect(() => () => audioPlayer.stop(), []);
 
   // Quietly hydrate real album covers on the Vinyl tab via Apple's public storefront.
   useEffect(() => {
@@ -91,9 +95,10 @@ const QuickBuilder = () => {
   const enrichPickInBackground = async (item) => {
     try {
       if (item.kind === 'song') {
-        const hits = await searchItunes('song', `${item.title} ${item.subtitle.split('·')[0]}`).catch(
-          () => [],
-        );
+        const hits = await searchItunes(
+          'song',
+          `${item.title} ${item.subtitle.split('·')[0]}`,
+        ).catch(() => []);
         if (hits[0]) {
           setPicks((cur) =>
             cur.map((p) =>
@@ -171,7 +176,7 @@ const QuickBuilder = () => {
   const previewProfile = useMemo(
     () =>
       buildPreviewProfile(picks, {
-        username: user?.username || (username.trim() || 'your_room'),
+        username: user?.username || username.trim() || 'your_room',
         avatarId: user?.avatarId || AVATAR_POOL[avatarIdx % AVATAR_POOL.length],
         roomSkin: skin,
       }),
@@ -202,7 +207,9 @@ const QuickBuilder = () => {
       }
 
       await usersApi.updateMe({ roomSkin: skin }).catch(() => {});
-      const payloads = toShadePayloads(picks);
+      // Saving a shade replaces it: start from what's already there.
+      const mine = isAuthenticated ? await shadesApi.mine() : [];
+      const payloads = mergeIntoShades(toShadePayloads(picks), mine);
       for (const payload of payloads) {
         try {
           await saveShade.mutateAsync(payload);
@@ -211,12 +218,23 @@ const QuickBuilder = () => {
           const safeLists = Object.fromEntries(
             Object.entries(payload.lists).map(([listId, entries]) => [
               listId,
-              entries.map((en) => (en.text ? en : { text: picks.find((p) => String(p.providerId) === String(en.providerId))?.title || 'Classic' })),
+              entries.map((en) => {
+                const pick =
+                  !en.text && picks.find((p) => String(p.providerId) === String(en.providerId));
+                return pick ? { text: pick.title } : en;
+              }),
             ]),
           );
           await saveShade.mutateAsync({ shadeId: payload.shadeId, lists: safeLists });
         }
       }
+
+      const has = (list) => list.reduce((n, p) => n + Object.values(p.lists).flat().length, 0);
+      const before = mine
+        .filter((s) => payloads.some((p) => p.shadeId === s.shade))
+        .map((s) => ({ lists: s.lists }));
+      if (mine.length && has(payloads) < has(before) + picks.length)
+        toast('Some lists were full or already had it, so those stayed as they were.');
 
       writeSavedCrate([]);
       const link = `${window.location.origin}/u/${activeHandle}`;
@@ -236,7 +254,12 @@ const QuickBuilder = () => {
 
   if (stage === 'preview') {
     return (
-      <div className="qb-preview-layer" role="dialog" aria-modal="true" aria-label="Your 3D Room Preview">
+      <div
+        className="qb-preview-layer"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Your 3D Room Preview"
+      >
         <Room3D
           profile={previewProfile}
           editable={false}
@@ -335,7 +358,12 @@ const QuickBuilder = () => {
   const pickedIds = new Set(picks.map((p) => p.id));
 
   return (
-    <div className="qb-layer" role="dialog" aria-modal="true" aria-label="15-Second 3D Room Builder">
+    <div
+      className="qb-layer"
+      role="dialog"
+      aria-modal="true"
+      aria-label="15-Second 3D Room Builder"
+    >
       <div className="qb-shell">
         <header className="qb-head">
           <div>
@@ -403,8 +431,11 @@ const QuickBuilder = () => {
 
         <div className="qb-grid">
           {deck.map((item) => {
-            const on = pickedIds.has(item.id) ||
-              picks.some((p) => p.shade === item.shade && p.title.toLowerCase() === item.title.toLowerCase());
+            const on =
+              pickedIds.has(item.id) ||
+              picks.some(
+                (p) => p.shade === item.shade && p.title.toLowerCase() === item.title.toLowerCase(),
+              );
             const art = thumbs[item.id] || item.thumbUrl;
             return (
               <button
@@ -417,7 +448,13 @@ const QuickBuilder = () => {
               >
                 <div className="qb-card-art">
                   {art ? (
-                    <img src={art} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+                    <img
+                      src={art}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                    />
                   ) : (
                     <div className="qb-card-typo">
                       <span>{item.tag}</span>
@@ -425,7 +462,13 @@ const QuickBuilder = () => {
                     </div>
                   )}
                   <span className="qb-card-badge">
-                    {on ? <Check size={14} /> : item.kind === 'song' ? <Volume2 size={13} /> : <Plus size={14} />}
+                    {on ? (
+                      <Check size={14} />
+                    ) : item.kind === 'song' ? (
+                      <Volume2 size={13} />
+                    ) : (
+                      <Plus size={14} />
+                    )}
                   </span>
                 </div>
                 <div className="qb-card-meta">
@@ -454,7 +497,8 @@ const QuickBuilder = () => {
         <footer className="qb-foot">
           <div className="qb-crate-Tray">
             <span className="qb-count">
-              <strong>{picks.length}</strong> picked {picks.length < 3 ? `(need ${3 - picks.length} more)` : '· ready!'}
+              <strong>{picks.length}</strong> picked{' '}
+              {picks.length < 3 ? `(need ${3 - picks.length} more)` : '· ready!'}
             </span>
           </div>
           <button

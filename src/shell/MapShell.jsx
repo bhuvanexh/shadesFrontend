@@ -601,9 +601,7 @@ const MapShell = () => {
       // Rewind (Phase 40), Sky (Phase 43) and Quick Room Builder (Phase 50): the events globe stays behind.
       if ((choice === 'rewind' || choice === 'sky' || choice === 'build') && !skipped) {
         finishIntro('events');
-        navigate(
-          choice === 'sky' ? '/sky' : choice === 'build' ? '/build' : '/rewind?from=intro',
-        );
+        navigate(choice === 'sky' ? '/sky' : choice === 'build' ? '/build' : '/rewind?from=intro');
         return;
       }
       if (start === 'people' && !isAuthed) {
@@ -995,7 +993,11 @@ const MapShell = () => {
           onToWorld={() => controlsRef.current?.flyToWorld()}
           onToDelhi={() => controlsRef.current?.flyToDelhi()}
         />
-        <NightRadio onFlyTo={(pos) => controlsRef.current?.flyToPerson?.(pos)} />
+        <NightRadio
+          // Phones: the People globe has its shade filter under the top bar; sit below it.
+          low={mode === 'people'}
+          onFlyTo={(pos) => controlsRef.current?.flyToPerson?.(pos)}
+        />
         {/* Phones: Rewind sits in the round-button stack (the top bar is full there; Phase 40). */}
         {rewindReady && (
           <Link
@@ -1134,6 +1136,7 @@ const MapShell = () => {
               onGoing={handleInterest}
               onPeople={handlePeople}
               signedIn={isAuthed}
+              onSignIn={signIn}
               onSave={handleSave}
               now={now}
             />

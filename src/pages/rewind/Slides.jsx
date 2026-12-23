@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, DoorOpen, Plus, Rewind as RewindIcon, Share2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  DoorOpen,
+  Plus,
+  Rewind as RewindIcon,
+  Share2,
+} from 'lucide-react';
 import toast from 'react-hot-toast';
 import { rewindCardImageUrl } from '../../api/rewind';
 import { shareLink } from '../../api/share';
@@ -147,7 +155,12 @@ const CardActions = ({ card, quiet, onCrateChange }) => {
         </button>
       )}
       {catalog && (
-        <button type="button" className="rw-btn is-ghost" disabled={adding} onClick={() => add(catalog)}>
+        <button
+          type="button"
+          className="rw-btn is-ghost"
+          disabled={adding}
+          onClick={() => add(catalog)}
+        >
           <Plus size={15} aria-hidden="true" /> {copy.addToShade}
         </button>
       )}
@@ -255,7 +268,9 @@ export const EraDuelSlide = ({ year, duel, picked, onPick }) => (
       })}
     </div>
     <p className="rw-footnote rw-in" style={{ '--d': 5 }}>
-      {picked ? 'Tap right edge to keep rolling →' : 'Tap your side (stamps your personal era receipt)'}
+      {picked
+        ? 'Tap right edge to keep rolling →'
+        : 'Tap your side (stamps your personal era receipt)'}
     </p>
   </div>
 );
@@ -277,6 +292,7 @@ export const EraGuessSlide = ({ year, guess, picked, onPick }) => (
           <button
             key={opt.label}
             type="button"
+            disabled={revealed}
             className={`rw-guess-btn${chosen ? ' is-chosen' : ''}${revealed && opt.correct ? ' is-correct' : ''}${revealed && chosen && !opt.correct ? ' is-wrong' : ''}`}
             onClick={() => {
               playTick();
@@ -360,7 +376,9 @@ export const YearOutroSlide = ({
       {guessPick && (
         <p>
           <span>Street memory check:</span>{' '}
-          <strong>{guessPick.correct ? 'Nailed it first try' : `Guessed ${guessPick.label}`}</strong>
+          <strong>
+            {guessPick.correct ? 'Nailed it first try' : `Guessed ${guessPick.label}`}
+          </strong>
         </p>
       )}
       <p>
@@ -561,7 +579,7 @@ export const HundredSlide = ({ points, year, nowYear }) => {
     const url = `${appOrigin()}/rewind/prices`;
     const how = await shareLink({
       title: 'Delhi Street Inflation — Shades Rewind',
-      text: `₹100 in ${year} feels like ${formatted} today in Delhi (and momos went from ₹10 to ₹70).`,
+      text: `₹100 in ${year} feels like ${formatted} today in Delhi.`,
       url,
     });
     if (how === 'copied') toast.success('Street-inflation link copied!');
