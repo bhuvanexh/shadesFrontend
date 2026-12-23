@@ -798,6 +798,259 @@
 :root[data-lowend='true'] .rw-vhs::after {
   animation: none;
 }
+
+/* ══════════ Phase 53: Era-Tape Shelf, Zine Chrome, Duels & Memory Guesses ══════════ */
+
+.rw-era-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--rw-era-accent, #ff4f96);
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--rw-era-accent, #ff4f96) 50%, transparent);
+  background: #ffffff0a;
+}
+.rw-strip.is-centered {
+  justify-content: center;
+}
+.rw-icon:disabled {
+  opacity: 0.25;
+}
+
+.rw-tapes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.rw-tape-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 13px;
+  border-radius: 16px;
+  border: 1.5px solid #ffffff17;
+  background:
+    radial-gradient(circle at 90% 10%, color-mix(in srgb, var(--tape-accent) 30%, transparent), transparent 60%),
+    var(--tape-bg, #140b1c);
+  color: #f3f5fa;
+  text-align: left;
+  transition:
+    transform 0.16s ease,
+    border-color 0.16s ease;
+}
+.rw-tape-card:active {
+  transform: scale(0.97);
+}
+.rw-tape-card.is-selected {
+  border-color: var(--tape-accent, #ff4f96);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--tape-accent, #ff4f96) 28%, transparent);
+}
+.rw-tape-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.rw-tape-year {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--tape-accent, #ff4f96);
+}
+.rw-tape-count {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #a8b0c3;
+}
+.rw-tape-badge {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: #e4e8f2;
+}
+.rw-tape-line {
+  font-size: 12px;
+  line-height: 1.3;
+  color: #b7bfd2;
+}
+.rw-tape-song {
+  margin-top: auto;
+  padding-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--tape-accent, #ff4f96);
+}
+
+.rw-tile.is-crate {
+  border-color: #ff4f9666;
+  background: linear-gradient(135deg, #280d1e, #100d18);
+}
+.rw-tile.is-crate h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 21px;
+  color: #ff85b8;
+}
+
+.rw-btn.is-kept {
+  background: #a6ff4d;
+  color: #0e1a05;
+}
+
+/* Era-authentic pop-culture chrome overlays inside StoryPlayer */
+.rw-story[data-era='1998']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(#ffffff12 1px, transparent 1px) 0 0 / 12px 12px;
+  opacity: 0.45;
+}
+.rw-story[data-era='1998'] .rw-year-chip {
+  border-radius: 3px;
+  transform: rotate(-3deg);
+}
+.rw-story[data-era='2008'] {
+  box-shadow:
+    inset 0 0 0 2px #3de8ff44,
+    0 30px 120px #000c;
+}
+.rw-story[data-era='2016'] .rw-year-chip {
+  box-shadow: 0 0 14px var(--rw-accent);
+}
+.rw-story[data-era='2020']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, #ffffff06 0 1px, transparent 1px 4px);
+}
+
+/* Solo 50/50 "This or That" Duel Slide */
+.rw-duel-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-top: 6px;
+}
+.rw-duel-card {
+  position: relative;
+  padding: 18px;
+  border-radius: 18px;
+  border: 2px solid #ffffff24;
+  background: #0a091299;
+  backdrop-filter: blur(8px);
+  color: #f3f5fa;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition:
+    transform 0.16s ease,
+    border-color 0.16s ease;
+}
+.rw-duel-card:active {
+  transform: scale(0.97);
+}
+.rw-duel-card.is-picked {
+  border-color: var(--rw-accent);
+  background: color-mix(in srgb, var(--rw-accent) 18%, #0a0912);
+  box-shadow: 0 0 28px color-mix(in srgb, var(--rw-accent) 35%, transparent);
+}
+.rw-duel-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--rw-accent);
+}
+.rw-duel-card strong {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1.02;
+}
+.rw-duel-card small {
+  font-size: 13px;
+  color: #c2c9da;
+}
+.rw-duel-stamp {
+  margin-top: 6px;
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--rw-accent);
+  color: #0b0910;
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+/* Solo "Guess Before Reveal" Street Check Slide */
+.rw-guess-opts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 8px;
+}
+.rw-guess-btn {
+  min-height: 62px;
+  padding: 10px 8px;
+  border-radius: 16px;
+  border: 2px solid #ffffff29;
+  background: #0b0a12b3;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.rw-guess-btn.is-correct {
+  border-color: #a6ff4d;
+  background: #17330c;
+  color: #caff8a;
+}
+.rw-guess-btn.is-wrong {
+  border-color: #ff5e57;
+  opacity: 0.65;
+}
+.rw-guess-reveal {
+  margin-top: 10px;
+  animation: rw-rise 0.45s var(--ease-out) both;
+}
+
+/* Personal Era Receipt on YearOutroSlide */
+.rw-receipt {
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px dashed #ffffff38;
+  background: #090810b8;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+.rw-receipt-head {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--rw-accent);
+  border-bottom: 1px solid #ffffff1a;
+  padding-bottom: 5px;
+}
+.rw-receipt p span {
+  color: #9ea7ba;
+}
 :root[data-lowend='true'] .rw-chart-line {
   filter: none;
 }

@@ -1,6 +1,10 @@
-import { useEffect, useRef } from 'react';
-import { ArrowLeft, ArrowRight, Plus, Rewind as RewindIcon, Share2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, Check, DoorOpen, Plus, Rewind as RewindIcon, Share2 } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { rewindCardImageUrl } from '../../api/rewind';
+import { shareLink } from '../../api/share';
+import { playTapeSlap, playTick } from '../../audio/player';
+import { pushToSavedCrate, readSavedCrate } from '../build/starterCrate';
 import { TYPE_LABEL, chartPath, easeOut, hundredThen, rupees, timesMore } from './rewindLogic';
 import { useAddToShade, useShareImage } from './useRewindActions';
 import copy from './rewindCopy';
@@ -64,7 +68,7 @@ const Words = ({ text, from = 1, className = '' }) => (
 
 // ---------- A year ----------
 
-export const YearIntroSlide = ({ year, count }) => {
+export const YearIntroSlide = ({ year, count, eraProfile }) => {
   const now = new Date().getFullYear();
   const ref = useCountUp(year, { format: yearText, from: now, duration: 1400, delay: 150 });
   return (
@@ -72,16 +76,14 @@ export const YearIntroSlide = ({ year, count }) => {
       <Shapes variant="vhs" />
       <div className="rw-vhs" aria-hidden="true" />
       <p className="rw-kicker rw-in" style={{ '--d': 0 }}>
-        <RewindIcon size={16} aria-hidden="true" /> {copy.yearIntroLead}
+        <RewindIcon size={16} aria-hidden="true" /> {eraProfile?.badge || copy.yearIntroLead}
       </p>
       <h2 className="rw-mega rw-in" style={{ '--d': 1 }} aria-label={String(year)}>
         <span ref={ref}>{year}</span>
       </h2>
-      {count > 0 && (
-        <p className="rw-sub rw-in" style={{ '--d': 6 }}>
-          {copy.yearIntroLine(count)}
-        </p>
-      )}
+      <p className="rw-sub rw-in" style={{ '--d': 5 }}>
+        {eraProfile?.headline || (count > 0 ? copy.yearIntroLine(count) : '')}
+      </p>
     </div>
   );
 };
@@ -102,16 +104,51 @@ const ItemCover = ({ catalog, title }) =>
     />
   ) : null;
 
-const CardActions = ({ card, quiet }) => {
+const CRATE_KINDS = new Set(['song', 'album', 'film', 'book']);
+
+const CardActions = ({ card, quiet, onCrateChange }) => {
   const { add, busy: adding } = useAddToShade();
   const { share, busy: sharing } = useShareImage();
   const catalog = card.item?.catalog;
+  const canCrate = !quiet && card.item && CRATE_KINDS.has(card.item.kind);
+  const [kept, setKept] = useState(() =>
+    canCrate
+      ? readSavedCrate().some(
+          (p) => p.title.toLowerCase() === String(card.item.title || '').toLowerCase(),
+        )
+      : false,
+  );
   const source = card.sources?.[0];
+
+  const keepForRoom = () => {
+    if (!card.item) return;
+    playTapeSlap();
+    const res = pushToSavedCrate({
+      id: `rw:${card.id}`,
+      kind: card.item.kind,
+      title: card.item.title,
+      subtitle: [card.item.creator, card.year].filter(Boolean).join(' · '),
+      thumbUrl: catalog?.thumbUrl || null,
+      provider: catalog?.provider || null,
+      providerId: catalog?.providerId || null,
+    });
+    setKept(res.status !== 'removed');
+    onCrateChange?.();
+    if (res.status === 'added') toast.success('Kept in your 3D room crate!');
+    else if (res.status === 'shade_full') toast('That wall in your starter crate has 5 picks');
+  };
+
   return (
     <div className="rw-actions rw-in" style={{ '--d': 9 }}>
+      {canCrate && (
+        <button type="button" className={`rw-btn${kept ? ' is-kept' : ''}`} onClick={keepForRoom}>
+          {kept ? <Check size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}{' '}
+          {kept ? copy.keptInCrate : copy.keepInCrate}
+        </button>
+      )}
       {catalog && (
-        <button type="button" className="rw-btn" disabled={adding} onClick={() => add(catalog)}>
-          <Plus size={16} aria-hidden="true" /> {copy.addToShade}
+        <button type="button" className="rw-btn is-ghost" disabled={adding} onClick={() => add(catalog)}>
+          <Plus size={15} aria-hidden="true" /> {copy.addToShade}
         </button>
       )}
       {!quiet && <YouTubeLink id={card.visual?.youtubeId} kind={card.item?.kind || card.type} />}
@@ -145,7 +182,7 @@ const CardActions = ({ card, quiet }) => {
 };
 
 /** One card of the year. Layout varies by type: covers float for films and music, losses go quiet. */
-export const CardSlide = ({ card, index }) => {
+export const CardSlide = ({ card, index, onCrateChange }) => {
   const variant = ['a', 'b', 'c'][index % 3];
   const quiet = card.type === 'loss' || card.type === 'tragedy';
   const item = card.item;
@@ -178,13 +215,91 @@ export const CardSlide = ({ card, index }) => {
           {card.detail}
         </p>
       )}
-      <CardActions card={card} quiet={quiet} />
+      <CardActions card={card} quiet={quiet} onCrateChange={onCrateChange} />
     </div>
   );
 };
 
-const PRICE_ORDER = ['petrol_delhi', 'usd_inr', 'gold_10g'];
-const DECIMALS = { petrol_delhi: 2, usd_inr: 2, gold_10g: 0 };
+const PRICE_ORDER = ['petrol_delhi', 'momos_plate', 'maggi_pack', 'usd_inr', 'gold_10g'];
+const DECIMALS = { petrol_delhi: 2, momos_plate: 0, maggi_pack: 0, usd_inr: 2, gold_10g: 0 };
+
+/** Phase 53: Solo 50/50 "This or That" split duel slide (zero crowd vote numbers needed). */
+export const EraDuelSlide = ({ year, duel, picked, onPick }) => (
+  <div className="rw-pane rw-duel">
+    <p className="rw-kicker rw-in" style={{ '--d': 0 }}>
+      <span className="rw-year-chip">{year}</span> {duel.kicker}
+    </p>
+    <h2 className="rw-title rw-in" style={{ '--d': 1 }}>
+      {duel.prompt}
+    </h2>
+    <div className="rw-duel-grid rw-in" style={{ '--d': 3 }}>
+      {[duel.a, duel.b].map((opt, idx) => {
+        const active = picked?.id === opt.id;
+        return (
+          <button
+            key={opt.id}
+            type="button"
+            aria-pressed={active}
+            className={`rw-duel-card is-side-${idx}${active ? ' is-picked' : ''}`}
+            onClick={() => {
+              playTapeSlap();
+              onPick(opt);
+            }}
+          >
+            <span className="rw-duel-tag">{idx === 0 ? 'SIDE A' : 'SIDE B'}</span>
+            <strong>{opt.title}</strong>
+            <small>{opt.sub}</small>
+            {active && <em className="rw-duel-stamp">STAMPED ON RECEIPT ✓</em>}
+          </button>
+        );
+      })}
+    </div>
+    <p className="rw-footnote rw-in" style={{ '--d': 5 }}>
+      {picked ? 'Tap right edge to keep rolling →' : 'Tap your side (stamps your personal era receipt)'}
+    </p>
+  </div>
+);
+
+/** Phase 53: Solo "Guess Before Reveal" memory cliffhanger slide. */
+export const EraGuessSlide = ({ year, guess, picked, onPick }) => (
+  <div className="rw-pane rw-guess">
+    <p className="rw-kicker rw-in" style={{ '--d': 0 }}>
+      <span className="rw-year-chip">{year}</span> {guess.kicker}
+    </p>
+    <h2 className="rw-title rw-in" style={{ '--d': 1 }}>
+      {guess.question}
+    </h2>
+    <div className="rw-guess-opts rw-in" style={{ '--d': 3 }}>
+      {guess.options.map((opt) => {
+        const chosen = picked?.value === opt.value;
+        const revealed = Boolean(picked);
+        return (
+          <button
+            key={opt.label}
+            type="button"
+            className={`rw-guess-btn${chosen ? ' is-chosen' : ''}${revealed && opt.correct ? ' is-correct' : ''}${revealed && chosen && !opt.correct ? ' is-wrong' : ''}`}
+            onClick={() => {
+              playTick();
+              onPick(opt);
+            }}
+          >
+            <span>{opt.label}</span>
+            {revealed && opt.correct && <b>✓</b>}
+          </button>
+        );
+      })}
+    </div>
+    {picked && (
+      <div className="rw-guess-reveal">
+        <p className="rw-mega is-price">{guess.answer}</p>
+        <p className="rw-line">
+          {picked.correct ? 'Spot on. ' : 'Wild, right? '}
+          {guess.punchline}
+        </p>
+      </div>
+    )}
+  </div>
+);
 
 const PriceRow = ({ id, value, d }) => {
   const decimals = DECIMALS[id];
@@ -214,29 +329,68 @@ export const YearPricesSlide = ({ year, prices }) => (
   </div>
 );
 
-export const YearOutroSlide = ({ year, first, last, onYear, onClose, onReplay, onLife }) => (
+export const YearOutroSlide = ({
+  year,
+  eraProfile,
+  prevYear,
+  nextYear,
+  duelChoice,
+  guessPick,
+  crateCount = 0,
+  onYear,
+  onOpenRoom,
+  onClose,
+  onReplay,
+}) => (
   <div className="rw-pane rw-outro">
     <Shapes variant="b" />
     <p className="rw-kicker rw-in" style={{ '--d': 0 }}>
-      {copy.yearOutroLead}
+      YOUR {year} ERA RECEIPT
     </p>
     <h2 className="rw-mega rw-in" style={{ '--d': 1 }}>
       {year}
     </h2>
+    <div className="rw-receipt rw-in" style={{ '--d': 2 }}>
+      <p className="rw-receipt-head">{eraProfile?.badge || `REWIND ${year}`}</p>
+      {duelChoice && (
+        <p>
+          <span>Your allegiance:</span> <strong>{duelChoice.title}</strong>
+        </p>
+      )}
+      {guessPick && (
+        <p>
+          <span>Street memory check:</span>{' '}
+          <strong>{guessPick.correct ? 'Nailed it first try' : `Guessed ${guessPick.label}`}</strong>
+        </p>
+      )}
+      <p>
+        <span>Room crate:</span>{' '}
+        <strong>
+          {crateCount > 0
+            ? `${crateCount} ${crateCount === 1 ? 'classic' : 'classics'} ready for your wall`
+            : 'Tap + Keep on any song or film to stock your 3D room'}
+        </strong>
+      </p>
+    </div>
     <div className="rw-outro-actions rw-in" style={{ '--d': 3 }}>
-      {year < last && (
-        <button type="button" className="rw-btn" onClick={() => onYear(year + 1)}>
-          {copy.nextYear(year + 1)} <ArrowRight size={16} aria-hidden="true" />
+      {onOpenRoom && (
+        <button type="button" className="rw-btn" onClick={onOpenRoom}>
+          <DoorOpen size={16} aria-hidden="true" />{' '}
+          {crateCount > 0
+            ? `Drop ${crateCount} kept ${crateCount === 1 ? 'pick' : 'picks'} into my 3D Room`
+            : 'Build my 3D Room in 15s'}
         </button>
       )}
-      {year > first && (
-        <button type="button" className="rw-btn is-ghost" onClick={() => onYear(year - 1)}>
-          <ArrowLeft size={16} aria-hidden="true" /> {copy.prevYear(year - 1)}
+      {nextYear && (
+        <button type="button" className="rw-btn is-ghost" onClick={() => onYear(nextYear)}>
+          Play {nextYear} tape <ArrowRight size={16} aria-hidden="true" />
         </button>
       )}
-      <button type="button" className="rw-btn is-ghost" onClick={onLife}>
-        {copy.lifeCta}
-      </button>
+      {prevYear && (
+        <button type="button" className="rw-btn is-ghost" onClick={() => onYear(prevYear)}>
+          <ArrowLeft size={16} aria-hidden="true" /> Back to {prevYear} tape
+        </button>
+      )}
       <button type="button" className="rw-link" onClick={onReplay}>
         {copy.replay}
       </button>
@@ -402,6 +556,16 @@ export const SeriesSlide = ({ series }) => {
 export const HundredSlide = ({ points, year, nowYear }) => {
   const v = hundredThen(points, year, nowYear);
   const ref = useCountUp(v, { format: (n) => rupees(n, 0), from: 100, duration: 1500, delay: 400 });
+  const sharePrices = async () => {
+    const formatted = rupees(v, 0);
+    const url = `${appOrigin()}/rewind/prices`;
+    const how = await shareLink({
+      title: 'Delhi Street Inflation — Shades Rewind',
+      text: `₹100 in ${year} feels like ${formatted} today in Delhi (and momos went from ₹10 to ₹70).`,
+      url,
+    });
+    if (how === 'copied') toast.success('Street-inflation link copied!');
+  };
   return (
     <div className="rw-pane rw-hundred">
       <Shapes variant="a" />
@@ -414,6 +578,11 @@ export const HundredSlide = ({ points, year, nowYear }) => {
       <p className="rw-sub rw-in" style={{ '--d': 3 }}>
         {copy.hundredLine(rupees(v, 0))}
       </p>
+      <div className="rw-actions rw-in" style={{ '--d': 4 }}>
+        <button type="button" className="rw-btn" onClick={sharePrices}>
+          <Share2 size={16} aria-hidden="true" /> Share street inflation
+        </button>
+      </div>
       <p className="rw-footnote rw-in" style={{ '--d': 5 }}>
         {copy.pricesSource}
       </p>

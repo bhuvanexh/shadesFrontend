@@ -1,6 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Play, Rewind as RewindIcon, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Disc3,
+  DoorOpen,
+  Play,
+  Rewind as RewindIcon,
+  X,
+} from 'lucide-react';
 import {
   rewindLifeImageUrl,
   useRewindLife,
@@ -9,9 +17,13 @@ import {
   useRewindYears,
 } from '../../api/rewind';
 import track, { EVENTS } from '../../analytics/track';
+import { audioPlayer, playStaticSweep, playTick } from '../../audio/player';
+import { readSavedCrate } from '../build/starterCrate';
 import StoryPlayer from './StoryPlayer';
 import {
   CardSlide,
+  EraDuelSlide,
+  EraGuessSlide,
   HundredSlide,
   LifeIntroSlide,
   LifeOutroSlide,
@@ -22,14 +34,15 @@ import {
   YearOutroSlide,
   YearPricesSlide,
 } from './Slides';
-import { lookFor, readBorn, saveBorn } from './rewindLogic';
+import {
+  adjacentPlayableYear,
+  defaultPlayableYear,
+  eraProfileFor,
+} from './eraThemes';
+import { lookFor, readBorn } from './rewindLogic';
 import { useShareImage } from './useRewindActions';
 import copy from './rewindCopy';
 import './rewind.css';
-
-// Rewind (Phase 40, spec §11.5): a full-screen layer over the map (the one map stays loaded
-// behind it). Routes: /rewind (pick a year, your life, prices), /rewind/:year, /rewind/life?born=,
-// /rewind/prices. Public, no account.
 
 const INTRO_LOOK = ['#0b0614', '#ff4f96'];
 const OUTRO_LOOK = ['#12051a', '#3de8ff'];
@@ -41,8 +54,6 @@ const Loading = () => (
     <span className="sr-only">Loading</span>
   </div>
 );
-
-// ---------- Home: the year dial ----------
 
 /** Odometer digits: each digit is a column of 0–9 that slides (transform only). */
 const Odometer = ({ value }) => (
@@ -65,41 +76,40 @@ const Odometer = ({ value }) => (
   </span>
 );
 
+// ---------- Home: Flagship Era Tapes Shelf (zero dead "Coming soon" chips) ----------
+
 const Home = ({ onClose }) => {
   const navigate = useNavigate();
   const { data, isPending, isError } = useRewindYears();
   const years = useMemo(() => data?.years || [], [data]);
-  const ready = years.filter((y) => y.count > 0);
+  const ready = useMemo(() => years.filter((y) => y.count > 0), [years]);
   const [year, setYear] = useState(null);
-  const [born, setBorn] = useState(() => readBorn() || '');
-  const stripRef = useRef(null);
-  const selected = year ?? ready[ready.length - 1]?.year ?? data?.last ?? 2026;
-  const info = years.find((y) => y.year === selected);
-  const playable = Boolean(info?.count);
+  const [crateCount] = useState(() => readSavedCrate().length);
 
-  // Keep the chosen year's chip in view.
-  useEffect(() => {
-    const el = stripRef.current?.querySelector(`[data-year="${selected}"]`);
-    el?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
-  }, [selected]);
+  const selected = year ?? defaultPlayableYear(ready);
+  const profile = eraProfileFor(selected);
+  const prevPlayable = adjacentPlayableYear(ready, selected, -1);
+  const nextPlayable = adjacentPlayableYear(ready, selected, 1);
 
-  const move = (d) => {
-    const i = years.findIndex((y) => y.year === selected);
-    const next = years[i + d];
-    if (next) setYear(next.year);
+  const move = (dir) => {
+    const target = adjacentPlayableYear(ready, selected, dir);
+    if (target) {
+      playTick();
+      setYear(target);
+    }
   };
 
-  const bornNum = Number(born);
-  const bornOk = Number.isInteger(bornNum) && bornNum >= 1940 && bornNum <= (data?.last || 2026);
-  const goLife = (e) => {
-    e.preventDefault();
-    if (!bornOk) return;
-    saveBorn(bornNum);
-    navigate(`/rewind/life?born=${bornNum}`);
+  const launchTape = (y) => {
+    playStaticSweep();
+    const p = eraProfileFor(y);
+    if (p.anthem) {
+      audioPlayer.play({ ...p.anthem, source: `rewind:${y}` });
+    }
+    navigate(`/rewind/${y}`);
   };
 
   return (
-    <div className="rw-home">
+    <div className="rw-home" style={{ '--rw-era-accent': profile.accent }}>
       <header className="rw-home-top">
         <p className="rw-home-brand">
           <RewindIcon size={18} aria-hidden="true" /> {copy.title}
@@ -110,7 +120,7 @@ const Home = ({ onClose }) => {
       </header>
 
       <section className="rw-dial" aria-label={copy.pickYear}>
-        <p className="rw-home-tagline">{copy.tagline}</p>
+        <p className="rw-era-kicker">{profile.badge}</p>
         {isPending ? (
           <Loading />
         ) : isError || !ready.length ? (
@@ -121,74 +131,105 @@ const Home = ({ onClose }) => {
               <button
                 type="button"
                 className="rw-icon is-big"
-                aria-label={copy.prevYear(selected - 1)}
+                disabled={!prevPlayable}
+                aria-label={prevPlayable ? copy.prevYear(prevPlayable) : 'First available tape'}
                 onClick={() => move(-1)}
               >
                 <ArrowLeft size={22} />
               </button>
-              <h1 className={`rw-dial-year ${playable ? '' : 'is-off'}`}>
+              <h1 className="rw-dial-year" style={{ color: profile.accent }}>
                 <Odometer value={selected} />
               </h1>
               <button
                 type="button"
                 className="rw-icon is-big"
-                aria-label={copy.nextYear(selected + 1)}
+                disabled={!nextPlayable}
+                aria-label={nextPlayable ? copy.nextYear(nextPlayable) : 'Last available tape'}
                 onClick={() => move(1)}
               >
                 <ArrowRight size={22} />
               </button>
             </div>
-            <div className="rw-strip" ref={stripRef} role="listbox" aria-label={copy.pickYear}>
-              {years.map((y) => (
-                <button
-                  key={y.year}
-                  type="button"
-                  role="option"
-                  data-year={y.year}
-                  aria-selected={y.year === selected}
-                  className={`rw-chip ${y.count ? '' : 'is-off'}`}
-                  onClick={() => setYear(y.year)}
-                >
-                  {y.year}
-                </button>
-              ))}
+
+            <p className="rw-home-tagline">{profile.headline}</p>
+
+            <div className="rw-strip is-centered" role="listbox" aria-label="Available era tapes">
+              {ready.map((y) => {
+                const ep = eraProfileFor(y.year);
+                const active = y.year === selected;
+                return (
+                  <button
+                    key={y.year}
+                    type="button"
+                    role="option"
+                    aria-selected={active}
+                    className="rw-chip"
+                    style={active ? { background: ep.accent, borderColor: ep.accent } : undefined}
+                    onClick={() => {
+                      playTick();
+                      setYear(y.year);
+                    }}
+                  >
+                    {y.year}
+                  </button>
+                );
+              })}
             </div>
+
             <button
               type="button"
               className="rw-btn is-play"
-              disabled={!playable}
-              onClick={() => navigate(`/rewind/${selected}`)}
+              style={{ '--rw-accent': profile.accent }}
+              onClick={() => launchTape(selected)}
             >
-              <Play size={18} aria-hidden="true" /> {playable ? copy.playYear(selected) : copy.soon}
+              <Play size={18} aria-hidden="true" /> Drop {selected} Tape (with sound)
             </button>
           </>
         )}
       </section>
 
-      <form className="rw-tile is-life" onSubmit={goLife}>
-        <h2>{copy.lifeCta}</h2>
-        <p>{copy.lifeLine}</p>
-        <div className="rw-born-row">
-          <label className="sr-only" htmlFor="rw-born">
-            {copy.bornLabel}
-          </label>
-          <input
-            id="rw-born"
-            className="rw-born"
-            type="number"
-            inputMode="numeric"
-            min="1940"
-            max={data?.last || 2026}
-            placeholder="1998"
-            value={born}
-            onChange={(e) => setBorn(e.target.value.slice(0, 4))}
-          />
-          <button type="submit" className="rw-btn" disabled={!bornOk}>
-            {copy.lifeGo}
-          </button>
-        </div>
-        <p className="rw-hint">{copy.bornHint}</p>
-      </form>
+      {ready.length > 1 && (
+        <section className="rw-tapes-grid" aria-label="Era cassettes">
+          {ready.map((y) => {
+            const ep = eraProfileFor(y.year);
+            return (
+              <button
+                key={y.year}
+                type="button"
+                className={`rw-tape-card${y.year === selected ? ' is-selected' : ''}`}
+                style={{ '--tape-accent': ep.accent, '--tape-bg': ep.bg }}
+                onClick={() => launchTape(y.year)}
+              >
+                <div className="rw-tape-top">
+                  <span className="rw-tape-year">{y.year}</span>
+                  <span className="rw-tape-count">{y.count} cuts</span>
+                </div>
+                <span className="rw-tape-badge">{ep.badge}</span>
+                <p className="rw-tape-line">{ep.headline}</p>
+                {ep.anthem && (
+                  <span className="rw-tape-song">
+                    <Disc3 size={12} aria-hidden="true" /> {ep.anthem.title}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </section>
+      )}
+
+      {crateCount > 0 && (
+        <button
+          type="button"
+          className="rw-tile is-crate"
+          onClick={() => navigate('/build')}
+        >
+          <h2>
+            <DoorOpen size={20} aria-hidden="true" /> {crateCount} kept{' '}
+            {crateCount === 1 ? 'classic' : 'classics'} in your room crate
+          </h2>
+          <p>Step straight into your 3D Room with the songs & films you kept from Rewind →</p>
+        </button>
+      )}
 
       <button
         type="button"
@@ -208,33 +249,115 @@ const YearStory = ({ year, onClose }) => {
   const navigate = useNavigate();
   const { data, isPending, isError } = useRewindYear(year);
   const years = useRewindYears();
+  const ready = useMemo(
+    () => (years.data?.years || []).filter((y) => y.count > 0),
+    [years.data],
+  );
   const [run, setRun] = useState(0);
-  const first = years.data?.first ?? 1995;
-  const last = years.data?.last ?? 2026;
+  const [duelChoice, setDuelChoice] = useState(null);
+  const [guessPick, setGuessPick] = useState(null);
+  const [crateCount, setCrateCount] = useState(() => readSavedCrate().length);
+  const [soundOn, setSoundOn] = useState(() => !audioPlayer.getState().muted);
+
+  const eraProfile = useMemo(() => eraProfileFor(year), [year]);
+  const prevPlayable = useMemo(() => adjacentPlayableYear(ready, year, -1), [ready, year]);
+  const nextPlayable = useMemo(() => adjacentPlayableYear(ready, year, 1), [ready, year]);
+
+  useEffect(() => {
+    setDuelChoice(null);
+    setGuessPick(null);
+  }, [year, run]);
+
+  const refreshCrate = useCallback(() => setCrateCount(readSavedCrate().length), []);
+
+  const toggleSound = useCallback(() => {
+    setSoundOn((cur) => {
+      const next = !cur;
+      audioPlayer.setMuted(!next);
+      if (next && audioPlayer.getState().status !== 'playing' && eraProfile.anthem) {
+        audioPlayer.play({ ...eraProfile.anthem, source: `rewind:${year}` });
+      }
+      return next;
+    });
+  }, [eraProfile, year]);
 
   const slides = useMemo(() => {
     if (!data) return [];
+    const cards = data.cards || [];
     const list = [
       {
         key: 'intro',
-        look: INTRO_LOOK,
-        duration: 3200,
-        render: () => <YearIntroSlide year={year} count={data.cards.length} />,
+        look: [eraProfile.bg, eraProfile.accent],
+        duration: 3400,
+        track: eraProfile.anthem,
+        render: () => (
+          <YearIntroSlide year={year} count={cards.length} eraProfile={eraProfile} />
+        ),
       },
-      ...data.cards.map((card, i) => ({
+    ];
+
+    cards.forEach((card, i) => {
+      const quiet = card.type === 'loss' || card.type === 'tragedy';
+      const cardSong =
+        !quiet && (card.item?.kind === 'song' || card.type === 'song')
+          ? {
+              title: card.item?.title || card.title,
+              subtitle: card.item?.creator || '',
+              provider: card.item?.catalog?.provider,
+              providerId: card.item?.catalog?.providerId,
+            }
+          : null;
+      list.push({
         key: card.id,
         look: lookFor(card.type),
         duration: 6500,
-        render: () => <CardSlide card={card} index={i} />,
-      })),
-    ];
-    if (Object.keys(data.prices || {}).length)
+        quiet,
+        track: cardSong,
+        render: () => <CardSlide card={card} index={i} onCrateChange={refreshCrate} />,
+      });
+
+      if (i === 2 && eraProfile.duel) {
+        list.push({
+          key: `duel-${year}`,
+          look: [eraProfile.bg, eraProfile.accent],
+          duration: 7500,
+          render: () => (
+            <EraDuelSlide
+              year={year}
+              duel={eraProfile.duel}
+              picked={duelChoice}
+              onPick={setDuelChoice}
+            />
+          ),
+        });
+      }
+    });
+
+    if (eraProfile.guess) {
+      list.push({
+        key: `guess-${year}`,
+        look: ['#120f06', '#ffb547'],
+        duration: 7500,
+        render: () => (
+          <EraGuessSlide
+            year={year}
+            guess={eraProfile.guess}
+            picked={guessPick}
+            onPick={setGuessPick}
+          />
+        ),
+      });
+    }
+
+    if (Object.keys(data.prices || {}).length) {
       list.push({
         key: 'prices',
         look: PRICE_LOOK,
-        duration: 5500,
+        duration: 5800,
         render: () => <YearPricesSlide year={year} prices={data.prices} />,
       });
+    }
+
     list.push({
       key: 'outro',
       look: OUTRO_LOOK,
@@ -242,17 +365,57 @@ const YearStory = ({ year, onClose }) => {
       render: () => (
         <YearOutroSlide
           year={year}
-          first={first}
-          last={last}
-          onYear={(y) => navigate(`/rewind/${y}`)}
+          eraProfile={eraProfile}
+          prevYear={prevPlayable}
+          nextYear={nextPlayable}
+          duelChoice={duelChoice}
+          guessPick={guessPick}
+          crateCount={crateCount}
+          onYear={(y) => {
+            playStaticSweep();
+            navigate(`/rewind/${y}`);
+          }}
+          onOpenRoom={() => {
+            audioPlayer.stop();
+            navigate('/build');
+          }}
           onClose={onClose}
           onReplay={() => setRun((r) => r + 1)}
-          onLife={() => navigate('/rewind')}
         />
       ),
     });
     return list;
-  }, [data, year, first, last, navigate, onClose]);
+  }, [
+    data,
+    year,
+    eraProfile,
+    prevPlayable,
+    nextPlayable,
+    duelChoice,
+    guessPick,
+    crateCount,
+    refreshCrate,
+    navigate,
+    onClose,
+  ]);
+
+  const handleSlideChange = useCallback(
+    (_idx, slide) => {
+      if (!slide) return;
+      // Respectful silence on loss & tragedy diya slides.
+      if (slide.quiet) {
+        audioPlayer.pause();
+        return;
+      }
+      if (!soundOn) return;
+      if (slide.track) {
+        audioPlayer.play({ ...slide.track, source: `rewind:${year}` });
+      } else if (audioPlayer.getState().status === 'idle' && eraProfile.anthem) {
+        audioPlayer.play({ ...eraProfile.anthem, source: `rewind:${year}` });
+      }
+    },
+    [soundOn, eraProfile, year],
+  );
 
   if (isPending) return <Loading />;
   if (isError || !data?.cards.length)
@@ -268,17 +431,22 @@ const YearStory = ({ year, onClose }) => {
     <StoryPlayer
       key={`${year}-${run}`}
       label={`Rewind ${year}`}
+      era={eraProfile.eraKey}
+      soundOn={soundOn}
+      onToggleSound={toggleSound}
+      onSlideChange={handleSlideChange}
       slides={slides}
       onClose={onClose}
       onFinish={() => {
         track(EVENTS.REWIND_STORY, { kind: 'year', finished: true });
-        if (year < last) navigate(`/rewind/${year + 1}`);
+        if (nextPlayable) navigate(`/rewind/${nextPlayable}`);
         else onClose();
       }}
     />
   );
 };
 
+// Kept intact for existing shared `/rewind/life?born=` links & tests.
 const LifeStory = ({ onClose }) => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -317,7 +485,7 @@ const LifeStory = ({ onClose }) => {
                 url: rewindLifeImageUrl(data.born),
                 filename: `shades-rewind-life-${data.born}.png`,
                 text: 'My life in Rewind',
-                link: `${window.location.origin}/rewind`,
+                link: `${window.location.origin}/rewind/life?born=${data.born}`,
                 card: 'rewind_life',
               })
             }
@@ -374,6 +542,7 @@ const PricesStory = ({ onClose }) => {
         key: 'hundred',
         look: ['#1d0d05', '#ff8a3d'],
         duration: 6500,
+        interactive: true,
         render: () => <HundredSlide points={petrol} year={thenYear} nowYear={nowYear} />,
       });
     return list;
@@ -402,7 +571,14 @@ const PricesStory = ({ onClose }) => {
 const RewindPage = () => {
   const navigate = useNavigate();
   const rest = useParams()['*'] || '';
-  const close = () => navigate('/');
+  const close = () => {
+    audioPlayer.stop();
+    navigate('/');
+  };
+  const backToShelf = () => {
+    audioPlayer.stop();
+    navigate('/rewind');
+  };
   const opened = useRef(false);
 
   useEffect(() => {
@@ -412,12 +588,14 @@ const RewindPage = () => {
     track(EVENTS.REWIND_OPENED, { from: ['intro', 'topbar'].includes(from) ? from : 'link' });
   }, []);
 
+  useEffect(() => () => audioPlayer.stop(), []);
+
   let view;
   if (rest === '' || rest === '/') view = <Home onClose={close} />;
-  else if (rest === 'life') view = <LifeStory onClose={() => navigate('/rewind')} />;
-  else if (rest === 'prices') view = <PricesStory onClose={() => navigate('/rewind')} />;
+  else if (rest === 'life') view = <LifeStory onClose={backToShelf} />;
+  else if (rest === 'prices') view = <PricesStory onClose={backToShelf} />;
   else if (/^\d{4}$/.test(rest))
-    view = <YearStory key={rest} year={Number(rest)} onClose={() => navigate('/rewind')} />;
+    view = <YearStory key={rest} year={Number(rest)} onClose={backToShelf} />;
   else view = <Home onClose={close} />;
 
   return (
