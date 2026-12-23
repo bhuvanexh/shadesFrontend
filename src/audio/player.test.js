@@ -1,13 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import {
-  beatAtTime,
-  buildPreviewQuery,
-  pickBestPreview,
-  resolvePreview,
-  trackKeyOf,
-} from './player';
+import { buildPreviewQuery, pickBestPreview, resolvePreview, trackKeyOf } from './player';
 
-describe('Phase 50 audio preview & beat engine', () => {
+describe('Phase 50 audio previews', () => {
   it('builds a clean search query stripping year suffixes from subtitles', () => {
     expect(
       buildPreviewQuery({
@@ -77,12 +71,7 @@ describe('Phase 50 audio preview & beat engine', () => {
     });
   });
 
-  it('produces bounded [0, 1] beat envelope values and stable track keys', () => {
-    for (const t of [0, 0.13, 0.42, 1.1, 4.7]) {
-      const b = beatAtTime(t);
-      expect(b).toBeGreaterThanOrEqual(0);
-      expect(b).toBeLessThanOrEqual(1);
-    }
+  it('gives a track a stable key', () => {
     expect(trackKeyOf({ provider: 'itunes', providerId: '999' })).toBe('itunes:999');
   });
 });

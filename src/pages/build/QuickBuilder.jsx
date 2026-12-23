@@ -21,8 +21,8 @@ import { shadesApi, useSaveShade } from '../../api/shades';
 import { usersApi } from '../../api/users';
 import { searchItunes } from '../../api/itunes';
 import { audioPlayer, playTapeSlap, playTick, resolvePreview } from '../../audio/player';
-import Room3D from '../room/scene/Room3D';
-import { ROOM_SKIN_LIST } from '../room/scene/roomSkins';
+import Diorama from '../room/diorama/Diorama';
+import { MOODS } from '../room/diorama/contents';
 import {
   STARTER_DECKS,
   buildPreviewProfile,
@@ -59,7 +59,7 @@ const QuickBuilder = () => {
   const [thumbs, setThumbs] = useState({});
   const [customTitle, setCustomTitle] = useState('');
   const [stage, setStage] = useState('crate'); // 'crate' | 'preview'
-  const [skin, setSkin] = useState('chungking');
+  const [skin, setSkin] = useState('night');
   const [claimOpen, setClaimOpen] = useState(false);
   const [username, setUsername] = useState('');
   const [avatarIdx, setAvatarIdx] = useState(1);
@@ -260,29 +260,20 @@ const QuickBuilder = () => {
         aria-modal="true"
         aria-label="Your 3D Room Preview"
       >
-        <Room3D
-          profile={previewProfile}
-          editable={false}
-          previewMode
-          skinOverride={skin}
-          onSkinChange={setSkin}
-          onLeave={() => setStage('crate')}
-          onClose={() => setStage('crate')}
-          aboutLabel="Previewing your room"
-        />
+        <Diorama profile={previewProfile} previewMode mood={skin} onMood={setSkin} />
 
         <div className="qb-preview-dock">
           <button type="button" className="qb-back-btn" onClick={() => setStage('crate')}>
-            <ArrowLeft size={16} aria-hidden="true" /> Edit picks ({picks.length})
+            <ArrowLeft size={16} aria-hidden="true" /> Edit
           </button>
           {isAuthenticated ? (
             <button type="button" className="qb-claim-btn" disabled={saving} onClick={persistRoom}>
               {saving ? <Loader2 size={16} className="animate-spin" /> : <Copy size={16} />}
-              {saving ? 'Building room…' : 'Save room & copy IG-bio link'}
+              {saving ? 'Building room…' : 'Save my room'}
             </button>
           ) : (
             <button type="button" className="qb-claim-btn" onClick={() => setClaimOpen(true)}>
-              <Sparkles size={16} aria-hidden="true" /> Claim @handle & IG-bio link
+              <Sparkles size={16} aria-hidden="true" /> Name it and keep it
             </button>
           )}
         </div>
@@ -386,8 +377,8 @@ const QuickBuilder = () => {
           </button>
         </header>
 
-        <div className="qb-skins-bar" role="radiogroup" aria-label="Room pop-culture skin">
-          {ROOM_SKIN_LIST.map((s) => (
+        <div className="qb-skins-bar" role="radiogroup" aria-label="Light in the room">
+          {MOODS.map((s) => (
             <button
               key={s.id}
               type="button"
@@ -399,7 +390,7 @@ const QuickBuilder = () => {
                 setSkin(s.id);
               }}
             >
-              <i style={{ background: s.swatch }} />
+              <i className={`is-${s.id}`} />
               {s.label}
             </button>
           ))}

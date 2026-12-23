@@ -335,10 +335,10 @@ export const toggleCratePick = (picks, rawItem) => {
   return { picks: [...picks, item], status: 'added' };
 };
 
-/** Build a mock `profile` shape so `<Room3D previewMode profile={...} />` renders immediately! Pure. */
+/** Build a mock `profile` shape so `<Diorama previewMode profile={...} />` renders immediately! Pure. */
 export const buildPreviewProfile = (
   picks,
-  { username = 'your_room', avatarId = 'av04', roomSkin = 'chungking' } = {},
+  { username = 'your_room', avatarId = 'av04', roomSkin = 'night' } = {},
 ) => {
   const byShade = {
     music: { albums: [], songs: [], artists: [] },

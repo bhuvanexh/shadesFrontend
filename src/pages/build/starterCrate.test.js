@@ -66,7 +66,7 @@ describe('Phase 50 15-second crate-digging room builder helpers', () => {
     ).toEqual(Array.from({ length: 5 }, (_, i) => ({ text: `F${i}` })));
   });
 
-  it('builds a Room3D-compatible preview profile and clean save payloads', () => {
+  it('builds a room-ready preview profile and clean save payloads', () => {
     const picks = [
       {
         ...STARTER_DECKS.music[0],
@@ -77,8 +77,8 @@ describe('Phase 50 15-second crate-digging room builder helpers', () => {
       STARTER_DECKS.film[0],
       STARTER_DECKS.books[0],
     ];
-    const profile = buildPreviewProfile(picks, { username: 'kabir', roomSkin: 'chungking' });
-    expect(profile.roomSkin).toBe('chungking');
+    const profile = buildPreviewProfile(picks, { username: 'kabir', roomSkin: 'rain' });
+    expect(profile.roomSkin).toBe('rain');
     expect(profile.unlockedShades).toEqual(['music', 'film', 'books']);
     expect(profile.shades[0].lists.songs[0].item.title).toBe('Chaiyya Chaiyya');
 

@@ -1,8 +1,7 @@
 // Phase 50–53 shared audio & tactile WebAudio foley engine (0 KB external dependencies).
 // Streams 30-second previews from Apple's public India storefront on demand, guarantees one active
-// track across Room3D, Night Radio, Quick Builder and Rewind, synthesizes crisp analog foley
-// (vinyl needle drop, tape slap, FM static sweep, switch tick), and drives a 60fps `--beat` CSS
-// custom property directly on a registered DOM node without React re-renders.
+// track across rooms, Night Radio, Quick Builder and Rewind, synthesizes crisp analog foley
+// (vinyl needle drop, tape slap, FM static sweep, switch tick).
 
 const LOOKUP_URL = 'https://itunes.apple.com/lookup';
 const SEARCH_URL = 'https://itunes.apple.com/search';
@@ -306,12 +305,10 @@ export const playStaticSweep = () => {
   }
 };
 
-// ── Singleton Preview Stream Player + `--beat` CSS Reactive Envelope ────────
+// ── Singleton Preview Stream Player ────────
 
 const listeners = new Set();
-const beatTargets = new Set();
 let audioEl = null;
-let beatRaf = 0;
 let current = {
   status: 'idle', // 'idle' | 'loading' | 'playing' | 'paused' | 'unavailable'
   track: null, // { id, title, subtitle, thumbUrl, source, ... }
@@ -328,34 +325,6 @@ const emit = () => {
 const setState = (patch) => {
   current = { ...current, ...patch };
   emit();
-};
-
-/** Compute a musical 0..1 beat pulse from playback time (works reliably across all CDN streams). */
-export const beatAtTime = (sec = 0) => {
-  // ~112 BPM groove + sub-harmonic accent so speakers and lamp halos feel alive
-  const kick = Math.max(0, Math.sin(sec * Math.PI * 3.73)) ** 4;
-  const snare = Math.max(0, Math.sin((sec - 0.26) * Math.PI * 1.865)) ** 6;
-  return Math.min(1, +(kick * 0.72 + snare * 0.38).toFixed(3));
-};
-
-const stopBeatLoop = () => {
-  if (beatRaf) cancelAnimationFrame(beatRaf);
-  beatRaf = 0;
-  for (const el of beatTargets) el.style?.setProperty('--beat', '0');
-};
-
-const startBeatLoop = () => {
-  if (beatRaf || prefersReducedMotion()) return;
-  const tick = () => {
-    if (!audioEl || audioEl.paused || document.hidden || current.status !== 'playing') {
-      stopBeatLoop();
-      return;
-    }
-    const v = String(beatAtTime(audioEl.currentTime || 0));
-    for (const el of beatTargets) el.style?.setProperty('--beat', v);
-    beatRaf = requestAnimationFrame(tick);
-  };
-  beatRaf = requestAnimationFrame(tick);
 };
 
 // Safari only lets an <audio> play after a tap has started it once, and the preview's address arrives
@@ -384,22 +353,18 @@ const ensureAudio = () => {
   audioEl.addEventListener('playing', () => {
     if (isSilence()) return;
     setState({ status: 'playing' });
-    startBeatLoop();
   });
   audioEl.addEventListener('pause', () => {
-    stopBeatLoop();
     if (current.status === 'playing') setState({ status: 'paused' });
   });
   audioEl.addEventListener('ended', () => {
     if (isSilence()) return;
-    stopBeatLoop();
     const cb = onEndedCallback;
     setState({ status: 'idle', progress: 0 });
     cb?.();
   });
   audioEl.addEventListener('error', () => {
     if (isSilence() || !audioEl.getAttribute('src')) return;
-    stopBeatLoop();
     setState({ status: 'unavailable', progress: 0 });
   });
   return audioEl;
@@ -422,16 +387,6 @@ export const audioPlayer = {
     return () => listeners.delete(fn);
   },
 
-  attachBeatTarget: (el) => {
-    if (!el) return () => {};
-    beatTargets.add(el);
-    if (current.status === 'playing') startBeatLoop();
-    return () => {
-      beatTargets.delete(el);
-      el.style?.setProperty('--beat', '0');
-    };
-  },
-
   setOnEnded: (fn) => {
     onEndedCallback = fn;
   },
@@ -446,7 +401,6 @@ export const audioPlayer = {
     // Also cancels a song that is still loading, so it can't start after the pause.
     playToken += 1;
     audioEl?.pause();
-    stopBeatLoop();
     if (current.track) setState({ status: 'paused' });
   },
 
@@ -457,7 +411,6 @@ export const audioPlayer = {
       audioEl.pause();
       audioEl.removeAttribute('src');
     }
-    stopBeatLoop();
     setState({ status: 'idle', track: null, progress: 0 });
   },
 

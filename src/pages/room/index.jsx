@@ -25,7 +25,7 @@ import { THEME_DIAL } from '../../theme/copy';
 import Settings from '../me/Settings';
 import Connections from '../connections/index';
 import SavedEvents from '../events/Saved';
-import Room3D from './scene/Room3D';
+import Diorama from './diorama/Diorama';
 import { tabFrom } from './roomLogic';
 import '../me/me.css';
 import './room.css';
@@ -234,9 +234,9 @@ const SettingsTab = ({ me }) => {
 };
 
 const SECTION_TITLES = {
-  plans: ['Off the corkboard', 'Plans worth stepping out for'],
-  people: ['On your phone', 'Your people'],
-  settings: ['Behind the door', 'Make it yours'],
+  plans: ['Going out', 'Plans worth stepping out for'],
+  people: ['Your people', 'Fist bumps and connections'],
+  settings: ['Settings', 'Make it yours'],
 };
 
 const Room = () => {
@@ -323,11 +323,10 @@ const Room = () => {
             </button>
           </div>
         ) : (
-          <Room3D
+          <Diorama
             profile={profile}
             editable={isSelf}
             section={tab}
-            onLeave={leave}
             onClose={close}
             onSection={(next) => navigate(next ? `${base}/${next}` : base, { replace: true })}
             aboutLabel={isSelf ? 'About your room' : `Meet @${profile.username}`}

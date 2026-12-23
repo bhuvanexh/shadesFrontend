@@ -430,3 +430,13 @@
 .qb-claim-submit:disabled {
   opacity: 0.45;
 }
+
+.qb-skin-chip i.is-night {
+  background: #a06be0;
+}
+.qb-skin-chip i.is-gold {
+  background: #ffb347;
+}
+.qb-skin-chip i.is-rain {
+  background: #4fc3cf;
+}

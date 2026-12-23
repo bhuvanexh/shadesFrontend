@@ -1,16 +1,22 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
-import { Check, Sparkles, StickyNote, Trash2, X } from 'lucide-react';
+import { Check, Sparkles, Trash2 } from 'lucide-react';
 import { useApproveRoomNote, useCreateRoomNote, useDeleteRoomNote } from '../../../api/users';
 import { playTapeSlap } from '../../../audio/player';
-import { NOTE_SWATCHES } from './roomSkins';
+import './notes.css';
+
+const NOTE_SWATCHES = [
+  { id: 'yellow', label: 'Yellow', bg: '#ffe37a' },
+  { id: 'pink', label: 'Pink', bg: '#ff9fc6' },
+  { id: 'cyan', label: 'Blue', bg: '#9fe8ff' },
+  { id: 'lime', label: 'Green', bg: '#c9f58a' },
+];
 
 /**
- * Phase 50: Visitor & owner corkboard sticky-note sheet inside Room3D.
- * Visitors (no login required) pick a Post-it swatch, scribble <= 90 chars and slap it on the
- * owner's desk; once the owner pins/approves it, it renders in 3D on `.r3-board`.
+ * Notes on someone's corkboard (Phase 50): anyone can leave one, no account needed; it shows in the
+ * room once the owner pins it.
  */
-const StickyNotesSheet = ({ username, isSelf, notesData, onClose }) => {
+const StickyNotesSheet = ({ username, isSelf, notesData }) => {
   const [text, setText] = useState('');
   const [authorName, setAuthorName] = useState('');
   const [color, setColor] = useState('yellow');
@@ -34,9 +40,7 @@ const StickyNotesSheet = ({ username, isSelf, notesData, onClose }) => {
       playTapeSlap();
       setText('');
       toast.success(
-        isSelf
-          ? 'Pinned straight onto your corkboard!'
-          : `Slapped onto @${username}’s desk — shows once they pin it.`,
+        isSelf ? 'Pinned to your corkboard.' : `Left for @${username}. It shows once they pin it.`,
       );
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Couldn’t drop that sticky note.');
@@ -44,29 +48,13 @@ const StickyNotesSheet = ({ username, isSelf, notesData, onClose }) => {
   };
 
   return (
-    <div
-      className="r3-sheet is-about r3-notes-sheet"
-      role="dialog"
-      aria-label="Corkboard sticky notes"
-    >
-      <button
-        type="button"
-        className="r3-sheet-close r3-icon"
-        aria-label="Close sticky notes"
-        onClick={onClose}
-      >
-        <X size={18} />
-      </button>
-
+    <div className="r3-notes-sheet">
       <header className="r3-notes-head">
-        <p className="r3-notes-kicker">
-          <StickyNote size={14} aria-hidden="true" /> CORKBOARD WALL
-        </p>
-        <h2>{isSelf ? 'Notes on your corkboard' : `Slap a note in @${username}’s room`}</h2>
+        <h2>{isSelf ? 'Notes on your corkboard' : `Leave a note for @${username}`}</h2>
         <p className="r3-notes-sub">
           {isSelf
-            ? 'Friends visiting your room link can leave anonymous sticky notes. Only the ones you pin go public.'
-            : 'No login needed. Roast their film wall, drop a song rec, or say hi — sticks publicly once they pin it.'}
+            ? 'Anyone with your room’s link can leave one. Only the ones you pin show up.'
+            : 'No account needed. It goes up on the board once they pin it.'}
         </p>
       </header>
 
@@ -93,11 +81,7 @@ const StickyNotesSheet = ({ username, isSelf, notesData, onClose }) => {
             maxLength={90}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder={
-              isSelf
-                ? 'Pin a note to your visitors (e.g. "drop me horror recs")…'
-                : 'elite film wall ngl / listen to Lifafa at 2am…'
-            }
+            placeholder={isSelf ? 'drop me your horror recs' : 'your film wall is unreal'}
             aria-label="Sticky note message"
           />
           <div className="r3-note-sign">
@@ -107,7 +91,7 @@ const StickyNotesSheet = ({ username, isSelf, notesData, onClose }) => {
               maxLength={24}
               value={authorName}
               onChange={(e) => setAuthorName(e.target.value)}
-              placeholder={isSelf ? `@${username}` : 'anon / from IG'}
+              placeholder={isSelf ? `@${username}` : 'your name, if you like'}
               aria-label="Optional nickname"
             />
           </div>
@@ -119,11 +103,7 @@ const StickyNotesSheet = ({ username, isSelf, notesData, onClose }) => {
           disabled={!text.trim() || createNote.isPending}
         >
           <Sparkles size={15} aria-hidden="true" />
-          {createNote.isPending
-            ? 'Slapping…'
-            : isSelf
-              ? 'Pin onto my board'
-              : 'Slap note onto corkboard'}
+          {createNote.isPending ? 'Sending…' : isSelf ? 'Pin it to my board' : 'Leave this note'}
         </button>
       </form>
 
