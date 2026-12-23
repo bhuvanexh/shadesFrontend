@@ -75,13 +75,6 @@ export const roomWalls = (profile) => {
   });
 };
 
-/** A small, stable tilt for a cover (−3° to 3°), so the wall looks hung by hand. */
-export const tiltFor = (text) => {
-  let h = 0;
-  for (const ch of String(text)) h = (h * 31 + ch.codePointAt(0)) | 0;
-  return ((Math.abs(h) % 61) - 30) / 10;
-};
-
 /** Room's tabs. Visitors see the room and plans; you also see people and settings. */
 export const tabsFor = (isSelf) =>
   isSelf
