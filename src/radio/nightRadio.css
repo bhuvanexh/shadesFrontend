@@ -274,6 +274,14 @@
   }
 }
 
+/* Wider screens show the Delhi clock at the top left: the radio sits under it, not over it. */
+@media (min-width: 721px) {
+  .nr-anchor,
+  .nr-deck {
+    top: calc(env(safe-area-inset-top) + 94px);
+  }
+}
+
 /* People globe on phones: below the shade filter. */
 @media (max-width: 767px) {
   .nr-anchor.is-low,

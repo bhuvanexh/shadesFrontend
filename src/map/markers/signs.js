@@ -1,6 +1,7 @@
 import mapboxgl from 'mapbox-gl';
 import { OVERLAY_IDS } from '../style/overlays';
 import { ZOOM } from '../config';
+import { isUnder, mapChrome } from '../chrome';
 
 const formatTime = (value) =>
   new Intl.DateTimeFormat('en-IN', {
@@ -87,6 +88,14 @@ const bunchEl = (map, props, coords) => {
 // past the cap stays visible and tappable.
 export const MAX_DOM_SIGNS = 22;
 
+// Roughly where a sign lands on screen, without measuring the page while the map moves.
+const signBox = (props, { x, y }) => {
+  if (props.cluster) return { x1: x - 32, x2: x + 32, y1: y - 18, y2: y + 18 };
+  const word = Number(props.venueCount) > 1 ? props.venueName : props.shortLabel || props.title;
+  const half = (92 + 8 * Math.min(14, String(word || '').length)) / 2;
+  return { x1: x - half, x2: x + half, y1: y - 42, y2: y };
+};
+
 const priority = (props, now) => {
   if (props.cluster) return 2e15 + (props.plans || props.point_count);
   const starts = new Date(props.startsAt).getTime();
@@ -108,6 +117,8 @@ export const createMarkerSync = (map, onOpenRef) => {
     if (!map.getSource(OVERLAY_IDS.events) || !map.isSourceLoaded(OVERLAY_IDS.events)) return;
     const next = new Map();
     const bounds = map.getBounds();
+    const { clientWidth: width, clientHeight: height } = map.getContainer();
+    const chrome = mapChrome({ width, height, mode: 'events' });
     const seen = new Set();
     const candidates = [];
     for (const feature of map.querySourceFeatures(OVERLAY_IDS.events)) {
@@ -117,6 +128,7 @@ export const createMarkerSync = (map, onOpenRef) => {
       const key = `${props.cluster ? `c${props.cluster_id}` : `e${props.id}`}v${dataVersion}`;
       if (seen.has(key)) continue;
       seen.add(key);
+      if (isUnder(signBox(props, map.project(coords)), chrome)) continue;
       candidates.push({ key, props, coords });
     }
     const now = Date.now();

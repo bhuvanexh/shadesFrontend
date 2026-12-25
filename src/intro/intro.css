@@ -1,25 +1,18 @@
-/* First-visit intro (spec §16). Neon-noir: magenta / violet / ice-blue to match the hero art.
-   Always the after-dark palette: it sits over the globe as a title card at any hour.
-   Every animation is transform or opacity only (the map loads underneath), CSS animations pause
-   in hidden tabs, and everything stops with reduced motion (spec §17). */
+/* First-visit intro (spec §16): a Delhi rooftop at dusk, our own art (Phase 55). Always after dark:
+   it sits over the globe as a title card at any hour. Every animation is transform or opacity only
+   (the map loads underneath), pauses in hidden tabs and stops with reduced motion (spec §17). */
 
 .intro {
-  --intro-bg: #07040f;
-  --intro-text: #f2eefc;
-  --intro-muted: #b3abc8;
-  --intro-ice: #cfe2ff;
-  --intro-cyan: #3de8ff;
-  --intro-magenta: #ff4fd8;
-  --intro-violet: #8b5cff;
-  --intro-pink: #ff4f96;
-  --intro-amber: #ffb547;
+  --intro-text: #fff6ea;
+  --intro-soft: #dccfe0;
+  --intro-pop: #ffb547;
   position: fixed;
   inset: 0;
   z-index: 60;
   display: grid;
-  overflow: hidden;
+  overflow: hidden auto;
   color: var(--intro-text);
-  background: var(--intro-bg);
+  background: #120a24;
   font-family: var(--font-body);
   text-align: center;
   outline: none;
@@ -30,290 +23,42 @@
   pointer-events: none;
 }
 
-/* ---------- Backdrop layers ---------- */
+/* ---------- The rooftop ---------- */
 
-.intro-backdrop,
-.intro-backdrop > * {
-  position: absolute;
+.intro-backdrop {
+  position: fixed;
   inset: 0;
+  overflow: hidden;
   pointer-events: none;
-}
-.intro-art-drift {
-  /* Slow push-in, like a camera drifting toward the billboard. */
-  animation: intro-drift 16s cubic-bezier(0.25, 0.1, 0.25, 1) both;
-  will-change: transform;
-}
-@keyframes intro-drift {
-  from {
-    transform: scale(1.14) translate3d(1.5%, 1%, 0);
-  }
-  to {
-    transform: scale(1.03) translate3d(0, 0, 0);
-  }
 }
 .intro-art {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 50% 100%;
   opacity: 0;
-  transition: opacity 1.4s var(--ease);
+  transform-origin: 50% 64%;
+  transition: opacity 0.9s var(--ease);
+  animation: intro-near 14s cubic-bezier(0.2, 0.6, 0.3, 1) both;
 }
 .intro-art.is-loaded {
-  opacity: 0.92;
+  opacity: 1;
 }
-/* Neon hum: a magenta wash that flickers like a failing sign. */
-.intro-neon {
-  background:
-    radial-gradient(ellipse 70% 55% at 50% 28%, rgba(255, 79, 216, 0.22), transparent 70%),
-    radial-gradient(ellipse 40% 60% at 18% 40%, rgba(110, 140, 255, 0.16), transparent 70%);
-  opacity: 0.8;
-  animation: intro-flicker 5.2s steps(1, end) infinite;
-}
-@keyframes intro-flicker {
-  0% {
-    opacity: 0.8;
-  }
-  31% {
-    opacity: 0.35;
-  }
-  32% {
-    opacity: 0.85;
-  }
-  33% {
-    opacity: 0.5;
-  }
-  34% {
-    opacity: 0.8;
-  }
-  72% {
-    opacity: 0.65;
-  }
-  73% {
-    opacity: 0.9;
-  }
-  100% {
-    opacity: 0.8;
+@keyframes intro-near {
+  from {
+    transform: scale(1.12);
   }
 }
-/* Colour grade + a dark floor for the text, + vignette. */
-.intro-grade {
-  background:
-    linear-gradient(
-      to top,
-      rgba(7, 4, 15, 0.96) 0%,
-      rgba(7, 4, 15, 0.78) 24%,
-      rgba(20, 6, 36, 0.25) 52%,
-      rgba(20, 6, 36, 0.1) 70%,
-      rgba(7, 4, 15, 0.55) 100%
-    ),
-    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgba(5, 2, 12, 0.85) 100%);
-}
-/* Rain: two tiled streak layers falling at different speeds (translate only). */
-.intro-rain {
-  overflow: hidden;
-  opacity: 0.55;
-}
-.intro-rain::before,
-.intro-rain::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  will-change: transform;
-}
-.intro-rain::before {
-  top: -360px;
-  bottom: 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='360'%3E%3Cg stroke='%23d6dcff' stroke-width='1' stroke-linecap='round'%3E%3Cpath d='M81 202l-3.9 32' stroke-opacity='0.37'/%3E%3Cpath d='M91 211l-2.1 18' stroke-opacity='0.38'/%3E%3Cpath d='M113 285l-1.9 16' stroke-opacity='0.33'/%3E%3Cpath d='M16 291l-3.3 28' stroke-opacity='0.26'/%3E%3Cpath d='M177 347l-3.2 27' stroke-opacity='0.4'/%3E%3Cpath d='M28 5l-2.9 25' stroke-opacity='0.26'/%3E%3Cpath d='M34 87l-1.8 15' stroke-opacity='0.37'/%3E%3Cpath d='M79 303l-2.9 24' stroke-opacity='0.41'/%3E%3Cpath d='M90 238l-2.8 23' stroke-opacity='0.32'/%3E%3Cpath d='M180 358l-3.7 31' stroke-opacity='0.43'/%3E%3Cpath d='M57 83l-2.4 20' stroke-opacity='0.27'/%3E%3Cpath d='M138 144l-3.7 31' stroke-opacity='0.35'/%3E%3Cpath d='M172 305l-1.7 14' stroke-opacity='0.3'/%3E%3Cpath d='M164 169l-4.0 34' stroke-opacity='0.35'/%3E%3C/g%3E%3C/svg%3E")
-    repeat;
-  background-size: 180px 360px;
-  animation: intro-rain-a 0.9s linear infinite;
-}
-.intro-rain::after {
-  top: -520px;
-  bottom: 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='520'%3E%3Cg stroke='%23d6dcff' stroke-width='1' stroke-linecap='round'%3E%3Cpath d='M19 327l-6.4 53' stroke-opacity='0.44'/%3E%3Cpath d='M23 173l-7.1 59' stroke-opacity='0.62'/%3E%3Cpath d='M31 128l-4.0 33' stroke-opacity='0.37'/%3E%3Cpath d='M207 92l-5.6 47' stroke-opacity='0.51'/%3E%3Cpath d='M50 381l-4.1 34' stroke-opacity='0.58'/%3E%3Cpath d='M30 219l-4.4 36' stroke-opacity='0.44'/%3E%3Cpath d='M252 418l-4.7 39' stroke-opacity='0.66'/%3E%3Cpath d='M55 205l-6.7 56' stroke-opacity='0.57'/%3E%3Cpath d='M26 514l-4.4 36' stroke-opacity='0.44'/%3E%3C/g%3E%3C/svg%3E")
-    repeat;
-  background-size: 260px 520px;
-  opacity: 0.7;
-  animation: intro-rain-b 0.6s linear infinite;
-}
-@keyframes intro-rain-a {
-  to {
-    transform: translate3d(0, 360px, 0);
-  }
-}
-@keyframes intro-rain-b {
-  to {
-    transform: translate3d(0, 520px, 0);
-  }
-}
-/* Scanlines (static) + a slow magenta band sweeping down the screen. */
-.intro-scan {
-  overflow: hidden;
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0.03) 0 1px,
-    transparent 1px 3px
-  );
-}
-.intro-scan::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -30%;
-  height: 30%;
-  background: linear-gradient(to bottom, transparent, rgba(255, 79, 216, 0.07) 50%, transparent);
-  animation: intro-sweep 7s linear infinite;
-  will-change: transform;
-}
-@keyframes intro-sweep {
-  to {
-    transform: translate3d(0, 440%, 0);
-  }
-}
-/* Darkens the art behind the shade picker. */
+/* Darkens the rooftop behind the choice. */
 .intro-dim {
-  background: rgba(7, 4, 15, 0.62);
+  position: absolute;
+  inset: 0;
+  background: #120a24;
   opacity: 0;
   transition: opacity 0.6s var(--ease);
 }
-.intro.is-step-pick .intro-dim,
-.intro.is-step-out .intro-dim {
-  opacity: 1;
-}
-
-/* ---------- Glitch tear between the two frames ---------- */
-
-.intro-flash {
-  background: linear-gradient(90deg, rgba(61, 232, 255, 0.22), rgba(255, 79, 216, 0.3));
-  opacity: 0;
-}
-.intro-flash::before,
-.intro-flash::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 7%;
-  opacity: 0;
-}
-.intro-flash::before {
-  top: 34%;
-  background: rgba(61, 232, 255, 0.5);
-}
-.intro-flash::after {
-  top: 58%;
-  height: 3%;
-  background: rgba(255, 79, 216, 0.6);
-}
-.intro.is-step-glitch .intro-flash {
-  animation: intro-flash var(--intro-glitch, 0.45s) steps(1, end) both;
-}
-.intro.is-step-glitch .intro-flash::before {
-  animation: intro-slice-a var(--intro-glitch, 0.45s) steps(1, end) both;
-}
-.intro.is-step-glitch .intro-flash::after {
-  animation: intro-slice-b var(--intro-glitch, 0.45s) steps(1, end) both;
-}
-.intro.is-step-glitch .intro-art {
-  animation: intro-art-tear var(--intro-glitch, 0.45s) steps(1, end) both;
-}
-@keyframes intro-flash {
-  0% {
-    opacity: 0;
-  }
-  8% {
-    opacity: 0.55;
-  }
-  14% {
-    opacity: 0;
-  }
-  46% {
-    opacity: 0.3;
-  }
-  52% {
-    opacity: 0;
-  }
-  82% {
-    opacity: 0.7;
-  }
-  90%,
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes intro-slice-a {
-  0% {
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-    transform: translate3d(-6%, 0, 0);
-  }
-  30% {
-    opacity: 1;
-    transform: translate3d(4%, 380%, 0);
-  }
-  55% {
-    opacity: 0;
-  }
-  75% {
-    opacity: 1;
-    transform: translate3d(-3%, -260%, 0);
-  }
-  90%,
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes intro-slice-b {
-  0% {
-    opacity: 0;
-  }
-  20% {
-    opacity: 1;
-    transform: translate3d(5%, 0, 0);
-  }
-  40% {
-    opacity: 1;
-    transform: translate3d(-7%, -900%, 0);
-  }
-  60% {
-    opacity: 0;
-  }
-  85% {
-    opacity: 1;
-    transform: translate3d(3%, 300%, 0);
-  }
-  95%,
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes intro-art-tear {
-  0% {
-    transform: none;
-  }
-  10% {
-    transform: translate3d(-14px, 0, 0) skewX(-2deg);
-  }
-  22% {
-    transform: translate3d(10px, 0, 0);
-  }
-  40% {
-    transform: none;
-  }
-  70% {
-    transform: translate3d(18px, 0, 0) scale(1.02);
-  }
-  84% {
-    transform: translate3d(-8px, 0, 0);
-  }
-  100% {
-    transform: none;
-  }
+.intro.is-step-choose .intro-dim {
+  opacity: 0.72;
 }
 
 /* ---------- Stage ---------- */
@@ -324,19 +69,20 @@
   justify-items: center;
   width: 100%;
   min-height: 100%;
-  padding: 24px 16px;
+  padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
 }
 .intro-hero,
 .intro-pick {
   grid-area: 1 / 1;
 }
-/* The hero lines sit low, like subtitles, so the art's subject stays in view. */
+/* The lines sit on the dark wall, under the person and the cat. */
 .intro-hero {
   align-self: end;
   display: grid;
   place-items: center;
   width: min(760px, 100%);
-  margin-bottom: max(13vh, 72px);
+  min-height: 24vh;
+  margin-bottom: 5vh;
   transition: opacity 0.3s var(--ease);
 }
 .intro-hero.is-hidden {
@@ -361,9 +107,7 @@
   position: relative;
   width: max-content;
   max-width: 100%;
-  margin: 0;
-  font: 500 clamp(24px, 6.6vw, 50px) / 1.1 var(--font-mono);
-  letter-spacing: 0;
+  font: 600 clamp(29px, 8.4vw, 58px) / 1.1 var(--font-display);
   text-align: left;
   white-space: nowrap;
 }
@@ -383,118 +127,43 @@
 }
 .intro-gap {
   display: inline-block;
-  width: 1ch;
+  width: 0.28em;
 }
 .intro-ch {
   display: inline-block;
-  width: 1ch;
-  text-align: center;
+  white-space: pre;
 }
 .intro-ch[hidden] {
   display: none;
 }
-.intro-lead {
-  color: var(--intro-ice);
-  text-shadow:
-    0 0 14px rgba(120, 170, 255, 0.45),
-    0 0 2px rgba(207, 226, 255, 0.6);
-}
-/* The punchline: capitals in the brand's display font, bigger, hot pink neon with the RGB fringe.
-   It flickers like a failing sign and gives one small jolt per cycle (transform / opacity only). */
 .intro-word {
-  font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.4em;
+  font-size: 1.5em;
   line-height: 1;
-  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #ff6fe6;
-  text-shadow:
-    -2px 0 rgba(61, 232, 255, 0.85),
-    2px 0 rgba(255, 40, 140, 0.85),
-    0 0 20px rgba(255, 79, 216, 0.85),
-    0 0 48px rgba(255, 79, 216, 0.45);
-  animation: intro-cuh 2.2s steps(1, end) 0.6s infinite;
+  color: var(--intro-pop);
 }
-.intro-word .intro-ch {
-  width: auto;
-}
-@keyframes intro-cuh {
-  0%,
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-  38% {
-    opacity: 0.45;
-  }
-  40% {
-    opacity: 1;
-    transform: translate3d(3px, 0, 0);
-  }
-  42% {
-    opacity: 0.6;
-    transform: translate3d(-2px, 0, 0);
-  }
-  44% {
-    opacity: 1;
-    transform: none;
-  }
-}
-/* Noise glyphs while a word is scrambling. */
+/* Letters still scrambling. */
 .intro-ch.is-noise {
-  opacity: 0.9;
-  text-shadow: 0 0 10px currentColor;
-}
-.intro-ch.tone-0 {
-  color: var(--intro-magenta);
+  opacity: 0.7;
 }
 .intro-ch.tone-1 {
-  color: var(--intro-cyan);
+  color: #ff8bbd;
 }
 .intro-ch.tone-2 {
-  color: var(--intro-violet);
+  color: #8fd6e0;
 }
-.intro-ch.tone-3 {
-  color: var(--intro-ice);
-  opacity: 0.55;
-}
-/* Cursor block after the line while frame 1 plays. */
-.intro-first::after {
-  content: '';
-  position: absolute;
-  top: 0.12em;
-  bottom: 0.12em;
-  right: -0.7ch;
-  width: 0.55ch;
-  background: var(--intro-magenta);
-  box-shadow: 0 0 12px var(--intro-magenta);
-  animation: intro-blink 1s steps(1, end) infinite;
-}
-@keyframes intro-blink {
-  50% {
-    opacity: 0;
-  }
-}
-/* The tear: the whole line shakes and its two parts jolt apart. */
+/* The tear between the two lines. */
 .intro.is-step-glitch .intro-first {
   animation: intro-shake var(--intro-glitch, 0.45s) steps(2, end) both;
 }
-.intro.is-step-glitch .intro-first::after {
-  animation: none;
-  opacity: 0;
-}
 .intro.is-step-glitch .intro-lead {
-  animation: intro-split-a2 var(--intro-glitch, 0.45s) steps(3, end) both;
+  animation: intro-split var(--intro-glitch, 0.45s) steps(3, end) both;
 }
 .intro.is-step-glitch .intro-word {
-  animation: intro-split-b2 var(--intro-glitch, 0.45s) steps(3, end) both;
+  animation: intro-split var(--intro-glitch, 0.45s) steps(3, end) reverse both;
 }
 @keyframes intro-shake {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
   25% {
     transform: translateX(-3px) skewX(-6deg);
   }
@@ -506,7 +175,7 @@
     opacity: 0.5;
   }
 }
-@keyframes intro-split-a2 {
+@keyframes intro-split {
   0% {
     transform: translate(-7px, -2px);
   }
@@ -517,67 +186,37 @@
     transform: none;
   }
 }
-@keyframes intro-split-b2 {
-  0% {
-    transform: translate(8px, 2px);
-    opacity: 0.8;
-  }
-  50% {
-    transform: translate(-6px, -2px);
-  }
-  100% {
-    transform: none;
-  }
-}
 
 /* Frame 2: "SHADES can fix that." */
 .intro-brand-line {
-  margin: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: center;
   column-gap: 0.32em;
-  row-gap: 4px;
 }
 .intro-brand {
-  font: 700 clamp(56px, 16vw, 124px) / 0.9 var(--font-display);
-  letter-spacing: 0.1em;
+  font: 700 clamp(64px, 19vw, 128px) / 0.9 var(--font-display);
   text-transform: uppercase;
-  color: #fff;
-  text-shadow:
-    -2px 0 rgba(61, 232, 255, 0.85),
-    2px 0 rgba(255, 40, 160, 0.85),
-    0 0 26px rgba(255, 79, 216, 0.7),
-    0 0 70px rgba(139, 92, 255, 0.55);
-}
-.intro-brand .intro-ch {
-  width: auto;
-  min-width: 0.5em;
 }
 .intro-fix {
   flex-basis: 100%;
-  font: 500 clamp(22px, 6vw, 40px) / 1.1 var(--font-mono);
-  color: var(--intro-ice);
-  text-shadow: 0 0 16px rgba(120, 170, 255, 0.5);
+  font: 600 clamp(27px, 7.6vw, 46px) / 1.1 var(--font-display);
+  color: var(--intro-pop);
   animation: intro-rise 0.35s var(--ease) 0.2s both;
 }
 .intro-tagline {
-  margin: 18px auto 0;
+  margin: 14px auto 0;
   max-width: 32ch;
-  color: var(--intro-muted);
-  font-size: clamp(15px, 4vw, 18px);
-  line-height: 1.45;
+  color: var(--intro-soft);
+  font-size: clamp(16px, 4.2vw, 19px);
+  line-height: 1.4;
   animation: intro-rise 0.35s var(--ease) 0.4s both;
 }
 @keyframes intro-rise {
   from {
     opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+    transform: translateY(12px);
   }
 }
 @media (min-width: 720px) {
@@ -586,316 +225,169 @@
   }
 }
 
-/* ---------- Pick your shade ---------- */
+/* ---------- Where to start ---------- */
 
 .intro-pick {
   position: relative;
-  z-index: 1;
   align-self: center;
-  width: min(640px, 100%);
-  animation: intro-rise 0.35s var(--ease) both;
+  width: min(620px, 100%);
+  display: grid;
+  gap: 14px;
+  animation: intro-rise 0.4s var(--ease) both;
 }
 .intro-pick h2 {
-  margin: 0;
-  font: 700 clamp(32px, 9vw, 52px) / 1 var(--font-display);
-  letter-spacing: 0.04em;
-  text-shadow: 0 0 24px rgba(255, 79, 216, 0.45);
+  margin-bottom: 4px;
+  font: 700 clamp(26px, 8.2vw, 48px) / 1 var(--font-display);
+  white-space: nowrap;
+  outline: none;
 }
-/* "shade" is the platform's name: neon, with the same RGB-split fringe as the SHADES title. */
-.intro-shade-word {
-  color: #ff7be5;
-  text-shadow:
-    -2px 0 rgba(61, 232, 255, 0.85),
-    2px 0 rgba(255, 40, 160, 0.85),
-    0 0 18px rgba(255, 79, 216, 0.75),
-    0 0 46px rgba(139, 92, 255, 0.6);
-}
-.intro-pick h2 {
-  margin-bottom: 22px;
-}
-/* The two ways in (Phase 23): neon cards with a katakana tag; the hint sits under each card in
-   italics, like a whispered suggestion. Hover and focus only change transform, colour and glow. */
-.intro-modes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-.intro-mode-wrap {
-  --mode: var(--intro-cyan);
-  display: grid;
-  gap: 10px;
-  min-width: 0;
-}
-.intro-mode-events {
-  --mode: var(--intro-amber);
-}
-.intro-mode-people {
-  --mode: var(--intro-pink);
-}
-/* Phase 40: Rewind, a wide card under the two. */
-.intro-mode-rewind {
-  --mode: var(--intro-cyan);
-  grid-column: 1 / -1;
-}
-.intro-mode-rewind .intro-mode {
-  min-height: 92px;
-}
-.intro-mode {
-  position: relative;
-  display: grid;
-  align-content: end;
-  min-height: 150px;
-  padding: 16px 18px;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--mode) 45%, transparent);
-  border-radius: 6px;
-  background:
-    linear-gradient(160deg, color-mix(in srgb, var(--mode) 16%, transparent), transparent 55%),
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 4px),
-    rgba(12, 6, 26, 0.88);
-  color: var(--intro-text);
-  text-align: left;
-  cursor: pointer;
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.4),
-    0 10px 30px rgba(0, 0, 0, 0.35);
-  transition:
-    transform 0.2s var(--ease),
-    border-color 0.2s,
-    box-shadow 0.25s;
-}
-/* HUD corner brackets */
-.intro-mode::before,
-.intro-mode::after {
-  content: '';
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  border-color: var(--mode);
-  border-style: solid;
-  opacity: 0.9;
-}
-.intro-mode::before {
-  top: 6px;
-  left: 6px;
-  border-width: 2px 0 0 2px;
-}
-.intro-mode::after {
-  right: 6px;
-  bottom: 6px;
-  border-width: 0 2px 2px 0;
-}
-.intro-mode-num {
-  position: absolute;
-  top: 14px;
-  left: 26px;
-  font: 600 11px var(--font-display);
-  letter-spacing: 0.2em;
-  color: color-mix(in srgb, var(--mode) 80%, white);
-  opacity: 0.8;
-}
-.intro-mode-kana {
-  position: absolute;
-  top: 12px;
-  right: 14px;
-  font-size: 12px;
-  letter-spacing: 0.15em;
-  color: var(--intro-muted);
-  opacity: 0.75;
-}
-.intro-mode-label {
-  position: relative;
-  font: 700 clamp(28px, 7.5vw, 40px) / 1 var(--font-display);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--mode);
-  text-shadow:
-    -1.5px 0 rgba(61, 232, 255, 0.55),
-    1.5px 0 rgba(255, 40, 160, 0.55),
-    0 0 18px color-mix(in srgb, var(--mode) 65%, transparent);
-}
-.intro-mode-arrow {
-  position: absolute;
-  right: 18px;
-  bottom: 16px;
-  font: 600 20px var(--font-display);
-  color: var(--mode);
-  opacity: 0;
-  transform: translateX(-8px);
-  transition:
-    opacity 0.2s,
-    transform 0.2s var(--ease);
-}
-.intro-mode:hover,
-.intro-mode:focus-visible {
-  transform: translateY(-3px);
-  border-color: var(--mode);
-  box-shadow:
-    inset 0 0 0 1px var(--mode),
-    0 0 26px color-mix(in srgb, var(--mode) 45%, transparent),
-    0 14px 34px rgba(0, 0, 0, 0.4);
-}
-.intro-mode:hover .intro-mode-arrow,
-.intro-mode:focus-visible .intro-mode-arrow {
-  opacity: 1;
-  transform: none;
-}
-.intro-mode:active {
-  transform: scale(0.98);
-}
-/* "take part in the census" (Phase 36): a neon line that glows in and out above the label. The
-   text stays put; only a blurred copy on top fades (opacity only). Reduced motion: a steady glow. */
-.intro-mode-callout {
-  position: relative;
-  justify-self: start;
-  margin-bottom: 8px;
-  font: 600 12px/1.2 var(--font-mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--mode) 70%, white);
-}
-.intro-mode-callout::after {
-  content: attr(data-text);
-  position: absolute;
-  inset: 0;
-  color: var(--mode);
-  text-shadow:
-    0 0 6px var(--mode),
-    0 0 16px var(--mode),
-    0 0 28px color-mix(in srgb, var(--mode) 70%, transparent);
-  opacity: 0.55;
-  animation: intro-callout-glow 2.4s ease-in-out infinite;
-  pointer-events: none;
-}
-@keyframes intro-callout-glow {
-  0%,
-  100% {
-    opacity: 0.1;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-/* The hint under each card: a suggestion, not a label. */
-.intro-mode-note {
-  margin: 0;
-  padding: 0 4px;
-  font-style: italic;
-  font-size: 14px;
-  line-height: 1.4;
-  color: var(--intro-muted);
-}
-.intro-mode-note::before {
-  content: '↳ ';
+.intro-pick h2 em {
   font-style: normal;
-  color: var(--mode);
+  color: var(--intro-pop);
 }
-.intro-actions {
+.intro-pick strong {
+  display: block;
+  font: 700 25px/1.05 var(--font-display);
+}
+.intro-main,
+.intro-card {
+  color: #32131f;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.16s var(--ease);
+}
+.intro-main {
+  padding: 0 22px 20px;
+  border-radius: 26px;
+  /* The room stands in the evening, the words on the light at its feet. */
+  background: linear-gradient(#5b2f75, #a4486f 58%, #ffb547 58.2%);
+}
+.intro-main img {
+  display: block;
+  width: min(100%, 38dvh, 340px);
+  height: auto;
+  margin: -18px auto 4px;
+  transition: transform 0.4s var(--ease);
+}
+.intro-main span {
+  display: block;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.intro-main strong {
+  font-size: 34px;
+  margin-bottom: 4px;
+}
+.intro-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.intro-card {
+  padding: 16px;
+  border-radius: 22px;
+  background: #fff1d8;
+  display: grid;
+  gap: 14px;
+  align-content: space-between;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.intro-card.is-events {
+  background: #ff9dc6;
+}
+.intro-card strong {
+  margin-bottom: 3px;
+}
+.intro-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 8px);
+  gap: 3px;
+}
+.intro-tiles i {
+  height: 6px;
+  border-radius: 2px;
+  background: #32131f;
+}
+.intro-tiles i:nth-child(5n + 1) {
+  background: #e2574c;
+}
+.intro-tiles i:nth-child(4n + 3) {
+  background: #d28b12;
+}
+.intro-links {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  margin-top: 22px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 6px;
 }
-.intro-skip-pick,
+.intro-links button,
 .intro-skip {
   min-height: 44px;
-  padding: 0 18px;
-  border: 0;
-  background: transparent;
-  color: var(--intro-muted);
-  font: 500 14px var(--font-body);
+  padding: 0 12px;
+  color: var(--intro-text);
+  font: 500 15px/1 var(--font-body);
   cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 .intro-skip {
-  position: absolute;
+  position: fixed;
   right: 12px;
   bottom: max(12px, env(safe-area-inset-bottom));
-  z-index: 2;
 }
 .intro button:focus-visible {
-  outline: 2px solid var(--intro-cyan);
+  outline: 3px solid var(--intro-pop);
   outline-offset: 3px;
 }
-
-@media (max-width: 340px) {
-  .intro-modes {
-    grid-template-columns: 1fr;
+.intro .intro-main:focus-visible {
+  outline-color: var(--intro-text);
+}
+@media (hover: hover) {
+  .intro-main:hover img {
+    transform: translateY(-6px) scale(1.02);
+  }
+  .intro-card:hover {
+    transform: translateY(-3px);
+  }
+  .intro-links button:hover,
+  .intro-skip:hover {
+    color: var(--intro-pop);
+  }
+}
+.intro-main:active,
+.intro-card:active {
+  transform: scale(0.985);
+}
+/* Wide screens: the room beside its words. */
+@media (min-width: 720px) {
+  .intro-main {
+    padding: 0 30px 0 0;
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    align-items: center;
+    gap: 26px;
+    background: linear-gradient(90deg, #5b2f75, #a4486f 46%, #ffb547 46.2%);
+  }
+  .intro-main img {
+    width: 290px;
+    margin: -14px 0 10px 8px;
+  }
+  .intro-main span {
+    font-size: 17px;
+  }
+  .intro-main strong {
+    font-size: 42px;
   }
 }
 
-/* ---------- Reduced motion: still art, no rain, no scramble, plain fades ---------- */
+/* ---------- Reduced motion ---------- */
 
 .intro.is-reduced *,
-.intro.is-reduced *::before,
-.intro.is-reduced *::after {
+.intro.is-reduced *::before {
   animation: none !important;
 }
-.intro.is-reduced .intro-rain,
-.intro.is-reduced .intro-flash,
-.intro.is-reduced .intro-scan::after {
-  display: none;
-}
-.intro.is-reduced .intro-first,
-.intro.is-reduced .intro-second {
-  transform: none !important;
-}
 @media (prefers-reduced-motion: reduce) {
-  .intro *,
-  .intro *::before,
-  .intro *::after {
+  .intro * {
     animation: none !important;
-  }
-  .intro-rain,
-  .intro-flash,
-  .intro-scan::after {
-    display: none;
-  }
-}
-.intro-sky-pill {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid #9cecff;
-  border-radius: 999px;
-  background: #152539;
-  color: #e8fbff;
-  padding: 9px 16px;
-  margin-bottom: 15px;
-  box-shadow: 0 0 20px #3de8ff44;
-}
-.intro-sky-pill:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 4px;
-}
-.intro-sky-streak {
-  position: absolute;
-  top: 25%;
-  left: -30%;
-  width: 35px;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, #fff);
-  transform: rotate(-12deg);
-  animation: intro-meteor 6s ease-in infinite;
-}
-@keyframes intro-meteor {
-  0%,
-  70% {
-    opacity: 0;
-    transform: translateX(0) rotate(-12deg);
-  }
-  73% {
-    opacity: 1;
-  }
-  83%,
-  100% {
-    opacity: 0;
-    transform: translateX(360px) rotate(-12deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .intro-sky-streak {
-    display: none;
+    transition: none !important;
   }
 }

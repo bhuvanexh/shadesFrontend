@@ -209,6 +209,31 @@ const Settings = ({ embedded = false }) => {
             />
           </section>
 
+          <section className="card-soft space-y-3" aria-labelledby="room-pref-title">
+            <h2 id="room-pref-title" className="ph-label">
+              Room
+            </h2>
+            <label className="flex items-start gap-3 text-sm text-slate-700">
+              <input
+                type="checkbox"
+                className="mt-1"
+                checked={me.openRoom !== false}
+                onChange={(e) =>
+                  update
+                    .mutateAsync({ openRoom: e.target.checked })
+                    .catch((err) => toast.error(errorMessage(err, 'Couldn’t save that.')))
+                }
+              />
+              <span>
+                Anyone with my link can see my whole room
+                <span className="block text-xs text-slate-500">
+                  Off: they see only your #1 song, film and book. People on Shades who have filled a
+                  shade can always see it all.
+                </span>
+              </span>
+            </label>
+          </section>
+
           <section className="card-soft space-y-3" aria-labelledby="plans-pref-title">
             <h2 id="plans-pref-title" className="ph-label">
               Plans

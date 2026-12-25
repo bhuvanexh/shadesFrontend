@@ -3,8 +3,8 @@ import { EVENT_PROPS, cleanEvent, optedOut, scrubPath } from './events';
 import { EVENTS } from './track';
 
 describe('analytics events', () => {
-  it('has the 16 Phase 9 events, 2 from Phase 36, 1 from Phase 37 and 2 from Phase 40, each with a constant', () => {
-    expect(Object.keys(EVENT_PROPS)).toHaveLength(21);
+  it('has the 16 Phase 9 events, 2 from Phase 36, 1 from Phase 37, 2 from Phase 40 and 7 from Phase 55, each with a constant', () => {
+    expect(Object.keys(EVENT_PROPS)).toHaveLength(28);
     expect(EVENTS.FIST_BUMP_SENT).toBe('fist_bump_sent');
     expect(Object.values(EVENTS)).toEqual(Object.keys(EVENT_PROPS));
   });
@@ -40,6 +40,9 @@ describe('scrubPath', () => {
     expect(scrubPath('/?person=abc#x')).toBe('/');
     expect(scrubPath('/base')).toBe('/base');
     expect(scrubPath('/g/delhi-comedy-club')).toBe('/g/:slug');
+    expect(scrubPath('/q/abcd2345')).toBe('/q/:code');
+    expect(scrubPath('/v/abcd23456')).toBe('/v/:code');
+    expect(scrubPath('/chaar/12')).toBe('/chaar/12');
   });
 });
 

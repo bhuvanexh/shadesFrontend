@@ -1,0 +1,74 @@
+/* The group vote (Phase 55): each plan is a ticket. */
+.vt-list {
+  display: grid;
+  gap: 14px;
+}
+.vt-list li {
+  border-radius: 18px;
+  overflow: hidden;
+  background: #fff1d8;
+  color: #32131f;
+}
+.vt-list li[data-lead] {
+  background: #ffcf6b;
+}
+.vt-list li[data-mine] {
+  outline: 3px solid #ff7ab4;
+  outline-offset: 3px;
+}
+.vt-list button {
+  width: 100%;
+  padding: 16px 18px 14px;
+  text-align: left;
+}
+.vt-list button:disabled {
+  opacity: 0.6;
+}
+.vt-list strong {
+  display: block;
+  font: 700 24px/1.05 var(--font-display);
+}
+.vt-list button span {
+  display: block;
+  margin-top: 6px;
+  font-size: 15px;
+}
+.vt-list em {
+  font-style: normal;
+  font-weight: 700;
+}
+/* The stub: who's in, torn off along a dashed line. */
+.vt-foot {
+  margin: 0 18px;
+  padding: 6px 0 8px;
+  border-top: 2px dashed #32131f4d;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+}
+.vt-names {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.vt-foot b {
+  font: 700 26px/1 var(--font-display);
+}
+.vt-foot a {
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  text-decoration: underline;
+}
+.vt-name {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+@media (min-width: 720px) {
+  .vt-list {
+    grid-template-columns: 1fr 1fr;
+  }
+}

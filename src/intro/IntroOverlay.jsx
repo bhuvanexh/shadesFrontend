@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Ticket } from 'lucide-react';
 import introConfig from './introConfig';
 import './intro.css';
 import { createScrambler } from './scramble';
@@ -58,17 +59,19 @@ const useVisibleTimer = () => {
 /**
  * First-visit intro (spec §16), drawn over the globe so the map loads behind it.
  *   frame 1: "you look lost cuh" — decodes in, one quick scramble
- *   glitch:  the frame tears (RGB split, slices, flash)
+ *   glitch:  the line tears
  *   frame 2: "SHADES can fix that." + tagline
- *   choose:  where to start, Events or People (Skip → Events) → fade into the globe
+ *   choose:  make a room, today's puzzle, what's on, or a smaller link (Skip → Events)
  * All copy, art and timing come from introConfig. Scrambled text is painted straight into the DOM
  * (scramble.js); screen readers get the plain lines instead.
  *
  *   onStart — called once on mount (the shell prefetches the map chunk here)
- *   onDone({ choice, skipped }) — called after the fade-out; choice is 'events' | 'people' | 'rewind'
+ *   onStill — called when nothing is left to animate but the picker (or it was skipped): heavy work,
+ *     like starting the map, can go here without a stutter
+ *   onDone({ choice, skipped }) — called after the fade-out; choice is an id from introConfig.choose
  *   available — { rewind: true } shows the options that need it (Phase 40)
  */
-const IntroOverlay = ({ onStart, onDone, available = {} }) => {
+const IntroOverlay = ({ onStart, onStill, onDone, available = {} }) => {
   const { hero, choose, timing, assets } = introConfig;
   const reduced = useRef(prefersReducedMotion()).current;
   const [step, setStep] = useState('first'); // first → glitch → second → choose → out
@@ -76,7 +79,7 @@ const IntroOverlay = ({ onStart, onDone, available = {} }) => {
   const [leftFrom, setLeftFrom] = useState(null); // the step Skip / a choice was pressed on
   const after = useVisibleTimer();
   const dialogRef = useRef(null);
-  const firstOptionRef = useRef(null);
+  const chooseRef = useRef(null);
   const doneRef = useRef(false);
   const leadRef = useRef(null);
   const accentRef = useRef(null);
@@ -87,6 +90,12 @@ const IntroOverlay = ({ onStart, onDone, available = {} }) => {
     dialogRef.current?.focus();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on mount
   }, []);
+
+  useEffect(() => {
+    if (step === 'choose' || step === 'out') onStill?.();
+    if (step !== 'second') return undefined;
+    return after(timing.brand + 100, () => onStill?.()).cancel;
+  }, [step, after, timing.brand, onStill]);
 
   // Frame 1: decode the line, hold, then glitch.
   useEffect(() => {
@@ -142,7 +151,7 @@ const IntroOverlay = ({ onStart, onDone, available = {} }) => {
         brand.stop();
       };
     }
-    if (step === 'choose') firstOptionRef.current?.focus();
+    if (step === 'choose') chooseRef.current?.focus();
     return undefined;
   }, [step, after, timing, reduced, hero.brand]);
 
@@ -182,25 +191,15 @@ const IntroOverlay = ({ onStart, onDone, available = {} }) => {
       onKeyDown={onKeyDown}
     >
       <div className="intro-backdrop" aria-hidden="true">
-        {assets.hero ? (
-          <div className="intro-art-drift">
-            <img
-              className={`intro-art${artLoaded ? ' is-loaded' : ''}`}
-              src={assets.hero}
-              alt=""
-              style={{ objectPosition: assets.focus }}
-              decoding="async"
-              fetchPriority="high"
-              onLoad={() => setArtLoaded(true)}
-            />
-          </div>
-        ) : null}
-        <div className="intro-neon" />
-        <div className="intro-grade" />
-        <div className="intro-rain" />
-        <div className="intro-scan" />
+        <img
+          className={`intro-art${artLoaded ? ' is-loaded' : ''}`}
+          src={assets.hero}
+          alt=""
+          decoding="async"
+          fetchPriority="high"
+          onLoad={() => setArtLoaded(true)}
+        />
         <div className="intro-dim" />
-        <div className="intro-flash" />
       </div>
 
       <div className="intro-stage">
@@ -235,72 +234,51 @@ const IntroOverlay = ({ onStart, onDone, available = {} }) => {
 
         {shown === 'choose' && (
           <section className="intro-pick" aria-labelledby="intro-pick-title">
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              <button type="button" className="intro-sky-pill" onClick={() => finish('sky')}>
-                {choose.skyLabel}
-                <span className="intro-sky-streak" aria-hidden="true" />
-              </button>
-              {choose.buildLabel && (
-                <button type="button" className="intro-sky-pill" onClick={() => finish('build')}>
-                  {choose.buildLabel}
-                </button>
-              )}
-            </div>
-            <h2 id="intro-pick-title">
+            <h2 id="intro-pick-title" ref={chooseRef} tabIndex={-1}>
               {splitHighlight(choose.title, choose.highlight).map((part, i) =>
-                part.hot ? (
-                  <span key={i} className="intro-shade-word">
-                    {part.text}
-                  </span>
-                ) : (
-                  part.text
-                ),
+                part.hot ? <em key={i}>{part.text}</em> : part.text,
               )}
             </h2>
-            <div className="intro-modes" role="group" aria-label={choose.title}>
-              {choose.options
-                .filter((option) => !option.requires || available[option.requires])
-                .map((option, index) => (
-                  <div key={option.id} className={`intro-mode-wrap intro-mode-${option.id}`}>
-                    <button
-                      ref={index === 0 ? firstOptionRef : undefined}
-                      type="button"
-                      className="intro-mode"
-                      aria-describedby={`intro-note-${option.id}`}
-                      onClick={() => finish(option.id)}
-                    >
-                      <span className="intro-mode-num" aria-hidden="true">
-                        0{index + 1}
-                      </span>
-                      {option.kana && (
-                        <span className="intro-mode-kana" aria-hidden="true">
-                          {option.kana}
-                        </span>
-                      )}
-                      {option.callout && (
-                        <span className="intro-mode-callout" data-text={option.callout}>
-                          {option.callout}
-                        </span>
-                      )}
-                      <span className="intro-mode-label" data-text={option.label}>
-                        {option.label}
-                      </span>
-                      <span className="intro-mode-arrow" aria-hidden="true">
-                        →
-                      </span>
-                    </button>
-                    <p id={`intro-note-${option.id}`} className="intro-mode-note">
-                      {option.note}
-                    </p>
-                  </div>
-                ))}
+            <button type="button" className="intro-main" onClick={() => finish(choose.main.id)}>
+              <img src={assets.room} alt="" width="640" height="636" decoding="async" />
+              <span>
+                <strong>{choose.main.label}</strong>
+                {choose.main.note}
+              </span>
+            </button>
+            <div className="intro-cards">
+              {choose.cards.map((card) => (
+                <button
+                  key={card.id}
+                  type="button"
+                  className={`intro-card is-${card.id}`}
+                  onClick={() => finish(card.id)}
+                >
+                  {card.id === 'chaar' ? (
+                    <span className="intro-tiles" aria-hidden="true">
+                      {Array.from({ length: 16 }, (_, i) => (
+                        <i key={i} />
+                      ))}
+                    </span>
+                  ) : (
+                    <Ticket size={34} strokeWidth={1.75} aria-hidden="true" />
+                  )}
+                  <span>
+                    <strong>{card.label}</strong>
+                    {card.note}
+                  </span>
+                </button>
+              ))}
             </div>
-            <div className="intro-actions">
-              <button
-                type="button"
-                className="intro-skip-pick"
-                onClick={() => finish('events', true)}
-              >
+            <div className="intro-links">
+              {choose.links
+                .filter((link) => !link.requires || available[link.requires])
+                .map((link) => (
+                  <button key={link.id} type="button" onClick={() => finish(link.id)}>
+                    {link.label}
+                  </button>
+                ))}
+              <button type="button" onClick={() => finish('events', true)}>
                 {choose.skipLabel}
               </button>
             </div>

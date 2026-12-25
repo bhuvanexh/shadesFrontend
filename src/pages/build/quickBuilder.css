@@ -277,9 +277,25 @@
   padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px);
   background: linear-gradient(180deg, #08070d00, #08070d 34%);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 6px 12px;
+}
+/* The song that is playing, on its own line above the count, clear of the covers behind. */
+.qb-foot:has(.qb-apple) {
+  padding-top: 36px;
+}
+.qb-apple {
+  flex: 0 0 100%;
+  padding: 8px 0;
+  overflow: hidden;
+  font-size: 13px;
+  text-align: center;
+  text-decoration: underline;
+  text-overflow: ellipsis;
+  text-underline-offset: 3px;
+  white-space: nowrap;
 }
 .qb-count {
   font-size: 13px;
@@ -439,4 +455,10 @@
 }
 .qb-skin-chip i.is-rain {
   background: #4fc3cf;
+}
+
+.qb-credit {
+  margin-top: 14px;
+  font-size: 11px;
+  color: #9a93ad;
 }

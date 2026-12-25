@@ -22,6 +22,7 @@ const DEFAULT_MS = 6000;
  *   slides: [{ key, look: [bg, accent], duration?, interactive?, render: ({ active }) => node }]
  *   onClose()         — the X or Escape
  *   onFinish()        — tapped past the last slide (defaults to onClose)
+ *   nowPlaying        — a line under the top bar (the song that is on, with its Apple Music link)
  *   startAt           — first slide index
  */
 const StoryPlayer = ({
@@ -32,6 +33,7 @@ const StoryPlayer = ({
   era,
   soundOn,
   onToggleSound,
+  nowPlaying = null,
   startAt = 0,
   label,
 }) => {
@@ -184,6 +186,7 @@ const StoryPlayer = ({
           </button>
         </div>
       </div>
+      {nowPlaying}
 
       <div
         className="rw-stage"

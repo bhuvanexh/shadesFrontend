@@ -2,6 +2,8 @@ import { ConeGeometry, PlaneGeometry, SphereGeometry, Vector3 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { HALF as S, WALL as H } from './contents';
 import { seeded } from './paint';
+import { buildObjects, objectBox } from './objects';
+import { PALETTES } from './roomTaste';
 
 // The furniture, as simple shapes in metres. The corner of the two walls is at −S, −S; the camera looks
 // from +x, +z. Bins: `matte` (nearly everything), `shine` (metal, plastic), `lit` (things that glow by
@@ -99,14 +101,19 @@ export const fairyLights = () => {
   return { wire, bulbs };
 };
 
-export const buildRoom = (k) => {
+/**
+ * The whole room. palette: one of PALETTES; objects: what this person's taste brings ([{ id, slot }],
+ * roomTaste.js). The rug keeps its carrom board, and the case its books, unless an object takes the spot.
+ */
+export const buildRoom = (k, { palette = PALETTES.classic, objects = [] } = {}) => {
   const rnd = seeded(4242);
+  const taken = new Set(objects.map((o) => o.slot));
 
   // Floor, rug and the pale edge where the walls are cut open.
   k.sheetOf(S * 2, S * 2, '#ffffff', 0, 0.002, 0, { r: lay, cell: 'floor' });
   k.box(S * 2, 0.11, 0.03, CREAM, 0, 0.055, -S + 0.018, 0.006);
   k.box(0.03, 0.11, S * 2, CREAM, -S + 0.018, 0.055, 0, 0.006);
-  k.box(1.52, 0.022, 2.06, '#8d2b3c', 0.44, 0.012, 0.42, 0.01, { r: [0, 0.06, 0] });
+  k.box(1.52, 0.022, 2.06, palette.rug.edge, 0.44, 0.012, 0.42, 0.01, { r: [0, 0.06, 0] });
   k.sheetOf(1.5, 2.04, '#ffffff', 0.44, 0.025, 0.42, { r: [-Math.PI / 2, 0, 0.06], cell: 'rug' });
 
   // ── The window ──
@@ -125,8 +132,8 @@ export const buildRoom = (k) => {
     for (const s of [-1, 1]) {
       const c = drape(0.28, 1.66);
       k.ball(0.032, BRASS, s * 0.82, 0.83, 0.13, undefined, { seg: 10, ...SHINE });
-      k.add(c, '#f0b7a4', s * 0.68, 0, 0.13);
-      k.add(c, '#d99a8a', s * 0.68, 0, 0.128, { r: [0, Math.PI, 0] });
+      k.add(c, palette.curtain[0], s * 0.68, 0, 0.13);
+      k.add(c, palette.curtain[1], s * 0.68, 0, 0.128, { r: [0, Math.PI, 0] });
     }
     // Marigolds strung across the top.
     for (let i = 0; i <= 22; i += 1) {
@@ -201,9 +208,8 @@ export const buildRoom = (k) => {
   // ── Chair, bag ──
   k.piece(0.5, 0, -0.62, 29, () => {
     shadow(k, 0.5, 0.5, 0, 0, { y: 0.034 });
-    const teal = '#22908f';
-    k.box(0.44, 0.09, 0.42, teal, 0, 0.47, 0, 0.044);
-    k.box(0.42, 0.4, 0.07, teal, 0, 0.8, 0.21, 0.034, { r: [0.14, 0, 0] });
+    k.box(0.44, 0.09, 0.42, palette.chair, 0, 0.47, 0, 0.044);
+    k.box(0.42, 0.4, 0.07, palette.chair, 0, 0.8, 0.21, 0.034, { r: [0.14, 0, 0] });
     k.box(0.05, 0.3, 0.03, BRASS, 0, 0.6, 0.235, 0.012, SHINE);
     k.tube(0.022, 0.022, 0.36, BRASS, 0, 0.26, 0, { seg: 10, ...SHINE });
     for (let i = 0; i < 5; i += 1) {
@@ -274,8 +280,10 @@ export const buildRoom = (k) => {
     k.box(0.42, 0.25, 0.25, '#fff', -0.27, 0.235, 0.02, 0.03, { cell: 'weave' });
     k.tube(0.1, 0.075, 0.15, '#ff7a59', -0.3, 2.425, 0);
     plant(k, -0.3, 2.49, 0, 0.17, 18, 0.6, rnd);
-    k.box(0.3, 0.05, 0.2, '#2a3a63', 0.25, 2.375, 0, 0.006);
-    k.box(0.27, 0.04, 0.19, '#e07a4b', 0.24, 2.42, 0, 0.006, { r: [0, 0.14, 0] });
+    if (!taken.has('shelf')) {
+      k.box(0.3, 0.05, 0.2, '#2a3a63', 0.25, 2.375, 0, 0.006);
+      k.box(0.27, 0.04, 0.19, '#e07a4b', 0.24, 2.42, 0, 0.006, { r: [0, 0.14, 0] });
+    }
   });
 
   // ── Records: the cabinet and the crate ──
@@ -323,13 +331,13 @@ export const buildRoom = (k) => {
     k.box(1.08, 0.2, 1.78, '#fff', 0, 0.17, 0, 0.025, WOOD);
     k.box(1.02, 0.2, 1.72, CREAM, 0, 0.35, 0, 0.07);
     for (let i = 0; i < 5; i += 1)
-      k.box(0.21, 0.52, 0.09, '#2c8c8b', -0.43 + i * 0.215, 0.62, -0.87, 0.044);
-    k.add(cloth(1.12, 0.2, 1.24, 0.013), '#f27d66', 0.01, 0.43, 0.27);
-    k.box(1.13, 0.07, 0.3, '#ffe3c6', 0.01, 0.52, -0.3, 0.034);
+      k.box(0.21, 0.52, 0.09, palette.board, -0.43 + i * 0.215, 0.62, -0.87, 0.044);
+    k.add(cloth(1.12, 0.2, 1.24, 0.013), palette.cover, 0.01, 0.43, 0.27);
+    k.box(1.13, 0.07, 0.3, palette.fold, 0.01, 0.52, -0.3, 0.034);
     k.box(0.46, 0.15, 0.32, CREAM, -0.25, 0.53, -0.62, 0.07, { r: [0.34, 0.05, 0] });
-    k.box(0.46, 0.15, 0.32, '#ffc77f', 0.25, 0.53, -0.6, 0.07, { r: [0.4, -0.1, 0] });
-    k.box(0.3, 0.12, 0.24, '#7d62c9', 0.04, 0.6, -0.47, 0.055, { r: [0.62, 0.2, 0] });
-    k.add(cloth(1.15, 0.07, 0.38, 0.008), '#2f7f9f', 0.02, 0.56, 0.62, { cell: 'knit' });
+    k.box(0.46, 0.15, 0.32, palette.pillow, 0.25, 0.53, -0.6, 0.07, { r: [0.4, -0.1, 0] });
+    k.box(0.3, 0.12, 0.24, palette.bolster, 0.04, 0.6, -0.47, 0.055, { r: [0.62, 0.2, 0] });
+    k.add(cloth(1.15, 0.07, 0.38, 0.008), palette.throw, 0.02, 0.56, 0.62, { cell: 'knit' });
   });
 
   // ── Bedside: a stool with a mushroom lamp and chai ──
@@ -359,8 +367,8 @@ export const buildRoom = (k) => {
     k.tube(0.024, 0.018, 0.055, '#b5642f', 0.1, 0.446, 0.07, { seg: 10, ...SHINE });
   });
 
-  // ── A game of carrom on the rug ──
-  k.piece(0.52, 0.026, 0.62, 12, () => {
+  // ── On the rug: a game of carrom, unless their taste brings something else ──
+  const carrom = () => {
     shadow(k, 0.62, 0.62, 0, 0, { y: 0.004 });
     for (const x of [-0.24, 0.24])
       for (const z of [-0.24, 0.24]) k.tube(0.02, 0.016, 0.13, '#5a2f1a', x, 0.065, z, { seg: 8 });
@@ -379,14 +387,16 @@ export const buildRoom = (k) => {
     ];
     for (const [x, z, c] of coins) k.tube(0.021, 0.021, 0.012, c, x, 0.184, z, { seg: 14 });
     k.tube(0.028, 0.028, 0.013, '#ffc53d', -0.04, 0.185, 0.2, { seg: 14, ...SHINE });
-  });
+  };
+  if (!taken.has('rug')) k.piece(0.52, 0.026, 0.62, 12, carrom);
+  buildObjects(k, objects);
   k.piece(1.16, 0.02, 1.02, 0, () => {
     shadow(k, 0.5, 0.5, 0, 0);
-    k.ball(0.25, '#7d62c9', 0, 0.09, 0, [1, 0.42, 1]);
+    k.ball(0.25, palette.cushions[0], 0, 0.09, 0, [1, 0.42, 1]);
     k.ball(0.018, '#ffc53d', 0, 0.195, 0, [1, 0.5, 1], { seg: 8 });
   });
   k.piece(0.18, 0.02, 1.34, 0, () => {
-    k.ball(0.23, '#ffb347', 0, 0.085, 0, [1, 0.42, 1]);
+    k.ball(0.23, palette.cushions[1], 0, 0.085, 0, [1, 0.42, 1]);
     k.ball(0.018, '#e2543f', 0, 0.182, 0, [1, 0.5, 1], { seg: 8 });
   });
 
@@ -581,13 +591,20 @@ export const COVERS = {
   ],
 };
 export const NOTES_AT = { p: [1.43, 1.9, -S + 0.042], w: 0.512, h: 0.42 };
+/** Ticket stubs from plans they've been to: two rows under the corkboard, the newest first. */
+export const STUBS_AT = Array.from({ length: 8 }, (_, i) => ({
+  p: [1.23 + (i % 4) * 0.134, 1.54 - Math.floor(i / 4) * 0.1, -S + 0.006],
+  tilt: [0.08, -0.05, 0.03, -0.1, -0.06, 0.09, -0.03, 0.05][i],
+}));
 export const SCREEN_AT = { p: [0.72, 1.18, -S + 0.36 - 0.081], w: 0.76, h: 0.44 };
 
 /** What a tap can land on: [id, centre, size] boxes, checked nearest first. */
-export const TAP_BOXES = [
+export const tapBoxes = (objects = []) => [
+  ...objects.map(({ slot }) => [`object:${slot}`, ...objectBox(slot)]),
   ['plans', [0.66, 0.95, -S + 0.4], [1.9, 0.95, 0.75]],
   ['plans', [0.5, 0.5, -0.6], [0.5, 1, 0.5]],
   ['notes', [1.43, 1.9, -S], [0.6, 0.5, 0.12]],
+  ['plans', [1.43, 1.48, -S], [0.56, 0.24, 0.1]],
   ['books', [-1.13, 1.25, -S + 0.17], [1.14, 2.6, 0.34]],
   ['music', [-S + 0.25, 0.5, -0.79], [0.5, 1.05, 1.1]],
   ['music', [-S + 0.72, 0.2, -0.98], [0.5, 0.45, 0.5]],

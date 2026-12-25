@@ -4,6 +4,8 @@
 export const CRATE_STORAGE_KEY = 'shades_starter_crate_v1';
 export const MAX_PER_SHADE = 5;
 
+// The covers are pinned to the original releases (Phase 55): looking them up by name each time was slow
+// and sometimes found a compilation. `object` is what the pick brings into the 3D room.
 export const STARTER_DECKS = Object.freeze({
   music: [
     {
@@ -16,6 +18,11 @@ export const STARTER_DECKS = Object.freeze({
       accent: '#ff4f96',
       bg: '#2b091c',
       tag: '98 ANTHEM',
+      provider: 'itunes',
+      providerId: '1130322151',
+      thumbUrl:
+        'https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/8e/f8/85/8ef88544-a6c7-018b-0a75-dc3b6b024fa0/cover.jpg/300x300bb.jpg',
+      object: 'radio',
     },
     {
       id: 'm-pcrc',
@@ -27,6 +34,11 @@ export const STARTER_DECKS = Object.freeze({
       accent: '#ffb547',
       bg: '#261808',
       tag: 'DELHI CULT',
+      provider: 'itunes',
+      providerId: '1833862531',
+      thumbUrl:
+        'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/c9/8b/f8/c98bf840-7185-9a8f-dfa8-cdceae69c160/3663729085337.jpg/300x300bb.jpg',
+      object: 'mic',
     },
     {
       id: 'm-kunfaya',
@@ -38,6 +50,11 @@ export const STARTER_DECKS = Object.freeze({
       accent: '#ffd479',
       bg: '#221707',
       tag: 'NIZAMUDDIN 2AM',
+      provider: 'itunes',
+      providerId: '1123241921',
+      thumbUrl:
+        'https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/56/ac/41/56ac41f7-99f3-3eae-3b07-443167292c4e/8902894697408_cover.jpg/300x300bb.jpg',
+      object: 'harmonium',
     },
     {
       id: 'm-sm',
@@ -49,6 +66,11 @@ export const STARTER_DECKS = Object.freeze({
       accent: '#a6ff4d',
       bg: '#102109',
       tag: 'DELHI DHH',
+      provider: 'itunes',
+      providerId: '1804709383',
+      thumbUrl:
+        'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/8c/3c/10/8c3c1016-be7e-666c-225d-00b671fb38e0/199066150108.jpg/300x300bb.jpg',
+      object: 'boombox',
     },
     {
       id: 'm-radiohead',
@@ -60,6 +82,11 @@ export const STARTER_DECKS = Object.freeze({
       accent: '#3de8ff',
       bg: '#071f29',
       tag: 'IN RAINBOWS',
+      provider: 'itunes',
+      providerId: '1109715168',
+      thumbUrl:
+        'https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/dd/50/c7/dd50c790-99ac-d3d0-5ab8-e3891fb8fd52/634904032463.png/300x300bb.jpg',
+      object: 'amp',
     },
     {
       id: 'm-aditi',
@@ -71,6 +98,11 @@ export const STARTER_DECKS = Object.freeze({
       accent: '#ff7ae6',
       bg: '#240b24',
       tag: '2008 CORE',
+      provider: 'itunes',
+      providerId: '1121136870',
+      thumbUrl:
+        'https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/69/9d/1e/699d1e5f-9fb9-a4a9-3fe0-6cae29b7dd49/8902894626033_cover.jpg/300x300bb.jpg',
+      object: 'guitar',
     },
     {
       id: 'm-frank',
@@ -82,6 +114,11 @@ export const STARTER_DECKS = Object.freeze({
       accent: '#ff9fc4',
       bg: '#29121e',
       tag: 'BLONDE',
+      provider: 'itunes',
+      providerId: '1146195714',
+      thumbUrl:
+        'https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/bb/45/68/bb4568f3-68cd-619d-fbcb-4e179916545d/BlondCover-Final.jpg/300x300bb.jpg',
+      object: 'mic',
     },
     {
       id: 'm-kk',
@@ -93,6 +130,11 @@ export const STARTER_DECKS = Object.freeze({
       accent: '#7aa7ff',
       bg: '#0b1830',
       tag: 'RING ROAD DRIVE',
+      provider: 'itunes',
+      providerId: '1134701727',
+      thumbUrl:
+        'https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/eb/1b/38/eb1b3835-41fd-de2e-2550-4e9780fa6443/8902894623056_cover.jpg/300x300bb.jpg',
+      object: 'radio',
     },
   ],
   film: [
@@ -106,6 +148,10 @@ export const STARTER_DECKS = Object.freeze({
       accent: '#ff3b6b',
       bg: '#2b0711',
       tag: 'CHUNGKING VIBE',
+      provider: 'tmdb',
+      providerId: '843',
+      thumbUrl: 'https://image.tmdb.org/t/p/w342/8BgGbbWiLNhPtkMkN0gGTnbtvBv.jpg',
+      object: 'flowers',
     },
     {
       id: 'f-tamasha',
@@ -117,6 +163,10 @@ export const STARTER_DECKS = Object.freeze({
       accent: '#ffb547',
       bg: '#271706',
       tag: 'HAUZ KHAS LORE',
+      provider: 'tmdb',
+      providerId: '339274',
+      thumbUrl: 'https://image.tmdb.org/t/p/w342/8Ktf15qGVFYQ6CdBtBgCDM96UMC.jpg',
+      object: 'flowers',
     },
     {
       id: 'f-gow',
@@ -128,6 +178,10 @@ export const STARTER_DECKS = Object.freeze({
       accent: '#ff7a2f',
       bg: '#291105',
       tag: 'CULT CLASSIC',
+      provider: 'tmdb',
+      providerId: '117691',
+      thumbUrl: 'https://image.tmdb.org/t/p/w342/xAy208Znkingmfnb5ZbULwLyIwW.jpg',
+      object: 'hatstand',
     },
     {
       id: 'f-before',
@@ -139,6 +193,10 @@ export const STARTER_DECKS = Object.freeze({
       accent: '#7aa7ff',
       bg: '#0c182c',
       tag: 'VIENNA NIGHT',
+      provider: 'tmdb',
+      providerId: '76',
+      thumbUrl: 'https://image.tmdb.org/t/p/w342/kf1Jb1c2JAOqjuzA3H4oDM263uB.jpg',
+      object: 'flowers',
     },
     {
       id: 'f-rockstar',
@@ -150,6 +208,10 @@ export const STARTER_DECKS = Object.freeze({
       accent: '#ff5e57',
       bg: '#290a0a',
       tag: 'DELHI WINTER',
+      provider: 'tmdb',
+      providerId: '79464',
+      thumbUrl: 'https://image.tmdb.org/t/p/w342/cJZC9riwrdATBUonkZJZD6y9g40.jpg',
+      object: 'mic',
     },
     {
       id: 'f-dch',
@@ -161,6 +223,10 @@ export const STARTER_DECKS = Object.freeze({
       accent: '#3de8ff',
       bg: '#07222b',
       tag: 'GOA PLAN',
+      provider: 'tmdb',
+      providerId: '14752',
+      thumbUrl: 'https://image.tmdb.org/t/p/w342/c6Cicaf2FFmfcInfsbPTxMLk5CS.jpg',
+      object: 'popcorn',
     },
     {
       id: 'f-fightclub',
@@ -172,6 +238,10 @@ export const STARTER_DECKS = Object.freeze({
       accent: '#ff4f96',
       bg: '#26081a',
       tag: 'FIRST RULE',
+      provider: 'tmdb',
+      providerId: '550',
+      thumbUrl: 'https://image.tmdb.org/t/p/w342/jSziioSwPVrOy9Yow3XhWIBDjq1.jpg',
+      object: 'projector',
     },
     {
       id: 'f-piku',
@@ -183,6 +253,10 @@ export const STARTER_DECKS = Object.freeze({
       accent: '#c8ff87',
       bg: '#152208',
       tag: 'CR PARK TO KOLKATA',
+      provider: 'tmdb',
+      providerId: '332835',
+      thumbUrl: 'https://image.tmdb.org/t/p/w342/yo7EZWiLpLGhqs3YnlDGDBPjfTb.jpg',
+      object: 'popcorn',
     },
   ],
   books: [
@@ -196,6 +270,8 @@ export const STARTER_DECKS = Object.freeze({
       accent: '#ffb547',
       bg: '#261808',
       tag: '2AM SURREAL',
+      thumbUrl: 'https://covers.openlibrary.org/b/id/4982600-M.jpg',
+      object: 'bonsai',
     },
     {
       id: 'b-whitenights',
@@ -207,6 +283,8 @@ export const STARTER_DECKS = Object.freeze({
       accent: '#97f2ff',
       bg: '#0a1e26',
       tag: 'YEARNING',
+      thumbUrl: 'https://covers.openlibrary.org/b/id/14598226-M.jpg',
+      object: 'flowers',
     },
     {
       id: 'b-gost',
@@ -218,6 +296,10 @@ export const STARTER_DECKS = Object.freeze({
       accent: '#a6ff4d',
       bg: '#10210a',
       tag: 'BOOKER 97',
+      provider: 'openlibrary',
+      providerId: 'OL1052133W',
+      thumbUrl: 'https://covers.openlibrary.org/b/id/10513792-M.jpg',
+      object: 'chai',
     },
     {
       id: 'b-gunahon',
@@ -229,6 +311,10 @@ export const STARTER_DECKS = Object.freeze({
       accent: '#ff9fc4',
       bg: '#290f1d',
       tag: 'ALLAHABAD CLASSIC',
+      provider: 'openlibrary',
+      providerId: 'OL10528180W',
+      thumbUrl: 'https://covers.openlibrary.org/b/id/6781720-M.jpg',
+      object: 'chai',
     },
     {
       id: 'b-norwegian',
@@ -240,6 +326,8 @@ export const STARTER_DECKS = Object.freeze({
       accent: '#ff5e57',
       bg: '#260b0b',
       tag: 'TOKYO 1969',
+      thumbUrl: 'https://covers.openlibrary.org/b/id/13613167-M.jpg',
+      object: 'bonsai',
     },
     {
       id: 'b-meta',
@@ -251,6 +339,8 @@ export const STARTER_DECKS = Object.freeze({
       accent: '#d8dbe3',
       bg: '#171920',
       tag: 'EXISTENTIAL',
+      thumbUrl: 'https://covers.openlibrary.org/b/id/12820198-M.jpg',
+      object: 'chess',
     },
     {
       id: 'b-tiger',
@@ -262,6 +352,10 @@ export const STARTER_DECKS = Object.freeze({
       accent: '#ff8a3d',
       bg: '#291406',
       tag: 'GURGAON NOIR',
+      provider: 'openlibrary',
+      providerId: 'OL9740815W',
+      thumbUrl: 'https://covers.openlibrary.org/b/id/2787359-M.jpg',
+      object: 'chai',
     },
     {
       id: 'b-belljar',
@@ -273,6 +367,10 @@ export const STARTER_DECKS = Object.freeze({
       accent: '#b68cff',
       bg: '#1b102b',
       tag: 'FIG TREE',
+      provider: 'openlibrary',
+      providerId: 'OL1865528W',
+      thumbUrl: 'https://covers.openlibrary.org/b/id/8477115-M.jpg',
+      object: 'typewriter',
     },
   ],
 });
@@ -301,6 +399,7 @@ export const normalizePick = (raw) => {
     thumbUrl: raw.thumbUrl || null,
     provider: raw.provider || null,
     providerId: raw.providerId || null,
+    object: raw.object || null,
     accent: raw.accent || '#ff4f96',
     bg: raw.bg || '#1a1224',
     tag: raw.tag || target.shade.toUpperCase(),
@@ -335,6 +434,9 @@ export const toggleCratePick = (picks, rawItem) => {
   return { picks: [...picks, item], status: 'added' };
 };
 
+/** Typed picks have no genres yet: their object until the server knows better. */
+const PLAIN_OBJECT = { song: 'radio', film: 'projector', book: 'typewriter' };
+
 /** Build a mock `profile` shape so `<Diorama previewMode profile={...} />` renders immediately! Pure. */
 export const buildPreviewProfile = (
   picks,
@@ -359,6 +461,7 @@ export const buildPreviewProfile = (
         provider: p.provider || 'text',
         providerId: p.providerId || p.title,
         verified: Boolean(p.provider && p.provider !== 'text'),
+        object: p.object || PLAIN_OBJECT[p.kind] || null,
       },
     });
   }

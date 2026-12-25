@@ -85,7 +85,7 @@ describe('Phase 50 15-second crate-digging room builder helpers', () => {
     const payloads = toShadePayloads(picks);
     expect(payloads).toEqual([
       { shadeId: 'music', lists: { songs: [{ provider: 'itunes', providerId: '12345' }] } },
-      { shadeId: 'film', lists: { films: [{ text: 'In the Mood for Love' }] } },
+      { shadeId: 'film', lists: { films: [{ provider: 'tmdb', providerId: '843' }] } },
       { shadeId: 'books', lists: { books: [{ text: 'Kafka on the Shore' }] } },
     ]);
   });

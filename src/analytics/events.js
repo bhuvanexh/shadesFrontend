@@ -19,7 +19,7 @@ export const EVENT_PROPS = Object.freeze({
   test_opened: {},
   test_completed: { verdict: ['Interlinked', 'Within baseline', 'Off baseline'] },
   card_shared: {
-    card: ['shade', 'all', 'interlinked', 'rewind', 'rewind_life'],
+    card: ['shade', 'all', 'interlinked', 'rewind', 'rewind_life', 'room'],
     shade: SHADE,
     via: ['shared', 'downloaded', 'copied'],
   },
@@ -33,6 +33,14 @@ export const EVENT_PROPS = Object.freeze({
   stats_opened: { shade: SHADE },
   // Phase 40: Rewind.
   rewind_opened: { from: ['intro', 'topbar', 'link'] },
+  // Phase 55: the daily puzzle, the friend quiz and the group vote. Never names or codes.
+  chaar_opened: {},
+  chaar_finished: { won: [true, false], day: ['today', 'earlier'] },
+  chaar_shared: { via: ['shared', 'copied', 'whatsapp'] },
+  quiz_made: {},
+  quiz_played: {},
+  vote_started: {},
+  vote_cast: {},
   rewind_story: { kind: ['year', 'life', 'prices'], finished: [true, false] },
 });
 
@@ -56,6 +64,8 @@ export const scrubPath = (path = '/') => {
     .replace(/^\/i\/(?!results\/)[^/]+/, '/i/:code')
     .replace(/^\/e\/[^/]+/, '/e/:id')
     .replace(/^\/g\/[^/]+/, '/g/:slug')
+    .replace(/^\/q\/[^/]+/, '/q/:code')
+    .replace(/^\/v\/[^/]+/, '/v/:code')
     .replace(/^\/shades\/[^/]+/, '/shades/:shade');
 };
 

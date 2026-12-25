@@ -1,24 +1,19 @@
 // First-visit intro (spec §16). The owner owns the art direction and copy; everything the intro
 // says or shows lives in this file, so it can be swapped without touching the component.
-//
-// The current hero art is a film still the owner chose as a stand-in (NOTICED N80): it must be
-// replaced with art Shades has the rights to before launch.
 const introConfig = {
   // Bump the version to show the intro again to everyone (e.g. after new art lands).
-  storageKey: 'shades_intro_seen_v5', // v5 (Phase 23): the shade pick became Events / People
+  storageKey: 'shades_intro_seen_v6', // v6 (Phase 55): our own art, and "Make your room" first
 
   assets: {
-    // Background art. Keep the intro's assets ≤ 300 kB in total (spec §16). The source file is
-    // frontend/intro-src/; this is a WebP of it.
-    hero: '/intro/hero.webp',
-    // Which part of the art stays in view when the screen crops it (CSS object-position).
-    // Phones show a narrow vertical slice, so aim it at the subject.
-    focus: '54% 30%',
+    // Our own drawing of a Delhi rooftop at dusk (intro-src/delhi.mjs draws it). The metro, the
+    // cat's tail and the phone's glow move inside the file, and stand still with reduced motion.
+    hero: '/intro/delhi.svg',
+    // A sample room, from our own room engine. Keep the intro's assets ≤ 300 kB (spec §16).
+    room: '/intro/room.webp',
   },
 
   hero: {
-    // Frame 1: one short line, "{lead} {accent}". `accent` is the punchline: shown in capitals, in
-    // the display font, in neon.
+    // Frame 1: one short line, "{lead} {accent}". `accent` is the punchline: big and in capitals.
     lead: 'you look lost',
     accent: 'cuh',
     // Frame 2: "{brand} {line}", with the tagline underneath (set it to '' to drop it).
@@ -27,38 +22,26 @@ const introConfig = {
     tagline: 'Find the people in Delhi who love what you love.',
   },
 
-  // The choice after the intro (Phase 23): where to start. Events is open to everyone; People needs
-  // an account (a guest account is enough), so it opens the sign-in sheet with `peopleBanner`.
+  // The choice after the intro: one big thing to do, two more, and small links to the rest
+  // (Phase 55). Everything but People works without an account.
   choose: {
-    skyLabel: '✦ Or look up — catch a shooting star',
-    buildLabel: '⚡ Build your 3D room in 15s (no login)',
-    title: 'where do u wanna start ?', // a no-break space keeps the ? with its word
-    // A word of the title shown in neon ('' for none).
+    title: 'where do u wanna start ?', // a no-break space keeps the ? with its word
+    // A word of the title that stands out ('' for none).
     highlight: 'start',
-    options: [
-      {
-        id: 'events',
-        label: 'Events',
-        // A small katakana tag on the card, in the intro's neon-noir style.
-        kana: 'イベント',
-        note: 'no login needed, until you wanna join one',
-      },
-      {
-        id: 'people',
-        label: 'People',
-        kana: 'ピープル',
-        // A line that glows in and out on the card (Phase 36; '' for none).
-        callout: 'take part in the census',
-        note: 'pro tip: you can use a guest account',
-      },
-      {
-        // Phase 40: shown only once Rewind has approved years (MapShell passes `available`).
-        id: 'rewind',
-        label: 'Rewind',
-        kana: 'リワインド',
-        note: 'india, 1995 to now. no login, just nostalgia',
-        requires: 'rewind',
-      },
+    main: {
+      id: 'build',
+      label: 'Make your room',
+      note: 'Pick a film, a song and a book. Your taste becomes a room. No login.',
+    },
+    cards: [
+      { id: 'chaar', label: 'Today’s Chaar', note: '16 tiles, 4 hidden groups' },
+      { id: 'events', label: 'What’s on', note: 'Plans around Delhi, on a map' },
+    ],
+    links: [
+      { id: 'people', label: 'Find my people' },
+      // Shown only once Rewind has approved years (MapShell passes `available`).
+      { id: 'rewind', label: 'Rewind India', requires: 'rewind' },
+      { id: 'sky', label: 'Catch a star' },
     ],
     skipLabel: 'Skip',
   },
@@ -79,7 +62,7 @@ const introConfig = {
     hold: 1100, // frame 1 readable before the glitch
     glitch: 500, // frame 1 tearing into frame 2
     brand: 450, // SHADES decoding in
-    secondLine: 2100, // frame 2 on screen before the shade picker
+    secondLine: 2100, // frame 2 on screen before the choice
     outro: 500, // the overlay's fade into the globe
     reducedHold: 1200, // reduced motion: how long each frame stays
     toast: 1300, // the "{label}, interlinked!" toast

@@ -31,6 +31,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import {
+  CAMERA_FAR,
   FRAMES,
   HALF as S,
   SLOTS,
@@ -44,7 +45,7 @@ import {
   COVERS,
   NOTES_AT,
   SCREEN_AT,
-  TAP_BOXES,
+  STUBS_AT,
   HIP,
   JOINTS,
   buildRoom,
@@ -52,8 +53,10 @@ import {
   buildSleeper,
   buildWalker,
   fairyLights,
+  tapBoxes,
 } from './furniture';
-import { BED, catAt, napLength, planTrip, turnTowards } from './cat';
+import { BED, catAt, napLength, outingsFor, planTrip, turnTowards } from './cat';
+import { PALETTES } from './roomTaste';
 import Kit from './kit';
 import { KINDS, enliven } from './outdoors';
 import {
@@ -176,11 +179,12 @@ const artCells = () => [
  * createDiorama(host, options) → the controls below. Throws when the browser has no WebGL.
  *   still       — reduced motion: no pop-in, no flights, no rain or spin
  *   lowEnd      — weak phone: fewer pixels, a smaller shadow
+ *   objects, palette — what this person's taste brings and the colours it sets (roomTaste.js)
  *   onTap(id, item)  — id is a part of the room or null (empty space); item is [list, index] on a cover
  */
 export default function createDiorama(
   host,
-  { still = false, lowEnd = false, onTap, onFirstTouch },
+  { still = false, lowEnd = false, objects = [], palette = 'classic', onTap, onFirstTouch },
 ) {
   const gl = new WebGLRenderer({ antialias: !lowEnd, alpha: true, powerPreference: 'default' });
   const canvas = gl.domElement;
@@ -195,7 +199,7 @@ export default function createDiorama(
   gl.shadowMap.autoUpdate = false;
 
   const scene = new Scene();
-  const cam = new PerspectiveCamera(FOV, 1, 1, 60);
+  const cam = new PerspectiveCamera(FOV, 1, 1, CAMERA_FAR);
   const uT = { value: still ? 99 : -1 };
   const trash = new Set();
   const own = (x) => {
@@ -221,8 +225,9 @@ export default function createDiorama(
 
   // ── The room itself ──
   const kit = new Kit({ ...SURFACE, cells: CELLS });
-  buildRoom(kit);
-  const surfaces = own(paintSurfaces());
+  const cloth = PALETTES[palette] || PALETTES.classic;
+  buildRoom(kit, { palette: cloth, objects });
+  const surfaces = own(paintSurfaces(cloth.rug));
   mesh(
     kit.geometry('matte'),
     popping(new MeshLambertMaterial({ map: surfaces, vertexColors: true }), uT),
@@ -492,6 +497,7 @@ export default function createDiorama(
   catShade.visible = false;
   let trip = null;
   let outings = 0;
+  const ways = outingsFor(objects.some((o) => o.slot === 'rug'));
   let nap = napLength(0);
   let out = 0;
   let heading = 0;
@@ -502,7 +508,7 @@ export default function createDiorama(
       surprise = 0.35;
       return;
     }
-    trip = planTrip(outings === 0 ? 0 : Math.floor(Math.random() * 3));
+    trip = planTrip(outings === 0 ? 0 : ways[Math.floor(Math.random() * ways.length)]);
     outings += 1;
     out = 0;
     heading = 1.25;
@@ -646,7 +652,7 @@ export default function createDiorama(
   lift.material.customProgramCacheKey = artMat.customProgramCacheKey;
   lift.material.emissiveIntensity = 0.42;
   lift.visible = false;
-  let counts = { films: 0, books: 0, music: 0 };
+  let counts = { films: 0, books: 0, music: 0, stubs: 0 };
   let nameTex = null;
   let contents = null;
   let generation = 0;
@@ -704,6 +710,13 @@ export default function createDiorama(
       }
     }
     k.sheetOf(NOTES_AT.w, NOTES_AT.h, '#fff', ...NOTES_AT.p, { cell: 'notes' });
+    // A stub for every plan they've been to.
+    STUBS_AT.slice(0, counts.stubs).forEach(({ p, tilt }, i) =>
+      k.box(0.112, 0.062, 0.004, '#fff', ...p, 0.002, {
+        r: [0, 0, tilt],
+        cell: `spine${i % SPINES.length}`,
+      }),
+    );
     artMesh.geometry.dispose();
     artMesh.geometry = own(k.geometry('matte'));
     const s = new Kit(artSheet);
@@ -713,8 +726,16 @@ export default function createDiorama(
     screen.geometry = own(s.geometry('matte'));
   };
 
+  // Your own empty spots: an "Add" card, or one of our prints when the room is photographed.
+  let invites = [];
+  const drawInvites = (asPrints = false) =>
+    invites.forEach(([rect, label], i) =>
+      asPrints ? drawPrint(pen, rect, i + 1) : drawAdd(pen, rect, label),
+    );
+
   const setContents = (next) => {
     contents = next;
+    invites = [];
     generation += 1;
     const mine = generation;
     pen.fillStyle = '#fff';
@@ -737,16 +758,15 @@ export default function createDiorama(
         drawPrint(pen, rects[`${list}${i}`], i + (list === 'music' ? 3 : 0));
       // Your own empty spot invites you.
       if (next.editable && items.length < Math.min(5, SLOTS[list])) {
-        drawAdd(
-          pen,
-          rects[`${list}${items.length}`],
-          items.length
-            ? 'Add'
-            : { films: 'Add a film', books: 'Add a book', music: 'Add music' }[list],
-        );
+        const label = items.length
+          ? 'Add'
+          : { films: 'Add a film', books: 'Add a book', music: 'Add music' }[list];
+        invites.push([rects[`${list}${items.length}`], label]);
         counts[list] += 1;
       }
     }
+    drawInvites();
+    counts.stubs = Math.min(STUBS_AT.length, next.stubs || 0);
     vinyl.visible = next.music.length > 0;
     if (JSON.stringify(counts) !== was || !artMesh.geometry.attributes.position) layOut();
     nameTex?.dispose();
@@ -795,8 +815,8 @@ export default function createDiorama(
     hemi.groundColor.set(m.ground);
     sun.color.set(m.sun);
     sun.position.set(...m.from);
-    walls.material.color.set(m.wall);
-    shell.material.color.set(m.shell);
+    walls.material.color.set(m.wall).offsetHSL(cloth.hue, 0, 0);
+    shell.material.color.set(m.shell).offsetHSL(cloth.hue, 0, 0);
     edge.material.color.set(m.edge);
     neonL.color.set(m.neon);
     outside.material.map = viewOf(mood);
@@ -996,7 +1016,7 @@ export default function createDiorama(
   // ── Touch: drag turns the room, pinch or wheel comes closer, a tap picks ──
   const ray = new Raycaster();
   const point = new Vector2();
-  const boxes = TAP_BOXES.map(([id, c, s]) => [
+  const boxes = tapBoxes(objects).map(([id, c, s]) => [
     id,
     new Box3().setFromCenterAndSize(new Vector3(...c), new Vector3(...s)),
   ]);
@@ -1120,6 +1140,65 @@ export default function createDiorama(
     show: () => {
       shown = true;
       ask();
+    },
+    /**
+     * A still of the whole room, w × h px, for sharing: a canvas with a clear background. `insets`
+     * keep the room out of the parts the words go on. The screen keeps what it was showing.
+     */
+    snapshot: (w, h, shotInsets = {}) => {
+      const kept = { size, view, insets, cur: { ...cur }, goal: { ...goal }, look: { ...look } };
+      const keptPop = uT.value;
+      const seenLift = lift.visible;
+      const glowScale = glows.material.uniforms.uScale;
+      const keptGlow = glowScale.value;
+      uT.value = 99;
+      flicker = 1;
+      light();
+      lift.visible = false;
+      shaftM.visible = true;
+      size = { w, h };
+      view = 'room';
+      insets = shotInsets;
+      Object.assign(look, { az: 0, el: 0, zoom: 1 });
+      gl.setPixelRatio(1);
+      gl.setSize(w, h, false);
+      glowScale.value = h / (2 * Math.tan((FOV * DEG) / 2));
+      cam.aspect = w / h;
+      cam.updateProjectionMatrix();
+      aim(true);
+      place();
+      gl.shadowMap.needsUpdate = true;
+      if (invites.length) {
+        drawInvites(true);
+        artTex.needsUpdate = true;
+      }
+      gl.render(scene, cam);
+      const still2d = document.createElement('canvas');
+      still2d.width = w;
+      still2d.height = h;
+      still2d.getContext('2d').drawImage(canvas, 0, 0);
+      // Back to what was on screen.
+      if (invites.length) {
+        drawInvites();
+        artTex.needsUpdate = true;
+      }
+      uT.value = keptPop;
+      lift.visible = seenLift;
+      ({ size, view, insets } = kept);
+      shaftM.visible = view === 'room';
+      Object.assign(look, kept.look);
+      gl.setPixelRatio(ratio);
+      gl.setSize(size.w, size.h, false);
+      glowScale.value = keptGlow;
+      cam.aspect = size.w / size.h;
+      cam.updateProjectionMatrix();
+      Object.assign(goal, kept.goal);
+      Object.assign(cur, kept.cur);
+      place();
+      gl.shadowMap.needsUpdate = true;
+      gl.render(scene, cam);
+      ask();
+      return still2d;
     },
     stats: () => ({
       frames,

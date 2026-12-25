@@ -12,6 +12,12 @@ export const VOICE = {
   preview: { kana: 'ドット', kicker: 'on the globe' },
   area: { kana: 'エリア', kicker: 'area' },
   list: { kana: 'ピープル', kicker: 'people' },
+  explore: {
+    kana: 'エクスプロア',
+    kicker: 'explore',
+    title: 'bored? pick one',
+    accent: 'pick one',
+  },
   base: { kana: 'チャット', kicker: 'the one public room' },
   notifications: { kana: 'ピン', kicker: 'notifications', title: 'pings', accent: 'pings' },
   connections: {

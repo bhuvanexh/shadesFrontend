@@ -2,8 +2,8 @@
 // left to right, into the next one. `scrambleFrame` is pure; `createScrambler` paints frames into
 // a DOM element directly (no React renders per frame).
 
-// Half-width katakana + terminal symbols: the rain-soaked-signage look.
-export const GLYPHS = 'ｦｱｳｴｵｶｷｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ01<>/\\|=+*#%&$@?';
+// Hindi letters: a Delhi signboard being repainted.
+export const GLYPHS = 'अआइउएकखगघचछजझटठडढतथदधनपफबभमयरलवशसह';
 const TONES = 4; // noise colours, see .intro-ch.tone-N
 
 const pick = (rand) => GLYPHS[Math.floor(rand() * GLYPHS.length) % GLYPHS.length];

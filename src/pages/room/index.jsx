@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { ArrowLeft, Copy, Flag, LogOut, Plus, Share2, Shield, ShieldOff } from 'lucide-react';
-import toast from 'react-hot-toast';
+import { ArrowLeft, Flag, HelpCircle, LogOut, Plus, Share2, Shield, ShieldOff } from 'lucide-react';
 import { usePublicProfile } from '../../api/users';
 import { useMe } from '../../api/users';
 import { useLogout } from '../../api/auth';
@@ -74,23 +73,11 @@ const MyRoom = ({ profile, me }) => {
       )}
       {shades.length > 0 && (
         <div className="room-actions">
-          <button type="button" className="btn-primary" onClick={() => setSharing(true)}>
-            <Share2 size={16} aria-hidden="true" /> Share my card
-          </button>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={async () => {
-              const url = `${window.location.origin}/u/${profile.username}`;
-              try {
-                await navigator.clipboard?.writeText(url);
-                toast.success('Copied your 3D room link for IG bio!');
-              } catch {
-                toast(url);
-              }
-            }}
-          >
-            <Copy size={15} aria-hidden="true" /> Copy IG-bio room link
+          <Link to="/quiz" className="btn-primary">
+            <HelpCircle size={16} aria-hidden="true" /> Quiz my friends
+          </Link>
+          <button type="button" className="btn-secondary" onClick={() => setSharing(true)}>
+            <Share2 size={16} aria-hidden="true" /> Share my lists
           </button>
           <InterlinkedInviteButton username={profile.username} />
           <ShareCardDialog
@@ -140,8 +127,9 @@ const TheirRoom = ({ profile, onBlocked }) => {
       {gated && (
         <section className="profile-gate space-y-3">
           <p className="text-sm text-slate-500">
-            You’re seeing @{profile.username}’s top picks. Fill any shade to walk into the whole
-            room and see what you share.
+            {profile.shades
+              ? `Fill any shade to see what you and @${profile.username} share.`
+              : `@${profile.username} shows visitors their top picks. Fill any shade to walk into the whole room and see what you share.`}
           </p>
           <Link
             className="person-preview-cta"

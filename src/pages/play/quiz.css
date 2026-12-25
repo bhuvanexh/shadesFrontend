@@ -1,0 +1,166 @@
+/* The friend quiz (Phase 55): making one, playing one, and the scores. */
+.qz-count {
+  font-size: 14px;
+  color: #cfc3d6;
+  margin-bottom: 10px;
+}
+.qz-pair {
+  display: grid;
+  gap: 12px;
+}
+.qz-pair button,
+.qz-options button {
+  min-height: 60px;
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: #fff1d8;
+  color: #32131f;
+  box-shadow: 0 4px 0 #cfa777;
+  font: 700 21px/1.1 var(--font-display);
+  text-align: left;
+  transition: transform 0.12s var(--ease);
+}
+.qz-pair button,
+.qz-options.is-two button {
+  min-height: 116px;
+  font-size: 28px;
+  text-align: center;
+}
+.qz-pair button + button,
+.qz-options.is-two button + button {
+  background: #ff9dc6;
+  box-shadow: 0 4px 0 #b8487d;
+}
+.qz-pair button:active,
+.qz-options button:active,
+.qz-options button[aria-pressed='true'] {
+  transform: translateY(3px);
+}
+.qz-start,
+.qz-ask {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.qz-start {
+  margin-block: auto;
+}
+.qz-ask progress {
+  width: 100%;
+  height: 8px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 0;
+  background: #ffffff1f;
+  appearance: none;
+}
+.qz-ask progress::-webkit-progress-bar {
+  background: #ffffff1f;
+}
+.qz-ask progress::-webkit-progress-value {
+  background: #ffb547;
+}
+.qz-ask progress::-moz-progress-bar {
+  background: #ffb547;
+}
+.qz-options {
+  display: grid;
+  gap: 12px;
+  animation: qz-in 0.28s var(--ease);
+}
+@keyframes qz-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+.qz-back {
+  align-self: flex-start;
+}
+.qz-result {
+  text-align: center;
+}
+.qz-big {
+  font: 700 120px/0.9 var(--font-display);
+  color: #ffb547;
+}
+.qz-big span {
+  font-size: 54px;
+  color: #cfc3d6;
+}
+.qz-board {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.qz-board li {
+  min-height: 48px;
+  padding: 0 8px 0 14px;
+  border-radius: 14px;
+  background: #ffffff0f;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.qz-board li[data-you] {
+  background: #ffb547;
+  color: #2b1608;
+}
+.qz-place {
+  width: 22px;
+  font: 700 18px/1 var(--font-display);
+}
+.qz-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.qz-score {
+  font: 700 20px/1 var(--font-display);
+  padding-right: 6px;
+}
+.qz-board button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.qz-manage .pl-btn {
+  flex: 1;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+.qz-review summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+.qz-review li {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid #ffffff1f;
+}
+.qz-review svg {
+  flex: none;
+  margin-top: 2px;
+}
+.qz-review p > * {
+  display: block;
+}
+.qz-review span,
+.qz-review em {
+  font-size: 14px;
+  font-style: normal;
+  color: #cfc3d6;
+}
+.qz-review strong {
+  font: 700 20px/1.2 var(--font-display);
+}
+@media (prefers-reduced-motion: reduce) {
+  .qz-options {
+    animation: none;
+  }
+}

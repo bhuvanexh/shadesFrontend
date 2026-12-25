@@ -81,6 +81,23 @@ export const sharePng = async (blob, { filename, title, text, url }) => {
   return 'downloaded';
 };
 
+/** Share words that already carry their link (a puzzle result): the share sheet, else copy them. */
+export const shareWords = async (text) => {
+  if (navigator.share) {
+    try {
+      await navigator.share({ text });
+      return 'shared';
+    } catch (err) {
+      if (err?.name === 'AbortError') return 'cancelled';
+    }
+  }
+  await navigator.clipboard?.writeText(text);
+  return 'copied';
+};
+
+/** Opens WhatsApp with the words ready to send, on phones and on WhatsApp Web. */
+export const whatsAppUrl = (text) => `https://wa.me/?text=${encodeURIComponent(text)}`;
+
 /** Share a link: the share sheet where available, else copy to the clipboard. */
 export const shareLink = async ({ title, text, url }) => {
   if (navigator.share) {

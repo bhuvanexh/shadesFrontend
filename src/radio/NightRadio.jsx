@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DoorOpen, MapPin, Pause, Play, Radio, SkipForward, X } from 'lucide-react';
 import { useNightRadio } from '../api/people';
+import AppleMusicLink from '../audio/AppleMusicLink';
 import { audioPlayer, playStaticSweep, trackKeyOf } from '../audio/player';
 import { RADIO_STATIONS, playlistForStation, stationMeta } from './stations';
 import './nightRadio.css';
@@ -10,6 +11,7 @@ import './nightRadio.css';
  * Phase 51: Delhi Night Radio — collapsible Pirate-FM car-stereo tuner over the globe.
  * Compact pill when closed (fits 360px phones below the top bar); expands into a 3-frequency
  * analog LED deck with FM static sweeps, auto-advance, globe fly-to, and 1-tap room peek.
+ * Off by default since Phase 55 (flag `nightRadio`): Apple allows its previews only to promote a song.
  */
 const NightRadio = ({ onFlyTo, low = false }) => {
   const [open, setOpen] = useState(false);
@@ -173,6 +175,7 @@ const NightRadio = ({ onFlyTo, low = false }) => {
                 ? `Live from @${currentTrack.username}’s room · ${currentTrack.locality}`
                 : `From our crate, picked for ${currentTrack.locality || 'Delhi NCR'}`}
             </small>
+            <AppleMusicLink source="radio:" />
           </div>
         </div>
       )}

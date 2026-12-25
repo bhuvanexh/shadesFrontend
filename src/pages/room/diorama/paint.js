@@ -69,7 +69,7 @@ export const CELLS = {
   plain: [1536, 768, 128, 128],
 };
 
-export const paintSurfaces = () => {
+export const paintSurfaces = (rug) => {
   const [c, g] = sheet(SURFACE.w, SURFACE.h);
   const rnd = seeded(4242);
   const cell = (id, draw) => {
@@ -115,17 +115,17 @@ export const paintSurfaces = () => {
   cell('floor', (w, h) => grain(w, h, '#b27446', '#4a2513', 10));
   cell('wood', (w, h) => grain(w, h, '#96603d', '#43230f', 1));
   cell('rug', (w, h) => {
-    g.fillStyle = '#b93b4f';
+    g.fillStyle = rug.base;
     g.fillRect(0, 0, w, h);
-    g.strokeStyle = '#f3d9b0';
+    g.strokeStyle = rug.trim;
     g.lineWidth = 8;
     g.strokeRect(24, 24, w - 48, h - 48);
-    g.strokeStyle = '#26365f';
+    g.strokeStyle = rug.band;
     g.lineWidth = 24;
     g.strokeRect(50, 50, w - 100, h - 100);
     g.save();
     g.translate(w / 2, h / 2);
-    ['#26365f', '#e58a4e', '#f3d9b0', '#26365f', '#b93b4f'].forEach((col, i) => {
+    [rug.band, rug.pop, rug.trim, rug.band, rug.base].forEach((col, i) => {
       const k = 5 - i;
       g.fillStyle = col;
       g.beginPath();
@@ -136,7 +136,7 @@ export const paintSurfaces = () => {
       g.fill();
     });
     g.restore();
-    g.fillStyle = '#f3d9b0';
+    g.fillStyle = rug.trim;
     for (let i = 0; i < 10; i += 1)
       for (const x of [90, w - 90]) {
         g.save();
@@ -667,20 +667,39 @@ export const drawAdd = (g, { x, y, w, h }, label) => {
 };
 
 const images = new Map();
+const imageFrom = (src) =>
+  new Promise((done) => {
+    const im = new Image();
+    im.crossOrigin = 'anonymous';
+    im.referrerPolicy = 'no-referrer';
+    im.decoding = 'async';
+    im.onload = () => done(im);
+    im.onerror = () => done(null);
+    im.src = src;
+  });
+/**
+ * The same picture past the browser's cache. TMDb allows cross-origin reads only when the request asks
+ * for them and doesn't tell caches so (no `Vary`), so a poster first seen in a plain <img> (a person's
+ * preview, a rail) sits in the cache in a form the graphics chip may not read (Phase 55).
+ */
+const pastTheCache = async (url) => {
+  try {
+    const res = await fetch(url, { cache: 'reload', mode: 'cors', referrerPolicy: 'no-referrer' });
+    if (!res.ok) return null;
+    const href = URL.createObjectURL(await res.blob());
+    const im = await imageFrom(href);
+    URL.revokeObjectURL(href);
+    return im;
+  } catch {
+    return null;
+  }
+};
 /** A cover image the graphics chip may read (every cover host we use allows it), or null. */
-const loadCover = (url) => {
+export const loadCover = (url) => {
   if (!images.has(url))
     images.set(
       url,
-      new Promise((done) => {
-        const im = new Image();
-        im.crossOrigin = 'anonymous';
-        im.referrerPolicy = 'no-referrer';
-        im.decoding = 'async';
-        im.onload = () => done(im);
-        im.onerror = () => done(null);
-        im.src = url;
-      }),
+      imageFrom(url).then((im) => im || pastTheCache(url)),
     );
   return images.get(url);
 };

@@ -17,6 +17,7 @@ import {
   useRewindYears,
 } from '../../api/rewind';
 import track, { EVENTS } from '../../analytics/track';
+import AppleMusicLink from '../../audio/AppleMusicLink';
 import { audioPlayer, playStaticSweep, playTick } from '../../audio/player';
 import { readSavedCrate } from '../build/starterCrate';
 import StoryPlayer from './StoryPlayer';
@@ -399,17 +400,11 @@ const YearStory = ({ year, onClose }) => {
         audioPlayer.pause();
         return;
       }
-      if (!soundOn) return;
-      if (slide.track) {
-        audioPlayer.play({ ...slide.track, source: `rewind:${year}` });
-      } else if (
-        !['playing', 'loading'].includes(audioPlayer.getState().status) &&
-        eraProfile.anthem
-      ) {
-        audioPlayer.play({ ...eraProfile.anthem, source: `rewind:${year}` });
-      }
+      // Each song plays once, named and linked on screen, then stops: Apple allows its previews to
+      // promote a song, not to loop as a soundtrack (DECISIONS, 2026-12-25).
+      if (soundOn && slide.track) audioPlayer.play({ ...slide.track, source: `rewind:${year}` });
     },
-    [soundOn, eraProfile, year],
+    [soundOn, year],
   );
 
   if (isPending) return <Loading />;
@@ -429,6 +424,7 @@ const YearStory = ({ year, onClose }) => {
       era={eraProfile.eraKey}
       soundOn={soundOn}
       onToggleSound={toggleSound}
+      nowPlaying={<AppleMusicLink source="rewind:" withTitle className="rw-song" />}
       onSlideChange={handleSlideChange}
       slides={slides}
       onClose={onClose}

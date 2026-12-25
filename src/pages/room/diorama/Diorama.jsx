@@ -21,9 +21,12 @@ import {
 import { useUserPlans } from '../../../api/groups';
 import { useRoomNotes, usersApi } from '../../../api/users';
 import { appleMusicUrl } from '../../../api/itunes';
+import AppleMusicLink from '../../../audio/AppleMusicLink';
 import { audioPlayer, playTick, trackKeyOf } from '../../../audio/player';
 import StickyNotesSheet from './StickyNotesSheet';
 import { MOODS, SLOTS, moodOf, screenText, stock } from './contents';
+import { chooseObjects, objectWords, paletteFor } from './roomTaste';
+import RoomShare from './RoomShare';
 import './diorama.css';
 
 // The room (Phase 54, spec §8): a person's whole profile as one lit 3D room. This is the page around
@@ -123,7 +126,13 @@ const Diorama = ({
   const [ownMood, setOwnMood] = useState(null);
   const [audio, setAudio] = useState(() => audioPlayer.getState());
 
+  const [said, setSaid] = useState(null); // why an object is here, for a few seconds
+
   const mood = moodOf(forcedMood || ownMood || profile.roomSkin);
+  // What their taste brings (Phase 55). They are part of the furniture, so new ones rebuild the room.
+  const objects = useMemo(() => chooseObjects(profile), [profile]);
+  const built = JSON.stringify(objects.map(({ id, slot }) => ({ id, slot })));
+  const palette = paletteFor(objects);
   const sheet = section || open;
   const view = section ? SECTION_VIEW[section] : SHELVES[open] || open === 'notes' ? open : 'room';
   const shelf = SHELVES[open];
@@ -148,6 +157,8 @@ const Diorama = ({
         dio.current = createDiorama(host.current, {
           still: stillMotion(),
           lowEnd: root.dataset.lowend === 'true',
+          objects: JSON.parse(built),
+          palette,
           onTap: (id, item) => onTap.current?.(id, item),
           onFirstTouch: () => setTouched(true),
         });
@@ -160,8 +171,9 @@ const Diorama = ({
       root.removeAttribute('data-map-covered');
       dio.current?.dispose();
       dio.current = null;
+      setReady(false);
     };
-  }, []);
+  }, [built, palette]);
 
   const pinned = notes?.approved;
   const contents = useMemo(
@@ -173,9 +185,10 @@ const Diorama = ({
       notes: (pinned || []).slice(0, SLOTS.notes),
       notesEmpty: editable ? 'Notes from visitors go here' : 'Leave the first note',
       screen: screenText(room, { signedIn: signedIn || previewMode, editable }),
+      stubs: plans?.visible ? plans.past?.length || 0 : 0,
       editable: editable && !previewMode,
     }),
-    [username, room, pinned, editable, signedIn, previewMode],
+    [username, room, pinned, editable, signedIn, previewMode, plans],
   );
   useEffect(() => {
     if (!ready) return;
@@ -251,6 +264,14 @@ const Diorama = ({
       if (sheet) close();
       return;
     }
+    if (id.startsWith('object:')) {
+      const object = objects.find((o) => `object:${o.slot}` === id);
+      if (sheet || !object) return;
+      playTick();
+      setTouched(true);
+      setSaid({ text: objectWords(object), at: Date.now() });
+      return;
+    }
     if (previewMode && (id === 'plans' || id === 'notes')) return;
     // The "Add" card in your own empty spot.
     if (item && item[1] >= room[id].length && editable && !previewMode)
@@ -259,6 +280,11 @@ const Diorama = ({
     else if (id !== open || item)
       go(id, item ? Math.min(item[1], Math.max(0, room[id].length - 1)) : 0);
   };
+  useEffect(() => {
+    if (!said) return undefined;
+    const t = window.setTimeout(() => setSaid(null), 4200);
+    return () => window.clearTimeout(t);
+  }, [said]);
   useEffect(() => {
     const onKey = (e) => {
       if (e.defaultPrevented || e.target.closest?.('input, textarea, select, [contenteditable]'))
@@ -311,7 +337,10 @@ const Diorama = ({
   };
 
   const names = shelf ? room.names[open] : [];
-  const listen = open === 'music' && thing ? appleMusicUrl(thing.item) : null;
+  const listen =
+    open === 'music' && thing
+      ? appleMusicUrl(thing.item) || (isTrack(thing) && audio.track?.storeUrl) || null
+      : null;
   const dock = previewMode ? DOCK.slice(0, 3) : DOCK;
   const size = username.length > 15 ? ' is-long' : '';
 
@@ -356,6 +385,7 @@ const Diorama = ({
               </span>
             </button>
           )}
+          <AppleMusicLink source="room:" className="dio-apple" />
         </div>
         <button
           type="button"
@@ -395,6 +425,9 @@ const Diorama = ({
 
       <footer className="dio-foot" ref={footRef} inert={sheet ? true : undefined}>
         {!touched && ready && <p className="dio-hint">Drag to turn. Tap anything.</p>}
+        <p className="dio-said" role="status" key={said?.at}>
+          {said && <span>{said.text}</span>}
+        </p>
         {!previewMode && (
           <div className="dio-actions">
             {editable ? (
@@ -538,6 +571,14 @@ const Diorama = ({
           >
             <X size={20} />
           </button>
+          {editable && (
+            <RoomShare
+              profile={profile}
+              room={room}
+              mood={mood}
+              shoot={(w, h, insets) => dio.current?.snapshot(w, h, insets) || null}
+            />
+          )}
           {about}
         </div>
       )}

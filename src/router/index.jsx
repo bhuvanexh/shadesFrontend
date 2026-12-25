@@ -15,6 +15,7 @@ const Onboarding = lazy(() => import('../pages/onboarding/index.jsx'));
 const Welcome = lazy(() => import('../pages/onboarding/Welcome.jsx'));
 const WelcomeEvents = lazy(() => import('../pages/onboarding/WelcomeEvents.jsx'));
 const Stats = lazy(() => import('../pages/stats/index.jsx'));
+const Explore = lazy(() => import('../pages/explore/index.jsx'));
 const StatsItem = lazy(() => import('../pages/stats/Item.jsx'));
 const ShadeEditor = lazy(() => import('../pages/shades/ShadeEditor.jsx'));
 const Notifications = lazy(() => import('../pages/notifications/index.jsx'));
@@ -31,6 +32,10 @@ const Rewind = lazy(() => import('../pages/rewind/index.jsx'));
 const Room = lazy(() => import('../pages/room/index.jsx'));
 const Sky = lazy(() => import('../pages/sky/index.jsx'));
 const QuickBuilder = lazy(() => import('../pages/build/QuickBuilder.jsx'));
+const Chaar = lazy(() => import('../pages/play/Chaar.jsx'));
+const Quiz = lazy(() => import('../pages/play/Quiz.jsx'));
+const QuizMake = lazy(() => import('../pages/play/QuizMake.jsx'));
+const Vote = lazy(() => import('../pages/play/Vote.jsx'));
 
 const UnlockRedirect = () => {
   const { shadeId } = useParams();
@@ -53,6 +58,11 @@ const room = (
 const sky = (
   <Suspense fallback={null}>
     <Sky />
+  </Suspense>
+);
+const fullPage = (Component) => (
+  <Suspense fallback={null}>
+    <Component />
   </Suspense>
 );
 const quickBuilder = (
@@ -86,6 +96,8 @@ export const router = createBrowserRouter([
       // the first shade.
       { path: 'welcome/events', element: lazyPanel(WelcomeEvents) },
       { path: 'welcome/:shade', element: signedIn(Welcome) },
+      // Everything there is to do, in one panel (Phase 55). Open to everyone.
+      { path: 'explore', element: lazyPanel(Explore) },
       // Delhi's top picks and who picked one (Phase 37). Accounts only, like the People globe.
       { path: 'stats', element: signedIn(Stats) },
       { path: 'stats/item/:itemId', element: signedIn(StatsItem) },
@@ -120,6 +132,12 @@ export const router = createBrowserRouter([
       { path: 'sky', element: sky },
       { path: 'sky/:id', element: sky },
       { path: 'build', element: quickBuilder },
+      // Things to play and send (Phase 55): none needs an account to play.
+      { path: 'chaar', element: fullPage(Chaar) },
+      { path: 'chaar/:n', element: fullPage(Chaar) },
+      { path: 'quiz', element: <ProtectedRoute>{fullPage(QuizMake)}</ProtectedRoute> },
+      { path: 'q/:code', element: fullPage(Quiz) },
+      { path: 'v/:code', element: fullPage(Vote) },
       { path: 'fireflies', element: <Navigate to="/sky" replace /> },
       { path: 'f/:id', element: <Navigate to="/sky" replace /> },
       // Rewind (Phase 40): full screen over the map, not a panel (MapShell draws it on its own).
