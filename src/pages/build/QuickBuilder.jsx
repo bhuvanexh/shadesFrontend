@@ -16,11 +16,12 @@ import {
   X,
 } from 'lucide-react';
 import useAuth from '../../hooks/useAuth';
+import Credits from '../../components/shades/Credits';
 import { authApi, useStartSession } from '../../api/auth';
 import { shadesApi, useSaveShade } from '../../api/shades';
 import { usersApi } from '../../api/users';
 import { searchItunes } from '../../api/itunes';
-import { audioPlayer, playTapeSlap, playTick, resolvePreview } from '../../audio/player';
+import { audioPlayer, playTapeSlap, playTick } from '../../audio/player';
 import Diorama from '../room/diorama/Diorama';
 import { MOODS } from '../room/diorama/contents';
 import {
@@ -56,7 +57,7 @@ const QuickBuilder = () => {
 
   const [tab, setTab] = useState('music');
   const [picks, setPicks] = useState(() => readSavedCrate());
-  const [thumbs, setThumbs] = useState({});
+  const [broken, setBroken] = useState(() => new Set()); // covers that didn't load
   const [customTitle, setCustomTitle] = useState('');
   const [stage, setStage] = useState('crate'); // 'crate' | 'preview'
   const [skin, setSkin] = useState('night');
@@ -73,26 +74,8 @@ const QuickBuilder = () => {
   // The previews belong to this page.
   useEffect(() => () => audioPlayer.stop(), []);
 
-  // Quietly hydrate real album covers on the Vinyl tab via Apple's public storefront.
-  useEffect(() => {
-    let cancelled = false;
-    const run = async () => {
-      for (const item of STARTER_DECKS.music.slice(0, 6)) {
-        if (cancelled || thumbs[item.id]) continue;
-        const hit = await resolvePreview(item);
-        if (!cancelled && hit?.thumbUrl) {
-          setThumbs((prev) => ({ ...prev, [item.id]: hit.thumbUrl }));
-        }
-      }
-    };
-    run();
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once on mount
-  }, []);
-
   const enrichPickInBackground = async (item) => {
+    if (item.provider && item.providerId) return;
     try {
       if (item.kind === 'song') {
         const hits = await searchItunes(
@@ -108,6 +91,7 @@ const QuickBuilder = () => {
                     provider: hits[0].provider,
                     providerId: hits[0].providerId,
                     thumbUrl: p.thumbUrl || hits[0].thumbUrl,
+                    object: p.object || hits[0].object || null,
                   }
                 : p,
             ),
@@ -116,7 +100,11 @@ const QuickBuilder = () => {
         }
       }
       const serverHits = await shadesApi.search({ kind: item.kind, q: item.title }).catch(() => []);
-      const match = serverHits.find((h) => h.provider && h.provider !== 'text');
+      // Only the same work: a study guide or a sequel is worse than their own words.
+      const same = (t) => t.toLowerCase().replace(/^the /, '').trim();
+      const match = serverHits.find(
+        (h) => h.provider && h.provider !== 'text' && same(h.title) === same(item.title),
+      );
       if (match) {
         setPicks((cur) =>
           cur.map((p) =>
@@ -126,6 +114,7 @@ const QuickBuilder = () => {
                   provider: match.provider,
                   providerId: match.providerId,
                   thumbUrl: p.thumbUrl || match.thumbUrl,
+                  object: p.object || match.object || null,
                 }
               : p,
           ),
@@ -137,8 +126,7 @@ const QuickBuilder = () => {
   };
 
   const onTapCard = (raw) => {
-    const withThumb = thumbs[raw.id] ? { ...raw, thumbUrl: thumbs[raw.id] } : raw;
-    const res = toggleCratePick(picks, withThumb);
+    const res = toggleCratePick(picks, raw);
     if (res.status === 'shade_full') {
       toast(`Max 5 ${res.shade} picks in your starter crate`);
       return;
@@ -149,7 +137,7 @@ const QuickBuilder = () => {
       const added = res.picks[res.picks.length - 1];
       enrichPickInBackground(added);
       if (raw.kind === 'song') {
-        audioPlayer.play(withThumb);
+        audioPlayer.play(raw);
       }
     }
   };
@@ -427,7 +415,7 @@ const QuickBuilder = () => {
               picks.some(
                 (p) => p.shade === item.shade && p.title.toLowerCase() === item.title.toLowerCase(),
               );
-            const art = thumbs[item.id] || item.thumbUrl;
+            const art = broken.has(item.id) ? null : item.thumbUrl;
             return (
               <button
                 key={item.id}
@@ -442,9 +430,9 @@ const QuickBuilder = () => {
                     <img
                       src={art}
                       alt=""
-                      loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
+                      onError={() => setBroken((prev) => new Set(prev).add(item.id))}
                     />
                   ) : (
                     <div className="qb-card-typo">
@@ -484,6 +472,14 @@ const QuickBuilder = () => {
             Slap in
           </button>
         </form>
+
+        <div className="qb-credit">
+          {tab === 'music' ? (
+            <p>Covers and previews courtesy of Apple Music.</p>
+          ) : (
+            <Credits provider={tab === 'film' ? 'tmdb' : 'openlibrary'} />
+          )}
+        </div>
 
         <footer className="qb-foot">
           <div className="qb-crate-Tray">

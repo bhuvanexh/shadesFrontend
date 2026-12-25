@@ -440,3 +440,9 @@
 .qb-skin-chip i.is-rain {
   background: #4fc3cf;
 }
+
+.qb-credit {
+  margin-top: 14px;
+  font-size: 11px;
+  color: #9a93ad;
+}
