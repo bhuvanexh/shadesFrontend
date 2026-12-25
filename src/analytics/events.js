@@ -19,7 +19,7 @@ export const EVENT_PROPS = Object.freeze({
   test_opened: {},
   test_completed: { verdict: ['Interlinked', 'Within baseline', 'Off baseline'] },
   card_shared: {
-    card: ['shade', 'all', 'interlinked', 'rewind', 'rewind_life'],
+    card: ['shade', 'all', 'interlinked', 'rewind', 'rewind_life', 'room'],
     shade: SHADE,
     via: ['shared', 'downloaded', 'copied'],
   },

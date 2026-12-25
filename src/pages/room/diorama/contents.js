@@ -125,8 +125,8 @@ export const VIEWS = Object.freeze({
  */
 export const frame = (viewId, { w, h }, insets, fov = 24) => {
   const v = VIEWS[viewId] || VIEWS.room;
-  const { top = 0, bottom = 0, right = 0 } = insets || {};
-  const freeW = Math.max(120, w - right);
+  const { top = 0, bottom = 0, right = 0, side = 0 } = insets || {};
+  const freeW = Math.max(120, w - right - side * 2);
   const freeH = Math.max(140, h - top - bottom);
   const metresHigh = Math.max(
     (v.h * h) / freeH,

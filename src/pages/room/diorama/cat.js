@@ -106,6 +106,9 @@ const along = (steps, metres) => {
   return { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, heading: facing(a, b) };
 };
 
+/** Which outings suit the room: the second one hops on to the carrom board, so it needs one. */
+export const outingsFor = (rugTaken) => (rugTaken ? [0, 2] : [0, 1, 2]);
+
 /** One outing, ready to play: { parts: [{ start, length, … }], length } in seconds. */
 export const planTrip = (n = 0) => {
   const bedWalk = [[BED.x, BED.z], [-0.9, 1.12], EDGE];
