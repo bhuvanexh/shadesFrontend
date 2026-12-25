@@ -62,6 +62,8 @@ const ListSheet = lazy(() => import('./people/ListSheet'));
 // Panels that belong to the events globe (Phase 11): they switch the map to Events and keep it
 // visible (no backdrop), since the place matters.
 const EVENT_SECTIONS = ['plans', 'e', 'g', 'roulette'];
+// Where the opening's choices lead, besides the two globes.
+const INTRO_PAGES = { build: '/build', chaar: '/chaar', rewind: '/rewind?from=intro', sky: '/sky' };
 // Pages that cover the whole screen and draw themselves; the map chrome sleeps behind them.
 const FULL_SECTIONS = ['rewind', 'room', 'u', 'sky', 'build', 'chaar', 'quiz', 'q', 'v'];
 // Account creation and the welcome boxes open as a box in the middle of the screen on desktop
@@ -600,10 +602,10 @@ const MapShell = () => {
       const start = startModeFor(choice);
       track(EVENTS.INTRO_COMPLETED, { skipped, mode: start });
       setIntroOpen(false);
-      // Rewind (Phase 40), Sky (Phase 43) and Quick Room Builder (Phase 50): the events globe stays behind.
-      if ((choice === 'rewind' || choice === 'sky' || choice === 'build') && !skipped) {
+      // These open their own full-screen page; the events globe stays behind.
+      if (INTRO_PAGES[choice] && !skipped) {
         finishIntro('events');
-        navigate(choice === 'sky' ? '/sky' : choice === 'build' ? '/build' : '/rewind?from=intro');
+        navigate(INTRO_PAGES[choice]);
         return;
       }
       if (start === 'people' && !isAuthed) {
