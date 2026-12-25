@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CAMERA_FAR,
   FRAMES,
   HALF,
   SLOTS,
@@ -130,6 +131,16 @@ describe('the camera', () => {
       expect(v.w).toBeGreaterThan(HALF * 2 * Math.SQRT2 * 0.99);
       expect(v.h).toBeGreaterThan(VIEWS.room.h * 0.99);
     }
+  });
+  it('never backs off past what the camera draws, however tall the sheet (Phase 55)', () => {
+    for (const [w, h] of [
+      [320, 568],
+      [390, 844],
+      [1366, 1366],
+    ])
+      expect(frame('room', { w, h }, { top: 70, bottom: h * 0.68 }).r).toBeLessThan(
+        CAMERA_FAR - 20,
+      );
   });
   it('keeps drags where there is something to see', () => {
     expect(clampLook('room', 90, 90)).toEqual([36, 26]);

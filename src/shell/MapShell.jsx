@@ -25,7 +25,6 @@ import GlobeToggle from '../components/map-ui/GlobeToggle';
 import EventCard from '../components/map-ui/EventCard';
 import IntroOverlay from '../intro/IntroOverlay';
 import { useRewindYears } from '../api/rewind';
-import NightRadio from '../radio/NightRadio';
 import OfflineBanner from '../components/feedback/OfflineBanner';
 import TopProgress from '../components/feedback/TopProgress';
 import { hasSeenIntro, markIntroSeen, shouldShowIntro, startModeFor } from '../intro/introState';
@@ -51,6 +50,7 @@ import { tipsSeen } from './people/tips';
 // The area list brings a virtualiser; load it when an area is opened.
 const AreaSheet = lazy(() => import('./people/AreaSheet'));
 const ListSheet = lazy(() => import('./people/ListSheet'));
+const NightRadio = lazy(() => import('../radio/NightRadio'));
 
 // Panels that belong to the events globe (Phase 11): they switch the map to Events and keep it
 // visible (no backdrop), since the place matters.
@@ -164,6 +164,9 @@ const MapShell = () => {
   const [zoomLevel, setZoomLevel] = useState('ncr');
   // First-visit intro over the globe (spec §16); replayed from Settings with ?intro=1.
   const [introOpen, setIntroOpen] = useState(() => shouldShowIntro(location, hasSeenIntro()));
+  // Starting the map takes seconds on a slow phone, so it waits until the opening's last line is still.
+  const [mapHeld, setMapHeld] = useState(introOpen);
+  const releaseMap = useCallback(() => setMapHeld(false), []);
   const [people, setPeople] = useState(null);
   const geo = useGeolocation();
   // Several plans at one place: the ids of the venue whose list is open (Phase 11).
@@ -176,6 +179,7 @@ const MapShell = () => {
   const eventQuery = useEvents(when);
   const typeQuery = useEventTypes();
   const submissionsOn = useFeatureFlag('eventSubmissions');
+  const radioOn = useFeatureFlag('nightRadio');
   // The selected window (spec §7.4), recomputed when the IST date rolls over.
   const todayKey = dayKey(now);
   const win = useMemo(
@@ -917,7 +921,9 @@ const MapShell = () => {
 
   return (
     <div className="map-page" ref={pageRef}>
-      {MAPBOX_TOKEN ? (
+      {MAPBOX_TOKEN && mapHeld ? (
+        <div className="map-canvas" aria-hidden="true" />
+      ) : MAPBOX_TOKEN ? (
         <Suspense fallback={<div className="map-canvas" aria-hidden="true" />}>
           <MapView
             events={eventsMode ? events : []}
@@ -949,6 +955,7 @@ const MapShell = () => {
       {introOpen && (
         <IntroOverlay
           onStart={loadMapView}
+          onStill={releaseMap}
           onDone={handleIntroDone}
           available={{ rewind: rewindReady }}
         />
@@ -974,11 +981,15 @@ const MapShell = () => {
           onToWorld={() => controlsRef.current?.flyToWorld()}
           onToDelhi={() => controlsRef.current?.flyToDelhi()}
         />
-        <NightRadio
-          // Phones: the People globe has its shade filter under the top bar; sit below it.
-          low={mode === 'people'}
-          onFlyTo={(pos) => controlsRef.current?.flyToPerson?.(pos)}
-        />
+        {radioOn && (
+          <Suspense fallback={null}>
+            <NightRadio
+              // Phones: the People globe has its shade filter under the top bar; sit below it.
+              low={mode === 'people'}
+              onFlyTo={(pos) => controlsRef.current?.flyToPerson?.(pos)}
+            />
+          </Suspense>
+        )}
         {recenterShown &&
           (() => {
             const words = recenterText(recenterShown);

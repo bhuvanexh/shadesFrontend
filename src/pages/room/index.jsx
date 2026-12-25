@@ -127,8 +127,9 @@ const TheirRoom = ({ profile, onBlocked }) => {
       {gated && (
         <section className="profile-gate space-y-3">
           <p className="text-sm text-slate-500">
-            You’re seeing @{profile.username}’s top picks. Fill any shade to walk into the whole
-            room and see what you share.
+            {profile.shades
+              ? `Fill any shade to see what you and @${profile.username} share.`
+              : `@${profile.username} shows visitors their top picks. Fill any shade to walk into the whole room and see what you share.`}
           </p>
           <Link
             className="person-preview-cta"

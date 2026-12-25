@@ -66,10 +66,12 @@ const useVisibleTimer = () => {
  * (scramble.js); screen readers get the plain lines instead.
  *
  *   onStart — called once on mount (the shell prefetches the map chunk here)
+ *   onStill — called when nothing is left to animate but the picker (or it was skipped): heavy work,
+ *     like starting the map, can go here without a stutter
  *   onDone({ choice, skipped }) — called after the fade-out; choice is an id from introConfig.choose
  *   available — { rewind: true } shows the options that need it (Phase 40)
  */
-const IntroOverlay = ({ onStart, onDone, available = {} }) => {
+const IntroOverlay = ({ onStart, onStill, onDone, available = {} }) => {
   const { hero, choose, timing, assets } = introConfig;
   const reduced = useRef(prefersReducedMotion()).current;
   const [step, setStep] = useState('first'); // first → glitch → second → choose → out
@@ -88,6 +90,12 @@ const IntroOverlay = ({ onStart, onDone, available = {} }) => {
     dialogRef.current?.focus();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on mount
   }, []);
+
+  useEffect(() => {
+    if (step === 'choose' || step === 'out') onStill?.();
+    if (step !== 'second') return undefined;
+    return after(timing.brand + 100, () => onStill?.()).cancel;
+  }, [step, after, timing.brand, onStill]);
 
   // Frame 1: decode the line, hold, then glitch.
   useEffect(() => {

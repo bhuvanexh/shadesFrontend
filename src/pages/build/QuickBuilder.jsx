@@ -21,6 +21,7 @@ import { authApi, useStartSession } from '../../api/auth';
 import { shadesApi, useSaveShade } from '../../api/shades';
 import { usersApi } from '../../api/users';
 import { searchItunes } from '../../api/itunes';
+import AppleMusicLink from '../../audio/AppleMusicLink';
 import { audioPlayer, playTapeSlap, playTick } from '../../audio/player';
 import Diorama from '../room/diorama/Diorama';
 import { MOODS } from '../room/diorama/contents';
@@ -482,6 +483,7 @@ const QuickBuilder = () => {
         </div>
 
         <footer className="qb-foot">
+          <AppleMusicLink withTitle className="qb-apple" />
           <div className="qb-crate-Tray">
             <span className="qb-count">
               <strong>{picks.length}</strong> picked{' '}

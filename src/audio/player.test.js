@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { buildPreviewQuery, pickBestPreview, resolvePreview, trackKeyOf } from './player';
+import {
+  buildPreviewQuery,
+  pickBestPreview,
+  resolvePreview,
+  storeUrlOf,
+  trackKeyOf,
+} from './player';
 
 describe('Phase 50 audio previews', () => {
   it('builds a clean search query stripping year suffixes from subtitles', () => {
@@ -56,6 +62,7 @@ describe('Phase 50 audio previews', () => {
             trackName: 'Memory Box',
             artistName: 'Peter Cat Recording Co.',
             previewUrl: 'https://audio.example/memory-box.m4a',
+            trackViewUrl: 'https://music.apple.com/in/album/memory-box/1?i=2',
             artworkUrl100: 'https://img.example/100x100bb.jpg',
           },
         ],
@@ -67,8 +74,15 @@ describe('Phase 50 audio previews', () => {
     );
     expect(res).toMatchObject({
       previewUrl: 'https://audio.example/memory-box.m4a',
+      storeUrl: 'https://music.apple.com/in/album/memory-box/1?i=2',
       thumbUrl: 'https://img.example/600x600bb.jpg',
     });
+  });
+
+  it('links only to Apple’s own pages', () => {
+    expect(storeUrlOf('https://music.apple.com/in/album/x/1?i=2')).toMatch(/^https:/);
+    for (const bad of [undefined, '', 'javascript:alert(1)', 'https://music.apple.com.evil.io/x'])
+      expect(storeUrlOf(bad)).toBeNull();
   });
 
   it('gives a track a stable key', () => {

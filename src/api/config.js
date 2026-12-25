@@ -10,6 +10,7 @@ export const FEATURE_DEFAULTS = Object.freeze({
   pasteImport: false,
   interlinkedTest: false,
   baseChat: false,
+  nightRadio: false,
 });
 
 /** Keep only known flags, and only a real `true` turns one on. */

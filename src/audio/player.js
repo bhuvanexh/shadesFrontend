@@ -5,7 +5,7 @@
 
 const LOOKUP_URL = 'https://itunes.apple.com/lookup';
 const SEARCH_URL = 'https://itunes.apple.com/search';
-const CACHE_PREFIX = 'shades_preview_v1:';
+const CACHE_PREFIX = 'shades_preview_v2:'; // v2: with the song's Apple Music page
 
 const memoryCache = new Map();
 const inFlight = new Map();
@@ -41,8 +41,12 @@ const artistOf = (track) =>
   String(track?.artist || track?.creator || track?.subtitle || '')
     .split('·')[0]
     .trim();
+/** Apple's own page for a song, or null for anything that isn't one. Pure. */
+export const storeUrlOf = (url) =>
+  /^https:\/\/(music|itunes)\.apple\.com\//.test(String(url || '')) ? String(url) : null;
 const payloadOf = (hit, track) => ({
   previewUrl: hit.previewUrl,
+  storeUrl: storeUrlOf(hit.trackViewUrl),
   thumbUrl:
     track.thumbUrl ||
     (hit.artworkUrl100 ? hit.artworkUrl100.replace(/\/\d+x\d+bb\./, '/600x600bb.') : null),
@@ -101,6 +105,7 @@ export const resolvePreview = async (track, { fetchImpl = globalThis.fetch } = {
   if (track.previewUrl) {
     return {
       previewUrl: track.previewUrl,
+      storeUrl: storeUrlOf(track.storeUrl),
       thumbUrl: track.thumbUrl || null,
       trackName: track.title || '',
       artistName: track.subtitle || '',
@@ -458,6 +463,7 @@ export const audioPlayer = {
         ...track,
         key,
         previewUrl: resolved.previewUrl,
+        storeUrl: resolved.storeUrl || null,
         thumbUrl: track.thumbUrl || resolved.thumbUrl || null,
       },
     });

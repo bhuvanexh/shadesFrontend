@@ -327,6 +327,21 @@
   display: flex;
   gap: 4px;
 }
+.rw-song {
+  position: absolute;
+  z-index: 3;
+  top: calc(env(safe-area-inset-top) + 60px);
+  left: 12px;
+  max-width: calc(100% - 24px);
+  padding: 8px 0;
+  overflow: hidden;
+  font-size: 13px;
+  color: #ffffffd0;
+  text-decoration: underline;
+  text-overflow: ellipsis;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
 .rw-top .rw-icon {
   background: transparent;
 }

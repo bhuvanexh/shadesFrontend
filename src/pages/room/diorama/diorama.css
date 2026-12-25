@@ -94,7 +94,8 @@ html[data-map-covered] .map-canvas {
   transition: opacity 0.3s;
 }
 .dio-top > *,
-.dio-who > button {
+.dio-who > button,
+.dio-who > a {
   pointer-events: auto;
 }
 .dio-who {
@@ -136,6 +137,14 @@ html[data-map-covered] .map-canvas {
 .dio-song[aria-pressed='true'] {
   background: #ff5c9e;
   color: #2a0616;
+}
+.dio-apple {
+  display: block;
+  width: fit-content;
+  padding: 9px 0;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .dio-round {
   display: grid;

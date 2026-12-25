@@ -119,6 +119,9 @@ export const VIEWS = Object.freeze({
   notes: { t: [1.43, 1.9, -HALF], az: 8, el: 1, w: 0.72, h: 0.6, swing: 12 },
 });
 
+/** How far the camera draws, in metres: past the far corner even when a tall sheet pushes it back. */
+export const CAMERA_FAR = 400;
+
 /**
  * How far back the camera stands so `view` fits the free part of the screen, and how far the picture
  * shifts to sit in the middle of it. size and insets in CSS px. Pure.

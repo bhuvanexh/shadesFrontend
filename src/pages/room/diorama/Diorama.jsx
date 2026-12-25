@@ -21,6 +21,7 @@ import {
 import { useUserPlans } from '../../../api/groups';
 import { useRoomNotes, usersApi } from '../../../api/users';
 import { appleMusicUrl } from '../../../api/itunes';
+import AppleMusicLink from '../../../audio/AppleMusicLink';
 import { audioPlayer, playTick, trackKeyOf } from '../../../audio/player';
 import StickyNotesSheet from './StickyNotesSheet';
 import { MOODS, SLOTS, moodOf, screenText, stock } from './contents';
@@ -336,7 +337,10 @@ const Diorama = ({
   };
 
   const names = shelf ? room.names[open] : [];
-  const listen = open === 'music' && thing ? appleMusicUrl(thing.item) : null;
+  const listen =
+    open === 'music' && thing
+      ? appleMusicUrl(thing.item) || (isTrack(thing) && audio.track?.storeUrl) || null
+      : null;
   const dock = previewMode ? DOCK.slice(0, 3) : DOCK;
   const size = username.length > 15 ? ' is-long' : '';
 
@@ -381,6 +385,7 @@ const Diorama = ({
               </span>
             </button>
           )}
+          <AppleMusicLink source="room:" className="dio-apple" />
         </div>
         <button
           type="button"

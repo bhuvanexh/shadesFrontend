@@ -31,6 +31,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import {
+  CAMERA_FAR,
   FRAMES,
   HALF as S,
   SLOTS,
@@ -198,7 +199,7 @@ export default function createDiorama(
   gl.shadowMap.autoUpdate = false;
 
   const scene = new Scene();
-  const cam = new PerspectiveCamera(FOV, 1, 1, 60);
+  const cam = new PerspectiveCamera(FOV, 1, 1, CAMERA_FAR);
   const uT = { value: still ? 99 : -1 };
   const trash = new Set();
   const own = (x) => {
