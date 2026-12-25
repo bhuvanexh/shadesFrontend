@@ -3,6 +3,7 @@ import { PEOPLE } from './config';
 import { SHADE_SVG } from './shadeIcons';
 import { placeLabels } from './data';
 import { chooseClusters, mergeAreas } from './regions';
+import { isUnder, mapChrome } from '../chrome';
 import { avatarSrc } from '../../constants/profile';
 
 // Tier 1 taste labels (spec §7.2): one label per area group, cycling through the items that are
@@ -133,7 +134,8 @@ export const createTasteLabels = (map, { onOpen }) => {
       return;
     }
     const bounds = map.getBounds();
-    const height = map.getContainer().clientHeight;
+    const { clientWidth: width, clientHeight: height } = map.getContainer();
+    const chrome = mapChrome({ width, height, mode: 'people' });
     // Close in, every local area; further out, crowded ones merge (regions.js).
     const areas =
       map.getZoom() >= PEOPLE.levels.localMin
@@ -153,6 +155,9 @@ export const createTasteLabels = (map, { onOpen }) => {
       if (y - PEOPLE.labelBox.height < PEOPLE.chromeTop || y > height - PEOPLE.chromeBottom)
         continue;
       const h = area.level && area.level !== 'local' ? PEOPLE.levels.regionLabelHeight : undefined;
+      const half = PEOPLE.labelBox.width / 2;
+      const box = { x1: x - half, x2: x + half, y1: y - (h || PEOPLE.labelBox.height), y2: y };
+      if (isUnder(box, chrome)) continue;
       candidates.push({ area, count: area.count, h, x, y });
     }
     const placed = placeLabels(candidates, PEOPLE.labelBox, PEOPLE.maxTasteLabels);

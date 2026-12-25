@@ -1121,6 +1121,10 @@ button.area-love:focus-visible {
     top: calc(214px + env(safe-area-inset-top, 0px));
   }
 }
+/* Solid: the glass let bright map labels show through the words (Phase 55). */
+[data-lit] .map-sheet.surf {
+  background: var(--noir-surface);
+}
 .map-sheet {
   top: calc(116px + env(safe-area-inset-top, 0px));
   right: 64px;
@@ -2794,6 +2798,9 @@ button.area-love:focus-visible {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+.solo-lobby + .ec-actions {
+  margin-top: 14px;
+}
 .ec-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -3056,33 +3063,36 @@ button.area-love:focus-visible {
   background: color-mix(in srgb, var(--noir-muted, #9ea7b6) 85%, transparent);
 }
 
-/* Rewind (Phase 40): a top-bar button on desktop; on phones the bar is full, so it joins the round
-   map buttons on the right, under the last one in each mode. */
-.map-stack-btn {
-  display: none;
+/* Explore (Phase 55): the one way in to everything besides the two globes. */
+.shell-explore {
+  position: relative;
+  gap: 8px;
+  color: var(--noir-events);
 }
-/* Shooting stars (Phase 43; fireflies in 41) stack under Rewind the same way (--stack-i is its
-   place in the stack). */
-@media (max-width: 720px) {
-  .shell-top .shell-rewind,
-  .shell-top .shell-sky {
+.shell-explore-word {
+  font: 600 15px/1 var(--font-display);
+  letter-spacing: 0.04em;
+}
+.shell-explore[aria-current] {
+  border-color: var(--noir-events);
+}
+/* The word shows wherever it fits; the narrowest phones get the icon alone. */
+@media (min-width: 384px) {
+  .shell-top .shell-explore {
+    width: auto;
+    padding: 0 12px 0 10px;
+    gap: 6px;
+  }
+}
+@media (min-width: 721px) {
+  .shell-top .shell-explore {
+    min-height: 44px;
+    padding: 0 16px 0 13px;
+    gap: 8px;
+  }
+}
+@media (max-width: 383px) {
+  .shell-explore-word {
     display: none;
-  }
-  .map-stack-btn {
-    display: grid;
-    position: fixed;
-    z-index: 5;
-    color: var(--noir-text);
-    --stack-top: 228px;
-    top: calc(var(--stack-top) + var(--stack-i, 0) * 56px + env(safe-area-inset-top, 0px));
-  }
-  .map-stack-btn[data-slot='people'] {
-    --stack-top: 214px;
-  }
-  .map-stack-btn[data-slot='people-dot'] {
-    --stack-top: 270px;
-  }
-  .map-sky {
-    color: #bff6ff;
   }
 }

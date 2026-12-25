@@ -1,10 +1,8 @@
-import { BarChart3, Rewind, Sparkles } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import ClockHud from '../components/map-ui/ClockHud';
 import ThemeDial from '../components/map-ui/ThemeDial';
 import AccountButton from '../components/map-ui/AccountButton';
 import BellButton from './BellButton';
-import BaseButton from './BaseButton';
+import ExploreButton from './ExploreButton';
 import { OTHER_SHADE, shadeRegistry } from '../shades/registry';
 import Soon from '../components/feedback/Soon';
 
@@ -14,23 +12,11 @@ const CHIPS = [
 ];
 
 /**
- * Top controls (spec §7.1): People | Events, shade chips (Other faded, "Coming soon" on hover/tap), notifications
- * bell, theme override (desktop only; phones switch Day / Night on the account page, Phase 38c)
+ * Top controls (spec §7.1): People | Events, Explore (everything else there is to do; Phase 55),
+ * shade chips (Other faded, "Coming soon" on hover/tap), notifications bell, theme override (desktop only; phones switch Day / Night on the account page, Phase 38c)
  * and account.
  */
-const ShellTopBar = ({
-  mode,
-  onMode,
-  shade,
-  onShade,
-  clock,
-  theme,
-  themeMode,
-  onThemeMode,
-  onStats,
-  statsOpen = false,
-  rewindReady = false,
-}) => {
+const ShellTopBar = ({ mode, onMode, shade, onShade, clock, theme, themeMode, onThemeMode }) => {
   const accent = mode === 'people' ? 'var(--noir-people)' : 'var(--noir-events)';
   return (
     <>
@@ -55,41 +41,10 @@ const ShellTopBar = ({
               </button>
             ))}
           </nav>
-          {/* Delhi's top picks (Phase 37), right next to People | Events. */}
-          <button
-            type="button"
-            className="shell-icon-btn shell-stats surf"
-            aria-label="Delhi’s top picks"
-            title="Delhi’s top picks"
-            aria-pressed={statsOpen}
-            onClick={onStats}
-          >
-            <BarChart3 size={18} aria-hidden="true" />
-          </button>
-          {/* Rewind, India year by year (Phase 40): shown once a year is approved. */}
-          {rewindReady && (
-            <Link
-              to="/rewind?from=topbar"
-              className="shell-icon-btn shell-rewind surf"
-              aria-label="Rewind: India, year by year"
-              title="Rewind"
-            >
-              <Rewind size={18} aria-hidden="true" />
-            </Link>
-          )}
-          {/* Shooting stars (Phase 43): catch one, send one. Phones: in the map buttons. */}
-          <Link
-            to="/sky"
-            className="shell-icon-btn shell-sky surf"
-            aria-label="Shooting stars over Delhi"
-            title="Shooting stars"
-          >
-            <Sparkles size={18} aria-hidden="true" />
-          </Link>
+          <ExploreButton />
         </div>
         <div className="shell-top-right">
           <ThemeDial mode={themeMode} onChange={onThemeMode} inline />
-          <BaseButton />
           <BellButton />
           <AccountButton />
         </div>

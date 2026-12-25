@@ -3,14 +3,7 @@ import { Link, useLocation, useNavigate, useOutlet } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
 import { useQueryClient } from '@tanstack/react-query';
-import {
-  Crosshair,
-  List as ListIcon,
-  LocateFixed,
-  Navigation2,
-  Rewind,
-  Sparkles,
-} from 'lucide-react';
+import { Crosshair, List as ListIcon, LocateFixed, Navigation2 } from 'lucide-react';
 // mapbox-gl (~500 kB gzipped) is its own chunk: the shell and its chrome paint first, and the
 // download starts immediately (spec §17: initial JS before the map ≤ 200 kB gzipped).
 const loadMapView = () => import('../map/MapView');
@@ -110,6 +103,7 @@ const PANEL_LABELS = {
   roulette: 'Weekend Roulette',
   onboarding: 'Fill your first shade',
   welcome: 'Welcome',
+  explore: 'Explore',
   stats: 'Delhi’s top picks',
   me: 'Your account',
   saved: 'Saved events',
@@ -768,20 +762,6 @@ const MapShell = () => {
   useEffect(() => {
     if (statsSection && eventsMode) setMode('people', { replace: true });
   }, [statsSection, eventsMode, setMode]);
-  const openStats = useCallback(() => {
-    if (!isAuthed) {
-      askForPeople();
-      return;
-    }
-    if (statsSection) {
-      navigate({ pathname: '/', search });
-      return;
-    }
-    navigate({
-      pathname: '/stats',
-      search: nextSearch(new URLSearchParams(search), { mode: null }),
-    });
-  }, [isAuthed, askForPeople, statsSection, navigate, search]);
   // Who picked one item: from the stats panel or an area's picks.
   const openItem = useCallback(
     (itemId) =>
@@ -988,9 +968,6 @@ const MapShell = () => {
           theme={theme}
           themeMode={themeMode}
           onThemeMode={setThemeMode}
-          onStats={openStats}
-          rewindReady={rewindReady}
-          statsOpen={statsSection}
         />
         <GlobeToggle
           level={zoomLevel}
@@ -1002,30 +979,6 @@ const MapShell = () => {
           low={mode === 'people'}
           onFlyTo={(pos) => controlsRef.current?.flyToPerson?.(pos)}
         />
-        {/* Phones: Rewind sits in the round-button stack (the top bar is full there; Phase 40). */}
-        {rewindReady && (
-          <Link
-            to="/rewind?from=topbar"
-            className="map-locate map-stack-btn map-rewind surf"
-            data-slot={peopleMode ? (selfDot ? 'people-dot' : 'people') : 'events'}
-            aria-label="Rewind: India, year by year"
-            title="Rewind"
-          >
-            <Rewind size={20} aria-hidden="true" />
-          </Link>
-        )}
-        {/* Phones: shooting stars under Rewind (Phase 43); desktop has them in the top bar. */}
-        <Link
-          to="/sky"
-          className="map-locate map-stack-btn map-sky surf"
-          data-slot={peopleMode ? (selfDot ? 'people-dot' : 'people') : 'events'}
-          style={{ '--stack-i': rewindReady ? 1 : 0 }}
-          aria-label="Shooting stars over Delhi"
-          title="Shooting stars"
-        >
-          <Sparkles size={20} aria-hidden="true" />
-        </Link>
-
         {recenterShown &&
           (() => {
             const words = recenterText(recenterShown);

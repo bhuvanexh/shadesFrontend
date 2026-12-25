@@ -40,7 +40,7 @@ const SoloLobbyBox = ({ event, signedIn, onSignIn, search = '', compact = false 
         toast.success(
           next.unlocked
             ? 'Solo table unlocked! Tap to see who else is going solo.'
-            : 'Discrete flag set — we’ll unlock the table once 1+ more person joins.',
+            : 'Noted, quietly. The solo table opens when one more person joins.',
         );
       }
     } catch (err) {
@@ -65,11 +65,11 @@ const SoloLobbyBox = ({ event, signedIn, onSignIn, search = '', compact = false 
   };
 
   const label = !signedIn
-    ? 'Going solo? Get matched if 2+ join'
+    ? 'Going solo? Find company'
     : solo.unlocked
       ? `✦ Solo table ready (${solo.count} going solo)`
       : solo.mine
-        ? '✦ You’re on the solo list (waiting for 1+ more)'
+        ? '✦ You’re on the solo list. One more opens the table'
         : solo.count >= 1
           ? `✦ ${solo.count} ${solo.count === 1 ? 'person' : 'people'} open to company — join solo`
           : 'Going solo? Ping me if 2+ join';

@@ -1,0 +1,225 @@
+/* Explore (Phase 55): four things to do first, the rest as a list. */
+.xp {
+  padding-bottom: 8px;
+}
+.xp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+.xp-card {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  border-radius: 18px;
+  transition: transform 0.16s var(--ease);
+}
+.xp-card:active {
+  transform: scale(0.98);
+}
+.xp-card:focus-visible,
+.xp-row:focus-visible {
+  outline: 3px solid var(--noir-people);
+  outline-offset: 2px;
+}
+.xp-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.xp-text strong {
+  font: 700 21px/1.05 var(--font-display);
+}
+.xp-text > span {
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+
+.is-chaar {
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px;
+  background: #5b1637;
+  color: #fff1d8;
+}
+.is-chaar .xp-text strong {
+  font-size: 32px;
+}
+.xp-board {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(4, 22px);
+  gap: 5px;
+}
+.xp-board i {
+  height: 18px;
+  border-radius: 5px;
+  background: #fff1d8;
+  box-shadow: 0 2px 0 #cfa777;
+}
+.xp-board .is-chai {
+  background: #dfa770;
+}
+.xp-board .is-auto {
+  background: #f2d14b;
+}
+.xp-board .is-patang {
+  background: #8fd6e0;
+}
+.xp-board .is-mirch {
+  background: #f0705c;
+}
+
+/* The room is lit, so its words sit on a solid strip, never on the picture. */
+.is-room {
+  grid-column: 1 / -1;
+  flex-direction: column;
+  background: #2a1838;
+  color: #fff;
+}
+.is-room img {
+  width: 100%;
+  height: 216px;
+  padding-top: 10px;
+  object-fit: contain;
+}
+.is-room .xp-text {
+  padding: 12px 18px 16px;
+}
+
+.is-quiz,
+.is-weekend {
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 172px;
+  padding: 16px;
+}
+.is-quiz {
+  background: #ffc94d;
+  color: #35200a;
+}
+.is-weekend {
+  background: #17556a;
+  color: #eafaff;
+}
+.xp-duel {
+  position: relative;
+  height: 66px;
+}
+.xp-duel i {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #35200a;
+  color: #ffe9b8;
+  font: 700 17px/1 var(--font-display);
+  transform: rotate(-7deg);
+}
+.xp-duel i + i {
+  top: 32px;
+  left: 56px;
+  background: #fff6de;
+  color: #35200a;
+  transform: rotate(5deg);
+}
+.xp-tickets {
+  position: relative;
+  height: 66px;
+}
+.xp-tickets i {
+  position: absolute;
+  top: 10px;
+  left: 4px;
+  width: 62px;
+  height: 40px;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 0 50%, transparent 5px, transparent 0) 0 0 / 100% 100%,
+    linear-gradient(90deg, #ff8a4c 70%, #ffc59f 70%);
+  transform: rotate(-12deg);
+}
+.xp-tickets i:nth-child(2) {
+  left: 28px;
+  background: linear-gradient(90deg, #ffd84d 70%, #fff0b3 70%);
+  transform: rotate(-2deg);
+}
+.xp-tickets i:nth-child(3) {
+  left: 54px;
+  background: linear-gradient(90deg, #ff7ab4 70%, #ffc6de 70%);
+  transform: rotate(9deg);
+}
+
+.xp-list {
+  margin-top: 14px;
+}
+.xp-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 11px 6px;
+  border-radius: 14px;
+  color: var(--noir-text);
+  transition: background-color 0.16s;
+}
+.xp-list li + li .xp-row {
+  border-top: 1px solid var(--noir-border);
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+.xp-row-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--xp-tone);
+  color: #14121a;
+}
+.xp-row-text {
+  flex: 1;
+  min-width: 0;
+}
+.xp-row-text strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 16.5px/1.2 var(--font-display);
+}
+.xp-row-text > span {
+  font-size: 13px;
+  color: var(--noir-muted);
+}
+.xp-row-go {
+  flex: none;
+  color: var(--noir-muted);
+}
+.xp-new {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--noir-live);
+  color: #1d0410;
+  font: 600 11.5px/1 var(--font-body);
+}
+@media (hover: hover) and (pointer: fine) {
+  .xp-card:hover {
+    transform: translateY(-2px);
+  }
+  .xp-row:hover {
+    background: var(--noir-surface-alt);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xp-card,
+  .xp-card:hover,
+  .xp-card:active {
+    transform: none;
+    transition: none;
+  }
+}
