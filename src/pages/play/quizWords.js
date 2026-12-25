@@ -1,4 +1,4 @@
-// Words for the friend quiz (Phase 55, spec §11.5). Pure.
+// Words for the friend quiz (Phase 55, spec §11.6). Pure.
 
 export const verdictFor = (score, total) => {
   const part = total ? score / total : 0;
