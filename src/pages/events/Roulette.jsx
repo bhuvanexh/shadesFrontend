@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
-import { Dices, MapPin, Share2, Ticket } from 'lucide-react';
+import { Dices, MapPin, Share2, Ticket, Users } from 'lucide-react';
 import { useEvents } from '../../api/events';
+import { errorText, playApi } from '../../api/play';
 import { shareLink } from '../../api/share';
+import track, { EVENTS } from '../../analytics/track';
 import { playTick } from '../../audio/player';
 import { useEventsShell } from '../../shell/events/EventsContext';
 import { priceLabel, whenLabel } from '../../events/format';
@@ -36,6 +38,7 @@ const CORRIDORS = [
  */
 const Roulette = () => {
   const ctx = useEventsShell();
+  const navigate = useNavigate();
   const signedIn = useSelector((s) => s.auth.isAuthenticated);
   const [win, setWin] = useState('weekend');
   const [budget, setBudget] = useState('any');
@@ -54,6 +57,21 @@ const Roulette = () => {
     () => dealWeekendTickets(sourceEvents, { budget, corridor, spin, limit: 3 }),
     [sourceEvents, budget, corridor, spin],
   );
+
+  // Send these to the group chat: everyone taps one, nobody signs up (Phase 55).
+  const [asking, setAsking] = useState(false);
+  const votable = tickets.filter((t) => new Date(t.startsAt).getTime() > Date.now());
+  const askGroup = async () => {
+    setAsking(true);
+    try {
+      const { code } = await playApi.startVote(votable.map((t) => t.id));
+      track(EVENTS.VOTE_STARTED);
+      navigate(`/v/${code}`);
+    } catch (err) {
+      toast.error(errorText(err));
+      setAsking(false);
+    }
+  };
 
   const pullLever = () => {
     setSpinning(true);
@@ -178,80 +196,91 @@ const Roulette = () => {
           </button>
         </div>
       ) : (
-        <ol className="rl-tickets" aria-label="Dealt weekend plan tickets">
-          {tickets.map((ev, idx) => {
-            const metro = metroForEvent(ev);
-            const price =
-              priceLabel(ev.price?.kind, ev.price?.amountInr, ev.price?.note) || 'Check post';
-            return (
-              <li key={ev.id} className="rl-ticket">
-                <div className="rl-ticket-top">
-                  <span className="rl-serial">
-                    STUB #{String(idx + 1).padStart(2, '0')} · {ev.type?.emoji || '✨'}{' '}
-                    {ev.type?.name || 'Plan'}
-                  </span>
-                  <span className="rl-price-stamp">{price}</span>
-                </div>
-
-                <Link
-                  to={{ pathname: `/e/${encodeURIComponent(ev.id)}`, search: ctx.search }}
-                  className="rl-ticket-title"
-                >
-                  {ev.title}
-                </Link>
-
-                <div className="rl-ticket-meta">
-                  <span>{whenLabel(ev.startsAt, ctx.now)}</span>
-                  <span>·</span>
-                  <span>{ev.venueName || ev.area}</span>
-                </div>
-
-                <div className="rl-metro-row">
-                  {metro ? (
-                    <span className="rl-metro-badge" style={{ '--m-color': metro.color }}>
-                      <i />
-                      {metro.label} · {ev.area}
+        <>
+          {votable.length > 1 && (
+            <button type="button" className="rl-group" disabled={asking} onClick={askGroup}>
+              <Users size={18} aria-hidden="true" />
+              <span>
+                <strong>Let the group decide</strong>
+                Send these {votable.length} to your chat and everyone taps one
+              </span>
+            </button>
+          )}
+          <ol className="rl-tickets" aria-label="Dealt weekend plan tickets">
+            {tickets.map((ev, idx) => {
+              const metro = metroForEvent(ev);
+              const price =
+                priceLabel(ev.price?.kind, ev.price?.amountInr, ev.price?.note) || 'Check post';
+              return (
+                <li key={ev.id} className="rl-ticket">
+                  <div className="rl-ticket-top">
+                    <span className="rl-serial">
+                      STUB #{String(idx + 1).padStart(2, '0')} · {ev.type?.emoji || '✨'}{' '}
+                      {ev.type?.name || 'Plan'}
                     </span>
-                  ) : (
-                    <span className="rl-metro-badge" style={{ '--m-color': '#8a8f9c' }}>
-                      <i />
-                      {ev.area}
-                    </span>
-                  )}
-                </div>
-
-                <div className="rl-perf" aria-hidden="true" />
-
-                <div className="rl-ticket-bottom">
-                  <SoloLobbyBox
-                    key={ev.id}
-                    event={ev}
-                    signedIn={signedIn}
-                    onSignIn={ctx.signIn}
-                    search={ctx.search}
-                    compact
-                  />
-                  <div className="rl-stub-actions">
-                    <button
-                      type="button"
-                      className="rl-stub-btn"
-                      onClick={() => ctx.flyToEvent(ev)}
-                    >
-                      <MapPin size={13} /> Map
-                    </button>
-                    <button
-                      type="button"
-                      className="rl-stub-btn is-share"
-                      onClick={() => shareStub(ev, metro)}
-                    >
-                      <Share2 size={13} /> Send stub
-                    </button>
+                    <span className="rl-price-stamp">{price}</span>
                   </div>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
+
+                  <Link
+                    to={{ pathname: `/e/${encodeURIComponent(ev.id)}`, search: ctx.search }}
+                    className="rl-ticket-title"
+                  >
+                    {ev.title}
+                  </Link>
+
+                  <div className="rl-ticket-meta">
+                    <span>{whenLabel(ev.startsAt, ctx.now)}</span>
+                    <span>·</span>
+                    <span>{ev.venueName || ev.area}</span>
+                  </div>
+
+                  <div className="rl-metro-row">
+                    {metro ? (
+                      <span className="rl-metro-badge" style={{ '--m-color': metro.color }}>
+                        <i />
+                        {metro.label} · {ev.area}
+                      </span>
+                    ) : (
+                      <span className="rl-metro-badge" style={{ '--m-color': '#8a8f9c' }}>
+                        <i />
+                        {ev.area}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="rl-perf" aria-hidden="true" />
+
+                  <div className="rl-ticket-bottom">
+                    <SoloLobbyBox
+                      key={ev.id}
+                      event={ev}
+                      signedIn={signedIn}
+                      onSignIn={ctx.signIn}
+                      search={ctx.search}
+                      compact
+                    />
+                    <div className="rl-stub-actions">
+                      <button
+                        type="button"
+                        className="rl-stub-btn"
+                        onClick={() => ctx.flyToEvent(ev)}
+                      >
+                        <MapPin size={13} /> Map
+                      </button>
+                      <button
+                        type="button"
+                        className="rl-stub-btn is-share"
+                        onClick={() => shareStub(ev, metro)}
+                      >
+                        <Share2 size={13} /> Send stub
+                      </button>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </>
       )}
     </div>
   );

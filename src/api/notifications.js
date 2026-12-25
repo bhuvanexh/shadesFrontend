@@ -46,6 +46,8 @@ export const notificationText = (n) => {
     }
     case 'interlinked_result':
       return `${who} took your Interlinked test`;
+    case 'quiz_played': // Phase 55: a friend without an account, so a name they typed
+      return `${n.data?.name || 'Someone'} got ${n.data?.score}/${n.data?.total} on your quiz`;
     case 'submission_approved':
       return n.data?.title ? `“${n.data.title}” is on the map` : 'Your event is on the map';
     case 'submission_rejected':
@@ -75,6 +77,8 @@ export const notificationLink = (n) => {
       return n.actor ? `/u/${n.actor.username}` : '/room/people';
     case 'bump_attempt':
       return '/room';
+    case 'quiz_played':
+      return '/quiz';
     case 'submission_approved':
       return n.data?.eventId ? `/e/${n.data.eventId}` : '/?mode=events';
     case 'submission_rejected':

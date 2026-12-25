@@ -31,6 +31,10 @@ const Rewind = lazy(() => import('../pages/rewind/index.jsx'));
 const Room = lazy(() => import('../pages/room/index.jsx'));
 const Sky = lazy(() => import('../pages/sky/index.jsx'));
 const QuickBuilder = lazy(() => import('../pages/build/QuickBuilder.jsx'));
+const Chaar = lazy(() => import('../pages/play/Chaar.jsx'));
+const Quiz = lazy(() => import('../pages/play/Quiz.jsx'));
+const QuizMake = lazy(() => import('../pages/play/QuizMake.jsx'));
+const Vote = lazy(() => import('../pages/play/Vote.jsx'));
 
 const UnlockRedirect = () => {
   const { shadeId } = useParams();
@@ -53,6 +57,11 @@ const room = (
 const sky = (
   <Suspense fallback={null}>
     <Sky />
+  </Suspense>
+);
+const fullPage = (Component) => (
+  <Suspense fallback={null}>
+    <Component />
   </Suspense>
 );
 const quickBuilder = (
@@ -120,6 +129,12 @@ export const router = createBrowserRouter([
       { path: 'sky', element: sky },
       { path: 'sky/:id', element: sky },
       { path: 'build', element: quickBuilder },
+      // Things to play and send (Phase 55): none needs an account to play.
+      { path: 'chaar', element: fullPage(Chaar) },
+      { path: 'chaar/:n', element: fullPage(Chaar) },
+      { path: 'quiz', element: <ProtectedRoute>{fullPage(QuizMake)}</ProtectedRoute> },
+      { path: 'q/:code', element: fullPage(Quiz) },
+      { path: 'v/:code', element: fullPage(Vote) },
       { path: 'fireflies', element: <Navigate to="/sky" replace /> },
       { path: 'f/:id', element: <Navigate to="/sky" replace /> },
       // Rewind (Phase 40): full screen over the map, not a panel (MapShell draws it on its own).

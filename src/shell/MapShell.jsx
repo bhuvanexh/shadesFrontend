@@ -62,6 +62,8 @@ const ListSheet = lazy(() => import('./people/ListSheet'));
 // Panels that belong to the events globe (Phase 11): they switch the map to Events and keep it
 // visible (no backdrop), since the place matters.
 const EVENT_SECTIONS = ['plans', 'e', 'g', 'roulette'];
+// Pages that cover the whole screen and draw themselves; the map chrome sleeps behind them.
+const FULL_SECTIONS = ['rewind', 'room', 'u', 'sky', 'build', 'chaar', 'quiz', 'q', 'v'];
 // Account creation and the welcome boxes open as a box in the middle of the screen on desktop
 // (Phase 36); phones keep the bottom sheet.
 const CENTER_SECTIONS = ['login', 'onboarding', 'welcome'];
@@ -738,7 +740,7 @@ const MapShell = () => {
   // Rewind (Phase 40), Room (Phase 42) and the shooting-star sky (Phase 43) draw their own
   // full-screen layers; the map chrome sleeps behind them (and fades away for the sky).
   const skyOpen = section === 'sky';
-  const rewindOpen = ['rewind', 'room', 'u', 'sky', 'build'].includes(section);
+  const rewindOpen = FULL_SECTIONS.includes(section);
   // Rewind's entry points show once at least one year has approved cards.
   const rewindYears = useRewindYears();
   const rewindReady = Boolean(rewindYears.data?.years?.some((y) => y.count > 0));

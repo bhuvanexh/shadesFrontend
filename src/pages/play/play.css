@@ -1,0 +1,151 @@
+/* Phase 55: the page behind Chaar, the friend quiz and the group vote. Same night as the room. */
+
+.pl-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 66;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background:
+    radial-gradient(90% 55% at 50% 0%, #4a2763 0%, transparent 70%),
+    linear-gradient(#1f1233, #0d0917 70%);
+  background-attachment: local, fixed;
+  color: #fff6ea;
+}
+.pl-shell {
+  width: 100%;
+  max-width: 560px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.pl-shell.is-wide {
+  max-width: 760px;
+}
+.pl-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pl-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 44px;
+  align-items: center;
+  font: 700 20px/1 var(--font-display);
+  letter-spacing: 0.08em;
+}
+.pl-brand span {
+  font: 500 13px/1 var(--font-body);
+  letter-spacing: 0;
+  color: #cfc3d6;
+}
+.pl-close {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: #ffffff14;
+}
+.pl-title {
+  font: 700 clamp(30px, 8.4vw, 44px) / 1 var(--font-display);
+  text-wrap: balance;
+}
+:not(.pl-shell, .ch-head, form) > .pl-title + .pl-sub {
+  margin-top: 8px;
+}
+.pl-sub {
+  font-size: 15px;
+  line-height: 1.45;
+  color: #cfc3d6;
+  max-width: 46ch;
+}
+.pl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.pl-btn {
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 600 16px/1 var(--font-body);
+  white-space: nowrap;
+  background: #ffffff14;
+  color: #fff6ea;
+  transition: transform 0.12s var(--ease);
+}
+.pl-btn:active:not(:disabled) {
+  transform: translateY(2px);
+}
+.pl-btn:disabled {
+  opacity: 0.45;
+}
+.pl-btn.is-main {
+  background: #ffb547;
+  color: #2b1608;
+}
+.pl-btn.is-grow {
+  flex: 1;
+  padding: 0 14px;
+}
+.pl-layer :is(button, a, input):focus-visible {
+  outline: 3px solid #ffb547;
+  outline-offset: 3px;
+}
+.pl-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  color: #cfc3d6;
+}
+.pl-field input {
+  min-height: 52px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 1px solid #ffffff2e;
+  background: #0d0917;
+  color: #fff6ea;
+  font-size: 18px;
+}
+.pl-error {
+  color: #ffb3a8;
+  font-size: 14px;
+}
+.pl-wait {
+  margin: auto;
+  text-align: center;
+  color: #cfc3d6;
+}
+/* A quiet way into the rest of the app, at the end of a page. */
+.pl-next {
+  margin-top: auto;
+  padding: 18px;
+  border-radius: 20px;
+  background: #ffffff0d;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.pl-next h2 {
+  font: 700 21px/1.1 var(--font-display);
+}
+.pl-next p {
+  font-size: 14px;
+  color: #cfc3d6;
+  margin-top: 4px;
+}
+.pl-next .pl-btn {
+  flex: none;
+}
