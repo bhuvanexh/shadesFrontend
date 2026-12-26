@@ -46,19 +46,11 @@ describe('splitHighlight', () => {
 });
 
 describe('introConfig', () => {
-  it('puts the room first, and offers Rewind only once it has content', () => {
-    const { main, cards, links } = introConfig.choose;
-    expect([main, ...cards, ...links].map((o) => o.id)).toEqual([
-      'build',
-      'chaar',
-      'events',
-      'people',
-      'rewind',
-      'sky',
-    ]);
-    expect(links.find((o) => o.id === 'rewind').requires).toBe('rewind');
-    for (const id of ['build', 'chaar', 'sky']) expect(startModeFor(id)).toBe('events');
-    expect(introConfig.choose.title.toLowerCase()).toContain(introConfig.choose.highlight);
+  it('offers three ways in, and Events is where everything but People starts', () => {
+    const { options, title, highlight } = introConfig.choose;
+    expect(options.map((o) => o.id)).toEqual(['events', 'people', 'build']);
+    expect(startModeFor('build')).toBe('events');
+    expect(title.toLowerCase()).toContain(highlight);
     expect(introConfig.peopleBanner.title).toBeTruthy();
   });
 });
