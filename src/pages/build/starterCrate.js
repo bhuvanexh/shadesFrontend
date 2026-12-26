@@ -5,7 +5,8 @@ export const CRATE_STORAGE_KEY = 'shades_starter_crate_v1';
 export const MAX_PER_SHADE = 5;
 
 // The covers are pinned to the original releases (Phase 55): looking them up by name each time was slow
-// and sometimes found a compilation. `object` is what the pick brings into the 3D room.
+// and sometimes found a compilation. `object` is what the pick brings into the 3D room;
+// the server has the same list (backend, services/room/starters.js), so the saved room matches.
 export const STARTER_DECKS = Object.freeze({
   music: [
     {

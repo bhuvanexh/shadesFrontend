@@ -115,13 +115,21 @@ html[data-map-covered] .map-canvas {
   font-size: 14px;
   opacity: 0.86;
 }
+/* The song and its store link on one line, free to run under the round buttons. */
+.dio-nowplaying {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  margin-top: 9px;
+}
 .dio-song {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  max-width: 100%;
+  min-width: 0;
   height: 34px;
-  margin-top: 9px;
   padding: 0 13px 0 11px;
   border-radius: 99px;
   background: var(--glass);
@@ -139,8 +147,7 @@ html[data-map-covered] .map-canvas {
   color: #2a0616;
 }
 .dio-apple {
-  display: block;
-  width: fit-content;
+  flex: none;
   padding: 9px 0;
   font-size: 13px;
   text-decoration: underline;

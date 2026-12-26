@@ -306,17 +306,23 @@ const Diorama = ({
               : [profile.pronouns, profile.localityName].filter(Boolean).join(' · ') ||
                 'Their room'}
           </p>
-          {first && (
-            <button type="button" className="dio-song" aria-pressed={on} onClick={toggleTrack}>
-              {on ? <Pause size={13} aria-hidden="true" /> : <Play size={13} aria-hidden="true" />}
-              <span>
-                {audio.status === 'unavailable' && isTrack(first)
-                  ? 'No preview for this one'
-                  : first.title}
-              </span>
-            </button>
-          )}
-          <AppleMusicLink source="room:" className="dio-apple" />
+          <div className="dio-nowplaying">
+            {first && (
+              <button type="button" className="dio-song" aria-pressed={on} onClick={toggleTrack}>
+                {on ? (
+                  <Pause size={13} aria-hidden="true" />
+                ) : (
+                  <Play size={13} aria-hidden="true" />
+                )}
+                <span>
+                  {audio.status === 'unavailable' && isTrack(first)
+                    ? 'No preview for this one'
+                    : first.title}
+                </span>
+              </button>
+            )}
+            <AppleMusicLink source="room:" className="dio-apple" />
+          </div>
         </div>
         <button
           type="button"

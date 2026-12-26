@@ -2,6 +2,7 @@ import mapboxgl from 'mapbox-gl';
 import { OVERLAY_IDS } from '../style/overlays';
 import { ZOOM } from '../config';
 import { isUnder, mapChrome } from '../chrome';
+import { placeSigns } from './placeSigns';
 
 const formatTime = (value) =>
   new Intl.DateTimeFormat('en-IN', {
@@ -96,8 +97,6 @@ const signBox = (props, { x, y }) => {
   return { x1: x - half, x2: x + half, y1: y - 42, y2: y };
 };
 
-const overlaps = (a, b) => a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2;
-
 const priority = (props, now) => {
   if (props.cluster) return 2e15 + (props.plans || props.point_count);
   const starts = new Date(props.startsAt).getTime();
@@ -136,12 +135,7 @@ export const createMarkerSync = (map, onOpenRef) => {
     }
     const now = Date.now();
     candidates.sort((a, b) => priority(b.props, now) - priority(a.props, now));
-    // One sign never covers another: the later plan waits as its amber dot until there is room.
-    const placed = [];
-    for (const { key, props, coords, box } of candidates) {
-      if (placed.length >= MAX_DOM_SIGNS) break;
-      if (!props.cluster && placed.some((other) => overlaps(box, other))) continue;
-      placed.push(box);
+    for (const { key, props, coords } of placeSigns(candidates, MAX_DOM_SIGNS)) {
       let marker = cache.get(key);
       if (!marker) {
         const element = props.cluster

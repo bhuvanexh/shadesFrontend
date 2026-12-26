@@ -196,13 +196,15 @@ const Builder = () => {
         <div className="dio-who">
           <h1>{naming ? 'Name it' : 'What do you love?'}</h1>
           <p role="status">{naming ? 'Type, and watch the wall.' : progress(picks.length)}</p>
-          {playing && (
-            <button type="button" className="dio-song" onClick={() => audioPlayer.stop()}>
-              <Pause size={13} aria-hidden="true" />
-              <span>{audio.track?.title}</span>
-            </button>
-          )}
-          <AppleMusicLink source="build" className="dio-apple" />
+          <div className="dio-nowplaying">
+            {playing && (
+              <button type="button" className="dio-song" onClick={() => audioPlayer.stop()}>
+                <Pause size={13} aria-hidden="true" />
+                <span>{audio.track?.title}</span>
+              </button>
+            )}
+            <AppleMusicLink source="build" className="dio-apple" />
+          </div>
         </div>
         <button
           type="button"
