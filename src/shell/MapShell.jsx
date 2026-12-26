@@ -35,6 +35,7 @@ import GoingSheet from './events/GoingSheet';
 import JoinSheet from '../components/events/JoinSheet';
 import ShellTopBar from './ShellTopBar';
 import useMapUrlState, { nextSearch } from './useMapUrlState';
+import { rememberGlobe } from './backToGlobe';
 import { usePeopleAreas, usePeopleDots, usePeopleStats } from '../api/people';
 import { inShade, peopleGeoJSON, withAreaFaces, withMatchPriority } from '../map/people/data';
 import { byPriority, inBounds, nearestTo } from '../map/people/list';
@@ -154,6 +155,9 @@ const MapShell = () => {
     search,
   } = useMapUrlState({ signedIn: isAuthed });
   useLiveNotifications();
+  useEffect(() => {
+    if (location.pathname === '/') rememberGlobe(search);
+  }, [location.pathname, search]);
   const user = useSelector((state) => state.auth.user);
   const selfId = user?._id || null;
   const [now, setNow] = useState(() => new Date());

@@ -5,6 +5,7 @@ import StarIcon from './StarIcon';
 import { starImageUrl, useCatchStar, useReportStar } from '../../api/stars';
 import { fetchPublicPng, sharePng } from '../../api/share';
 import { ago, caughtBy, textParts } from './skyLogic';
+import { coverFor } from '../../utils/coverSize';
 
 // A caught star (Phase 43): the meteor curves into the middle of the screen, flares, and the message
 // unfolds out of the light, with a small constellation drawn around it. Not a panel, not a card.
@@ -269,7 +270,7 @@ const Reveal = ({ shot, onClose, onAnother, onReply, canCatchMore }) => {
               </p>
               <p className="sky-msg-age">Fell {ago(star.createdAt)}</p>
               {star.item?.thumbUrl && (
-                <img className="sky-reveal-cover" src={star.item.thumbUrl} alt="" />
+                <img className="sky-reveal-cover" src={coverFor(star.item.thumbUrl, 160)} alt="" />
               )}
               <h2 className="sky-msg-title">
                 <Letters text={star.title} />

@@ -17,6 +17,7 @@ import { TYPE_LABEL, chartPath, easeOut, hundredThen, rupees, timesMore } from '
 import { useAddToShade, useShareImage } from './useRewindActions';
 import copy from './rewindCopy';
 import Visual, { Credit, YouTubeLink } from './visuals/Visual';
+import { coverFor } from '../../utils/coverSize';
 
 // The slides of a Rewind story (Phase 40). Every element that animates carries `--d` (its place in
 // the reveal order); rewind.css turns that into a staggered entrance. Numbers count up by writing
@@ -101,7 +102,7 @@ const ItemCover = ({ catalog, title }) =>
     <img
       className="rw-cover rw-in"
       style={{ '--d': 2 }}
-      src={catalog.thumbUrl}
+      src={coverFor(catalog.thumbUrl, 240)}
       alt=""
       width={180}
       height={180}
@@ -452,7 +453,7 @@ export const LifeStopSlide = ({ stop, index }) => {
             <li key={c.id} className="rw-life-item rw-in" style={{ '--d': 3 + i }}>
               {c.item?.catalog?.thumbUrl ? (
                 <img
-                  src={c.item.catalog.thumbUrl}
+                  src={coverFor(c.item.catalog.thumbUrl, 120)}
                   alt=""
                   width={48}
                   height={48}

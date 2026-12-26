@@ -20,6 +20,7 @@ import track, { EVENTS } from '../../analytics/track';
 import AppleMusicLink from '../../audio/AppleMusicLink';
 import { audioPlayer, playStaticSweep, playTick } from '../../audio/player';
 import { readSavedCrate } from '../build/starterCrate';
+import useBackToGlobe from '../../shell/backToGlobe';
 import StoryPlayer from './StoryPlayer';
 import {
   CardSlide,
@@ -562,9 +563,10 @@ const PricesStory = ({ onClose }) => {
 const RewindPage = () => {
   const navigate = useNavigate();
   const rest = useParams()['*'] || '';
+  const toGlobe = useBackToGlobe();
   const close = () => {
     audioPlayer.stop();
-    navigate('/');
+    toGlobe();
   };
   const backToShelf = () => {
     audioPlayer.stop();

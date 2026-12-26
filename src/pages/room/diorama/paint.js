@@ -1,4 +1,5 @@
 import { CanvasTexture, SRGBColorSpace } from 'three';
+import { coverAt } from '../../../utils/coverSize';
 import { coverCrop } from './contents';
 
 // Everything flat in the room is drawn here on a canvas: our own art, no image files. Two sheets keep
@@ -540,21 +541,73 @@ export const drawScreen = (g, { x, y, w, h }, { small, big, foot }) => {
   g.restore();
 };
 
+/** Paper grain, made once and laid over every print, so none of them looks like flat vector art. */
+let grainTile = null;
+const grain = () => {
+  if (grainTile) return grainTile;
+  const [c, g] = sheet(160, 160);
+  const rnd = seeded(91);
+  const dots = g.createImageData(160, 160);
+  for (let i = 0; i < dots.data.length; i += 4) {
+    const v = rnd() > 0.5 ? 255 : 0;
+    dots.data.set([v, v, v, rnd() * 26], i);
+  }
+  g.putImageData(dots, 0, 0);
+  grainTile = c;
+  return c;
+};
+
+/** The skyline every night print shares: towers with a few lit windows, and the Qutub Minar. */
+const skyline = (g, w, h, base, colour, windows, seed) => {
+  const rnd = seeded(seed);
+  g.fillStyle = colour;
+  for (let x = -0.02; x < 1;) {
+    const wide = 0.07 + rnd() * 0.09;
+    const tall = 0.06 + rnd() * 0.17;
+    g.fillStyle = colour;
+    g.fillRect(x * w, (base - tall) * h, wide * w + 1, h);
+    g.fillStyle = windows;
+    for (let i = 0; i < 9; i += 1) {
+      if (rnd() < 0.5) continue;
+      g.globalAlpha = 0.35 + rnd() * 0.65;
+      const wx = x + 0.014 + Math.floor(rnd() * ((wide - 0.02) / 0.02)) * 0.02;
+      const wy = base - tall + 0.016 + Math.floor(rnd() * (tall / 0.02)) * 0.02;
+      g.fillRect(wx * w, wy * h, w * 0.009, h * 0.008);
+    }
+    g.globalAlpha = 1;
+    x += wide;
+  }
+  g.fillStyle = colour;
+  g.beginPath();
+  g.moveTo(w * 0.71, h);
+  g.lineTo(w * 0.735, h * (base - 0.3));
+  g.lineTo(w * 0.785, h * (base - 0.3));
+  g.lineTo(w * 0.81, h);
+  g.fill();
+  for (const at of [0.3, 0.215, 0.12]) g.fillRect(w * 0.722, h * (base - at), w * 0.076, h * 0.008);
+  g.beginPath();
+  g.arc(w * 0.76, h * (base - 0.3), w * 0.022, Math.PI, 0);
+  g.fill();
+};
+
 /** Our own wordless art, for frames and sleeves nobody's favourite fills. */
 export const drawPrint = (g, { x, y, w, h }, n) => {
-  const [bg, a, b] = [
-    ['#f3dcb8', '#d9583f', '#24476b'],
-    ['#1f3d5c', '#f2b84b', '#f3ead9'],
-    ['#e9b7a0', '#8a3b52', '#fff3df'],
-    ['#23504a', '#f0d9a6', '#ee7f56'],
-    ['#efe3cf', '#2f7f79', '#e8a23d'],
-    ['#5a2f5f', '#f4a6b7', '#f7d58b'],
-    ['#d8643f', '#fbe6c2', '#3a2140'],
-  ][n % 7];
-  const round = (cx, cy, r, c, from = 0, to = 7) => {
+  const down = (...stops) => {
+    const f = g.createLinearGradient(0, 0, 0, h);
+    stops.forEach(([at, c]) => f.addColorStop(at, c));
+    return f;
+  };
+  const glow = (cx, cy, r, inner, outer) => {
+    const f = g.createRadialGradient(cx * w, cy * h, 0, cx * w, cy * h, r * w);
+    f.addColorStop(0, inner);
+    f.addColorStop(1, outer);
+    g.fillStyle = f;
+    g.fillRect(0, 0, w, h);
+  };
+  const disc = (cx, cy, r, c) => {
     g.fillStyle = c;
     g.beginPath();
-    g.arc(cx * w, cy * h, r * w, from, to);
+    g.arc(cx * w, cy * h, r * w, 0, 7);
     g.fill();
   };
   g.save();
@@ -562,80 +615,206 @@ export const drawPrint = (g, { x, y, w, h }, n) => {
   g.rect(x, y, w, h);
   g.clip();
   g.translate(x, y);
-  g.fillStyle = bg;
-  g.fillRect(0, 0, w, h);
-  if (n % 7 === 0) {
-    // Three arches and a sun
-    round(0.68, 0.24, 0.13, a);
-    [0.4, 0.29, 0.18].forEach((r, i) => {
-      g.fillStyle = i % 2 ? bg : b;
+  const kind = n % 7;
+  if (kind === 0) {
+    // The city at dusk, under a sun cut by haze
+    g.fillStyle = down([0, '#1a0f3a'], [0.42, '#8d2470'], [0.72, '#ff7a59']);
+    g.fillRect(0, 0, w, h);
+    glow(0.5, 0.46, 0.62, '#ffb35c66', '#ffb35c00');
+    g.save();
+    g.beginPath();
+    for (let i = 0; i < 9; i += 1) {
+      const top = 0.2 + i * 0.056;
+      g.rect(0, h * top, w, h * (0.056 - i * 0.0042));
+    }
+    g.clip();
+    disc(0.5, 0.46, 0.33, down([0.24, '#ffe08a'], [0.66, '#ff4f7d']));
+    g.restore();
+    skyline(g, w, h, 0.86, '#170a2b', '#ffcf7a', 17);
+  } else if (kind === 1) {
+    // A moon over the river
+    g.fillStyle = down([0, '#040a1f'], [0.6, '#123a63'], [0.601, '#0a2547'], [1, '#030a1a']);
+    g.fillRect(0, 0, w, h);
+    glow(0.5, 0.3, 0.75, '#9fd0ff55', '#9fd0ff00');
+    disc(0.5, 0.3, 0.235, '#f6edd6');
+    for (const [cx, cy, r] of [
+      [0.42, 0.26, 0.052],
+      [0.57, 0.33, 0.07],
+      [0.5, 0.24, 0.026],
+      [0.45, 0.35, 0.034],
+    ])
+      disc(cx, cy, r, '#d9cbb0aa');
+    const rnd = seeded(29);
+    for (let i = 0; i < 46; i += 1) {
+      const t = i / 46;
+      const wide = 0.05 + rnd() * (0.12 + t * 0.34);
+      g.fillStyle = `rgba(246,237,214,${0.75 - t * 0.6})`;
+      g.fillRect(
+        w * (0.5 - wide / 2 + (rnd() - 0.5) * (0.06 + t * 0.2)),
+        h * (0.612 + t * 0.37),
+        w * wide,
+        h * (0.0022 + t * 0.003),
+      );
+    }
+    g.fillStyle = '#040a1a';
+    g.beginPath();
+    g.ellipse(w * 0.29, h * 0.695, w * 0.12, h * 0.018, 0, 0, Math.PI);
+    g.fill();
+    g.fillRect(w * 0.285, h * 0.625, w * 0.007, h * 0.07);
+    disc(0.336, 0.668, 0.013, '#ffb65c');
+  } else if (kind === 2) {
+    // A lotus, petal by petal
+    g.fillStyle = down([0, '#2a0b2e'], [1, '#6a1748']);
+    g.fillRect(0, 0, w, h);
+    glow(0.5, 0.56, 0.6, '#ff8fb955', '#ff8fb900');
+    const petal = (turn, long, wide, from, to) => {
+      g.save();
+      g.translate(w * 0.5, h * 0.7);
+      g.rotate(turn);
+      const f = g.createLinearGradient(0, 0, 0, -h * long);
+      f.addColorStop(0, from);
+      f.addColorStop(1, to);
+      g.fillStyle = f;
+      g.strokeStyle = '#ffe3b2';
+      g.lineWidth = w * 0.0045;
       g.beginPath();
-      g.arc(w * 0.46, h * 0.62, r * w, Math.PI, 0);
-      g.lineTo((0.46 + r) * w, h);
-      g.lineTo((0.46 - r) * w, h);
+      g.moveTo(0, 0);
+      g.bezierCurveTo(-w * wide, -h * long * 0.42, -w * wide * 0.7, -h * long * 0.8, 0, -h * long);
+      g.bezierCurveTo(w * wide * 0.7, -h * long * 0.8, w * wide, -h * long * 0.42, 0, 0);
+      g.fill();
+      g.stroke();
+      g.restore();
+    };
+    for (const i of [-4, 4, -3, 3, -2, 2, -1, 1, 0])
+      petal(i * 0.29, 0.4 - Math.abs(i) * 0.03, 0.13, '#8d1f5c', '#ff9dbf');
+    for (const i of [-2, 2, -1, 1, 0])
+      petal(i * 0.27, 0.25 - Math.abs(i) * 0.018, 0.095, '#d8437f', '#ffe6d8');
+    disc(0.5, 0.69, 0.035, '#ffd27a');
+  } else if (kind === 3) {
+    // Hills behind hills
+    g.fillStyle = down([0, '#ffd9a0'], [0.42, '#ff9a76'], [1, '#c2547b']);
+    g.fillRect(0, 0, w, h);
+    disc(0.67, 0.27, 0.115, '#fff3d6');
+    ['#d5668a', '#a4467f', '#6f2f6f', '#3e1d52', '#1d0f33'].forEach((c, i) => {
+      const rnd = seeded(41 + i * 13);
+      const base = 0.46 + i * 0.105;
+      g.fillStyle = c;
+      g.beginPath();
+      g.moveTo(0, h);
+      let v = rnd() - 0.5;
+      for (let px = 0; px <= 40; px += 1) {
+        v = v * 0.86 + (rnd() - 0.5) * 0.34;
+        const swell = Math.sin(px * 0.19 + i * 2.1) * 0.055;
+        g.lineTo((px / 40) * w, h * (base + swell + v * 0.045));
+      }
+      g.lineTo(w, h);
       g.fill();
     });
-  } else if (n % 7 === 1) {
-    // A moon over water
-    round(0.5, 0.32, 0.25, a);
-    for (let i = 0; i < 7; i += 1) {
-      g.fillStyle = b;
-      g.globalAlpha = 1 - i * 0.11;
-      g.fillRect(w * (0.16 + i * 0.03), h * (0.6 + i * 0.05), w * (0.68 - i * 0.06), h * 0.016);
+  } else if (kind === 4) {
+    // A carved screen (jaali) with light behind it
+    g.fillStyle = '#06262b';
+    g.fillRect(0, 0, w, h);
+    glow(0.5, 0.42, 0.85, '#ffc46b', '#ff7a4a00');
+    const s = w / 4;
+    g.lineJoin = 'round';
+    for (let row = -1; row * s < h + s; row += 1)
+      for (let col = -1; col < 5; col += 1) {
+        const cx = (col + 0.5) * s;
+        const cy = (row + 0.5) * s;
+        g.beginPath();
+        for (let i = 0; i < 16; i += 1) {
+          const a = (i * Math.PI) / 8;
+          const r = s * (i % 2 ? 0.36 : 0.52);
+          g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+        }
+        g.closePath();
+        g.strokeStyle = '#041a1f';
+        g.lineWidth = w * 0.036;
+        g.stroke();
+        g.strokeStyle = '#1f7a78';
+        g.lineWidth = w * 0.009;
+        g.stroke();
+        g.beginPath();
+        g.arc(cx, cy, s * 0.13, 0, 7);
+        g.fillStyle = '#041a1f';
+        g.fill();
+      }
+  } else if (kind === 5) {
+    // Neon through a wet window
+    g.fillStyle = down([0, '#120726'], [0.55, '#3b0f56'], [1, '#0b1433']);
+    g.fillRect(0, 0, w, h);
+    const rnd = seeded(73);
+    g.globalCompositeOperation = 'lighter';
+    const hues = ['#ff3f9a', '#3de8ff', '#ffb547', '#8b5cff'];
+    for (let i = 0; i < 26; i += 1) {
+      const [cx, cy, r] = [rnd(), 0.25 + rnd() * 0.65, 0.04 + rnd() * 0.12];
+      const f = g.createRadialGradient(cx * w, cy * h, r * w * 0.55, cx * w, cy * h, r * w);
+      const c = hues[Math.floor(rnd() * 4)];
+      f.addColorStop(0, `${c}55`);
+      f.addColorStop(0.9, `${c}66`);
+      f.addColorStop(1, `${c}00`);
+      g.fillStyle = f;
+      g.fillRect(0, 0, w, h);
     }
-  } else if (n % 7 === 2) {
-    // A lotus
-    for (let i = -3; i <= 3; i += 1) {
-      g.save();
-      g.translate(w * 0.5, h * 0.66);
-      g.rotate(i * 0.36);
-      g.fillStyle = i % 2 ? b : a;
+    g.lineCap = 'round';
+    for (let i = 0; i < 90; i += 1) {
+      const [px, py, long] = [rnd() * w, rnd() * h, (0.02 + rnd() ** 3 * 0.24) * h];
+      g.strokeStyle = `rgba(215,232,255,${0.08 + rnd() * 0.2})`;
+      g.lineWidth = w * (0.003 + rnd() * 0.004);
       g.beginPath();
-      g.ellipse(0, -h * 0.17, w * 0.085, h * 0.17, 0, 0, 7);
+      g.moveTo(px, py);
+      g.lineTo(px - long * 0.05, py + long);
+      g.stroke();
+    }
+    g.globalCompositeOperation = 'source-over';
+  } else {
+    // Kites over the rooftops
+    g.fillStyle = down([0, '#0d2a4d'], [0.5, '#c65b5a'], [0.86, '#ffc06a']);
+    g.fillRect(0, 0, w, h);
+    const kite = (cx, cy, r, turn, a, b, tail) => {
+      g.strokeStyle = '#fff4dfb0';
+      g.lineWidth = w * 0.004;
+      g.beginPath();
+      g.moveTo(cx * w, cy * h);
+      g.quadraticCurveTo((cx + tail) * w, (cy + 0.3) * h, (cx + tail * 0.4) * w, h * 0.92);
+      g.stroke();
+      g.save();
+      g.translate(cx * w, cy * h);
+      g.rotate(turn);
+      const p = r * w;
+      for (const [c, from, to] of [
+        [a, -1, 0],
+        [b, 0, 1],
+      ]) {
+        g.fillStyle = c;
+        g.beginPath();
+        g.moveTo(0, -p);
+        g.lineTo(from ? -p * 0.82 : p * 0.82, 0);
+        g.lineTo(0, p);
+        g.fill();
+        if (to) g.fillRect(-w * 0.003, -p, w * 0.006, p * 2);
+      }
+      g.fillStyle = b;
+      g.beginPath();
+      g.moveTo(0, p);
+      g.lineTo(-p * 0.24, p * 1.32);
+      g.lineTo(p * 0.24, p * 1.32);
       g.fill();
       g.restore();
-    }
-    round(0.5, 0.72, 0.34, a, 0, Math.PI);
-  } else if (n % 7 === 3) {
-    // Hills
-    round(0.3, 0.28, 0.13, b);
-    [
-      [0.75, 0.86, 0.62, a],
-      [0.2, 0.98, 0.56, b],
-      [0.85, 1.12, 0.62, bg],
-    ].forEach(([cx, cy, r, c]) => round(cx, cy, r, c));
-  } else if (n % 7 === 4) {
-    // Tiles
-    for (let i = 0; i < 3; i += 1)
-      for (let j = 0; j < 4; j += 1)
-        round(
-          0.22 + i * 0.28 + ((i + j) % 2 ? 0.1 : -0.1),
-          0.16 + j * 0.225,
-          0.13,
-          (i + j) % 3 ? a : b,
-          (i + j) % 2 ? Math.PI / 2 : -Math.PI / 2,
-          (i + j) % 2 ? Math.PI * 1.5 : Math.PI / 2,
-        );
-  } else if (n % 7 === 5) {
-    for (let i = 7; i > 0; i -= 1) round(0.5, 0.46, i * 0.058, i % 2 ? a : b);
-  } else {
-    // A kite and its string
-    g.fillStyle = a;
-    g.beginPath();
-    g.moveTo(w * 0.62, h * 0.12);
-    g.lineTo(w * 0.86, h * 0.33);
-    g.lineTo(w * 0.62, h * 0.54);
-    g.lineTo(w * 0.38, h * 0.33);
-    g.fill();
-    g.fillStyle = b;
-    g.fillRect(w * 0.61, h * 0.12, w * 0.02, h * 0.42);
-    g.strokeStyle = b;
-    g.lineWidth = w * 0.012;
-    g.beginPath();
-    g.moveTo(w * 0.62, h * 0.54);
-    g.bezierCurveTo(w * 0.7, h * 0.75, w * 0.2, h * 0.7, w * 0.26, h);
-    g.stroke();
+    };
+    kite(0.62, 0.27, 0.19, 0.32, '#ffe9c4', '#e2355f', -0.24);
+    kite(0.24, 0.17, 0.085, -0.3, '#35c6c0', '#0e5a72', 0.2);
+    kite(0.31, 0.5, 0.055, 0.5, '#ffd25e', '#ff8a3d', 0.16);
+    skyline(g, w, h, 0.97, '#1b0d25', '#ffcf7a', 57);
   }
+  // Paper: grain, and a little darkness into the corners.
+  g.fillStyle = g.createPattern(grain(), 'repeat');
+  g.fillRect(0, 0, w, h);
+  const edge = g.createRadialGradient(w / 2, h / 2, h * 0.3, w / 2, h / 2, h * 0.72);
+  edge.addColorStop(0, '#00000000');
+  edge.addColorStop(1, '#00000059');
+  g.fillStyle = edge;
+  g.fillRect(0, 0, w, h);
   g.restore();
 };
 
@@ -711,7 +890,9 @@ export const loadCover = (url) => {
 export const drawCover = (g, rect, item) => {
   drawnCover(g, rect, item);
   if (!item.thumbUrl) return Promise.resolve(false);
-  return loadCover(item.thumbUrl).then((im) => {
+  // As big as its place on the sheet; the small one only if the big one won't come.
+  return loadCover(coverAt(item.thumbUrl, rect.w)).then(async (big) => {
+    const im = big || (await loadCover(item.thumbUrl));
     if (!im) return false;
     const { sx, sy, sw, sh } = coverCrop(im.naturalWidth, im.naturalHeight, rect.w, rect.h);
     g.drawImage(im, sx, sy, sw, sh, rect.x, rect.y, rect.w, rect.h);

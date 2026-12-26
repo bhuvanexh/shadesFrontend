@@ -8,6 +8,7 @@ import Reveal from './Reveal';
 import Composer from './Composer';
 import Constellation from './Constellation';
 import { burnsOut, caughtBy, skyCount } from './skyLogic';
+import useBackToGlobe from '../../shell/backToGlobe';
 import './sky.css';
 
 // Shooting stars (Phase 43, spec §7.6). The one map pulls back to the whole Earth, swaying slowly
@@ -222,7 +223,7 @@ const Sky = () => {
     engineRef.current?.setTimeScale(1);
     setComposing(true);
   };
-  const close = () => navigate('/');
+  const close = useBackToGlobe();
 
   const launched = (star, rect) => {
     setComposing(false);

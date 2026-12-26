@@ -20,6 +20,7 @@ import ConfirmDialog from '../../components/feedback/ConfirmDialog';
 import PanelSkeleton from '../../components/feedback/PanelSkeleton';
 import ErrorState from '../../components/feedback/ErrorState';
 import useTimeTheme from '../../theme/useTimeTheme';
+import useBackToGlobe from '../../shell/backToGlobe';
 import { THEME_DIAL } from '../../theme/copy';
 import Settings from '../me/Settings';
 import Connections from '../connections/index';
@@ -237,7 +238,6 @@ const Room = () => {
   const { data: profile, isLoading, isError, refetch } = usePublicProfile(username);
   const { data: me } = useMe({ enabled: Boolean(ownRoute && authUser) });
   const opened = useRef(false);
-  const entered = useRef(window.history.state?.idx || 0);
   const surfaceHeading = useRef(null);
   const segment = (params['*'] || '').split('/')[0];
   const { theme } = useTimeTheme();
@@ -245,10 +245,7 @@ const Room = () => {
     if (segment) surfaceHeading.current?.focus({ preventScroll: true });
   }, [segment, profile]);
 
-  // Back to the globe, never back into a tab of the same room.
-  const leave = () => navigate({ pathname: '/', search: '' });
-  const close = () =>
-    entered.current > 0 ? navigate(entered.current - (window.history.state?.idx || 0)) : leave();
+  const leave = useBackToGlobe();
 
   useEffect(() => {
     if (!profile || profile.isSelf || opened.current) return;
@@ -315,7 +312,7 @@ const Room = () => {
             profile={profile}
             editable={isSelf}
             section={tab}
-            onClose={close}
+            onClose={leave}
             onSection={(next) => navigate(next ? `${base}/${next}` : base, { replace: true })}
             aboutLabel={isSelf ? 'About your room' : `Meet @${profile.username}`}
             about={

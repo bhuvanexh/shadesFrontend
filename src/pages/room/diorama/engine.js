@@ -1,11 +1,11 @@
 import {
-  AdditiveBlending,
   Box3,
   BufferAttribute,
   BufferGeometry,
   ACESFilmicToneMapping,
   CircleGeometry,
   Color,
+  CustomBlending,
   CylinderGeometry,
   DirectionalLight,
   Group,
@@ -16,6 +16,7 @@ import {
   MeshDepthMaterial,
   MeshLambertMaterial,
   MeshPhongMaterial,
+  OneFactor,
   PCFSoftShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
@@ -26,9 +27,11 @@ import {
   RingGeometry,
   Scene,
   ShaderMaterial,
+  SrcAlphaFactor,
   Vector2,
   Vector3,
   WebGLRenderer,
+  ZeroFactor,
 } from 'three';
 import {
   CAMERA_FAR,
@@ -161,19 +164,39 @@ const popping = (material, uT) => {
   return material;
 };
 
-const ART_W = 1536;
+const ART_W = 2048;
 const SPINES = ['#d1495b', '#edae49', '#2d6a8f', '#e8dcc6', '#3a7d6b', '#8a4f7d', '#e07a4b'];
-const artCells = () => [
-  { id: 'films0', w: 320, h: 480 },
-  ...Array.from({ length: FRAMES - 1 }, (_, i) => ({ id: `films${i + 1}`, w: 240, h: 360 })),
-  ...Array.from({ length: SLOTS.books }, (_, i) => ({ id: `books${i}`, w: 160, h: 240 })),
-  ...Array.from({ length: SLOTS.music }, (_, i) => ({ id: `music${i}`, w: 240, h: 240 })),
-  { id: 'notes', w: 488, h: 400 },
-  { id: 'screen', w: 512, h: 296 },
-  { id: 'plain', w: 24, h: 24 },
-  // Colours for the filler spines: painted, so the covers' own glow doesn't bleach them.
-  ...SPINES.map((_, i) => ({ id: `spine${i}`, w: 24, h: 24 })),
-];
+/** Everything on the sheet, about as big as it gets on screen close up (`fine`: less on weak phones). */
+const artCells = (fine) => {
+  const cell = (id, w, h) => ({ id, w: Math.round(w * fine), h: Math.round(h * fine) });
+  return [
+    cell('films0', 512, 768),
+    ...Array.from({ length: FRAMES - 1 }, (_, i) => cell(`films${i + 1}`, 384, 576)),
+    ...Array.from({ length: SLOTS.books }, (_, i) => cell(`books${i}`, 248, 372)),
+    ...Array.from({ length: SLOTS.music }, (_, i) =>
+      i ? cell(`music${i}`, 320, 320) : cell('music0', 480, 480),
+    ),
+    cell('notes', 640, 525),
+    cell('screen', 768, 444),
+    { id: 'plain', w: 24, h: 24 },
+    // Colours for the filler spines: painted, so the covers' own glow doesn't bleach them.
+    ...SPINES.map((_, i) => ({ id: `spine${i}`, w: 24, h: 24 })),
+  ];
+};
+
+/**
+ * Light added to what is behind it, without marking the clear sky as solid. Three's own additive
+ * blending adds to the canvas's alpha too, which drew black boxes where a glow crossed the wall's top.
+ */
+const GLOW = Object.freeze({
+  transparent: true,
+  blending: CustomBlending,
+  blendSrc: SrcAlphaFactor,
+  blendDst: OneFactor,
+  blendSrcAlpha: ZeroFactor,
+  blendDstAlpha: OneFactor,
+  depthWrite: false,
+});
 
 /**
  * createDiorama(host, options) → the controls below. Throws when the browser has no WebGL.
@@ -191,7 +214,10 @@ export default function createDiorama(
   canvas.className = 'dio-canvas';
   canvas.setAttribute('aria-hidden', 'true');
   host.append(canvas);
-  let ratio = Math.min(window.devicePixelRatio || 1, lowEnd ? 1.25 : 1.75);
+  // Full sharpness while things stand still; while they move, a slow phone draws fewer pixels.
+  const sharp = Math.min(window.devicePixelRatio || 1, lowEnd ? 1.5 : 2);
+  let quick = sharp;
+  let ratio = sharp;
   gl.setPixelRatio(ratio);
   gl.toneMapping = ACESFilmicToneMapping;
   gl.shadowMap.enabled = true;
@@ -312,13 +338,7 @@ export default function createDiorama(
       bin: 'shaft',
     });
   const beamTex = own(paintBeam());
-  const added = () => ({
-    map: beamTex,
-    transparent: true,
-    blending: AdditiveBlending,
-    depthWrite: false,
-    toneMapped: false,
-  });
+  const added = () => ({ ...GLOW, map: beamTex, toneMapped: false });
   const patchM = mesh(
     beamKit.geometry('patch'),
     new MeshBasicMaterial({ ...added(), polygonOffset: true, polygonOffsetFactor: -4 }),
@@ -329,12 +349,7 @@ export default function createDiorama(
   });
   const neon = mesh(
     new PlaneGeometry(1.96, 0.42),
-    new MeshBasicMaterial({
-      transparent: true,
-      blending: AdditiveBlending,
-      depthWrite: false,
-      toneMapped: false,
-    }),
+    new MeshBasicMaterial({ ...GLOW, toneMapped: false }),
     { order: 3 },
   );
   neon.position.set(0.52, 2.9, -S + 0.03);
@@ -359,14 +374,15 @@ export default function createDiorama(
         uniforms: { uScale: { value: 1 }, uPower: { value: 1 }, uTime },
         vertexShader: `attribute vec2 info; attribute vec3 color; varying vec3 vC; varying float vA; uniform float uScale; uniform float uTime;
           void main() { vC = color; vA = info.y * (info.x < 0.3 ? 0.78 + 0.22 * sin(uTime * 1.4 + position.x * 7.0 + position.z * 5.0) : 1.0); vec4 mv = modelViewMatrix * vec4(position, 1.0);
-          gl_PointSize = info.x * uScale / -mv.z; gl_Position = projectionMatrix * mv; }`,
+          gl_PointSize = info.x * uScale / -mv.z; gl_Position = projectionMatrix * mv;
+          // Depth is judged from a little nearer, so a wall doesn't cut the glow in front of it in half.
+          vec4 nearer = projectionMatrix * (mv + vec4(0.0, 0.0, 0.34, 0.0));
+          gl_Position.z = nearer.z / nearer.w * gl_Position.w; }`,
         fragmentShader: `varying vec3 vC; varying float vA; uniform float uPower;
           void main() { float d = 1.0 - min(1.0, length(gl_PointCoord - 0.5) * 2.0); gl_FragColor = vec4(vC * d * d * d * vA * uPower, 1.0);
           #include <colorspace_fragment>
           }`,
-        transparent: true,
-        blending: AdditiveBlending,
-        depthWrite: false,
+        ...GLOW,
       }),
     ),
   );
@@ -625,12 +641,14 @@ export default function createDiorama(
   };
 
   // ── What's theirs: covers, notes, the monitor ──
-  const { rects, height: ART_H } = packSheet(artCells(), ART_W);
+  const { rects, height: ART_H } = packSheet(artCells(lowEnd ? 0.66 : 1), ART_W);
   const artCanvas = document.createElement('canvas');
   artCanvas.width = ART_W;
   artCanvas.height = ART_H;
   const pen = artCanvas.getContext('2d');
   const artTex = own(textureOf(artCanvas));
+  // The walls are seen at a slant: without this a poster goes soft from across the room.
+  artTex.anisotropy = Math.min(lowEnd ? 4 : 12, gl.capabilities.getMaxAnisotropy());
   const artSheet = { w: ART_W, h: ART_H, cells: rects };
   const artMat = popping(
     new MeshLambertMaterial({
@@ -775,7 +793,7 @@ export default function createDiorama(
     neon.material.needsUpdate = true;
     artTex.needsUpdate = true;
     redrawShadow();
-    // Pictures arrive one by one; the sheet is sent to the graphics chip at most every 150 ms.
+    // Pictures arrive one by one; the sheet is sent to the graphics chip at most every 220 ms.
     let timer = 0;
     for (const w of waiting)
       w.then((changed) => {
@@ -785,7 +803,7 @@ export default function createDiorama(
           if (dead) return;
           artTex.needsUpdate = true;
           ask();
-        }, 150);
+        }, 220);
       });
   };
 
@@ -979,28 +997,33 @@ export default function createDiorama(
     }
     armSpin.rotation.y += ((playing ? 1.02 : 1.72) - armSpin.rotation.y) * ease;
     if (mood === 'rain' && rain && !still) rain.material.uniforms.uFall.value = (now / 1000) * 5.5;
+    const wanted = moving && !opening ? quick : sharp;
+    if (wanted !== ratio) {
+      ratio = wanted;
+      gl.setPixelRatio(ratio);
+      glows.material.uniforms.uScale.value = glowScale();
+    }
     place();
     gl.render(scene, cam);
     frames += 1;
     // A slow phone draws fewer pixels rather than fewer frames.
     if (moving && !opening) {
       slow = slow * 0.95 + Math.min(0.06, gap) * 0.05;
-      if (slow > 0.026 && ratio > 1) {
-        ratio = Math.max(1, ratio - 0.25);
-        gl.setPixelRatio(ratio);
-        resize();
+      if (slow > 0.026 && quick > 1) {
+        quick = Math.max(1, quick - 0.25);
         slow = 0.016;
       }
     }
     if ((moving || ambient) && !document.hidden) raf = requestAnimationFrame(tick);
   };
 
+  const glowScale = () => (size.h * ratio) / (2 * Math.tan((FOV * DEG) / 2));
   const resize = () => {
     size = { w: host.clientWidth || 1, h: host.clientHeight || 1 };
     cam.aspect = size.w / size.h;
     cam.updateProjectionMatrix();
     gl.setSize(size.w, size.h, false);
-    glows.material.uniforms.uScale.value = (size.h * ratio) / (2 * Math.tan((FOV * DEG) / 2));
+    glows.material.uniforms.uScale.value = glowScale();
     aim(!shown);
   };
   const watcher = new ResizeObserver(resize);
@@ -1149,8 +1172,8 @@ export default function createDiorama(
       const kept = { size, view, insets, cur: { ...cur }, goal: { ...goal }, look: { ...look } };
       const keptPop = uT.value;
       const seenLift = lift.visible;
-      const glowScale = glows.material.uniforms.uScale;
-      const keptGlow = glowScale.value;
+      const uGlow = glows.material.uniforms.uScale;
+      const keptGlow = uGlow.value;
       uT.value = 99;
       flicker = 1;
       light();
@@ -1162,7 +1185,7 @@ export default function createDiorama(
       Object.assign(look, { az: 0, el: 0, zoom: 1 });
       gl.setPixelRatio(1);
       gl.setSize(w, h, false);
-      glowScale.value = h / (2 * Math.tan((FOV * DEG) / 2));
+      uGlow.value = h / (2 * Math.tan((FOV * DEG) / 2));
       cam.aspect = w / h;
       cam.updateProjectionMatrix();
       aim(true);
@@ -1189,7 +1212,7 @@ export default function createDiorama(
       Object.assign(look, kept.look);
       gl.setPixelRatio(ratio);
       gl.setSize(size.w, size.h, false);
-      glowScale.value = keptGlow;
+      uGlow.value = keptGlow;
       cam.aspect = size.w / size.h;
       cam.updateProjectionMatrix();
       Object.assign(goal, kept.goal);

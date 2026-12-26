@@ -3,6 +3,7 @@ import { ArrowUpRight, List, Orbit, Sparkles, X } from 'lucide-react';
 import { starLinks, starPoint } from './constellationLogic';
 import { colorFor } from './meteors';
 import StarIcon from './StarIcon';
+import { coverFor } from '../../utils/coverSize';
 
 const Constellation = ({ stars, loading, error, onClose, onOpen, onRetry }) => {
   const dialog = useRef(null);
@@ -122,7 +123,9 @@ const Constellation = ({ stars, loading, error, onClose, onOpen, onRetry }) => {
                 onClick={() => onOpen(star)}
                 aria-label={star.title}
               >
-                {star.item?.thumbUrl && <img src={star.item.thumbUrl} alt="" loading="lazy" />}
+                {star.item?.thumbUrl && (
+                  <img src={coverFor(star.item.thumbUrl, 96)} alt="" loading="lazy" />
+                )}
                 <span
                   style={{
                     left: points[i].x > 70 ? 'auto' : undefined,
@@ -143,7 +146,7 @@ const Constellation = ({ stars, loading, error, onClose, onOpen, onRetry }) => {
             <li key={s.id}>
               <button type="button" tabIndex={list ? 0 : -1} onClick={() => onOpen(s)}>
                 {s.item?.thumbUrl ? (
-                  <img src={s.item.thumbUrl} alt="" loading="lazy" />
+                  <img src={coverFor(s.item.thumbUrl, 96)} alt="" loading="lazy" />
                 ) : (
                   <StarIcon kind={s.item?.kind} />
                 )}

@@ -23,6 +23,7 @@ import { useRoomNotes, usersApi } from '../../../api/users';
 import { appleMusicUrl } from '../../../api/itunes';
 import AppleMusicLink from '../../../audio/AppleMusicLink';
 import { audioPlayer, playTick, trackKeyOf } from '../../../audio/player';
+import { coverFor } from '../../../utils/coverSize';
 import StickyNotesSheet from './StickyNotesSheet';
 import { MOODS, SLOTS, moodOf, screenText, stock } from './contents';
 import { chooseObjects, objectWords, paletteFor } from './roomTaste';
@@ -79,7 +80,12 @@ const Rail = ({ items, picked, onPick, square }) => {
           onClick={() => onPick(i)}
         >
           {thing.thumbUrl ? (
-            <img src={thing.thumbUrl} alt="" decoding="async" referrerPolicy="no-referrer" />
+            <img
+              src={coverFor(thing.thumbUrl, 92)}
+              alt=""
+              decoding="async"
+              referrerPolicy="no-referrer"
+            />
           ) : (
             <span>{thing.title}</span>
           )}
