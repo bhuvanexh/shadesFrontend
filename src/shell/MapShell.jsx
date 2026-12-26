@@ -58,7 +58,7 @@ const EVENT_SECTIONS = ['plans', 'e', 'g', 'roulette'];
 // The opening's third way in: the room builder, over the events globe.
 const INTRO_PAGES = { build: '/build' };
 // Pages that cover the whole screen and draw themselves; the map chrome sleeps behind them.
-const FULL_SECTIONS = ['rewind', 'room', 'u', 'sky', 'build', 'chaar', 'quiz', 'q', 'v'];
+const FULL_SECTIONS = ['rewind', 'room', 'u', 'sky', 'build', 'quiz', 'q', 'v'];
 // Account creation and the welcome boxes open as a box in the middle of the screen on desktop
 // (Phase 36); phones keep the bottom sheet.
 const CENTER_SECTIONS = ['login', 'onboarding', 'welcome'];
@@ -100,7 +100,7 @@ const MissingToken = () => (
 
 const PANEL_LABELS = {
   login: 'Sign in',
-  roulette: 'Weekend Roulette',
+  roulette: 'Fix my weekend',
   onboarding: 'Fill your first shade',
   welcome: 'Welcome',
   explore: 'Explore',

@@ -936,6 +936,7 @@ button.area-love:focus-visible {
   color: var(--noir-text);
   border: 1px solid var(--noir-border);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  outline: none; /* focused by the app when it opens, never by a key */
 }
 .shell-panel-head {
   display: flex;

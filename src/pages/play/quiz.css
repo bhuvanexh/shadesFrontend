@@ -1,7 +1,7 @@
 /* The friend quiz (Phase 55): making one, playing one, and the scores. */
 .qz-count {
   font-size: 14px;
-  color: #cfc3d6;
+  color: var(--pl-soft);
   margin-bottom: 10px;
 }
 .qz-pair {
@@ -12,13 +12,17 @@
 .qz-options button {
   min-height: 60px;
   padding: 12px 18px;
-  border-radius: 16px;
-  background: #fff1d8;
-  color: #32131f;
-  box-shadow: 0 4px 0 #cfa777;
+  --side: var(--noir-people);
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--side) 45%, transparent);
+  background: color-mix(in srgb, var(--side) 7%, #0b0718);
+  color: var(--pl-text);
   font: 700 21px/1.1 var(--font-display);
   text-align: left;
-  transition: transform 0.12s var(--ease);
+  transition:
+    transform 0.12s var(--ease),
+    background 0.2s,
+    box-shadow 0.2s;
 }
 .qz-pair button,
 .qz-options.is-two button {
@@ -28,13 +32,16 @@
 }
 .qz-pair button + button,
 .qz-options.is-two button + button {
-  background: #ff9dc6;
-  box-shadow: 0 4px 0 #b8487d;
+  --side: var(--noir-live);
 }
 .qz-pair button:active,
 .qz-options button:active,
 .qz-options button[aria-pressed='true'] {
-  transform: translateY(3px);
+  transform: scale(0.985);
+  background: color-mix(in srgb, var(--side) 22%, #0b0718);
+  box-shadow:
+    0 0 24px color-mix(in srgb, var(--side) 40%, transparent),
+    inset 0 0 18px color-mix(in srgb, var(--side) 22%, transparent);
 }
 .qz-start,
 .qz-ask {
@@ -47,8 +54,8 @@
 }
 .qz-ask progress {
   width: 100%;
-  height: 8px;
-  border-radius: 8px;
+  height: 4px;
+  border-radius: 4px;
   overflow: hidden;
   border: 0;
   background: #ffffff1f;
@@ -58,10 +65,10 @@
   background: #ffffff1f;
 }
 .qz-ask progress::-webkit-progress-value {
-  background: #ffb547;
+  background: var(--noir-live);
 }
 .qz-ask progress::-moz-progress-bar {
-  background: #ffb547;
+  background: var(--noir-live);
 }
 .qz-options {
   display: grid;
@@ -82,29 +89,30 @@
 }
 .qz-big {
   font: 700 120px/0.9 var(--font-display);
-  color: #ffb547;
+  color: var(--pl-text);
+  text-shadow:
+    0 0 26px var(--noir-live),
+    0 0 80px color-mix(in srgb, var(--noir-live) 60%, transparent);
 }
 .qz-big span {
   font-size: 54px;
-  color: #cfc3d6;
+  color: var(--pl-soft);
+  text-shadow: none;
 }
 .qz-board {
   display: flex;
   flex-direction: column;
-  gap: 6px;
 }
 .qz-board li {
-  min-height: 48px;
-  padding: 0 8px 0 14px;
-  border-radius: 14px;
-  background: #ffffff0f;
+  min-height: 52px;
+  padding: 0 4px;
+  border-bottom: 1px solid var(--pl-line);
   display: flex;
   align-items: center;
   gap: 12px;
 }
 .qz-board li[data-you] {
-  background: #ffb547;
-  color: #2b1608;
+  color: var(--noir-live);
 }
 .qz-place {
   width: 22px;
@@ -154,7 +162,7 @@
 .qz-review em {
   font-size: 14px;
   font-style: normal;
-  color: #cfc3d6;
+  color: var(--pl-soft);
 }
 .qz-review strong {
   font: 700 20px/1.2 var(--font-display);

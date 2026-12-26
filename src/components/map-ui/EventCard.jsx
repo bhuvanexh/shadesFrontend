@@ -6,7 +6,6 @@ import { shareLink } from '../../api/share';
 import { recurrenceLabel } from '../../events/time';
 import TasteLine from '../events/TasteLine';
 import SoloLobbyBox from '../events/SoloLobbyBox';
-import '../../pages/events/roulette.css';
 import Avatar from '../data-display/Avatar';
 
 /**

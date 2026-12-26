@@ -33,10 +33,7 @@ export const EVENT_PROPS = Object.freeze({
   stats_opened: { shade: SHADE },
   // Phase 40: Rewind.
   rewind_opened: { from: ['intro', 'topbar', 'link'] },
-  // Phase 55: the daily puzzle, the friend quiz and the group vote. Never names or codes.
-  chaar_opened: {},
-  chaar_finished: { won: [true, false], day: ['today', 'earlier'] },
-  chaar_shared: { via: ['shared', 'copied', 'whatsapp'] },
+  // Phase 55: the friend quiz and the group vote. Never names or codes.
   quiz_made: {},
   quiz_played: {},
   vote_started: {},

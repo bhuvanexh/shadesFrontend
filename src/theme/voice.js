@@ -15,8 +15,14 @@ export const VOICE = {
   explore: {
     kana: 'エクスプロア',
     kicker: 'explore',
-    title: 'bored? pick one',
-    accent: 'pick one',
+    title: 'there’s more down here',
+    accent: 'more',
+  },
+  weekend: {
+    kana: 'ウィークエンド',
+    kicker: 'plans',
+    title: 'fix my weekend',
+    accent: 'weekend',
   },
   base: { kana: 'チャット', kicker: 'the one public room' },
   notifications: { kana: 'ピン', kicker: 'notifications', title: 'pings', accent: 'pings' },

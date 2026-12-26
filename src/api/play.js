@@ -2,15 +2,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import axiosClient from '../redux/axiosClient';
 import { deviceId } from '../utils/deviceId';
 
-// Things to play and send (Phase 55): Chaar (the daily puzzle), the friend quiz and the group vote.
-// None of them needs an account to play; the browser's random id counts one go per phone.
+// Things to send (Phase 55): the friend quiz and the group vote. Neither needs an account to play; the browser's random id counts one go per phone.
 const withDevice = () => ({ headers: { 'X-Shades-Device': deviceId() } });
 const data = (r) => r.data;
 
 export const playApi = {
-  board: (n) => axiosClient.get(`/chaar/${n || 'today'}`).then(data),
-  guess: (n, words) => axiosClient.post(`/chaar/${n}/guess`, { words }).then(data),
-  answers: (n) => axiosClient.get(`/chaar/${n}/answers`).then(data),
   myQuiz: () => axiosClient.get('/quiz/mine').then(data),
   makeQuiz: (pairs) => axiosClient.post('/quiz', { pairs }).then(data),
   removeQuiz: () => axiosClient.delete('/quiz/mine').then(data),
@@ -21,14 +17,6 @@ export const playApi = {
   vote: (code) => axiosClient.get(`/votes/${code}`, withDevice()).then(data),
   castVote: (code, body) => axiosClient.post(`/votes/${code}/vote`, body, withDevice()).then(data),
 };
-
-export const useBoard = (n) =>
-  useQuery({
-    queryKey: ['chaar', n || 'today'],
-    queryFn: () => playApi.board(n),
-    staleTime: 60_000,
-    retry: 1,
-  });
 
 export const useMyQuiz = ({ enabled = true } = {}) =>
   useQuery({ queryKey: ['quiz', 'mine'], queryFn: playApi.myQuiz, enabled });

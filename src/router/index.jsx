@@ -24,7 +24,7 @@ const Base = lazy(() => import('../pages/base/index.jsx'));
 const Admin = lazy(() => import('../pages/admin/index.jsx'));
 const SubmitEvent = lazy(() => import('../pages/events/Submit.jsx'));
 const BrowsePlans = lazy(() => import('../pages/events/Browse.jsx'));
-const Roulette = lazy(() => import('../pages/events/Roulette.jsx'));
+const Weekend = lazy(() => import('../pages/events/Weekend.jsx'));
 const EventPage = lazy(() => import('../pages/events/EventPage.jsx'));
 const GroupPage = lazy(() => import('../pages/events/GroupPage.jsx'));
 const GroupsList = lazy(() => import('../pages/events/GroupsList.jsx'));
@@ -32,7 +32,6 @@ const Rewind = lazy(() => import('../pages/rewind/index.jsx'));
 const Room = lazy(() => import('../pages/room/index.jsx'));
 const Sky = lazy(() => import('../pages/sky/index.jsx'));
 const QuickBuilder = lazy(() => import('../pages/build/QuickBuilder.jsx'));
-const Chaar = lazy(() => import('../pages/play/Chaar.jsx'));
 const Quiz = lazy(() => import('../pages/play/Quiz.jsx'));
 const QuizMake = lazy(() => import('../pages/play/QuizMake.jsx'));
 const Vote = lazy(() => import('../pages/play/Vote.jsx'));
@@ -111,7 +110,7 @@ export const router = createBrowserRouter([
       { path: 'events/submit', element: lazyPanel(SubmitEvent) },
       // Events (Phase 11): browse and filter, one event (shared /e/ links), an organising group.
       { path: 'plans', element: lazyPanel(BrowsePlans) },
-      { path: 'roulette', element: lazyPanel(Roulette) },
+      { path: 'roulette', element: lazyPanel(Weekend) },
       // Every group, with or without plans (Phase 26): the Catalogue's Groups tab.
       { path: 'plans/groups', element: lazyPanel(GroupsList) },
       { path: 'g/:slug', element: lazyPanel(GroupPage) },
@@ -133,8 +132,6 @@ export const router = createBrowserRouter([
       { path: 'sky/:id', element: sky },
       { path: 'build', element: quickBuilder },
       // Things to play and send (Phase 55): none needs an account to play.
-      { path: 'chaar', element: fullPage(Chaar) },
-      { path: 'chaar/:n', element: fullPage(Chaar) },
       { path: 'quiz', element: <ProtectedRoute>{fullPage(QuizMake)}</ProtectedRoute> },
       { path: 'q/:code', element: fullPage(Quiz) },
       { path: 'v/:code', element: fullPage(Vote) },

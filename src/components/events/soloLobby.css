@@ -1,0 +1,75 @@
+/* Going alone? Find company: on a plan’s page and its card on the map. */
+.solo-lobby {
+  margin-top: 8px;
+}
+.solo-lobby.is-compact {
+  margin-top: 0;
+}
+.solo-lobby-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.solo-lobby-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px dashed #3de8ff66;
+  background: #0b1c26cc;
+  color: #bfefff;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+.solo-lobby-btn.has-pulse {
+  border-style: solid;
+  border-color: #3de8ff;
+  box-shadow: 0 0 16px #3de8ff30;
+}
+.solo-lobby-btn.is-on {
+  border-style: solid;
+  border-color: #a6ff4d;
+  background: #11260e;
+  color: #d7ffb0;
+}
+.solo-lobby-peek {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #a6ff4d;
+  color: #0d1a05;
+  font-size: 11px;
+  font-weight: 800;
+}
+.solo-lobby-crew {
+  list-style: none;
+  padding: 8px;
+  margin: 7px 0 0;
+  border-radius: 12px;
+  background: #111622;
+  border: 1px solid #ffffff1a;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.solo-lobby-crew li a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #eef1f7;
+  font-size: 12px;
+  text-decoration: none;
+}
+.solo-room-tag {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #3de8ff;
+}

@@ -1,6 +1,5 @@
-// Phase 52: Pure helpers for "Fix My Delhi Weekend" Roulette — maps Delhi NCR areas/venues to
-// colour-coded Delhi Metro lines & corridors, filters by budget/corridor, and deals up to 3
-// varied perforated ticket stubs.
+// "Fix my weekend" (spec §7.1): which Metro line a plan is on, the price and place filters, and which
+// three plans to show. Pure.
 
 export const METRO_LINES = Object.freeze({
   yellow: { id: 'yellow', label: 'Yellow Line', color: '#ffcb05', corridor: 'yellow' },
@@ -67,49 +66,42 @@ export const matchesCorridor = (event, corridor = 'any') => {
   return true;
 };
 
-const seededOrder = (items, spinSeed = 0) => {
-  return [...items]
-    .map((item, idx) => {
-      const str = `${item._id || item.id || idx}:${spinSeed}`;
-      let h = 2166136261;
-      for (let i = 0; i < str.length; i += 1) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return { item, score: h >>> 0 };
-    })
-    .sort((a, b) => a.score - b.score)
-    .map((x) => x.item);
+/** A fixed shuffle (by id), so the same events always come in the same order. */
+const shuffled = (items) => {
+  const score = (item) => {
+    let h = 2166136261;
+    for (const ch of String(item.id)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    return h >>> 0;
+  };
+  return [...items].sort((a, b) => score(a) - score(b));
 };
 
 /**
- * Deal up to `limit` varied perforated tickets matching { budget, corridor }.
- * Prefers distinct event types first so the 3 tickets feel like a real menu of choices. Pure.
+ * Up to `limit` plans matching { budget, corridor } that aren't in `seen`, soonest first. Different
+ * kinds of plan come before two of a kind, so the three are a real choice. `more`: is there anything
+ * left after these? Pure.
  */
-export const dealWeekendTickets = (
+export const dealPlans = (
   events = [],
-  { budget = 'any', corridor = 'any', spin = 0, limit = 3 } = {},
+  { budget = 'any', corridor = 'any', seen = [] } = {},
+  limit = 3,
 ) => {
-  const matching = events.filter(
-    (ev) => matchesBudget(ev, budget) && matchesCorridor(ev, corridor),
+  const left = shuffled(
+    events.filter(
+      (ev) =>
+        matchesBudget(ev, budget) && matchesCorridor(ev, corridor) && !seen.includes(String(ev.id)),
+    ),
   );
-  const shuffled = seededOrder(matching, spin);
-  const picked = [];
-  const usedTypes = new Set();
-
-  for (const ev of shuffled) {
-    if (picked.length >= limit) break;
-    const t = String(ev.type?._id || ev.type?.slug || ev.typeName || '');
-    if (t && usedTypes.has(t)) continue;
-    usedTypes.add(t);
-    picked.push(ev);
-  }
-  for (const ev of shuffled) {
-    if (picked.length >= limit) break;
-    if (!picked.includes(ev)) picked.push(ev);
-  }
-  return {
-    tickets: picked,
-    poolCount: matching.length,
-  };
+  const kindOf = (ev) => String(ev.type?._id || ev.type?.slug || ev.typeName || '');
+  const kinds = new Set();
+  const varied = left.filter((ev) => {
+    const kind = kindOf(ev);
+    if (kind && kinds.has(kind)) return false;
+    kinds.add(kind);
+    return true;
+  });
+  const plans = [...varied, ...left.filter((ev) => !varied.includes(ev))]
+    .slice(0, limit)
+    .sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt));
+  return { plans, more: left.length > plans.length };
 };

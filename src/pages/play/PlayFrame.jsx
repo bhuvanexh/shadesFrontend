@@ -4,8 +4,8 @@ import useBackToGlobe from '../../shell/backToGlobe';
 import './play.css';
 
 /**
- * The full-screen page behind the daily puzzle, the friend quiz and the group vote (Phase 55). People
- * land here straight from a chat, so it says what Shades is and always has a way to the map.
+ * The full-screen page behind the friend quiz and the group vote (Phase 55). People land here
+ * straight from a chat, so it says what Shades is and always has a way to the map.
  */
 const PlayFrame = ({ label, children, wide = false }) => {
   const leave = useBackToGlobe();

@@ -1,4 +1,4 @@
-/* Phase 55: the page behind Chaar, the friend quiz and the group vote. Same night as the room. */
+/* The page behind the friend quiz and the group vote (Phase 55): the same neon night as the opening. */
 
 .pl-layer {
   position: fixed;
@@ -6,11 +6,12 @@
   z-index: 66;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background:
-    radial-gradient(90% 55% at 50% 0%, #4a2763 0%, transparent 70%),
-    linear-gradient(#1f1233, #0d0917 70%);
-  background-attachment: local, fixed;
-  color: #fff6ea;
+  --pl-text: #f6f1ff;
+  --pl-soft: #b3a8cc;
+  --pl-line: #ffffff1f;
+  background: #07050f
+    radial-gradient(120% 60% at 50% -12%, #4b1466 0%, #1a0a30 48%, transparent 78%) no-repeat;
+  color: var(--pl-text);
 }
 .pl-shell {
   width: 100%;
@@ -42,7 +43,7 @@
 .pl-brand span {
   font: 500 13px/1 var(--font-body);
   letter-spacing: 0;
-  color: #cfc3d6;
+  color: var(--pl-soft);
 }
 .pl-close {
   width: 44px;
@@ -56,13 +57,13 @@
   font: 700 clamp(30px, 8.4vw, 44px) / 1 var(--font-display);
   text-wrap: balance;
 }
-:not(.pl-shell, .ch-head, form) > .pl-title + .pl-sub {
+:not(.pl-shell, form) > .pl-title + .pl-sub {
   margin-top: 8px;
 }
 .pl-sub {
   font-size: 15px;
   line-height: 1.45;
-  color: #cfc3d6;
+  color: var(--pl-soft);
   max-width: 46ch;
 }
 .pl-actions {
@@ -81,7 +82,7 @@
   font: 600 16px/1 var(--font-body);
   white-space: nowrap;
   background: #ffffff14;
-  color: #fff6ea;
+  color: var(--pl-text);
   transition: transform 0.12s var(--ease);
 }
 .pl-btn:active:not(:disabled) {
@@ -91,15 +92,15 @@
   opacity: 0.45;
 }
 .pl-btn.is-main {
-  background: #ffb547;
-  color: #2b1608;
+  background: var(--noir-live);
+  color: #1d0414;
 }
 .pl-btn.is-grow {
   flex: 1;
   padding: 0 14px;
 }
 .pl-layer :is(button, a, input):focus-visible {
-  outline: 3px solid #ffb547;
+  outline: 2px solid var(--noir-people);
   outline-offset: 3px;
 }
 .pl-field {
@@ -107,15 +108,15 @@
   flex-direction: column;
   gap: 8px;
   font-size: 14px;
-  color: #cfc3d6;
+  color: var(--pl-soft);
 }
 .pl-field input {
   min-height: 52px;
   padding: 0 16px;
   border-radius: 14px;
-  border: 1px solid #ffffff2e;
-  background: #0d0917;
-  color: #fff6ea;
+  border: 1px solid var(--pl-line);
+  background: #0b0718;
+  color: var(--pl-text);
   font-size: 18px;
 }
 .pl-error {
@@ -125,14 +126,13 @@
 .pl-wait {
   margin: auto;
   text-align: center;
-  color: #cfc3d6;
+  color: var(--pl-soft);
 }
 /* A quiet way into the rest of the app, at the end of a page. */
 .pl-next {
   margin-top: auto;
-  padding: 18px;
-  border-radius: 20px;
-  background: #ffffff0d;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--pl-line);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -143,7 +143,7 @@
 }
 .pl-next p {
   font-size: 14px;
-  color: #cfc3d6;
+  color: var(--pl-soft);
   margin-top: 4px;
 }
 .pl-next .pl-btn {

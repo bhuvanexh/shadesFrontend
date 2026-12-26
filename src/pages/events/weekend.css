@@ -1,0 +1,84 @@
+/* Fix my weekend (spec §7.1): a sentence to change, three plans, two buttons. */
+.wk {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.wk-ask {
+  max-width: 22ch;
+  font: 600 25px/1.5 var(--font-display);
+  color: var(--noir-text);
+}
+.wk-word {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+  color: var(--noir-events);
+  border-bottom: 2px solid color-mix(in srgb, var(--noir-events) 45%, transparent);
+  line-height: 1.15;
+  cursor: pointer;
+}
+.wk-word::after {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 3px 5px 8px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+/* The real control sits over the word, taller than it, so a thumb can't miss. */
+.wk-word select {
+  position: absolute;
+  inset: -9px -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 18px);
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px;
+}
+.wk-word select option {
+  background: var(--noir-surface);
+  color: var(--noir-text);
+}
+.wk-word:focus-within {
+  border-bottom-color: var(--noir-events);
+  text-shadow: 0 0 18px color-mix(in srgb, var(--noir-events) 70%, transparent);
+}
+.wk-note {
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--noir-muted);
+}
+.wk-note button {
+  color: var(--noir-events);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.wk-metro {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 12px;
+  font-style: normal;
+  white-space: nowrap;
+}
+.wk-metro::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line);
+}
+.wk-actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 10px;
+}
+.wk-actions button {
+  min-height: 48px;
+  padding-inline: 12px;
+  white-space: nowrap;
+}
