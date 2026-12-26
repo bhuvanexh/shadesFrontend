@@ -320,7 +320,7 @@
   flex-direction: column;
   justify-content: center;
   gap: 14px;
-  padding: calc(env(safe-area-inset-top) + 76px) 24px calc(env(safe-area-inset-bottom) + 28px);
+  padding: calc(env(safe-area-inset-top) + 100px) 24px calc(env(safe-area-inset-bottom) + 28px);
   overflow: hidden;
 }
 .rw-pane > :not(.rw-shapes):not(.rw-vhs) {
@@ -442,6 +442,10 @@
   gap: 10px;
   margin-top: 10px;
 }
+.rw-outro-actions > div {
+  display: flex;
+  gap: 20px;
+}
 
 /* Prices */
 .rw-price-list {
@@ -562,15 +566,13 @@
 }
 .rw-shape {
   position: absolute;
+  width: 78vmin;
+  height: 78vmin;
+  right: -26vmin;
+  top: -20vmin;
   border-radius: 999px;
   opacity: 0.85;
   will-change: transform;
-}
-.rw-shape-1 {
-  width: 70vmin;
-  height: 70vmin;
-  right: -24vmin;
-  top: -18vmin;
   background: radial-gradient(
     circle,
     color-mix(in srgb, var(--rw-accent) 45%, transparent),
@@ -580,49 +582,14 @@
     rw-float 9s ease-in-out infinite alternate,
     rw-pop-big 0.9s var(--ease-out) both;
 }
-.rw-shape-2 {
-  width: 34vmin;
-  height: 34vmin;
-  left: -10vmin;
-  bottom: 14%;
-  border: 2px solid color-mix(in srgb, var(--rw-accent) 55%, transparent);
-  animation:
-    rw-spin-slow 24s linear infinite,
-    rw-pop-big 0.9s var(--ease-out) 0.1s both;
-}
-.rw-shape-3 {
-  width: 120vmin;
-  height: 18px;
-  left: -10vmin;
-  bottom: 8%;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--rw-accent) 22%, transparent);
-  transform: rotate(-12deg);
-  animation: rw-slide-in-x 1s var(--ease-out) 0.2s both;
-}
-.rw-shapes.is-b .rw-shape-1 {
+.rw-shapes.is-b .rw-shape {
   right: auto;
   left: -30vmin;
   top: 30%;
 }
-.rw-shapes.is-b .rw-shape-2 {
-  left: auto;
-  right: -6vmin;
-  bottom: auto;
-  top: 16%;
-}
-.rw-shapes.is-c .rw-shape-1 {
+.rw-shapes.is-c .rw-shape {
   top: auto;
   bottom: -30vmin;
-}
-.rw-shapes.is-c .rw-shape-3 {
-  bottom: auto;
-  top: 22%;
-  transform: rotate(9deg);
-}
-.rw-shapes.is-vhs .rw-shape-2,
-.rw-shapes.is-vhs .rw-shape-3 {
-  display: none;
 }
 .rw-vhs {
   position: absolute;
@@ -723,12 +690,6 @@
     transform: rotate(360deg);
   }
 }
-@keyframes rw-slide-in-x {
-  from {
-    opacity: 0;
-    translate: -40% 0;
-  }
-}
 @keyframes rw-draw {
   to {
     stroke-dashoffset: 0;
@@ -763,7 +724,7 @@
   animation: none;
 }
 
-/* ══════════ Phase 53: Era-Tape Shelf, Zine Chrome, Duels & Memory Guesses ══════════ */
+/* ══════════ Phase 53: This or that, and guesses ══════════ */
 
 .rw-icon:disabled {
   opacity: 0.25;
@@ -836,12 +797,6 @@
   background: color-mix(in srgb, var(--rw-accent) 18%, #0a0912);
   box-shadow: 0 0 28px color-mix(in srgb, var(--rw-accent) 35%, transparent);
 }
-.rw-duel-tag {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  color: var(--rw-accent);
-}
 .rw-duel-card strong {
   font-family: var(--font-display);
   font-size: 28px;
@@ -851,19 +806,6 @@
   font-size: 13px;
   color: #c2c9da;
 }
-.rw-duel-stamp {
-  margin-top: 6px;
-  align-self: flex-start;
-  padding: 2px 8px;
-  border-radius: 4px;
-  background: var(--rw-accent);
-  color: #0b0910;
-  font-family: var(--font-mono);
-  font-style: normal;
-  font-size: 10px;
-  font-weight: 800;
-}
-
 /* Solo "Guess Before Reveal" Street Check Slide */
 .rw-guess-opts {
   display: grid;
@@ -901,27 +843,6 @@
 }
 
 /* Personal Era Receipt on YearOutroSlide */
-.rw-receipt {
-  padding: 14px 16px;
-  border-radius: 14px;
-  border: 1px dashed #ffffff38;
-  background: #090810b8;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 13px;
-}
-.rw-receipt-head {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  color: var(--rw-accent);
-  border-bottom: 1px solid #ffffff1a;
-  padding-bottom: 5px;
-}
-.rw-receipt p span {
-  color: #9ea7ba;
-}
 :root[data-lowend='true'] .rw-chart-line {
   filter: none;
 }

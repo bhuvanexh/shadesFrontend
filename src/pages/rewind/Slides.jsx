@@ -1,13 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  DoorOpen,
-  Plus,
-  Rewind as RewindIcon,
-  Share2,
-} from 'lucide-react';
+import { ArrowRight, Check, Plus, Rewind as RewindIcon, Share2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { rewindCardImageUrl } from '../../api/rewind';
 import { shareLink } from '../../api/share';
@@ -53,14 +45,15 @@ const useCountUp = (value, { format, duration = 1100, delay = 0, from = 0 }) => 
 
 const yearText = (v) => String(Math.round(v));
 
-/** Decorative shapes behind a slide, laid out by `variant` (Wrapped's moving geometry). */
+/** One slow light behind a slide, placed by `variant`. */
 const Shapes = ({ variant = 'a' }) => (
   <div className={`rw-shapes is-${variant}`} aria-hidden="true">
-    <span className="rw-shape rw-shape-1" />
-    <span className="rw-shape rw-shape-2" />
-    <span className="rw-shape rw-shape-3" />
+    <span className="rw-shape" />
   </div>
 );
+
+/** "2008 LATE-NIGHT RITUAL" beside a 2008 chip said the year twice. */
+const withoutYear = (kicker) => kicker.replace(/^\d{4} /, '');
 
 const Words = ({ text, from = 1, className = '' }) => (
   <span className={className}>
@@ -143,8 +136,8 @@ const CardActions = ({ card, quiet, onCrateChange }) => {
     });
     setKept(res.status !== 'removed');
     onCrateChange?.();
-    if (res.status === 'added') toast.success('Kept in your 3D room crate!');
-    else if (res.status === 'shade_full') toast('That wall in your starter crate has 5 picks');
+    if (res.status === 'added') toast.success('Kept for your room');
+    else if (res.status === 'shade_full') toast('That wall is full: 5 picks');
   };
 
   return (
@@ -237,11 +230,11 @@ export const CardSlide = ({ card, index, onCrateChange }) => {
 const PRICE_ORDER = ['petrol_delhi', 'momos_plate', 'maggi_pack', 'usd_inr', 'gold_10g'];
 const DECIMALS = { petrol_delhi: 2, momos_plate: 0, maggi_pack: 0, usd_inr: 2, gold_10g: 0 };
 
-/** Phase 53: Solo 50/50 "This or That" split duel slide (zero crowd vote numbers needed). */
+/** This or that: two things from the year, pick one. */
 export const EraDuelSlide = ({ year, duel, picked, onPick }) => (
   <div className="rw-pane rw-duel">
     <p className="rw-kicker rw-in" style={{ '--d': 0 }}>
-      <span className="rw-year-chip">{year}</span> {duel.kicker}
+      <span className="rw-year-chip">{year}</span> {withoutYear(duel.kicker)}
     </p>
     <h2 className="rw-title rw-in" style={{ '--d': 1 }}>
       {duel.prompt}
@@ -260,27 +253,20 @@ export const EraDuelSlide = ({ year, duel, picked, onPick }) => (
               onPick(opt);
             }}
           >
-            <span className="rw-duel-tag">{idx === 0 ? 'SIDE A' : 'SIDE B'}</span>
             <strong>{opt.title}</strong>
             <small>{opt.sub}</small>
-            {active && <em className="rw-duel-stamp">STAMPED ON RECEIPT ✓</em>}
           </button>
         );
       })}
     </div>
-    <p className="rw-footnote rw-in" style={{ '--d': 5 }}>
-      {picked
-        ? 'Tap right edge to keep rolling →'
-        : 'Tap your side (stamps your personal era receipt)'}
-    </p>
   </div>
 );
 
-/** Phase 53: Solo "Guess Before Reveal" memory cliffhanger slide. */
+/** Guess a price or a number, then see it. */
 export const EraGuessSlide = ({ year, guess, picked, onPick }) => (
   <div className="rw-pane rw-guess">
     <p className="rw-kicker rw-in" style={{ '--d': 0 }}>
-      <span className="rw-year-chip">{year}</span> {guess.kicker}
+      <span className="rw-year-chip">{year}</span> {withoutYear(guess.kicker)}
     </p>
     <h2 className="rw-title rw-in" style={{ '--d': 1 }}>
       {guess.question}
@@ -310,7 +296,7 @@ export const EraGuessSlide = ({ year, guess, picked, onPick }) => (
       <div className="rw-guess-reveal">
         <p className="rw-mega is-price">{guess.answer}</p>
         <p className="rw-line">
-          {picked.correct ? 'Spot on. ' : 'Wild, right? '}
+          {picked.correct ? 'You remembered. ' : 'Not quite. '}
           {guess.punchline}
         </p>
       </div>
@@ -346,9 +332,9 @@ export const YearPricesSlide = ({ year, prices }) => (
   </div>
 );
 
+/** The end of a year: on to the next one, or put what you kept on your wall. */
 export const YearOutroSlide = ({
   year,
-  eraProfile,
   prevYear,
   nextYear,
   duelChoice,
@@ -358,67 +344,50 @@ export const YearOutroSlide = ({
   onOpenRoom,
   onClose,
   onReplay,
-}) => (
-  <div className="rw-pane rw-outro">
-    <Shapes variant="b" />
-    <p className="rw-kicker rw-in" style={{ '--d': 0 }}>
-      YOUR {year} ERA RECEIPT
-    </p>
-    <h2 className="rw-mega rw-in" style={{ '--d': 1 }}>
-      {year}
-    </h2>
-    <div className="rw-receipt rw-in" style={{ '--d': 2 }}>
-      <p className="rw-receipt-head">{eraProfile?.badge || `REWIND ${year}`}</p>
-      {duelChoice && (
-        <p>
-          <span>Your allegiance:</span> <strong>{duelChoice.title}</strong>
-        </p>
-      )}
-      {guessPick && (
-        <p>
-          <span>Street memory check:</span>{' '}
-          <strong>
-            {guessPick.correct ? 'Nailed it first try' : `Guessed ${guessPick.label}`}
-          </strong>
-        </p>
-      )}
-      <p>
-        <span>Room crate:</span>{' '}
-        <strong>
-          {crateCount > 0
-            ? `${crateCount} ${crateCount === 1 ? 'classic' : 'classics'} ready for your wall`
-            : 'Tap + Keep on any song or film to stock your 3D room'}
-        </strong>
+}) => {
+  const on = nextYear || prevYear;
+  const you = [
+    duelChoice && `You picked ${duelChoice.title}.`,
+    guessPick && (guessPick.correct ? 'You remembered the prices.' : 'You forgot the prices.'),
+  ].filter(Boolean);
+  return (
+    <div className="rw-pane rw-outro">
+      <Shapes variant="b" />
+      <p className="rw-kicker rw-in" style={{ '--d': 0 }}>
+        {copy.yearOutroLead}
       </p>
+      <h2 className="rw-mega rw-in" style={{ '--d': 1 }}>
+        {year}
+      </h2>
+      {you.length > 0 && (
+        <p className="rw-line rw-in" style={{ '--d': 2 }}>
+          {you.join(' ')}
+        </p>
+      )}
+      <div className="rw-outro-actions rw-in" style={{ '--d': 3 }}>
+        {on && (
+          <button type="button" className="rw-btn" onClick={() => onYear(on)}>
+            {nextYear ? copy.nextYear(on) : copy.prevYear(on)}
+            <ArrowRight size={16} aria-hidden="true" />
+          </button>
+        )}
+        {onOpenRoom && crateCount > 0 && (
+          <button type="button" className="rw-btn is-ghost" onClick={onOpenRoom}>
+            {copy.putInRoom(crateCount)}
+          </button>
+        )}
+        <div>
+          <button type="button" className="rw-link" onClick={onReplay}>
+            {copy.replay}
+          </button>
+          <button type="button" className="rw-link" onClick={onClose}>
+            {copy.backToGlobe}
+          </button>
+        </div>
+      </div>
     </div>
-    <div className="rw-outro-actions rw-in" style={{ '--d': 3 }}>
-      {onOpenRoom && (
-        <button type="button" className="rw-btn" onClick={onOpenRoom}>
-          <DoorOpen size={16} aria-hidden="true" />{' '}
-          {crateCount > 0
-            ? `Drop ${crateCount} kept ${crateCount === 1 ? 'pick' : 'picks'} into my 3D Room`
-            : 'Build my 3D Room in 15s'}
-        </button>
-      )}
-      {nextYear && (
-        <button type="button" className="rw-btn is-ghost" onClick={() => onYear(nextYear)}>
-          Play {nextYear} tape <ArrowRight size={16} aria-hidden="true" />
-        </button>
-      )}
-      {prevYear && (
-        <button type="button" className="rw-btn is-ghost" onClick={() => onYear(prevYear)}>
-          <ArrowLeft size={16} aria-hidden="true" /> Back to {prevYear} tape
-        </button>
-      )}
-      <button type="button" className="rw-link" onClick={onReplay}>
-        {copy.replay}
-      </button>
-      <button type="button" className="rw-link" onClick={onClose}>
-        {copy.backToGlobe}
-      </button>
-    </div>
-  </div>
-);
+  );
+};
 
 // ---------- A life ----------
 

@@ -10,7 +10,7 @@ import {
 } from '../../api/rewind';
 import track, { EVENTS } from '../../analytics/track';
 import AppleMusicLink from '../../audio/AppleMusicLink';
-import { audioPlayer, playStaticSweep, playTick } from '../../audio/player';
+import { audioPlayer, playStaticSweep } from '../../audio/player';
 import { readSavedCrate } from '../build/starterCrate';
 import useBackToGlobe from '../../shell/backToGlobe';
 import StoryPlayer from './StoryPlayer';
@@ -232,7 +232,6 @@ const YearStory = ({ year, onClose }) => {
       render: () => (
         <YearOutroSlide
           year={year}
-          eraProfile={eraProfile}
           prevYear={prevPlayable}
           nextYear={nextPlayable}
           duelChoice={duelChoice}

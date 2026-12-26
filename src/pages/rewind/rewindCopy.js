@@ -66,8 +66,9 @@ const copy = {
   },
 
   addToShade: 'Add to shade',
-  keepInCrate: 'Keep for my 3D room',
-  keptInCrate: 'Kept for room',
+  keepInCrate: 'Keep for my room',
+  keptInCrate: 'Kept',
+  putInRoom: (n) => `Put ${n === 1 ? 'what I kept' : `all ${n}`} in my room`,
   added: (shade) => `Added to your ${shade} shade`,
   already: 'Already in your shade',
   full: (shade) => `Your ${shade} list is full. Make room in the editor.`,

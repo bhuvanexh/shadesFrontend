@@ -42,7 +42,7 @@ const Pick = ({ item, square, on, onTap }) => {
       <span className={`bd-art${square ? ' is-square' : ''}`}>
         {item.thumbUrl && !broken ? (
           <img
-            src={coverFor(item.thumbUrl, 110)}
+            src={coverFor(item.thumbUrl, 140)}
             alt=""
             decoding="async"
             referrerPolicy="no-referrer"
