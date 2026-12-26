@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { ArrowLeft, Flag, HelpCircle, LogOut, Plus, Share2, Shield, ShieldOff } from 'lucide-react';
+import { ArrowLeft, Flag, LogOut, Plus, Shield, ShieldOff } from 'lucide-react';
 import { usePublicProfile } from '../../api/users';
 import { useMe } from '../../api/users';
 import { useLogout } from '../../api/auth';
@@ -20,6 +20,7 @@ import ConfirmDialog from '../../components/feedback/ConfirmDialog';
 import PanelSkeleton from '../../components/feedback/PanelSkeleton';
 import ErrorState from '../../components/feedback/ErrorState';
 import useTimeTheme from '../../theme/useTimeTheme';
+import useBackToGlobe from '../../shell/backToGlobe';
 import { THEME_DIAL } from '../../theme/copy';
 import Settings from '../me/Settings';
 import Connections from '../connections/index';
@@ -72,22 +73,32 @@ const MyRoom = ({ profile, me }) => {
         </p>
       )}
       {shades.length > 0 && (
-        <div className="room-actions">
-          <Link to="/quiz" className="btn-primary">
-            <HelpCircle size={16} aria-hidden="true" /> Quiz my friends
-          </Link>
-          <button type="button" className="btn-secondary" onClick={() => setSharing(true)}>
-            <Share2 size={16} aria-hidden="true" /> Share my lists
-          </button>
-          <InterlinkedInviteButton username={profile.username} />
-          <ShareCardDialog
-            open={sharing}
-            onClose={() => setSharing(false)}
-            username={profile.username}
-            shades={shades}
-          />
-        </div>
+        <ul className="tubes">
+          <li>
+            <Link to="/quiz" className="tube is-small">
+              <strong>Quiz your friends</strong>
+              <span>A few questions on your taste. No sign-up for them</span>
+            </Link>
+          </li>
+          <li>
+            <button
+              type="button"
+              className="tube is-small is-amber"
+              onClick={() => setSharing(true)}
+            >
+              <strong>Share a list</strong>
+              <span>Your films, music or books as a picture</span>
+            </button>
+          </li>
+          <InterlinkedInviteButton username={profile.username} row />
+        </ul>
       )}
+      <ShareCardDialog
+        open={sharing}
+        onClose={() => setSharing(false)}
+        username={profile.username}
+        shades={shades}
+      />
       {isGuest && <SaveDotWithGoogle guestUsername={profile.username} />}
     </div>
   );
@@ -221,11 +232,7 @@ const SettingsTab = ({ me }) => {
   );
 };
 
-const SECTION_TITLES = {
-  plans: ['Going out', 'Plans worth stepping out for'],
-  people: ['Your people', 'Fist bumps and connections'],
-  settings: ['Settings', 'Make it yours'],
-};
+const SECTION_TITLES = { plans: 'Plans', people: 'Your people', settings: 'Settings' };
 
 const Room = () => {
   const navigate = useNavigate();
@@ -237,7 +244,6 @@ const Room = () => {
   const { data: profile, isLoading, isError, refetch } = usePublicProfile(username);
   const { data: me } = useMe({ enabled: Boolean(ownRoute && authUser) });
   const opened = useRef(false);
-  const entered = useRef(window.history.state?.idx || 0);
   const surfaceHeading = useRef(null);
   const segment = (params['*'] || '').split('/')[0];
   const { theme } = useTimeTheme();
@@ -245,10 +251,7 @@ const Room = () => {
     if (segment) surfaceHeading.current?.focus({ preventScroll: true });
   }, [segment, profile]);
 
-  // Back to the globe, never back into a tab of the same room.
-  const leave = () => navigate({ pathname: '/', search: '' });
-  const close = () =>
-    entered.current > 0 ? navigate(entered.current - (window.history.state?.idx || 0)) : leave();
+  const leave = useBackToGlobe();
 
   useEffect(() => {
     if (!profile || profile.isSelf || opened.current) return;
@@ -315,16 +318,18 @@ const Room = () => {
             profile={profile}
             editable={isSelf}
             section={tab}
-            onClose={close}
+            onClose={leave}
             onSection={(next) => navigate(next ? `${base}/${next}` : base, { replace: true })}
-            aboutLabel={isSelf ? 'About your room' : `Meet @${profile.username}`}
+            aboutLabel={isSelf ? 'Share your room' : `Meet @${profile.username}`}
             about={
               <>
-                <AboutHead profile={profile} />
                 {isSelf ? (
                   <MyRoom profile={profile} me={me} />
                 ) : (
-                  <TheirRoom profile={profile} onBlocked={leave} />
+                  <>
+                    <AboutHead profile={profile} />
+                    <TheirRoom profile={profile} onBlocked={leave} />
+                  </>
                 )}
               </>
             }
@@ -340,12 +345,9 @@ const Room = () => {
                     >
                       <ArrowLeft size={18} />
                     </Link>
-                    <div>
-                      <small>{SECTION_TITLES[tab][0]}</small>
-                      <h2 id="room-section-title" ref={surfaceHeading} tabIndex={-1}>
-                        {SECTION_TITLES[tab][1]}
-                      </h2>
-                    </div>
+                    <h2 id="room-section-title" ref={surfaceHeading} tabIndex={-1}>
+                      {SECTION_TITLES[tab]}
+                    </h2>
                   </header>
                   {tab === 'plans' && (
                     <div className="space-y-6">

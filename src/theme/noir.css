@@ -303,80 +303,29 @@
   background: var(--noir-people);
   box-shadow: 0 0 14px color-mix(in srgb, var(--noir-people) 45%, transparent);
 }
-/* First-run tips (Phase 36): a small card just above the HUD, in the intro's HUD style. */
+/* The first-run tip: one line just above the bar. */
 .globe-tip {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(100% + 10px);
-  display: grid;
-  gap: 6px;
-  padding: 12px 14px 12px 16px;
-  border-left: 2px solid var(--noir-people);
-  text-align: left;
-  animation: panel-content-in 0.3s var(--ease-out, ease) both;
-}
-.globe-tip-head,
-.globe-tip-foot {
+  bottom: calc(100% + 8px);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
+  padding: 4px 4px 4px 14px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--noir-text);
+  animation: panel-content-in 0.3s var(--ease-out, ease) both;
 }
-.globe-tip-step {
-  font: 600 11px var(--font-mono);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--noir-people);
-}
-.globe-tip-close {
+.globe-tip button {
+  flex: none;
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  margin: -6px -6px -6px 0;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
+  width: 40px;
+  height: 40px;
   color: var(--noir-muted);
-  cursor: pointer;
-}
-.globe-tip-title {
-  margin: 0;
-  font: 700 18px/1.1 var(--font-display);
-  letter-spacing: 0.02em;
-  color: var(--noir-text);
-}
-.globe-tip-text {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--noir-muted);
-}
-.globe-tip-dots {
-  display: inline-flex;
-  gap: 5px;
-}
-.globe-tip-dots span {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--noir-border);
-}
-.globe-tip-dots span[data-on] {
-  background: var(--noir-people);
-}
-.globe-tip-next {
-  min-height: 32px;
-  padding: 0 14px;
-  border: 1px solid color-mix(in srgb, var(--noir-people) 60%, transparent);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--noir-people);
-  font: 700 13px var(--font-display);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  cursor: pointer;
 }
 @media (prefers-reduced-motion: reduce) {
   .globe-tip {
@@ -384,66 +333,35 @@
   }
 }
 
-/* "Light your dot" checklist (Phase 36): three small steps under the count, the next one as the
-   button. */
-.people-hud.has-steps {
-  flex-wrap: wrap;
-}
+/* The next step to light your dot (Phase 36), with a pip per step. */
 .dot-steps {
-  flex: 1 1 100%;
+  flex: none;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
 }
-.dot-steps-list {
+.dot-steps ol {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font: 600 11px/1.2 var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--noir-muted);
+  gap: 5px;
 }
-.dot-steps-list li {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.dot-steps-list li[data-done] {
-  color: var(--noir-people);
-}
-.dot-steps-mark {
-  display: inline-grid;
-  place-items: center;
-  width: 15px;
-  height: 15px;
-  border: 1.5px solid currentColor;
+.dot-steps li {
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
+  background: var(--noir-border);
 }
-.dot-steps-list li[data-done] .dot-steps-mark {
+.dot-steps li[data-done] {
   background: var(--noir-people);
-  border-color: var(--noir-people);
-  color: #061217;
+}
+@media (max-width: 767px) {
+  /* Clear of the map's logo and credits. */
+  .people-hud {
+    bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+  }
 }
 @media (max-width: 420px) {
-  .people-hud {
-    flex-direction: column;
-    align-items: stretch;
-    text-align: center;
-  }
-  .dot-steps {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .dot-steps-list {
-    justify-content: center;
-  }
-  .people-claim {
-    justify-content: center;
+  .people-hud-more {
+    display: none;
   }
 }
 
@@ -936,6 +854,7 @@ button.area-love:focus-visible {
   color: var(--noir-text);
   border: 1px solid var(--noir-border);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  outline: none; /* focused by the app when it opens, never by a key */
 }
 .shell-panel-head {
   display: flex;

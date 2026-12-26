@@ -1,21 +1,9 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Check, CornerDownLeft, Flame, LoaderCircle, PencilLine } from 'lucide-react';
 import { shadesApi } from '../../api/shades';
-import { searchItunes } from '../../api/itunes';
-import useDebounce from '../../hooks/useDebounce';
-import {
-  LIVE_BELOW,
-  buildOptions,
-  defaultIndex,
-  dropdownMaxHeight,
-  isMusicKind,
-  localIsCertain,
-  minQueryLength,
-  optionKey,
-  scrollNeeded,
-  strongCount,
-} from '../../shades/pickerLogic';
+import useItemSearch from '../../shades/useItemSearch';
+import { dropdownMaxHeight, isMusicKind, optionKey, scrollNeeded } from '../../shades/pickerLogic';
 import Cover from './Cover';
 import './shades.css';
 
@@ -73,7 +61,6 @@ const animateScrollBy = (el, by) => {
 
 const ItemPicker = ({ list, onPick, disabled, autoFocus = false }) => {
   const music = isMusicKind(list.kind);
-  const minLength = minQueryLength(list.kind);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -89,90 +76,25 @@ const ItemPicker = ({ list, onPick, disabled, autoFocus = false }) => {
   const waitTimer = useRef(null);
   const cancelScroll = useRef(null);
 
-  const typed = query.trim();
-  const debounced = useDebounce(typed, music ? 160 : 250);
-  const paused = useDebounce(typed, 400); // Apple is asked only after a pause in typing
-  const searching = typed.length >= minLength;
-
-  // ── data ───────────────────────────────────────────────────────────────────
-  // 1. our own index, every keystroke (instant)
   const popular = useQuery({
     queryKey: ['catalog-popular', list.kind],
     queryFn: () => shadesApi.popular({ kind: list.kind }),
-    enabled: open && !typed && browse,
+    enabled: open && !query.trim() && browse,
     staleTime: 10 * 60 * 1000,
     retry: false,
   });
-  const local = useQuery({
-    queryKey: ['catalog-search', music ? 'local' : 'all', list.kind, debounced.toLowerCase()],
-    queryFn: () =>
-      shadesApi.search({ kind: list.kind, q: debounced, source: music ? 'local' : undefined }),
-    enabled: debounced.length >= minLength,
-    staleTime: 10 * 60 * 1000,
-    placeholderData: keepPreviousData, // no flash of "empty" between keystrokes
-    retry: false,
-  });
-  const localHits = local.data || [];
-  const localReady = local.isSuccess && !local.isPlaceholderData;
-  const certain = music && localReady && localIsCertain(localHits, typed);
-
-  // 2. Apple's India catalogue, from this browser, unless our answer is already certain
-  const askApple = music && paused.length >= 3 && paused === debounced && localReady && !certain;
-  const apple = useQuery({
-    queryKey: ['catalog-itunes', list.kind, paused.toLowerCase()],
-    queryFn: () => searchItunes(list.kind, paused),
-    enabled: askApple,
-    staleTime: Infinity,
-    retry: false, // refused or failed: it rests for a minute and MusicBrainz stands in
-  });
-  const appleHits = askApple && apple.data ? apple.data : [];
-
-  // 3. MusicBrainz through our server: only when Apple can't answer (refused, resting, failed, or
-  //    found nothing) and our index has fewer than 3 real answers.
-  const appleOut = askApple && (apple.isError || (apple.isSuccess && !appleHits.length));
-  const liveWanted =
-    music && appleOut && localReady && strongCount(localHits, debounced) < LIVE_BELOW;
-  const live = useQuery({
-    queryKey: ['catalog-search', 'live', list.kind, debounced.toLowerCase()],
-    queryFn: () => shadesApi.search({ kind: list.kind, q: debounced, source: 'live' }),
-    enabled: liveWanted,
-    staleTime: 10 * 60 * 1000,
-    retry: false, // a live failure is silent: the typed row is always there
-  });
-
-  const suggestions = searching ? localHits : browse ? popular.data || [] : [];
-  const liveHits = searching && liveWanted && live.data ? live.data : [];
-  const options = buildOptions({
-    typed: searching ? typed : '',
-    suggestions,
-    external: searching ? appleHits : [],
-    live: liveHits,
-  });
-  const first = defaultIndex(options); // the row Enter takes at first: best real answer
+  const { typed, debounced, searching, options, first, found, settled, busy, fromApple } =
+    useItemSearch(list.kind, query, { resting: browse ? popular.data : undefined });
   const topKey = options[first] ? optionKey(options[first]) : '';
   const latest = useRef({ options, first });
   latest.current = { options, first };
 
-  // Settled = the order is final: the index answered for exactly this text and, unless its answer
-  // was certain, Apple (and MusicBrainz, when it stands in) has answered too. Until then no row
-  // looks chosen and Enter waits, so the most popular match, not merely the quickest, is taken.
-  const fresh = debounced === typed && localReady && !local.isFetching;
-  const externalDone =
-    !music ||
-    certain ||
-    typed.length < 3 ||
-    (paused === typed && !(askApple && apple.isFetching) && !(liveWanted && live.isFetching));
-  const settled = !searching || (fresh && externalDone);
-
   // ── what to show ───────────────────────────────────────────────────────────
-  const busy = local.error?.response?.data?.code === 'CATALOG_BUSY';
-  const found = options.some((o) => !o.addAsText);
   const loadingFirst = searching && !found && !settled;
   const showList = open && !disabled && (options.length > 0 || loadingFirst);
   const header = !searching && browse && options.length > 0;
   const noMatches = searching && settled && !found;
   const lookingMore = searching && found && !settled;
-  const fromApple = appleHits.length > 0;
   const topTitle = options[first] && !options[first].addAsText ? options[first].title : null;
 
   // ── choosing ───────────────────────────────────────────────────────────────

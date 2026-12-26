@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import TasteLine from '../../components/events/TasteLine';
 import SoloLobbyBox from '../../components/events/SoloLobbyBox';
-import '../../pages/events/roulette.css';
 import Avatar from '../../components/data-display/Avatar';
 import PanelSkeleton from '../../components/feedback/PanelSkeleton';
 import { eventsApi, useEvent } from '../../api/events';

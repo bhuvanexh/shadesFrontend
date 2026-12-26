@@ -101,7 +101,7 @@ export const drawRoomCard = ({ shoot, username, mood, lines, host }) => {
   g.textAlign = 'center';
   g.fillStyle = look.pop;
   g.font = '700 46px Rajdhani, sans-serif';
-  g.fillText('make yours in 15 seconds', W / 2, H - 112);
+  g.fillText('make yours', W / 2, H - 112);
   g.fillStyle = look.dim;
   g.font = '500 30px Inter, sans-serif';
   g.fillText(`${host}/build`, W / 2, H - 64);

@@ -4,7 +4,7 @@
 /** Default view: Delhi NCR, tilted, slightly rotated. PRODUCT.md §4.1. */
 export const DELHI = { center: [77.17, 28.585], zoom: 10.6, pitch: 55, bearing: -10 };
 
-/** Zoomed-out globe view, used for the first-visit intro and the 🌍 button. */
+/** Zoomed-out globe view, used for the first-visit intro and the globe button. */
 export const WORLD = { center: [72, 22], zoom: 1.5, pitch: 0, bearing: 0 };
 
 /**
@@ -39,7 +39,7 @@ export const ZOOM = {
   placesMax: 15.5, // …and out again once streets carry the context
   citiesMax: 4.2, // globe-level city pins hide above this
   zoomedOut: 6, // below this, the dots and the "quiet here" pill give way
-  closeMin: 11.5, // above this the camera is closer than the NCR view (🌍 steps back to it first)
+  closeMin: 11.5, // above this the camera is closer than the NCR view (the globe button steps back to it first)
 };
 
 /** Where the camera is, for the globe button: 'close', 'ncr' (the NCR view) or 'world'. Pure. */

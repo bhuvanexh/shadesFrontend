@@ -103,11 +103,8 @@ const Onboarding = () => {
         <Kicker kana="シェード">your first shade</Kicker>
         <h1 className="onb-title">pick your first shade</h1>
         <p className="onb-sub">One favourite is enough to see who in Delhi shares it.</p>
-        <Link
-          to="/build"
-          className="btn-secondary btn-sm mb-3 inline-flex items-center gap-1.5"
-        >
-          ⚡ Or crate-dig your 3D room in 15 seconds →
+        <Link to="/build" className="btn-secondary btn-sm mb-3 inline-flex items-center gap-1.5">
+          Or start with your room
         </Link>
         <div className="onb-shades">
           {SHADE_IDS.map((id) => {

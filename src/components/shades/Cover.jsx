@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BookOpen, Clapperboard, Disc3, Music2 } from 'lucide-react';
+import { coverFor } from '../../utils/coverSize';
 import { hasTile, tileBox } from './coverShape';
 
 // A cover tile for lists, previews and the picker (Phase 12b, redone in 12c). Every work gets a
@@ -28,7 +29,7 @@ const Cover = ({ url, kind, size = 40, slot = true }) => {
     >
       {shown ? (
         <img
-          src={url}
+          src={coverFor(url, box.width)}
           alt=""
           loading="lazy"
           decoding="async"

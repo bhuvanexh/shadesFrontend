@@ -2,6 +2,7 @@ import mapboxgl from 'mapbox-gl';
 import { OVERLAY_IDS } from '../style/overlays';
 import { ZOOM } from '../config';
 import { isUnder, mapChrome } from '../chrome';
+import { placeSigns } from './placeSigns';
 
 const formatTime = (value) =>
   new Intl.DateTimeFormat('en-IN', {
@@ -128,12 +129,13 @@ export const createMarkerSync = (map, onOpenRef) => {
       const key = `${props.cluster ? `c${props.cluster_id}` : `e${props.id}`}v${dataVersion}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      if (isUnder(signBox(props, map.project(coords)), chrome)) continue;
-      candidates.push({ key, props, coords });
+      const box = signBox(props, map.project(coords));
+      if (isUnder(box, chrome)) continue;
+      candidates.push({ key, props, coords, box });
     }
     const now = Date.now();
     candidates.sort((a, b) => priority(b.props, now) - priority(a.props, now));
-    for (const { key, props, coords } of candidates.slice(0, MAX_DOM_SIGNS)) {
+    for (const { key, props, coords } of placeSigns(candidates, MAX_DOM_SIGNS)) {
       let marker = cache.get(key);
       if (!marker) {
         const element = props.cluster

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Ticket } from 'lucide-react';
 import introConfig from './introConfig';
 import './intro.css';
 import { createScrambler } from './scramble';
@@ -59,9 +58,10 @@ const useVisibleTimer = () => {
 /**
  * First-visit intro (spec §16), drawn over the globe so the map loads behind it.
  *   frame 1: "you look lost cuh" — decodes in, one quick scramble
- *   glitch:  the line tears
+ *   glitch:  the billboard and the line tear
  *   frame 2: "SHADES can fix that." + tagline
- *   choose:  make a room, today's puzzle, what's on, or a smaller link (Skip → Events)
+ *   choose:  three signs, Events, People or your room (Skip → Events)
+ * The picture never moves aside for the words: they live in the dark below the railing (Phase 56).
  * All copy, art and timing come from introConfig. Scrambled text is painted straight into the DOM
  * (scramble.js); screen readers get the plain lines instead.
  *
@@ -69,17 +69,18 @@ const useVisibleTimer = () => {
  *   onStill — called when nothing is left to animate but the picker (or it was skipped): heavy work,
  *     like starting the map, can go here without a stutter
  *   onDone({ choice, skipped }) — called after the fade-out; choice is an id from introConfig.choose
- *   available — { rewind: true } shows the options that need it (Phase 40)
  */
-const IntroOverlay = ({ onStart, onStill, onDone, available = {} }) => {
+const IntroOverlay = ({ onStart, onStill, onDone }) => {
   const { hero, choose, timing, assets } = introConfig;
   const reduced = useRef(prefersReducedMotion()).current;
   const [step, setStep] = useState('first'); // first → glitch → second → choose → out
   const [artLoaded, setArtLoaded] = useState(false);
+  const [hot, setHot] = useState(null); // the sign being pointed at: it colours the billboard
   const [leftFrom, setLeftFrom] = useState(null); // the step Skip / a choice was pressed on
   const after = useVisibleTimer();
   const dialogRef = useRef(null);
   const chooseRef = useRef(null);
+  const sceneRef = useRef(null);
   const doneRef = useRef(false);
   const leadRef = useRef(null);
   const accentRef = useRef(null);
@@ -167,6 +168,33 @@ const IntroOverlay = ({ onStart, onStill, onDone, available = {} }) => {
     [after, onDone, reduced, step, timing.outro],
   );
 
+  // Depth: with a mouse, the man, the railing and the billboard shift by different amounts.
+  useEffect(() => {
+    if (reduced || !window.matchMedia?.('(hover: hover) and (pointer: fine)').matches)
+      return undefined;
+    const at = { x: 0, y: 0 };
+    const to = { x: 0, y: 0 };
+    let raf = 0;
+    const step = () => {
+      raf = 0;
+      at.x += (to.x - at.x) * 0.07;
+      at.y += (to.y - at.y) * 0.07;
+      sceneRef.current?.style.setProperty('--px', at.x.toFixed(4));
+      sceneRef.current?.style.setProperty('--py', at.y.toFixed(4));
+      if (Math.abs(to.x - at.x) + Math.abs(to.y - at.y) > 0.002) raf = requestAnimationFrame(step);
+    };
+    const onMove = (e) => {
+      to.x = (e.clientX / window.innerWidth) * 2 - 1;
+      to.y = (e.clientY / window.innerHeight) * 2 - 1;
+      if (!raf) raf = requestAnimationFrame(step);
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('pointermove', onMove);
+    };
+  }, [reduced]);
+
   const onKeyDown = (e) => {
     if (e.key === 'Escape') {
       e.preventDefault();
@@ -190,16 +218,28 @@ const IntroOverlay = ({ onStart, onStill, onDone, available = {} }) => {
       tabIndex={-1}
       onKeyDown={onKeyDown}
     >
-      <div className="intro-backdrop" aria-hidden="true">
-        <img
-          className={`intro-art${artLoaded ? ' is-loaded' : ''}`}
-          src={assets.hero}
-          alt=""
-          decoding="async"
-          fetchPriority="high"
-          onLoad={() => setArtLoaded(true)}
-        />
-        <div className="intro-dim" />
+      <div className="intro-scene" ref={sceneRef} data-hot={hot || undefined} aria-hidden="true">
+        <div className="intro-drift">
+          <img
+            className={`intro-billboard${artLoaded ? ' is-loaded' : ''}`}
+            src={assets.billboard}
+            alt=""
+            decoding="async"
+            fetchPriority="high"
+            onLoad={() => setArtLoaded(true)}
+          />
+        </div>
+        <div className="intro-hum" />
+        <i className="intro-tint is-events" />
+        <i className="intro-tint is-people" />
+        <i className="intro-tint is-build" />
+        <div className="intro-rain is-far" />
+        <div className="intro-scan" />
+        <div className="intro-floor" />
+        <div className="intro-rail" />
+        <img className="intro-watcher" src={assets.watcher} alt="" decoding="async" />
+        <div className="intro-rain is-near" />
+        <div className="intro-flash" />
       </div>
 
       <div className="intro-stage">
@@ -239,55 +279,42 @@ const IntroOverlay = ({ onStart, onStill, onDone, available = {} }) => {
                 part.hot ? <em key={i}>{part.text}</em> : part.text,
               )}
             </h2>
-            <button type="button" className="intro-main" onClick={() => finish(choose.main.id)}>
-              <img src={assets.room} alt="" width="640" height="636" decoding="async" />
-              <span>
-                <strong>{choose.main.label}</strong>
-                {choose.main.note}
-              </span>
-            </button>
-            <div className="intro-cards">
-              {choose.cards.map((card) => (
-                <button
-                  key={card.id}
-                  type="button"
-                  className={`intro-card is-${card.id}`}
-                  onClick={() => finish(card.id)}
-                >
-                  {card.id === 'chaar' ? (
-                    <span className="intro-tiles" aria-hidden="true">
-                      {Array.from({ length: 16 }, (_, i) => (
-                        <i key={i} />
-                      ))}
-                    </span>
-                  ) : (
-                    <Ticket size={34} strokeWidth={1.75} aria-hidden="true" />
-                  )}
-                  <span>
-                    <strong>{card.label}</strong>
-                    {card.note}
-                  </span>
-                </button>
-              ))}
-            </div>
-            <div className="intro-links">
-              {choose.links
-                .filter((link) => !link.requires || available[link.requires])
-                .map((link) => (
-                  <button key={link.id} type="button" onClick={() => finish(link.id)}>
-                    {link.label}
+            <ul className="intro-signs">
+              {choose.options.map((option, i) => (
+                <li key={option.id} style={{ '--i': i }}>
+                  <button
+                    type="button"
+                    className={`intro-sign is-${option.id}`}
+                    onClick={() => finish(option.id)}
+                    onPointerEnter={(e) => e.pointerType === 'mouse' && setHot(option.id)}
+                    onPointerLeave={() => setHot(null)}
+                    onFocus={() => setHot(option.id)}
+                    onBlur={() => setHot(null)}
+                  >
+                    <strong>
+                      {option.label}
+                      <i lang="ja" aria-hidden="true">
+                        {option.kana}
+                      </i>
+                    </strong>
+                    <span>{option.note}</span>
                   </button>
-                ))}
-              <button type="button" onClick={() => finish('events', true)}>
-                {choose.skipLabel}
-              </button>
-            </div>
+                </li>
+              ))}
+            </ul>
+            <button type="button" className="intro-skip" onClick={() => finish('events', true)}>
+              {choose.skipLabel}
+            </button>
           </section>
         )}
       </div>
 
       {heroStep && step !== 'out' && (
-        <button type="button" className="intro-skip" onClick={() => finish('events', true)}>
+        <button
+          type="button"
+          className="intro-skip is-corner"
+          onClick={() => finish('events', true)}
+        >
           {introConfig.skipIntroLabel}
         </button>
       )}

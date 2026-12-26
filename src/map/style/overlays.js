@@ -24,6 +24,7 @@ export const OVERLAY_IDS = {
   events: 'events',
   eventsHit: 'events-hit',
   eventsDots: 'events-dots',
+  eventsRoom: 'events-room',
   indiaGlow: 'india-glow',
   indiaGlowLine: 'india-glow-line',
   indiaBorder: 'india-border',
@@ -144,6 +145,10 @@ export const addOverlays = (map, p, initialData = emptyFeatureCollection) => {
         'text-letter-spacing': 0.14,
         'text-max-width': 8,
         'text-padding': 6,
+        // A sign stands here: the name steps under, over or beside it.
+        'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right'],
+        'text-radial-offset': 1.7,
+        'text-justify': 'auto',
       },
       paint: {
         'text-color': p.place,
@@ -270,6 +275,35 @@ export const addOverlays = (map, p, initialData = emptyFeatureCollection) => {
         'circle-stroke-width': 1,
         'circle-stroke-color': '#1a1208',
       },
+    });
+
+    // The space each sign takes, drawn as clear text in the layer above the place names, so the names
+    // (which avoid each other and this) never sit behind a sign (Phase 56).
+    map.addLayer({
+      id: OVERLAY_IDS.eventsRoom,
+      type: 'symbol',
+      source: OVERLAY_IDS.events,
+      minzoom: ZOOM.zoomedOut,
+      layout: {
+        'text-field': [
+          'case',
+          ['has', 'point_count'],
+          '00 on',
+          ['concat', ['slice', ['concat', ['get', 'shortLabel'], '000000'], 0, 12], ' 00:00 pm'],
+        ],
+        'text-font': PLACE_FONT,
+        'text-size': 13,
+        'text-max-width': 40,
+        'text-padding': 10,
+        'text-offset': [
+          'case',
+          ['has', 'point_count'],
+          ['literal', [0, 0]],
+          ['literal', [0, -1.9]],
+        ],
+        'text-allow-overlap': true,
+      },
+      paint: { 'text-opacity': 0 },
     });
 
     // Invisible, but load-bearing: this is what makes Mapbox fetch tiles for the

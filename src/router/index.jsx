@@ -4,6 +4,7 @@ import ProtectedRoute from './ProtectedRoute';
 import PanelSkeleton from '../components/feedback/PanelSkeleton';
 import AdminRoute from './AdminRoute';
 import MapShell from '../shell/MapShell';
+import Broken from './Broken';
 
 // One persistent map for the whole app (spec §7.1). MapShell is the root layout: it owns the
 // single Mapbox instance and renders every route below as a panel over the map, so moving
@@ -24,15 +25,14 @@ const Base = lazy(() => import('../pages/base/index.jsx'));
 const Admin = lazy(() => import('../pages/admin/index.jsx'));
 const SubmitEvent = lazy(() => import('../pages/events/Submit.jsx'));
 const BrowsePlans = lazy(() => import('../pages/events/Browse.jsx'));
-const Roulette = lazy(() => import('../pages/events/Roulette.jsx'));
+const Weekend = lazy(() => import('../pages/events/Weekend.jsx'));
 const EventPage = lazy(() => import('../pages/events/EventPage.jsx'));
 const GroupPage = lazy(() => import('../pages/events/GroupPage.jsx'));
 const GroupsList = lazy(() => import('../pages/events/GroupsList.jsx'));
 const Rewind = lazy(() => import('../pages/rewind/index.jsx'));
 const Room = lazy(() => import('../pages/room/index.jsx'));
 const Sky = lazy(() => import('../pages/sky/index.jsx'));
-const QuickBuilder = lazy(() => import('../pages/build/QuickBuilder.jsx'));
-const Chaar = lazy(() => import('../pages/play/Chaar.jsx'));
+const Builder = lazy(() => import('../pages/build/Builder.jsx'));
 const Quiz = lazy(() => import('../pages/play/Quiz.jsx'));
 const QuizMake = lazy(() => import('../pages/play/QuizMake.jsx'));
 const Vote = lazy(() => import('../pages/play/Vote.jsx'));
@@ -65,15 +65,16 @@ const fullPage = (Component) => (
     <Component />
   </Suspense>
 );
-const quickBuilder = (
+const builder = (
   <Suspense fallback={null}>
-    <QuickBuilder />
+    <Builder />
   </Suspense>
 );
 
 export const router = createBrowserRouter([
   {
     path: '/admin',
+    errorElement: <Broken />,
     element: (
       <AdminRoute>
         <Suspense fallback={panelFallback}>
@@ -85,6 +86,7 @@ export const router = createBrowserRouter([
   {
     path: '/',
     element: <MapShell />,
+    errorElement: <Broken />,
     children: [
       { path: 'login', element: lazyPanel(Login) },
       // v3: one sign-in sheet for Google and guests (spec §4.3). Old links still work.
@@ -111,7 +113,7 @@ export const router = createBrowserRouter([
       { path: 'events/submit', element: lazyPanel(SubmitEvent) },
       // Events (Phase 11): browse and filter, one event (shared /e/ links), an organising group.
       { path: 'plans', element: lazyPanel(BrowsePlans) },
-      { path: 'roulette', element: lazyPanel(Roulette) },
+      { path: 'roulette', element: lazyPanel(Weekend) },
       // Every group, with or without plans (Phase 26): the Catalogue's Groups tab.
       { path: 'plans/groups', element: lazyPanel(GroupsList) },
       { path: 'g/:slug', element: lazyPanel(GroupPage) },
@@ -131,10 +133,8 @@ export const router = createBrowserRouter([
       // it as its own layer. Fireflies (Phase 41) became stars; their old links land in the sky.
       { path: 'sky', element: sky },
       { path: 'sky/:id', element: sky },
-      { path: 'build', element: quickBuilder },
+      { path: 'build', element: builder },
       // Things to play and send (Phase 55): none needs an account to play.
-      { path: 'chaar', element: fullPage(Chaar) },
-      { path: 'chaar/:n', element: fullPage(Chaar) },
       { path: 'quiz', element: <ProtectedRoute>{fullPage(QuizMake)}</ProtectedRoute> },
       { path: 'q/:code', element: fullPage(Quiz) },
       { path: 'v/:code', element: fullPage(Vote) },

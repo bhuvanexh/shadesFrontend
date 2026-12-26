@@ -77,11 +77,8 @@ const RoomShare = ({ profile, room, mood, shoot }) => {
         </div>
       )}
       <div className="dio-share-side">
-        <h2>Show off your room</h2>
-        <p>
-          A picture for your story, or a link anyone can walk in with. Settings can close the room
-          to visitors.
-        </p>
+        <h2>Share your room</h2>
+        <p>A picture for your story, or a link anyone can walk in with.</p>
         {!failed && (
           <button type="button" className="btn-primary" disabled={!picture || busy} onClick={share}>
             {canSend ? (

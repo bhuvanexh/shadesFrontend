@@ -105,7 +105,7 @@ export const fairyLights = () => {
  * The whole room. palette: one of PALETTES; objects: what this person's taste brings ([{ id, slot }],
  * roomTaste.js). The rug keeps its carrom board, and the case its books, unless an object takes the spot.
  */
-export const buildRoom = (k, { palette = PALETTES.classic, objects = [] } = {}) => {
+export const buildRoom = (k, { palette = PALETTES.classic, objects = [], popAt } = {}) => {
   const rnd = seeded(4242);
   const taken = new Set(objects.map((o) => o.slot));
 
@@ -389,7 +389,7 @@ export const buildRoom = (k, { palette = PALETTES.classic, objects = [] } = {}) 
     k.tube(0.028, 0.028, 0.013, '#ffc53d', -0.04, 0.185, 0.2, { seg: 14, ...SHINE });
   };
   if (!taken.has('rug')) k.piece(0.52, 0.026, 0.62, 12, carrom);
-  buildObjects(k, objects);
+  buildObjects(k, objects, popAt);
   k.piece(1.16, 0.02, 1.02, 0, () => {
     shadow(k, 0.5, 0.5, 0, 0);
     k.ball(0.25, palette.cushions[0], 0, 0.09, 0, [1, 0.42, 1]);

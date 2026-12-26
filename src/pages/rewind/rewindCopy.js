@@ -4,7 +4,7 @@
 const copy = {
   brand: 'REWIND',
   title: 'rewind',
-  tagline: 'India, one year at a time.',
+  tagline: 'Pick a year. It plays with sound.',
   range: (first, last) => `${first} – ${last}`,
   pickYear: 'Pick a year',
   play: 'Play',
@@ -45,8 +45,8 @@ const copy = {
   lifeShare: 'Share my life in Rewind',
   anyYear: 'Rewind any year',
 
-  pricesCta: 'Street inflation, 1995 → now',
-  pricesLine: 'What the same hundred rupees used to buy.',
+  pricesCta: 'What ₹100 used to buy',
+  keptCta: (n) => `${n} kept for your room`,
   pricesIntroLead: 'remember when',
   pricesIntroLine: 'Everything cost less. Here’s how much less.',
   pricesThen: (y) => `in ${y}`,
@@ -66,8 +66,9 @@ const copy = {
   },
 
   addToShade: 'Add to shade',
-  keepInCrate: 'Keep for my 3D room',
-  keptInCrate: 'Kept for room',
+  keepInCrate: 'Keep for my room',
+  keptInCrate: 'Kept',
+  putInRoom: (n) => `Put ${n === 1 ? 'what I kept' : `all ${n}`} in my room`,
   added: (shade) => `Added to your ${shade} shade`,
   already: 'Already in your shade',
   full: (shade) => `Your ${shade} list is full. Make room in the editor.`,

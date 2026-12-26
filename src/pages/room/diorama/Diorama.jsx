@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import {
@@ -7,6 +7,7 @@ import {
   Disc3,
   Lightbulb,
   LightbulbOff,
+  MoreHorizontal,
   Pause,
   PenLine,
   Play,
@@ -23,14 +24,16 @@ import { useRoomNotes, usersApi } from '../../../api/users';
 import { appleMusicUrl } from '../../../api/itunes';
 import AppleMusicLink from '../../../audio/AppleMusicLink';
 import { audioPlayer, playTick, trackKeyOf } from '../../../audio/player';
+import { coverFor } from '../../../utils/coverSize';
 import StickyNotesSheet from './StickyNotesSheet';
 import { MOODS, SLOTS, moodOf, screenText, stock } from './contents';
-import { chooseObjects, objectWords, paletteFor } from './roomTaste';
+import { objectWords } from './roomTaste';
+import Stage from './Stage';
+import useDiorama, { stillMotion } from './useDiorama';
 import RoomShare from './RoomShare';
-import './diorama.css';
 
 // The room (Phase 54, spec §8): a person's whole profile as one lit 3D room. This is the page around
-// it: the name, the dock, the sheets. The room itself is engine.js, loaded only here (Three.js).
+// it: the name, the bar, the sheets. The room itself is engine.js, kept in step by useDiorama.js.
 
 const SHELVES = {
   music: { shade: 'music', title: 'Records', add: 'Add music', none: 'No records yet' },
@@ -46,7 +49,6 @@ const DOCK = [
 ];
 /** Which part of the room a page of the profile opens at. */
 const SECTION_VIEW = { plans: 'plans', people: 'plans', settings: 'room' };
-const stillMotion = () => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 const trackOf = (thing, username) => ({
   ...(thing.item || thing),
   title: thing.title,
@@ -79,7 +81,12 @@ const Rail = ({ items, picked, onPick, square }) => {
           onClick={() => onPick(i)}
         >
           {thing.thumbUrl ? (
-            <img src={thing.thumbUrl} alt="" decoding="async" referrerPolicy="no-referrer" />
+            <img
+              src={coverFor(thing.thumbUrl, 92)}
+              alt=""
+              decoding="async"
+              referrerPolicy="no-referrer"
+            />
           ) : (
             <span>{thing.title}</span>
           )}
@@ -92,9 +99,6 @@ const Rail = ({ items, picked, onPick, square }) => {
 const Diorama = ({
   profile,
   editable = false,
-  previewMode = false,
-  mood: forcedMood = null,
-  onMood = null,
   section = '',
   onClose,
   onSection,
@@ -105,34 +109,27 @@ const Diorama = ({
   const signedIn = useSelector((s) => s.auth.isAuthenticated);
   const { username } = profile;
   const { data: plans } = useUserPlans(username, {
-    enabled: Boolean(signedIn && !previewMode && username),
+    enabled: Boolean(signedIn && username),
   });
-  const { data: notes } = useRoomNotes(previewMode ? null : username);
+  const { data: notes } = useRoomNotes(username);
   const navigate = useNavigate();
   const room = useMemo(() => stock(profile, plans), [profile, plans]);
 
   const host = useRef(null);
-  const dio = useRef(null);
   const sheetRef = useRef(null);
   const footRef = useRef(null);
   const opener = useRef(null);
-  const [ready, setReady] = useState(false);
-  const [flat, setFlat] = useState(false); // no WebGL: the lists still work, on a plain backdrop
   const [touched, setTouched] = useState(false);
   const [open, setOpen] = useState(null); // 'music' | 'films' | 'books' | 'notes' | 'about'
   const [index, setIndex] = useState(0);
   const [lamps, setLamps] = useState(true);
-  const [lights, setLights] = useState(false);
+  const [menu, setMenu] = useState(false);
   const [ownMood, setOwnMood] = useState(null);
   const [audio, setAudio] = useState(() => audioPlayer.getState());
 
   const [said, setSaid] = useState(null); // why an object is here, for a few seconds
 
-  const mood = moodOf(forcedMood || ownMood || profile.roomSkin);
-  // What their taste brings (Phase 55). They are part of the furniture, so new ones rebuild the room.
-  const objects = useMemo(() => chooseObjects(profile), [profile]);
-  const built = JSON.stringify(objects.map(({ id, slot }) => ({ id, slot })));
-  const palette = paletteFor(objects);
+  const mood = moodOf(ownMood || profile.roomSkin);
   const sheet = section || open;
   const view = section ? SECTION_VIEW[section] : SHELVES[open] || open === 'notes' ? open : 'room';
   const shelf = SHELVES[open];
@@ -140,107 +137,57 @@ const Diorama = ({
   const thing = things[index] || null;
   const waiting = notes?.pending?.length || 0;
 
-  // ── The room: one engine for the life of the page ──
-  const onTap = useRef(null);
-  useEffect(() => {
-    let gone = false;
-    const root = document.documentElement;
-    // The room covers the globe: its animations rest and it isn't drawn (see diorama.css).
-    root.setAttribute('data-map-covered', '');
-    const fonts = Promise.race([
-      Promise.all(['700 40px Rajdhani', '500 20px Inter'].map((f) => document.fonts?.load(f))),
-      new Promise((done) => setTimeout(done, 1200)),
-    ]).catch(() => {});
-    Promise.all([import('./engine'), fonts])
-      .then(([{ default: createDiorama }]) => {
-        if (gone) return;
-        dio.current = createDiorama(host.current, {
-          still: stillMotion(),
-          lowEnd: root.dataset.lowend === 'true',
-          objects: JSON.parse(built),
-          palette,
-          onTap: (id, item) => onTap.current?.(id, item),
-          onFirstTouch: () => setTouched(true),
-        });
-        if (import.meta.env.DEV) window.__dio = dio.current;
-        setReady(true);
-      })
-      .catch(() => !gone && setFlat(true));
-    return () => {
-      gone = true;
-      root.removeAttribute('data-map-covered');
-      dio.current?.dispose();
-      dio.current = null;
-      setReady(false);
-    };
-  }, [built, palette]);
-
   const pinned = notes?.approved;
   const contents = useMemo(
     () => ({
-      name: `@${username}`,
       films: room.films,
       books: room.books,
       music: room.music,
       notes: (pinned || []).slice(0, SLOTS.notes),
       notesEmpty: editable ? 'Notes from visitors go here' : 'Leave the first note',
-      screen: screenText(room, { signedIn: signedIn || previewMode, editable }),
+      screen: screenText(room, { signedIn, editable }),
       stubs: plans?.visible ? plans.past?.length || 0 : 0,
-      editable: editable && !previewMode,
+      editable,
     }),
-    [username, room, pinned, editable, signedIn, previewMode, plans],
+    [room, pinned, editable, signedIn, plans],
   );
-  useEffect(() => {
-    if (!ready) return;
-    dio.current.setMood(mood);
-  }, [ready, mood]);
-  useEffect(() => {
-    if (!ready) return;
-    dio.current.setContents(contents);
-    dio.current.show();
-  }, [ready, contents]);
-  useEffect(() => {
-    if (ready) dio.current.setLamps(lamps);
-  }, [ready, lamps]);
-
-  // The free part of the screen: above the dock, or beside / above an open sheet.
-  useLayoutEffect(() => {
-    if (!ready) return undefined;
-    const tell = () => {
-      const wide = window.innerWidth >= 800;
+  const tapped = useRef(null);
+  const { dio, ready, flat, objects } = useDiorama({
+    host,
+    profile,
+    sign: `@${username}`,
+    contents,
+    mood,
+    lamps,
+    view,
+    boxes: [sheetRef, footRef],
+    layout: `${sheet || ''}`,
+    insets: (wide) => {
       const box = sheetRef.current;
-      dio.current?.setView(
-        view,
-        box
-          ? wide
-            ? { top: 30, bottom: 30, right: box.offsetWidth + 40 }
-            : { top: section ? 20 : 70, bottom: box.offsetHeight + 8 }
-          : { top: wide ? 76 : 104, bottom: (footRef.current?.offsetHeight || 0) + 22 },
-      );
-    };
-    tell();
-    const watch = new ResizeObserver(tell);
-    if (sheetRef.current) watch.observe(sheetRef.current);
-    if (footRef.current) watch.observe(footRef.current);
-    return () => watch.disconnect();
-  }, [ready, view, sheet, section]);
+      if (!box) return { top: wide ? 76 : 104, bottom: (footRef.current?.offsetHeight || 0) + 22 };
+      return wide
+        ? { top: 30, bottom: 30, right: box.offsetWidth + 40 }
+        : { top: section ? 20 : 70, bottom: box.offsetHeight + 8 };
+    },
+    onTap: (id, item) => tapped.current?.(id, item),
+    onFirstTouch: () => setTouched(true),
+  });
   useEffect(() => {
     if (ready) dio.current.pick(shelf && things.length ? open : null, index);
-  }, [ready, shelf, open, index, things.length]);
+  }, [dio, ready, shelf, open, index, things.length]);
 
   // ── Moving about ──
   const close = useCallback(() => {
     if (section) onSection?.('');
     setOpen(null);
-    setLights(false);
+    setMenu(false);
     opener.current?.focus?.({ preventScroll: true });
   }, [section, onSection]);
   const go = useCallback(
     (id, i = 0) => {
       setTouched(true);
-      setLights(false);
+      setMenu(false);
       if (id === 'plans') {
-        if (previewMode) return;
         setOpen(null);
         onSection?.('plans');
         return;
@@ -249,15 +196,15 @@ const Diorama = ({
       setIndex(i);
       setOpen(id);
     },
-    [section, onSection, previewMode],
+    [section, onSection],
   );
   const fromButton = (id) => (e) => {
     opener.current = e.currentTarget;
     go(id);
   };
-  onTap.current = (id, item) => {
-    if (lights) {
-      setLights(false);
+  tapped.current = (id, item) => {
+    if (menu) {
+      setMenu(false);
       return;
     }
     if (!id) {
@@ -272,9 +219,8 @@ const Diorama = ({
       setSaid({ text: objectWords(object), at: Date.now() });
       return;
     }
-    if (previewMode && (id === 'plans' || id === 'notes')) return;
     // The "Add" card in your own empty spot.
-    if (item && item[1] >= room[id].length && editable && !previewMode)
+    if (item && item[1] >= room[id].length && editable)
       navigate(`/shades/${SHELVES[id].shade}/edit`);
     else if (id === open && !item && id === 'music') toggleTrack();
     else if (id !== open || item)
@@ -289,7 +235,7 @@ const Diorama = ({
     const onKey = (e) => {
       if (e.defaultPrevented || e.target.closest?.('input, textarea, select, [contenteditable]'))
         return;
-      if (e.key === 'Escape' && (sheet || lights)) {
+      if (e.key === 'Escape' && (sheet || menu)) {
         e.preventDefault();
         close();
       } else if (!section && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
@@ -302,7 +248,7 @@ const Diorama = ({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [sheet, section, lights, shelf, things.length, close]);
+  }, [dio, sheet, section, menu, shelf, things.length, close]);
   useEffect(() => {
     if (open) sheetRef.current?.focus({ preventScroll: true });
   }, [open]);
@@ -327,13 +273,12 @@ const Diorama = ({
   };
   useEffect(() => {
     if (ready) dio.current.setPlaying(spinning);
-  }, [ready, spinning]);
+  }, [dio, ready, spinning]);
 
   const pickMood = (id) => {
     playTick();
     setOwnMood(id);
-    onMood?.(id);
-    if (editable && !previewMode) usersApi.updateMe({ roomSkin: id }).catch(() => {});
+    if (editable) usersApi.updateMe({ roomSkin: id }).catch(() => {});
   };
 
   const names = shelf ? room.names[open] : [];
@@ -341,85 +286,97 @@ const Diorama = ({
     open === 'music' && thing
       ? appleMusicUrl(thing.item) || (isTrack(thing) && audio.track?.storeUrl) || null
       : null;
-  const dock = previewMode ? DOCK.slice(0, 3) : DOCK;
   const size = username.length > 15 ? ' is-long' : '';
 
   return (
-    <section
-      className={`dio${previewMode ? ' is-preview' : ''}`}
-      data-mood={mood}
-      data-ready={ready || flat || undefined}
-      data-sheet={sheet || undefined}
-      aria-label={`@${username}’s room`}
+    <Stage
+      host={host}
+      mood={mood}
+      ready={ready}
+      flat={flat}
+      sheet={sheet}
+      label={`@${username}’s room`}
     >
-      <div className="dio-sky" aria-hidden="true">
-        <i data-on={mood === 'night'} className="is-night" />
-        <i data-on={mood === 'gold'} className="is-gold" />
-        <i data-on={mood === 'rain'} className="is-rain" />
-      </div>
-      <div className="dio-host" ref={host} />
-      {!ready && !flat && (
-        <p className="dio-wait" role="status">
-          Opening the door
-        </p>
-      )}
-
       <header className="dio-top" inert={sheet ? true : undefined}>
         <div className="dio-who">
           <h1 className={size}>@{username}</h1>
           <p>
-            {previewMode
-              ? 'Your room, almost'
-              : editable
-                ? 'Your room'
-                : [profile.pronouns, profile.localityName].filter(Boolean).join(' · ') ||
-                  'Their room'}
+            {editable
+              ? 'Your room'
+              : [profile.pronouns, profile.localityName].filter(Boolean).join(' · ') ||
+                'Their room'}
           </p>
-          {first && (
-            <button type="button" className="dio-song" aria-pressed={on} onClick={toggleTrack}>
-              {on ? <Pause size={13} aria-hidden="true" /> : <Play size={13} aria-hidden="true" />}
-              <span>
-                {audio.status === 'unavailable' && isTrack(first)
-                  ? 'No preview for this one'
-                  : first.title}
-              </span>
-            </button>
-          )}
-          <AppleMusicLink source="room:" className="dio-apple" />
+          <div className="dio-nowplaying">
+            {first && (
+              <button type="button" className="dio-song" aria-pressed={on} onClick={toggleTrack}>
+                {on ? (
+                  <Pause size={13} aria-hidden="true" />
+                ) : (
+                  <Play size={13} aria-hidden="true" />
+                )}
+                <span>
+                  {audio.status === 'unavailable' && isTrack(first)
+                    ? 'No preview for this one'
+                    : first.title}
+                </span>
+              </button>
+            )}
+            <AppleMusicLink source="room:" className="dio-apple" />
+          </div>
         </div>
         <button
           type="button"
           className="dio-round"
-          aria-label="Lights"
-          aria-expanded={lights}
-          onClick={() => setLights((v) => !v)}
+          aria-label="Room menu"
+          aria-expanded={menu}
+          onClick={() => setMenu((v) => !v)}
         >
-          {lamps ? <Lightbulb size={20} /> : <LightbulbOff size={20} />}
+          <MoreHorizontal size={21} />
         </button>
-        {!previewMode && (
-          <button type="button" className="dio-round" aria-label="Close room" onClick={onClose}>
-            <X size={21} />
-          </button>
-        )}
+        <button type="button" className="dio-round" aria-label="Close room" onClick={onClose}>
+          <X size={21} />
+        </button>
       </header>
 
-      {lights && !sheet && (
-        <div className="dio-lights" role="group" aria-label="Lights">
-          {MOODS.map((m) => (
+      {menu && !sheet && (
+        <div className="dio-menu" role="group" aria-label="Room menu">
+          <div className="dio-lamps" role="group" aria-label="Lights">
+            {MOODS.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                aria-label={m.label}
+                title={m.label}
+                aria-pressed={mood === m.id}
+                onClick={() => pickMood(m.id)}
+              >
+                <i className={`is-${m.id}`} aria-hidden="true" />
+              </button>
+            ))}
             <button
-              key={m.id}
               type="button"
-              aria-pressed={mood === m.id}
-              onClick={() => pickMood(m.id)}
+              aria-label={lamps ? 'Lamps off' : 'Lamps on'}
+              title={lamps ? 'Lamps off' : 'Lamps on'}
+              onClick={() => setLamps((v) => !v)}
             >
-              <i className={`is-${m.id}`} aria-hidden="true" />
-              {m.label}
+              {lamps ? <Lightbulb size={19} /> : <LightbulbOff size={19} />}
             </button>
-          ))}
-          <button type="button" aria-pressed={lamps} onClick={() => setLamps((v) => !v)}>
-            {lamps ? <LightbulbOff size={16} /> : <Lightbulb size={16} />}
-            {lamps ? 'Lamps off' : 'Lamps on'}
-          </button>
+          </div>
+          {editable && (
+            <>
+              <button type="button" onClick={() => onSection?.('people')}>
+                <UsersRound size={18} aria-hidden="true" /> People
+              </button>
+              <button type="button" onClick={() => onSection?.('settings')}>
+                <Settings2 size={18} aria-hidden="true" /> Settings
+              </button>
+            </>
+          )}
+          {!editable && !signedIn && (
+            <button type="button" onClick={fromButton('about')}>
+              <Sparkles size={18} aria-hidden="true" /> {aboutLabel}
+            </button>
+          )}
         </div>
       )}
 
@@ -428,49 +385,38 @@ const Diorama = ({
         <p className="dio-said" role="status" key={said?.at}>
           {said && <span>{said.text}</span>}
         </p>
-        {!previewMode && (
-          <div className="dio-actions">
-            {editable ? (
-              <>
-                <button type="button" className="is-main" onClick={fromButton('about')}>
-                  <Share2 size={16} aria-hidden="true" /> Share
-                </button>
-                <button type="button" onClick={() => onSection?.('people')}>
-                  <UsersRound size={16} aria-hidden="true" /> People
-                </button>
-                <button type="button" onClick={() => onSection?.('settings')}>
-                  <Settings2 size={16} aria-hidden="true" /> Settings
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  className="is-main"
-                  aria-label={aboutLabel}
-                  onClick={fromButton('about')}
-                >
-                  <Sparkles size={16} aria-hidden="true" /> Say hi
-                </button>
-                <button type="button" onClick={fromButton('notes')}>
-                  <StickyNote size={16} aria-hidden="true" /> Leave a note
-                </button>
-                {!signedIn && <Link to="/build">Make yours</Link>}
-              </>
-            )}
-          </div>
-        )}
-        <nav className="dio-dock" aria-label="Look closer" data-count={dock.length}>
-          {dock.map(({ id, label, icon: Icon }) => (
-            <button key={id} type="button" onClick={fromButton(id)}>
-              <Icon size={21} strokeWidth={1.9} aria-hidden="true" />
-              {label}
-              {id === 'notes' && editable && waiting > 0 && (
-                <b aria-label={`${waiting} waiting`}>{waiting}</b>
-              )}
+        <div className="dio-bar">
+          <nav className="dio-dock" aria-label="Look closer">
+            {DOCK.map(({ id, label, icon: Icon }) => (
+              <button key={id} type="button" onClick={fromButton(id)}>
+                <Icon size={21} strokeWidth={1.8} aria-hidden="true" />
+                {label}
+                {id === 'notes' && editable && waiting > 0 && (
+                  <b aria-label={`${waiting} waiting`}>{waiting}</b>
+                )}
+              </button>
+            ))}
+          </nav>
+          {/* The one thing to do here: share yours, greet theirs, or make your own. */}
+          {editable ? (
+            <button type="button" className="dio-main" onClick={fromButton('about')}>
+              <Share2 size={21} strokeWidth={1.8} aria-hidden="true" /> Share
             </button>
-          ))}
-        </nav>
+          ) : signedIn ? (
+            <button
+              type="button"
+              className="dio-main"
+              aria-label={aboutLabel}
+              onClick={fromButton('about')}
+            >
+              <Sparkles size={21} strokeWidth={1.8} aria-hidden="true" /> Say hi
+            </button>
+          ) : (
+            <Link to="/build" className="dio-main">
+              <Sparkles size={21} strokeWidth={1.8} aria-hidden="true" /> Make yours
+            </Link>
+          )}
+        </div>
       </footer>
 
       {shelf && !section && (
@@ -526,7 +472,7 @@ const Diorama = ({
                   Listen on Apple Music
                 </a>
               )}
-              {editable && !previewMode && (
+              {editable && (
                 <Link to={`/shades/${shelf.shade}/edit`}>
                   <PenLine size={14} aria-hidden="true" /> {things.length ? 'Edit' : shelf.add}
                 </Link>
@@ -592,7 +538,7 @@ const Diorama = ({
           {panel}
         </div>
       )}
-    </section>
+    </Stage>
   );
 };
 

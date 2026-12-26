@@ -679,29 +679,29 @@ const SHAPES = {
     k.tube(0.002, 0.002, 0.1, CREAM, 0, -0.05, 0.01, { seg: 4 });
     k.piece(
       0,
-      -0.3,
+      -0.24,
       0.03,
-      0,
+      -12, // its tail blown aside, so it hangs clear of the notes below
       () => {
         const r = [0, 0, Math.PI / 4];
-        k.box(0.27, 0.27, 0.006, '#ff5fa8', 0, 0, 0, 0.002, { r });
-        k.box(0.132, 0.132, 0.008, '#ffd84a', 0, 0.096, 0, 0.001, { r });
-        k.box(0.132, 0.132, 0.008, '#38b6a5', 0, -0.096, 0, 0.001, { r });
-        k.box(0.006, 0.39, 0.012, '#8a5a35', 0, 0, 0.002, 0.002);
+        k.box(0.25, 0.25, 0.006, '#ff5fa8', 0, 0, 0, 0.002, { r });
+        k.box(0.122, 0.122, 0.008, '#ffd84a', 0, 0.089, 0, 0.001, { r });
+        k.box(0.122, 0.122, 0.008, '#38b6a5', 0, -0.089, 0, 0.001, { r });
+        k.box(0.006, 0.36, 0.012, '#8a5a35', 0, 0, 0.002, 0.002);
         k.ring(0.19, 0.004, '#8a5a35', 0, -0.13, 0.006, {
           arc: 2.0,
           r: [0, 0, Math.PI / 2 - 1],
           seg: 16,
         });
-        k.add(new ConeGeometry(0.05, 0.07, 3), '#ff5fa8', 0, -0.215, 0, { s: [1, 1, 0.15] });
+        k.add(new ConeGeometry(0.045, 0.06, 3), '#ff5fa8', 0, -0.196, 0, { s: [1, 1, 0.15] });
         for (let i = 0; i < 5; i += 1)
           k.box(
             0.05,
             0.02,
             0.004,
             ['#ffd84a', '#ff5fa8', '#38b6a5'][i % 3],
-            Math.sin(i * 1.3) * 0.03,
-            -0.29 - i * 0.05,
+            -0.05 - i * 0.052,
+            -0.225 + Math.sin(i * 1.3) * 0.018,
             0,
             0.002,
             { r: [0, 0, Math.sin(i * 1.7) * 0.6] },
@@ -834,11 +834,13 @@ const bracket = (k) => {
 /** Some things say more from the side: seen from the front, a telescope is only a circle. */
 const TURN = { telescope: -62, camera: -52, projector: -58, kite: 40, cricket: 12 };
 
-/** Puts the chosen objects ([{ id, slot }]) into the room's shapes. */
-export const buildObjects = (k, objects) => {
+/** Puts the chosen objects ([{ id, slot }]) into the room's shapes. popAt(object): when it pops in. */
+export const buildObjects = (k, objects, popAt) => {
   for (const { id, slot } of objects) {
     const [x, y, z, turn] = SLOT_AT[slot] || [];
     if (!SHAPES[id] || x === undefined) continue;
-    k.piece(x, y, z, turn + (TURN[id] || 0), () => SHAPES[id](k, slot));
+    k.piece(x, y, z, turn + (TURN[id] || 0), () => SHAPES[id](k, slot), {
+      delay: popAt?.({ id, slot }) ?? null,
+    });
   }
 };

@@ -12,6 +12,7 @@ import {
 import StarIcon from './StarIcon';
 import { useSendStar, useStarSearch } from '../../api/stars';
 import { LIMITS, sendError } from './skyLogic';
+import { coverFor } from '../../utils/coverSize';
 
 const prompts = {
   film: 'The film I keep thinking about',
@@ -216,7 +217,7 @@ const Composer = ({ onClose, onLaunched }) => {
                 {item ? (
                   <div className="sky-picked">
                     {item.thumbUrl ? (
-                      <img src={item.thumbUrl} alt="" />
+                      <img src={coverFor(item.thumbUrl, 96)} alt="" />
                     ) : (
                       <StarIcon kind={type} size={30} />
                     )}
@@ -273,7 +274,7 @@ const Composer = ({ onClose, onLaunched }) => {
                               onClick={() => setItem(result)}
                             >
                               {result.thumbUrl ? (
-                                <img src={result.thumbUrl} alt="" />
+                                <img src={coverFor(result.thumbUrl, 64)} alt="" />
                               ) : (
                                 <StarIcon kind={type} />
                               )}

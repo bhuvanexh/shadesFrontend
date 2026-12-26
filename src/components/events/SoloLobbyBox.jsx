@@ -6,11 +6,11 @@ import { Sparkles, Users } from 'lucide-react';
 import Avatar from '../data-display/Avatar';
 import { eventsApi } from '../../api/events';
 import { playTick } from '../../audio/player';
+import './soloLobby.css';
 
 /**
- * Phase 52: Discrete "Don't Go Solo" soft lobby widget.
- * Zero-user safe: never prints "0 going solo". Shows a quiet opt-in pill when empty; glows once
- * >= 1 person opts in; unlocks the shared solo table once you + at least 1 other person join.
+ * Going alone? Find company (Phase 52). Never prints "0 going alone": a quiet button until someone
+ * joins, and the names open once you and at least one other person are in.
  */
 const SoloLobbyBox = ({ event, signedIn, onSignIn, search = '', compact = false }) => {
   const qc = useQueryClient();
@@ -39,12 +39,12 @@ const SoloLobbyBox = ({ event, signedIn, onSignIn, search = '', compact = false 
       if (next.mine) {
         toast.success(
           next.unlocked
-            ? 'Solo table unlocked! Tap to see who else is going solo.'
-            : 'Noted, quietly. The solo table opens when one more person joins.',
+            ? 'You’re not the only one. Tap to see who.'
+            : 'Noted, quietly. You’ll see each other when one more joins.',
         );
       }
     } catch (err) {
-      toast.error(err?.response?.data?.message || 'Couldn’t update solo status.');
+      toast.error(err?.response?.data?.message || 'That didn’t work. Try again.');
     } finally {
       setBusy(false);
     }
@@ -60,19 +60,20 @@ const SoloLobbyBox = ({ event, signedIn, onSignIn, search = '', compact = false 
       const list = await eventsApi.soloCrew(eventKey);
       setCrew(list);
     } catch (err) {
-      toast.error(err?.response?.data?.message || 'Waiting for one more solo person to join.');
+      toast.error(err?.response?.data?.message || 'It opens when one more joins.');
     }
   };
 
+  const people = `${solo.count} ${solo.count === 1 ? 'person' : 'people'}`;
   const label = !signedIn
-    ? 'Going solo? Find company'
+    ? 'Going alone? Find company'
     : solo.unlocked
-      ? `✦ Solo table ready (${solo.count} going solo)`
+      ? `${people} going alone, you included`
       : solo.mine
-        ? '✦ You’re on the solo list. One more opens the table'
+        ? 'You’re in. It opens when one more joins'
         : solo.count >= 1
-          ? `✦ ${solo.count} ${solo.count === 1 ? 'person' : 'people'} open to company — join solo`
-          : 'Going solo? Ping me if 2+ join';
+          ? `${people} going alone. Join them`
+          : 'Going alone? Find company';
 
   return (
     <div className={`solo-lobby${compact ? ' is-compact' : ''}${solo.mine ? ' is-mine' : ''}`}>
@@ -90,7 +91,7 @@ const SoloLobbyBox = ({ event, signedIn, onSignIn, search = '', compact = false 
         {solo.unlocked && (
           <button type="button" className="solo-lobby-peek" onClick={loadCrew}>
             <Users size={13} aria-hidden="true" />
-            {crew ? 'Hide' : 'Meet table'}
+            {crew ? 'Hide' : 'See who'}
           </button>
         )}
       </div>
@@ -103,7 +104,7 @@ const SoloLobbyBox = ({ event, signedIn, onSignIn, search = '', compact = false 
                 <Avatar avatarId={p.avatarId} username={p.username} size="xs" />
                 <strong>@{p.username}</strong>
                 {p.location?.localityName && <small>· {p.location.localityName}</small>}
-                <span className="solo-room-tag">Visit 3D room →</span>
+                <span className="solo-room-tag">See their room</span>
               </Link>
             </li>
           ))}

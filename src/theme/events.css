@@ -16,7 +16,7 @@
   width: 52px;
   height: 52px;
   border-radius: 16px;
-  font-size: 25px;
+  color: var(--noir-events);
 }
 /* "I'm in": where to officially join (Phase 28). Slides up from the bottom on phones. */
 .join-overlay {

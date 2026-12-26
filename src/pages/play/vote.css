@@ -1,51 +1,79 @@
-/* The group vote (Phase 55): each plan is a ticket. */
+/* The group vote (Phase 55): each plan is a lit sign; the one ahead burns brightest. */
 .vt-list {
   display: grid;
-  gap: 14px;
+  gap: 12px;
 }
 .vt-list li {
-  border-radius: 18px;
+  --lamp: var(--noir-events);
+  position: relative;
   overflow: hidden;
-  background: #fff1d8;
-  color: #32131f;
+  border-radius: 14px;
+  border: 1px solid var(--pl-line);
+  background: #0e0919d9;
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+.vt-list li:nth-child(2) {
+  --lamp: var(--noir-people);
+}
+.vt-list li:nth-child(3) {
+  --lamp: var(--noir-live);
+}
+.vt-list li:nth-child(4) {
+  --lamp: #a78bff;
+}
+.vt-list li::before {
+  content: '';
+  position: absolute;
+  left: 18px;
+  top: 18px;
+  width: 3px;
+  height: calc(100% - 36px);
+  border-radius: 3px;
+  background: var(--lamp);
+  box-shadow: 0 0 14px var(--lamp);
 }
 .vt-list li[data-lead] {
-  background: #ffcf6b;
-}
-.vt-list li[data-mine] {
-  outline: 3px solid #ff7ab4;
-  outline-offset: 3px;
+  border-color: var(--lamp);
+  box-shadow:
+    0 0 30px color-mix(in srgb, var(--lamp) 28%, transparent),
+    inset 0 0 26px color-mix(in srgb, var(--lamp) 12%, transparent);
 }
 .vt-list button {
   width: 100%;
-  padding: 16px 18px 14px;
+  padding: 18px 18px 12px 38px;
   text-align: left;
 }
 .vt-list button:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
 }
 .vt-list strong {
   display: block;
   font: 700 24px/1.05 var(--font-display);
 }
+.vt-list li[data-mine] strong {
+  color: var(--lamp);
+  text-shadow: 0 0 20px color-mix(in srgb, var(--lamp) 60%, transparent);
+}
 .vt-list button span {
   display: block;
   margin-top: 6px;
-  font-size: 15px;
+  font-size: 14.5px;
+  color: var(--pl-soft);
 }
 .vt-list em {
   font-style: normal;
-  font-weight: 700;
+  font-weight: 600;
 }
-/* The stub: who's in, torn off along a dashed line. */
 .vt-foot {
-  margin: 0 18px;
-  padding: 6px 0 8px;
-  border-top: 2px dashed #32131f4d;
+  margin: 0 18px 0 38px;
+  padding: 2px 0 6px;
   display: flex;
   align-items: center;
   gap: 14px;
   font-size: 14px;
+  color: var(--pl-soft);
 }
 .vt-names {
   flex: 1;
@@ -54,13 +82,14 @@
 }
 .vt-foot b {
   font: 700 26px/1 var(--font-display);
+  color: var(--pl-text);
 }
 .vt-foot a {
   min-height: 44px;
   display: grid;
   place-items: center;
-  font-weight: 600;
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .vt-name {
   display: flex;

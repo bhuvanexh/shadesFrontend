@@ -3,8 +3,8 @@ import { LayoutGrid } from 'lucide-react';
 import useBaseUnread from './useBaseUnread';
 
 /**
- * One way in to everything there is to do (Phase 55): the daily puzzle, your room, the quiz, the
- * weekend picker, shooting stars, Rewind, top picks and /b/. The dot means new messages in /b/.
+ * One way in to what isn't on the globe itself (Phase 55): the weekend picker, Rewind, shooting
+ * stars, top picks and /b/. The dot means new messages in /b/.
  */
 const ExploreButton = () => {
   const location = useLocation();

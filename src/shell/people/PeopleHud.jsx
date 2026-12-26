@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { Check } from 'lucide-react';
 import { claimTarget, dotChecklist } from './claim';
 import { SHADE_NOUN } from '../../map/people/config';
 import { useConnections, useOutgoingBumps } from '../../api/fistbumps';
@@ -7,8 +6,8 @@ import { nextSearch } from '../useMapUrlState';
 
 /**
  * People mode HUD (spec §7.3): "{n} anons putting Delhi on the map". Visitors get Claim your dot;
- * signed-in people get the "light your dot" checklist (Phase 36: shade → area → first fist bump, or
- * saving the dot with Google for guests) until it's done. Shows the designed empty state when the
+ * signed-in people get their next step (Phase 36: shade → area → first fist bump, or saving the dot
+ * with Google for guests) until all are done; a pip per step shows how far they are. Shows the designed empty state when the
  * active shade has no dots.
  */
 const PeopleHud = ({ stats, user, shade, visibleCount, loading, error, search, children }) => {
@@ -33,10 +32,7 @@ const PeopleHud = ({ stats, user, shade, visibleCount, loading, error, search, c
   };
 
   return (
-    <aside
-      className={`people-hud surf${checklist ? ' has-steps' : ''}`}
-      aria-label="People on the map"
-    >
+    <aside className="people-hud surf" aria-label="People on the map">
       {/* The first-run tips sit just above the HUD (Phase 36). */}
       {children}
       {error ? (
@@ -54,7 +50,8 @@ const PeopleHud = ({ stats, user, shade, visibleCount, loading, error, search, c
           title={stats?.demoIncluded ? `dev: includes ${stats.demoIncluded} demo` : undefined}
         >
           <strong className="people-hud-count">{stats?.dotsLit ?? '–'}</strong>{' '}
-          {stats?.dotsLit === 1 ? 'anon' : 'anons'} putting Delhi on the map
+          {stats?.dotsLit === 1 ? 'anon' : 'anons'}
+          <span className="people-hud-more"> putting Delhi on the map</span>
         </p>
       )}
       {claim && (
@@ -64,14 +61,13 @@ const PeopleHud = ({ stats, user, shade, visibleCount, loading, error, search, c
       )}
       {checklist && (
         <div className="dot-steps">
-          <ol className="dot-steps-list" aria-label="Light your dot">
+          <ol aria-label="Light your dot">
             {checklist.steps.map((step) => (
               <li key={step.id} data-done={step.done || undefined}>
-                <span className="dot-steps-mark" aria-hidden="true">
-                  {step.done ? <Check size={11} strokeWidth={3} /> : null}
+                <span className="sr-only">
+                  {step.label}
+                  {step.done ? ' (done)' : ' (to do)'}
                 </span>
-                {step.label}
-                <span className="sr-only">{step.done ? ' (done)' : ' (to do)'}</span>
               </li>
             ))}
           </ol>

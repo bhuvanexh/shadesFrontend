@@ -24,7 +24,6 @@ import VenueSheet from './events/VenueSheet';
 import GlobeToggle from '../components/map-ui/GlobeToggle';
 import EventCard from '../components/map-ui/EventCard';
 import IntroOverlay from '../intro/IntroOverlay';
-import { useRewindYears } from '../api/rewind';
 import OfflineBanner from '../components/feedback/OfflineBanner';
 import TopProgress from '../components/feedback/TopProgress';
 import { hasSeenIntro, markIntroSeen, shouldShowIntro, startModeFor } from '../intro/introState';
@@ -35,6 +34,7 @@ import GoingSheet from './events/GoingSheet';
 import JoinSheet from '../components/events/JoinSheet';
 import ShellTopBar from './ShellTopBar';
 import useMapUrlState, { nextSearch } from './useMapUrlState';
+import { rememberGlobe } from './backToGlobe';
 import { usePeopleAreas, usePeopleDots, usePeopleStats } from '../api/people';
 import { inShade, peopleGeoJSON, withAreaFaces, withMatchPriority } from '../map/people/data';
 import { byPriority, inBounds, nearestTo } from '../map/people/list';
@@ -55,10 +55,10 @@ const NightRadio = lazy(() => import('../radio/NightRadio'));
 // Panels that belong to the events globe (Phase 11): they switch the map to Events and keep it
 // visible (no backdrop), since the place matters.
 const EVENT_SECTIONS = ['plans', 'e', 'g', 'roulette'];
-// Where the opening's choices lead, besides the two globes.
-const INTRO_PAGES = { build: '/build', chaar: '/chaar', rewind: '/rewind?from=intro', sky: '/sky' };
+// The opening's third way in: the room builder, over the events globe.
+const INTRO_PAGES = { build: '/build' };
 // Pages that cover the whole screen and draw themselves; the map chrome sleeps behind them.
-const FULL_SECTIONS = ['rewind', 'room', 'u', 'sky', 'build', 'chaar', 'quiz', 'q', 'v'];
+const FULL_SECTIONS = ['rewind', 'room', 'u', 'sky', 'build', 'quiz', 'q', 'v'];
 // Account creation and the welcome boxes open as a box in the middle of the screen on desktop
 // (Phase 36); phones keep the bottom sheet.
 const CENTER_SECTIONS = ['login', 'onboarding', 'welcome'];
@@ -100,7 +100,7 @@ const MissingToken = () => (
 
 const PANEL_LABELS = {
   login: 'Sign in',
-  roulette: 'Weekend Roulette',
+  roulette: 'Fix my weekend',
   onboarding: 'Fill your first shade',
   welcome: 'Welcome',
   explore: 'Explore',
@@ -154,6 +154,9 @@ const MapShell = () => {
     search,
   } = useMapUrlState({ signedIn: isAuthed });
   useLiveNotifications();
+  useEffect(() => {
+    if (location.pathname === '/') rememberGlobe(search);
+  }, [location.pathname, search]);
   const user = useSelector((state) => state.auth.user);
   const selfId = user?._id || null;
   const [now, setNow] = useState(() => new Date());
@@ -741,9 +744,6 @@ const MapShell = () => {
   // full-screen layers; the map chrome sleeps behind them (and fades away for the sky).
   const skyOpen = section === 'sky';
   const rewindOpen = FULL_SECTIONS.includes(section);
-  // Rewind's entry points show once at least one year has approved cards.
-  const rewindYears = useRewindYears();
-  const rewindReady = Boolean(rewindYears.data?.years?.some((y) => y.count > 0));
   const closePanel = useCallback(() => {
     if (backTo) navigate(-1);
     else if (editingShade) navigate('/room');
@@ -953,12 +953,7 @@ const MapShell = () => {
       )}
       <div className="noir-grain" aria-hidden="true" />
       {introOpen && (
-        <IntroOverlay
-          onStart={loadMapView}
-          onStill={releaseMap}
-          onDone={handleIntroDone}
-          available={{ rewind: rewindReady }}
-        />
+        <IntroOverlay onStart={loadMapView} onStill={releaseMap} onDone={handleIntroDone} />
       )}
       <OfflineBanner />
       <TopProgress />
