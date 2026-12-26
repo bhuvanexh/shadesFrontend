@@ -1,5 +1,5 @@
-// Phase 50: Starter crate for the 15-second visual 3D Room Builder (/build), plus shared
-// `shades_starter_crate_v1` basket helpers so Rewind (Phase 53) can pre-load kept classics.
+// What /build offers first, and the picks made there (kept in the browser, so Rewind can add to them
+// and a closed tab loses nothing).
 
 export const CRATE_STORAGE_KEY = 'shades_starter_crate_v1';
 export const MAX_PER_SHADE = 5;
@@ -15,9 +15,6 @@ export const STARTER_DECKS = Object.freeze({
       kind: 'song',
       title: 'Chaiyya Chaiyya',
       subtitle: 'Sukhwinder Singh · 1998',
-      accent: '#ff4f96',
-      bg: '#2b091c',
-      tag: '98 ANTHEM',
       provider: 'itunes',
       providerId: '1130322151',
       thumbUrl:
@@ -31,9 +28,6 @@ export const STARTER_DECKS = Object.freeze({
       kind: 'song',
       title: 'Memory Box',
       subtitle: 'Peter Cat Recording Co. · 2019',
-      accent: '#ffb547',
-      bg: '#261808',
-      tag: 'DELHI CULT',
       provider: 'itunes',
       providerId: '1833862531',
       thumbUrl:
@@ -47,9 +41,6 @@ export const STARTER_DECKS = Object.freeze({
       kind: 'song',
       title: 'Kun Faya Kun',
       subtitle: 'A.R. Rahman · 2011',
-      accent: '#ffd479',
-      bg: '#221707',
-      tag: 'NIZAMUDDIN 2AM',
       provider: 'itunes',
       providerId: '1123241921',
       thumbUrl:
@@ -63,9 +54,6 @@ export const STARTER_DECKS = Object.freeze({
       kind: 'song',
       title: 'Namastute',
       subtitle: 'Seedhe Maut · 2021',
-      accent: '#a6ff4d',
-      bg: '#102109',
-      tag: 'DELHI DHH',
       provider: 'itunes',
       providerId: '1804709383',
       thumbUrl:
@@ -79,9 +67,6 @@ export const STARTER_DECKS = Object.freeze({
       kind: 'song',
       title: 'Weird Fishes/Arpeggi',
       subtitle: 'Radiohead · 2007',
-      accent: '#3de8ff',
-      bg: '#071f29',
-      tag: 'IN RAINBOWS',
       provider: 'itunes',
       providerId: '1109715168',
       thumbUrl:
@@ -95,9 +80,6 @@ export const STARTER_DECKS = Object.freeze({
       kind: 'song',
       title: 'Kabhi Kabhi Aditi',
       subtitle: 'Rashid Ali · 2008',
-      accent: '#ff7ae6',
-      bg: '#240b24',
-      tag: '2008 CORE',
       provider: 'itunes',
       providerId: '1121136870',
       thumbUrl:
@@ -111,9 +93,6 @@ export const STARTER_DECKS = Object.freeze({
       kind: 'song',
       title: 'Pink + White',
       subtitle: 'Frank Ocean · 2016',
-      accent: '#ff9fc4',
-      bg: '#29121e',
-      tag: 'BLONDE',
       provider: 'itunes',
       providerId: '1146195714',
       thumbUrl:
@@ -127,9 +106,6 @@ export const STARTER_DECKS = Object.freeze({
       kind: 'song',
       title: 'Labon Ko',
       subtitle: 'KK · 2007',
-      accent: '#7aa7ff',
-      bg: '#0b1830',
-      tag: 'RING ROAD DRIVE',
       provider: 'itunes',
       providerId: '1134701727',
       thumbUrl:
@@ -145,9 +121,6 @@ export const STARTER_DECKS = Object.freeze({
       kind: 'film',
       title: 'In the Mood for Love',
       subtitle: 'Wong Kar-wai · 2000',
-      accent: '#ff3b6b',
-      bg: '#2b0711',
-      tag: 'CHUNGKING VIBE',
       provider: 'tmdb',
       providerId: '843',
       thumbUrl: 'https://image.tmdb.org/t/p/w342/8BgGbbWiLNhPtkMkN0gGTnbtvBv.jpg',
@@ -160,9 +133,6 @@ export const STARTER_DECKS = Object.freeze({
       kind: 'film',
       title: 'Tamasha',
       subtitle: 'Imtiaz Ali · 2015',
-      accent: '#ffb547',
-      bg: '#271706',
-      tag: 'HAUZ KHAS LORE',
       provider: 'tmdb',
       providerId: '339274',
       thumbUrl: 'https://image.tmdb.org/t/p/w342/8Ktf15qGVFYQ6CdBtBgCDM96UMC.jpg',
@@ -175,9 +145,6 @@ export const STARTER_DECKS = Object.freeze({
       kind: 'film',
       title: 'Gangs of Wasseypur',
       subtitle: 'Anurag Kashyap · 2012',
-      accent: '#ff7a2f',
-      bg: '#291105',
-      tag: 'CULT CLASSIC',
       provider: 'tmdb',
       providerId: '117691',
       thumbUrl: 'https://image.tmdb.org/t/p/w342/xAy208Znkingmfnb5ZbULwLyIwW.jpg',
@@ -190,9 +157,6 @@ export const STARTER_DECKS = Object.freeze({
       kind: 'film',
       title: 'Before Sunrise',
       subtitle: 'Richard Linklater · 1995',
-      accent: '#7aa7ff',
-      bg: '#0c182c',
-      tag: 'VIENNA NIGHT',
       provider: 'tmdb',
       providerId: '76',
       thumbUrl: 'https://image.tmdb.org/t/p/w342/kf1Jb1c2JAOqjuzA3H4oDM263uB.jpg',
@@ -205,9 +169,6 @@ export const STARTER_DECKS = Object.freeze({
       kind: 'film',
       title: 'Rockstar',
       subtitle: 'Imtiaz Ali · 2011',
-      accent: '#ff5e57',
-      bg: '#290a0a',
-      tag: 'DELHI WINTER',
       provider: 'tmdb',
       providerId: '79464',
       thumbUrl: 'https://image.tmdb.org/t/p/w342/cJZC9riwrdATBUonkZJZD6y9g40.jpg',
@@ -220,9 +181,6 @@ export const STARTER_DECKS = Object.freeze({
       kind: 'film',
       title: 'Dil Chahta Hai',
       subtitle: 'Farhan Akhtar · 2001',
-      accent: '#3de8ff',
-      bg: '#07222b',
-      tag: 'GOA PLAN',
       provider: 'tmdb',
       providerId: '14752',
       thumbUrl: 'https://image.tmdb.org/t/p/w342/c6Cicaf2FFmfcInfsbPTxMLk5CS.jpg',
@@ -235,9 +193,6 @@ export const STARTER_DECKS = Object.freeze({
       kind: 'film',
       title: 'Fight Club',
       subtitle: 'David Fincher · 1999',
-      accent: '#ff4f96',
-      bg: '#26081a',
-      tag: 'FIRST RULE',
       provider: 'tmdb',
       providerId: '550',
       thumbUrl: 'https://image.tmdb.org/t/p/w342/jSziioSwPVrOy9Yow3XhWIBDjq1.jpg',
@@ -250,9 +205,6 @@ export const STARTER_DECKS = Object.freeze({
       kind: 'film',
       title: 'Piku',
       subtitle: 'Shoojit Sircar · 2015',
-      accent: '#c8ff87',
-      bg: '#152208',
-      tag: 'CR PARK TO KOLKATA',
       provider: 'tmdb',
       providerId: '332835',
       thumbUrl: 'https://image.tmdb.org/t/p/w342/yo7EZWiLpLGhqs3YnlDGDBPjfTb.jpg',
@@ -267,9 +219,6 @@ export const STARTER_DECKS = Object.freeze({
       kind: 'book',
       title: 'Kafka on the Shore',
       subtitle: 'Haruki Murakami · 2002',
-      accent: '#ffb547',
-      bg: '#261808',
-      tag: '2AM SURREAL',
       thumbUrl: 'https://covers.openlibrary.org/b/id/4982600-M.jpg',
       object: 'bonsai',
     },
@@ -280,9 +229,6 @@ export const STARTER_DECKS = Object.freeze({
       kind: 'book',
       title: 'White Nights',
       subtitle: 'Fyodor Dostoevsky · 1848',
-      accent: '#97f2ff',
-      bg: '#0a1e26',
-      tag: 'YEARNING',
       thumbUrl: 'https://covers.openlibrary.org/b/id/14598226-M.jpg',
       object: 'flowers',
     },
@@ -293,9 +239,6 @@ export const STARTER_DECKS = Object.freeze({
       kind: 'book',
       title: 'The God of Small Things',
       subtitle: 'Arundhati Roy · 1997',
-      accent: '#a6ff4d',
-      bg: '#10210a',
-      tag: 'BOOKER 97',
       provider: 'openlibrary',
       providerId: 'OL1052133W',
       thumbUrl: 'https://covers.openlibrary.org/b/id/10513792-M.jpg',
@@ -308,9 +251,6 @@ export const STARTER_DECKS = Object.freeze({
       kind: 'book',
       title: 'Gunahon Ka Devta',
       subtitle: 'Dharamvir Bharati · 1949',
-      accent: '#ff9fc4',
-      bg: '#290f1d',
-      tag: 'ALLAHABAD CLASSIC',
       provider: 'openlibrary',
       providerId: 'OL10528180W',
       thumbUrl: 'https://covers.openlibrary.org/b/id/6781720-M.jpg',
@@ -323,9 +263,6 @@ export const STARTER_DECKS = Object.freeze({
       kind: 'book',
       title: 'Norwegian Wood',
       subtitle: 'Haruki Murakami · 1987',
-      accent: '#ff5e57',
-      bg: '#260b0b',
-      tag: 'TOKYO 1969',
       thumbUrl: 'https://covers.openlibrary.org/b/id/13613167-M.jpg',
       object: 'bonsai',
     },
@@ -336,9 +273,6 @@ export const STARTER_DECKS = Object.freeze({
       kind: 'book',
       title: 'The Metamorphosis',
       subtitle: 'Franz Kafka · 1915',
-      accent: '#d8dbe3',
-      bg: '#171920',
-      tag: 'EXISTENTIAL',
       thumbUrl: 'https://covers.openlibrary.org/b/id/12820198-M.jpg',
       object: 'chess',
     },
@@ -349,9 +283,6 @@ export const STARTER_DECKS = Object.freeze({
       kind: 'book',
       title: 'The White Tiger',
       subtitle: 'Aravind Adiga · 2008',
-      accent: '#ff8a3d',
-      bg: '#291406',
-      tag: 'GURGAON NOIR',
       provider: 'openlibrary',
       providerId: 'OL9740815W',
       thumbUrl: 'https://covers.openlibrary.org/b/id/2787359-M.jpg',
@@ -364,9 +295,6 @@ export const STARTER_DECKS = Object.freeze({
       kind: 'book',
       title: 'The Bell Jar',
       subtitle: 'Sylvia Plath · 1963',
-      accent: '#b68cff',
-      bg: '#1b102b',
-      tag: 'FIG TREE',
       provider: 'openlibrary',
       providerId: 'OL1865528W',
       thumbUrl: 'https://covers.openlibrary.org/b/id/8477115-M.jpg',
@@ -400,33 +328,27 @@ export const normalizePick = (raw) => {
     provider: raw.provider || null,
     providerId: raw.providerId || null,
     object: raw.object || null,
-    accent: raw.accent || '#ff4f96',
-    bg: raw.bg || '#1a1224',
-    tag: raw.tag || target.shade.toUpperCase(),
   };
 };
 
-/** Toggle an item in the picked crate (max 5 per shade). Pure. */
+const sameTitle = (a, b) => a.toLowerCase() === String(b).trim().toLowerCase();
+/** The pick this item is, if it is already in the room. */
+const findPick = (picks, shade, item) =>
+  picks.find(
+    (p) =>
+      p.shade === shade &&
+      (p.id === item.id ||
+        (p.providerId && p.provider === item.provider && p.providerId === item.providerId) ||
+        sameTitle(p.title, item.title)),
+  );
+export const isPicked = (picks, shade, item) => Boolean(findPick(picks, shade, item));
+
+/** Add an item, or take it out if it is in (at most 5 per shade). Pure. */
 export const toggleCratePick = (picks, rawItem) => {
   const item = normalizePick(rawItem);
   if (!item) return { picks, status: 'invalid' };
-  const exists = picks.some(
-    (p) =>
-      p.id === item.id ||
-      (p.shade === item.shade && p.title.toLowerCase() === item.title.toLowerCase()),
-  );
-  if (exists) {
-    return {
-      picks: picks.filter(
-        (p) =>
-          !(
-            p.id === item.id ||
-            (p.shade === item.shade && p.title.toLowerCase() === item.title.toLowerCase())
-          ),
-      ),
-      status: 'removed',
-    };
-  }
+  const had = findPick(picks, item.shade, item);
+  if (had) return { picks: picks.filter((p) => p !== had), status: 'removed' };
   const inShade = picks.filter((p) => p.shade === item.shade).length;
   if (inShade >= MAX_PER_SHADE) {
     return { picks, status: 'shade_full', shade: item.shade };
@@ -437,10 +359,10 @@ export const toggleCratePick = (picks, rawItem) => {
 /** Typed picks have no genres yet: their object until the server knows better. */
 const PLAIN_OBJECT = { song: 'radio', film: 'projector', book: 'typewriter' };
 
-/** Build a mock `profile` shape so `<Diorama previewMode profile={...} />` renders immediately! Pure. */
+/** The picks in the shape of a profile, so the room can be furnished before there is one. Pure. */
 export const buildPreviewProfile = (
   picks,
-  { username = 'your_room', avatarId = 'av04', roomSkin = 'night' } = {},
+  { username = '', avatarId = 'av04', roomSkin = 'night' } = {},
 ) => {
   const byShade = {
     music: { albums: [], songs: [], artists: [] },

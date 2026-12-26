@@ -76,17 +76,9 @@
   margin: 0 0 14px;
   padding-right: 44px;
 }
-.room-sheet-head small {
-  display: block;
-  font: 600 0.66rem/1.2 var(--font-mono, ui-monospace, monospace);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--noir-muted, #94a3b8);
-}
 .room-sheet-head h2 {
-  font-size: 1.2rem;
-  font-weight: 700;
-  line-height: 1.2;
+  font: 700 25px/1.05 var(--font-display);
+  outline: none; /* focused when the sheet opens, for screen readers */
 }
 .room-sheet-back {
   display: inline-grid;

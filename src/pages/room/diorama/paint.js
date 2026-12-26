@@ -818,30 +818,33 @@ export const drawPrint = (g, { x, y, w, h }, n) => {
   g.restore();
 };
 
-/** "Add" card in your own empty spots. */
+/** An empty frame in your own room: tap it to fill it. */
 export const drawAdd = (g, { x, y, w, h }, label) => {
   g.save();
   g.translate(x, y);
-  g.fillStyle = '#f4e8d6';
+  const dark = g.createLinearGradient(0, 0, 0, h);
+  dark.addColorStop(0, '#2b1c49');
+  dark.addColorStop(1, '#170e2b');
+  g.fillStyle = dark;
   g.fillRect(0, 0, w, h);
-  g.strokeStyle = '#7a5a80';
-  g.lineWidth = w * 0.02;
-  g.setLineDash([w * 0.06, w * 0.045]);
-  g.strokeRect(w * 0.07, w * 0.07, w * 0.86, h - w * 0.14);
-  g.setLineDash([]);
+  g.strokeStyle = '#8c6fd0';
+  g.lineWidth = w * 0.012;
+  g.strokeRect(w * 0.06, w * 0.06, w * 0.88, h - w * 0.12);
+  g.strokeStyle = '#f0e6ff';
   g.lineCap = 'round';
-  g.lineWidth = w * 0.05;
+  g.lineWidth = w * 0.03;
+  const [cx, cy, r] = [w / 2, h * 0.42, w * 0.11];
   g.beginPath();
-  g.moveTo(w / 2, h * 0.32);
-  g.lineTo(w / 2, h * 0.32 + w * 0.26);
-  g.moveTo(w / 2 - w * 0.13, h * 0.32 + w * 0.13);
-  g.lineTo(w / 2 + w * 0.13, h * 0.32 + w * 0.13);
+  g.moveTo(cx, cy - r);
+  g.lineTo(cx, cy + r);
+  g.moveTo(cx - r, cy);
+  g.lineTo(cx + r, cy);
   g.stroke();
-  g.fillStyle = '#4b3252';
+  g.fillStyle = '#d9caf5';
   g.textAlign = 'center';
   g.textBaseline = 'top';
-  g.font = `700 ${w * 0.15}px ${DISPLAY}`;
-  g.fillText(label, w / 2, h * 0.66);
+  g.font = `600 ${w * 0.13}px ${DISPLAY}`;
+  g.fillText(label, cx, cy + r + w * 0.12);
   g.restore();
 };
 
@@ -884,16 +887,16 @@ export const loadCover = (url) => {
 };
 
 /**
- * Paints one cover now (drawn from its title) and its real picture when it arrives.
- * → a promise that says whether the picture replaced the drawing.
+ * Paints one cover now (drawn from its title) and its real picture when it arrives, if the place is
+ * still `wanted` for it. → a promise that says whether the picture replaced the drawing.
  */
-export const drawCover = (g, rect, item) => {
+export const drawCover = (g, rect, item, wanted = () => true) => {
   drawnCover(g, rect, item);
   if (!item.thumbUrl) return Promise.resolve(false);
   // As big as its place on the sheet; the small one only if the big one won't come.
   return loadCover(coverAt(item.thumbUrl, rect.w)).then(async (big) => {
     const im = big || (await loadCover(item.thumbUrl));
-    if (!im) return false;
+    if (!im || !wanted()) return false;
     const { sx, sy, sw, sh } = coverCrop(im.naturalWidth, im.naturalHeight, rect.w, rect.h);
     g.drawImage(im, sx, sy, sw, sh, rect.x, rect.y, rect.w, rect.h);
     return true;

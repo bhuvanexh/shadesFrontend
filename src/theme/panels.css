@@ -173,6 +173,19 @@
     color 0.2s,
     text-shadow 0.2s;
 }
+.tube.is-amber {
+  --tube: var(--noir-events);
+}
+.tube.is-pink {
+  --tube: var(--noir-live);
+}
+.tube.is-small {
+  gap: 3px;
+  padding-block: 11px;
+}
+.tube.is-small strong {
+  font-size: 20px;
+}
 .tubes.is-loud .tube strong {
   font-size: 29px;
   line-height: 1;

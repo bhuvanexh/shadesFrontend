@@ -42,13 +42,13 @@ html[data-map-covered] .map-canvas {
 .dio-sky [data-on='true'] {
   opacity: 1;
 }
-.dio-sky .is-night {
+.dio .dio-sky .is-night {
   background: radial-gradient(90% 55% at 50% 46%, #55306f 0, #281841 46%, #0f0a1a 100%);
 }
-.dio-sky .is-gold {
+.dio .dio-sky .is-gold {
   background: radial-gradient(90% 60% at 50% 42%, #ffdcaa 0, #f4a980 48%, #b8627a 100%);
 }
-.dio-sky .is-rain {
+.dio .dio-sky .is-rain {
   background: radial-gradient(90% 55% at 50% 46%, #2f6470 0, #183641 48%, #0a1720 100%);
 }
 .dio-host,
@@ -157,50 +157,74 @@ html[data-map-covered] .map-canvas {
   border: 1px solid var(--line);
   color: var(--ink);
 }
-.dio-lights {
+/* Lights, and the pages you open less often */
+.dio-menu {
   position: absolute;
   right: 16px;
   top: calc(env(safe-area-inset-top) + 72px);
   z-index: 4;
   display: grid;
-  gap: 2px;
-  width: 186px;
-  padding: 6px;
+  width: 216px;
+  padding: 8px;
   border-radius: 20px;
   background: var(--solid);
   border: 1px solid var(--line);
+  animation: dio-menu 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.dio-lights button {
+@keyframes dio-menu {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.dio-menu > button {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 44px;
+  gap: 12px;
+  min-height: 48px;
   padding: 0 12px;
-  border-radius: 14px;
-  font-size: 14px;
+  border-radius: 13px;
+  font-size: 15px;
   font-weight: 600;
   text-align: left;
 }
-.dio-lights button:hover {
+.dio-menu > button:hover {
   background: var(--wash);
 }
-.dio-lights i {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
+.dio-lamps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
 }
-.dio-lights i.is-night {
+.dio-lamps:not(:last-child) {
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.dio-lamps button {
+  display: grid;
+  place-items: center;
+  height: 48px;
+  border-radius: 13px;
+}
+.dio-lamps i {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+  transition: outline-color 0.2s;
+}
+.dio-lamps [aria-pressed='true'] i {
+  outline-color: var(--ink);
+}
+.dio i.is-night {
   background: linear-gradient(135deg, #7350ad, #ff4a97);
 }
-.dio-lights i.is-gold {
+.dio i.is-gold {
   background: linear-gradient(135deg, #ffd9a1, #ef7f68);
 }
-.dio-lights i.is-rain {
+.dio i.is-rain {
   background: linear-gradient(135deg, #a8e4ee, #1f6f78);
-}
-.dio-lights button:not(:last-child)[aria-pressed='true'] {
-  background: var(--chip);
-  color: var(--chip-ink);
 }
 
 /* The bottom: what you can do, and where you can look */
@@ -239,41 +263,38 @@ html[data-map-covered] .map-canvas {
   white-space: nowrap;
   pointer-events: none;
 }
-.dio-actions {
+.dio-bar {
   display: flex;
-  justify-content: center;
+  align-items: stretch;
   gap: 8px;
-}
-.dio-actions > * {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 42px;
-  padding: 0 15px;
-  border-radius: 99px;
-  background: var(--glass);
-  border: 1px solid var(--line);
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.dio-actions .is-main {
-  background: #ff5c9e;
-  border-color: #ff5c9e;
-  color: #2a0616;
+  width: min(500px, 100%);
 }
 .dio-dock {
+  flex: 1;
+  min-width: 0;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  width: min(440px, 100%);
-  padding: 6px;
-  border-radius: 24px;
+  padding: 5px;
+  border-radius: 22px;
   background: var(--glass);
   border: 1px solid var(--line);
 }
-.dio-dock[data-count='3'] {
-  width: min(280px, 100%);
+.dio-main {
+  flex: none;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  min-width: 70px;
+  padding: 0 12px;
+  border-radius: 22px;
+  background: #ff5c9e;
+  color: #2a0616;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 0 26px #ff5c9e59;
 }
 .dio-dock button {
   position: relative;
@@ -281,7 +302,7 @@ html[data-map-covered] .map-canvas {
   justify-items: center;
   gap: 4px;
   padding: 9px 2px 8px;
-  border-radius: 18px;
+  border-radius: 17px;
   font-size: 12px;
   font-weight: 600;
   color: var(--dim);
@@ -303,10 +324,6 @@ html[data-map-covered] .map-canvas {
   font-size: 11px;
   line-height: 18px;
 }
-.is-preview .dio-foot {
-  padding-bottom: calc(env(safe-area-inset-bottom) + 78px);
-}
-
 /* Sheets */
 .dio-sheet {
   position: absolute;
@@ -327,9 +344,17 @@ html[data-map-covered] .map-canvas {
   outline: none;
   animation: dio-up 0.42s cubic-bezier(0.2, 0.85, 0.2, 1);
 }
+/* The app's own pages stay dark in every light, in the room's violet rather than the map's blue. */
 .dio-sheet.is-app {
-  background: var(--noir-surface, #15121b);
-  color: var(--noir-text, #eef1f6);
+  --noir-surface: #150f1f;
+  --noir-surface-alt: #221a30;
+  --noir-border: #ffffff1f;
+  --ink: #f3eefc;
+  --dim: #b3a8cc;
+  --line: #ffffff1f;
+  --wash: #ffffff12;
+  background: var(--noir-surface);
+  color: var(--ink);
 }
 .dio-sheet.is-app .dio-round {
   background: var(--noir-surface-alt, #221d2a);
@@ -337,12 +362,6 @@ html[data-map-covered] .map-canvas {
 }
 .dio-sheet.is-tall {
   height: 66dvh;
-}
-.is-preview .dio-sheet {
-  bottom: calc(env(safe-area-inset-bottom) + 74px);
-  border-radius: 28px;
-  margin: 0 10px;
-  border-bottom: 1px solid var(--line);
 }
 @keyframes dio-up {
   from {
@@ -468,7 +487,7 @@ html[data-map-covered] .map-canvas {
   .dio-who h1.is-long {
     font-size: 44px;
   }
-  .dio-lights {
+  .dio-menu {
     right: 30px;
     top: 84px;
   }
@@ -486,11 +505,6 @@ html[data-map-covered] .map-canvas {
   }
   .dio-sheet.is-tall {
     height: calc(100dvh - 56px);
-  }
-  .is-preview .dio-sheet {
-    right: 28px;
-    bottom: 96px;
-    margin: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {

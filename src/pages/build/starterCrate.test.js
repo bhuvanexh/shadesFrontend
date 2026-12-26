@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
   STARTER_DECKS,
   buildPreviewProfile,
+  isPicked,
   mergeIntoShades,
   toShadePayloads,
   toggleCratePick,
 } from './starterCrate';
 
-describe('Phase 50 15-second crate-digging room builder helpers', () => {
+describe('picks for a new room', () => {
   it('adds, deduplicates and enforces max 5 items per shade', () => {
     let picks = [];
     for (let i = 0; i < 5; i += 1) {
@@ -17,6 +18,11 @@ describe('Phase 50 15-second crate-digging room builder helpers', () => {
     }
     const sixth = toggleCratePick(picks, STARTER_DECKS.film[5]);
     expect(sixth.status).toBe('shade_full');
+
+    // Found by search: another id, the same film.
+    const { provider, providerId } = STARTER_DECKS.film[1];
+    expect(isPicked(picks, 'film', { title: 'x', provider, providerId })).toBe(true);
+    expect(isPicked(picks, 'books', STARTER_DECKS.film[1])).toBe(false);
 
     const removed = toggleCratePick(picks, STARTER_DECKS.film[0]);
     expect(removed.status).toBe('removed');

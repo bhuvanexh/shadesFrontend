@@ -1,0 +1,370 @@
+/* Make a room (spec §8.1): the live room above, the things to pick below it (beside it on a desktop).
+   The stage, the top line and the round buttons are the room's own (diorama.css). */
+.dio.bd {
+  position: fixed;
+  z-index: 64; /* over the map chrome, like a room */
+}
+.bd .dio-who {
+  text-shadow: 0 1px 14px #0f0a1acc;
+}
+.bd[data-mood='gold'] .dio-who {
+  text-shadow: none;
+}
+/* Words over the walls stay readable. */
+.bd::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: 190px;
+  background: linear-gradient(#0f0a1acc, #0f0a1a00);
+  pointer-events: none;
+}
+.bd[data-mood='gold']::before {
+  background: linear-gradient(#ffe3bfd9, #ffe3bf00);
+}
+.dio i.bd-light {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+.bd-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--kb, 0px);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: min(54dvh, calc(var(--vvh, 100dvh) - 60px));
+  padding: 14px 16px calc(env(safe-area-inset-bottom) + 14px);
+  border-radius: 26px 26px 0 0;
+  border: 1px solid #ffffff1f;
+  border-bottom: 0;
+  background: #120c1cf2;
+  color: #f6f1ff;
+}
+.bd-sheet.is-name {
+  height: auto;
+}
+.bd-tabs {
+  display: flex;
+  gap: 22px;
+  padding: 0 2px;
+}
+.bd-tabs button {
+  position: relative;
+  min-height: 40px;
+  font: 700 21px/1 var(--font-display);
+  color: #9d91b8;
+  transition: color 0.2s;
+}
+.bd-tabs button[aria-pressed='true'] {
+  color: #fff;
+}
+.bd-tabs button::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 2px;
+  background: #ff5c9e;
+  box-shadow: 0 0 12px #ff5c9e;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.bd-tabs button[aria-pressed='true']::after {
+  transform: none;
+}
+.bd-tabs b {
+  margin-left: 6px;
+  color: #ff5c9e;
+}
+.bd-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  height: 46px;
+  padding: 0 6px 0 14px;
+  border-radius: 14px;
+  border: 1px solid #ffffff1f;
+  background: #0a0612;
+  color: #9d91b8;
+}
+.bd-search:focus-within {
+  border-color: #ff5c9e;
+}
+.bd-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: none;
+  outline: none;
+  color: #fff;
+  font-size: 16px;
+}
+.bd-search input::placeholder {
+  color: #9d91b8;
+  font-style: normal;
+}
+.bd-search button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+}
+.bd-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-content: start;
+  gap: 12px 10px;
+  margin: 0 -16px;
+  padding: 4px 16px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  mask-image: linear-gradient(#0000, #000 6px calc(100% - 20px), #0000);
+  animation: bd-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes bd-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.bd-pick {
+  display: block;
+  min-width: 0;
+  text-align: left;
+  outline-offset: 2px;
+}
+.bd-art {
+  position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+  border-radius: 8px;
+  background: linear-gradient(160deg, #43306a, #1d1433);
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.bd-art.is-square {
+  aspect-ratio: 1;
+}
+.bd-art img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+.bd-art b {
+  position: absolute;
+  inset: 8px;
+  overflow: hidden;
+  font: 700 15px/1.05 var(--font-display);
+  overflow-wrap: anywhere;
+}
+.bd-art svg {
+  position: absolute;
+  right: -5px;
+  top: -5px;
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  border-radius: 50%;
+  background: #ff5c9e;
+  color: #2a0616;
+}
+.bd-pick[aria-pressed='true'] .bd-art {
+  box-shadow:
+    0 0 0 2px #ff5c9e,
+    0 0 22px #ff5c9e80;
+}
+.bd-pick:active .bd-art {
+  transform: scale(0.94);
+}
+.bd-pick > strong {
+  display: block;
+  margin-top: 6px;
+  overflow: hidden;
+  font: 500 12px/1.3 var(--font-body);
+  color: #b3a8cc;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bd-note,
+.bd-credit {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #b3a8cc;
+}
+.bd-credit {
+  font-size: 12px;
+  color: #9d91b8;
+}
+.bd-note button {
+  min-height: 32px;
+  color: #fff;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bd-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.bd-pips {
+  display: flex;
+  gap: 7px;
+  padding-left: 2px;
+}
+.bd-pips i {
+  width: 22px;
+  height: 4px;
+  border-radius: 4px;
+  background: #ffffff26;
+  transition:
+    background 0.3s,
+    box-shadow 0.3s;
+}
+.bd-pips [data-on] {
+  background: #ff5c9e;
+  box-shadow: 0 0 12px #ff5c9e;
+}
+.bd-go {
+  flex: 1;
+  min-height: 52px;
+  padding: 0 18px;
+  border-radius: 16px;
+  background: #ff5c9e;
+  color: #2a0616;
+  font: 700 18px/1 var(--font-display);
+  letter-spacing: 0.01em;
+  box-shadow: 0 0 30px #ff5c9e4d;
+  transition:
+    transform 0.12s,
+    opacity 0.2s;
+}
+.bd-go:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.bd-go:disabled {
+  opacity: 0.35;
+  box-shadow: none;
+}
+
+/* The name on the wall */
+.bd-name {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 6px 2px 8px;
+  border-bottom: 2px solid #ffffff2e;
+  font: 700 34px/1.1 var(--font-display);
+  color: #ff5c9e;
+}
+.bd-name:focus-within {
+  border-color: #ff5c9e;
+}
+.bd-name input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  outline: none;
+  color: #fff;
+  font: inherit;
+}
+.bd-name input::placeholder {
+  color: #ffffff3d;
+}
+.bd-faces {
+  display: flex;
+  justify-content: space-between;
+}
+.bd-faces button {
+  border-radius: 50%;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  opacity: 0.62;
+  transition: opacity 0.2s;
+}
+.bd-faces button[aria-pressed='true'] {
+  outline-color: #ff5c9e;
+  opacity: 1;
+}
+.bd-adult {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 15px;
+}
+.bd-adult input {
+  width: 22px;
+  height: 22px;
+  accent-color: #ff5c9e;
+}
+.bd-small {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #9d91b8;
+}
+.bd-small a {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bd-problem {
+  font-size: 14px;
+  color: #ffb3a8;
+}
+
+@media (min-width: 800px) {
+  .bd-sheet {
+    left: auto;
+    right: 28px;
+    top: 28px;
+    bottom: 28px;
+    width: 420px;
+    height: auto;
+    padding: 18px 20px 20px;
+    border-radius: 26px;
+    border-bottom: 1px solid #ffffff1f;
+  }
+  .bd-sheet.is-name {
+    top: auto;
+    gap: 16px;
+  }
+  .bd-grid {
+    grid-template-columns: repeat(3, 1fr);
+    margin: 0 -20px;
+    padding-inline: 20px;
+    gap: 18px 16px;
+  }
+  /* The close and light buttons stay beside the room, not over the sheet. */
+  .bd .dio-top {
+    padding-right: 466px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .bd-pick:hover .bd-art {
+    transform: translateY(-3px);
+  }
+  .bd-tabs button:hover {
+    color: #fff;
+  }
+}
+/* A very short screen (a phone on its side) keeps the picks, not the pips. */
+@media (max-height: 520px) and (max-width: 799px) {
+  .bd-sheet {
+    height: 78dvh;
+  }
+}

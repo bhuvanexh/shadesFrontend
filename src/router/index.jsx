@@ -31,7 +31,7 @@ const GroupsList = lazy(() => import('../pages/events/GroupsList.jsx'));
 const Rewind = lazy(() => import('../pages/rewind/index.jsx'));
 const Room = lazy(() => import('../pages/room/index.jsx'));
 const Sky = lazy(() => import('../pages/sky/index.jsx'));
-const QuickBuilder = lazy(() => import('../pages/build/QuickBuilder.jsx'));
+const Builder = lazy(() => import('../pages/build/Builder.jsx'));
 const Quiz = lazy(() => import('../pages/play/Quiz.jsx'));
 const QuizMake = lazy(() => import('../pages/play/QuizMake.jsx'));
 const Vote = lazy(() => import('../pages/play/Vote.jsx'));
@@ -64,9 +64,9 @@ const fullPage = (Component) => (
     <Component />
   </Suspense>
 );
-const quickBuilder = (
+const builder = (
   <Suspense fallback={null}>
-    <QuickBuilder />
+    <Builder />
   </Suspense>
 );
 
@@ -130,7 +130,7 @@ export const router = createBrowserRouter([
       // it as its own layer. Fireflies (Phase 41) became stars; their old links land in the sky.
       { path: 'sky', element: sky },
       { path: 'sky/:id', element: sky },
-      { path: 'build', element: quickBuilder },
+      { path: 'build', element: builder },
       // Things to play and send (Phase 55): none needs an account to play.
       { path: 'quiz', element: <ProtectedRoute>{fullPage(QuizMake)}</ProtectedRoute> },
       { path: 'q/:code', element: fullPage(Quiz) },
