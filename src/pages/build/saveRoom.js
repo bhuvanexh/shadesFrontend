@@ -18,7 +18,8 @@ const saveKept = async (saveShade, picks, shadeId, lists) => {
     } catch (err) {
       const { list, index } = err?.response?.data?.details || {};
       const entry = left[list]?.[index];
-      const pick = entry?.providerId && picks.find((p) => String(p.providerId) === entry.providerId);
+      const pick =
+        entry?.providerId && picks.find((p) => String(p.providerId) === entry.providerId);
       if (!pick) throw err;
       left[list][index] = { text: pick.title };
     }

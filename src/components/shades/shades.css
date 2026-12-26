@@ -82,8 +82,8 @@
   --cover-accent: var(--shade-accent, var(--app-muted, #8f96a8));
   background: linear-gradient(
     145deg,
-    color-mix(in srgb, var(--cover-accent) 24%, var(--app-surface-alt, #181d28)),
-    color-mix(in srgb, var(--cover-accent) 8%, var(--app-surface-alt, #181d28))
+    color-mix(in srgb, var(--cover-accent) 24%, var(--app-surface-alt, #1f172d)),
+    color-mix(in srgb, var(--cover-accent) 8%, var(--app-surface-alt, #1f172d))
   );
   color: color-mix(in srgb, var(--cover-accent) 80%, var(--app-text, #eee));
   outline-color: color-mix(in srgb, var(--cover-accent) 28%, transparent);
@@ -479,9 +479,9 @@
   z-index: 70;
   width: min(320px, calc(100vw - 16px));
   padding: 16px;
-  border: 1px solid var(--app-border, #2f3749);
+  border: 1px solid var(--app-border, #3a2f50);
   border-radius: 16px;
-  background: var(--app-surface, #10141c);
+  background: var(--app-surface, #150f1f);
   color: var(--app-text, #eee);
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
   outline: none;
@@ -509,7 +509,7 @@
   color: var(--app-muted, #9ea7b6);
 }
 .item-popover-close:hover {
-  background: var(--app-surface-alt, #181d28);
+  background: var(--app-surface-alt, #1f172d);
 }
 .item-popover-body {
   display: flex;

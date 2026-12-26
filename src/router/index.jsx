@@ -4,6 +4,7 @@ import ProtectedRoute from './ProtectedRoute';
 import PanelSkeleton from '../components/feedback/PanelSkeleton';
 import AdminRoute from './AdminRoute';
 import MapShell from '../shell/MapShell';
+import Broken from './Broken';
 
 // One persistent map for the whole app (spec §7.1). MapShell is the root layout: it owns the
 // single Mapbox instance and renders every route below as a panel over the map, so moving
@@ -73,6 +74,7 @@ const builder = (
 export const router = createBrowserRouter([
   {
     path: '/admin',
+    errorElement: <Broken />,
     element: (
       <AdminRoute>
         <Suspense fallback={panelFallback}>
@@ -84,6 +86,7 @@ export const router = createBrowserRouter([
   {
     path: '/',
     element: <MapShell />,
+    errorElement: <Broken />,
     children: [
       { path: 'login', element: lazyPanel(Login) },
       // v3: one sign-in sheet for Google and guests (spec §4.3). Old links still work.

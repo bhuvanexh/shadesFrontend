@@ -88,7 +88,7 @@
    conversations and settings. Most legacy utility classes are covered here
    while map-specific chrome retains its own refined surface treatment. */
 html {
-  background: var(--app-page, #07090e);
+  background: var(--app-page, #0a0612);
   color: var(--app-text, #eef1f6);
   color-scheme: dark;
   font-family: var(--font-body);
@@ -293,4 +293,45 @@ a:focus-visible {
   .btn-danger-solid {
     transform: none !important;
   }
+}
+/* A page that broke (router/Broken.jsx). */
+.broken {
+  min-height: 100dvh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+  background: radial-gradient(70% 45% at 50% 50%, #3a1c4d, #0a0612 100%);
+  color: #f3eefc;
+}
+.broken h1 {
+  font: 700 clamp(36px, 10vw, 60px) / 1 var(--font-display);
+  text-shadow: 0 0 30px #ff4f96b0;
+}
+.broken p {
+  color: #c9bede;
+}
+.broken div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+.broken button,
+.broken a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1px solid #ffffff40;
+  font-weight: 600;
+}
+.broken button {
+  border-color: transparent;
+  background: #ff5c9e;
+  color: #1a0710;
 }

@@ -96,6 +96,8 @@ const signBox = (props, { x, y }) => {
   return { x1: x - half, x2: x + half, y1: y - 42, y2: y };
 };
 
+const overlaps = (a, b) => a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2;
+
 const priority = (props, now) => {
   if (props.cluster) return 2e15 + (props.plans || props.point_count);
   const starts = new Date(props.startsAt).getTime();
@@ -128,12 +130,18 @@ export const createMarkerSync = (map, onOpenRef) => {
       const key = `${props.cluster ? `c${props.cluster_id}` : `e${props.id}`}v${dataVersion}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      if (isUnder(signBox(props, map.project(coords)), chrome)) continue;
-      candidates.push({ key, props, coords });
+      const box = signBox(props, map.project(coords));
+      if (isUnder(box, chrome)) continue;
+      candidates.push({ key, props, coords, box });
     }
     const now = Date.now();
     candidates.sort((a, b) => priority(b.props, now) - priority(a.props, now));
-    for (const { key, props, coords } of candidates.slice(0, MAX_DOM_SIGNS)) {
+    // One sign never covers another: the later plan waits as its amber dot until there is room.
+    const placed = [];
+    for (const { key, props, coords, box } of candidates) {
+      if (placed.length >= MAX_DOM_SIGNS) break;
+      if (!props.cluster && placed.some((other) => overlaps(box, other))) continue;
+      placed.push(box);
       let marker = cache.get(key);
       if (!marker) {
         const element = props.cluster

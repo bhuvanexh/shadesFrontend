@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Dices } from 'lucide-react';
+
 const SurpriseButton = ({ onClick, rolling = false }) => {
   const [spinning, setSpinning] = useState(false);
   const handleClick = () => {
@@ -15,8 +17,9 @@ const SurpriseButton = ({ onClick, rolling = false }) => {
       title="Surprise me"
       onClick={handleClick}
     >
-      🎲
+      <Dices size={23} strokeWidth={1.75} aria-hidden="true" />
     </button>
   );
 };
+
 export default SurpriseButton;

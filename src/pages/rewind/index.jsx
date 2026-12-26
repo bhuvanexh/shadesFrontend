@@ -1,14 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Disc3,
-  DoorOpen,
-  Play,
-  Rewind as RewindIcon,
-  X,
-} from 'lucide-react';
+import { Rewind as RewindIcon, X } from 'lucide-react';
 import {
   rewindLifeImageUrl,
   useRewindLife,
@@ -36,7 +28,7 @@ import {
   YearOutroSlide,
   YearPricesSlide,
 } from './Slides';
-import { adjacentPlayableYear, defaultPlayableYear, eraProfileFor } from './eraThemes';
+import { adjacentPlayableYear, eraProfileFor } from './eraThemes';
 import { lookFor, readBorn } from './rewindLogic';
 import { useShareImage } from './useRewindActions';
 import copy from './rewindCopy';
@@ -53,186 +45,68 @@ const Loading = () => (
   </div>
 );
 
-/** Odometer digits: each digit is a column of 0–9 that slides (transform only). */
-const Odometer = ({ value }) => (
-  <span className="rw-odo" aria-label={String(value)}>
-    {String(value)
-      .split('')
-      .map((digit, i) => (
-        // eslint-disable-next-line react/no-array-index-key
-        <span key={i} className="rw-odo-col" aria-hidden="true">
-          <span
-            className="rw-odo-strip"
-            style={{ transform: `translateY(${-Number(digit) * 10}%)` }}
-          >
-            {'0123456789'.split('').map((n) => (
-              <span key={n}>{n}</span>
-            ))}
-          </span>
-        </span>
-      ))}
-  </span>
-);
-
-// ---------- Home: Flagship Era Tapes Shelf (zero dead "Coming soon" chips) ----------
+// ---------- Home: the years, and nothing between you and them ----------
 
 const Home = ({ onClose }) => {
   const navigate = useNavigate();
   const { data, isPending, isError } = useRewindYears();
-  const years = useMemo(() => data?.years || [], [data]);
-  const ready = useMemo(() => years.filter((y) => y.count > 0), [years]);
-  const [year, setYear] = useState(null);
-  const [crateCount] = useState(() => readSavedCrate().length);
+  const ready = useMemo(() => (data?.years || []).filter((y) => y.count > 0), [data]);
+  const [kept] = useState(() => readSavedCrate().length);
 
-  const selected = year ?? defaultPlayableYear(ready);
-  const profile = eraProfileFor(selected);
-  const prevPlayable = adjacentPlayableYear(ready, selected, -1);
-  const nextPlayable = adjacentPlayableYear(ready, selected, 1);
-
-  const move = (dir) => {
-    const target = adjacentPlayableYear(ready, selected, dir);
-    if (target) {
-      playTick();
-      setYear(target);
-    }
-  };
-
-  const launchTape = (y) => {
+  const play = (year) => {
     playStaticSweep();
-    const p = eraProfileFor(y);
-    if (p.anthem) {
-      audioPlayer.play({ ...p.anthem, source: `rewind:${y}` });
-    }
-    navigate(`/rewind/${y}`);
+    const { anthem } = eraProfileFor(year);
+    if (anthem) audioPlayer.play({ ...anthem, source: `rewind:${year}` });
+    navigate(`/rewind/${year}`);
   };
 
   return (
-    <div className="rw-home" style={{ '--rw-era-accent': profile.accent }}>
+    <div className="rw-home">
       <header className="rw-home-top">
-        <p className="rw-home-brand">
-          <RewindIcon size={18} aria-hidden="true" /> {copy.title}
-        </p>
+        <div>
+          <h1 className="rw-home-title">{copy.title}</h1>
+          <p>{copy.tagline}</p>
+        </div>
         <button type="button" className="rw-icon" aria-label={copy.close} onClick={onClose}>
           <X size={20} />
         </button>
       </header>
 
-      <section className="rw-dial" aria-label={copy.pickYear}>
-        <p className="rw-era-kicker">{profile.badge}</p>
-        {isPending ? (
-          <Loading />
-        ) : isError || !ready.length ? (
-          <p className="rw-empty">{copy.emptyAll}</p>
-        ) : (
-          <>
-            <div className="rw-dial-row">
-              <button
-                type="button"
-                className="rw-icon is-big"
-                disabled={!prevPlayable}
-                aria-label={prevPlayable ? copy.prevYear(prevPlayable) : 'First available tape'}
-                onClick={() => move(-1)}
-              >
-                <ArrowLeft size={22} />
-              </button>
-              <h1 className="rw-dial-year" style={{ color: profile.accent }}>
-                <Odometer value={selected} />
-              </h1>
-              <button
-                type="button"
-                className="rw-icon is-big"
-                disabled={!nextPlayable}
-                aria-label={nextPlayable ? copy.nextYear(nextPlayable) : 'Last available tape'}
-                onClick={() => move(1)}
-              >
-                <ArrowRight size={22} />
-              </button>
-            </div>
-
-            <p className="rw-home-tagline">{profile.headline}</p>
-
-            <div className="rw-strip is-centered" role="listbox" aria-label="Available era tapes">
-              {ready.map((y) => {
-                const ep = eraProfileFor(y.year);
-                const active = y.year === selected;
-                return (
-                  <button
-                    key={y.year}
-                    type="button"
-                    role="option"
-                    aria-selected={active}
-                    className="rw-chip"
-                    style={active ? { background: ep.accent, borderColor: ep.accent } : undefined}
-                    onClick={() => {
-                      playTick();
-                      setYear(y.year);
-                    }}
-                  >
-                    {y.year}
-                  </button>
-                );
-              })}
-            </div>
-
-            <button
-              type="button"
-              className="rw-btn is-play"
-              style={{ '--rw-accent': profile.accent }}
-              onClick={() => launchTape(selected)}
-            >
-              <Play size={18} aria-hidden="true" /> Drop {selected} Tape (with sound)
-            </button>
-          </>
-        )}
-      </section>
-
-      {ready.length > 1 && (
-        <section className="rw-tapes-grid" aria-label="Era cassettes">
-          {ready.map((y) => {
-            const ep = eraProfileFor(y.year);
+      {isPending ? (
+        <Loading />
+      ) : isError || !ready.length ? (
+        <p className="rw-empty">{copy.emptyAll}</p>
+      ) : (
+        <ul className="rw-years" aria-label={copy.pickYear}>
+          {ready.map(({ year }) => {
+            const era = eraProfileFor(year);
             return (
-              <button
-                key={y.year}
-                type="button"
-                className={`rw-tape-card${y.year === selected ? ' is-selected' : ''}`}
-                style={{ '--tape-accent': ep.accent, '--tape-bg': ep.bg }}
-                onClick={() => launchTape(y.year)}
-              >
-                <div className="rw-tape-top">
-                  <span className="rw-tape-year">{y.year}</span>
-                  <span className="rw-tape-count">{y.count} cuts</span>
-                </div>
-                <span className="rw-tape-badge">{ep.badge}</span>
-                <p className="rw-tape-line">{ep.headline}</p>
-                {ep.anthem && (
-                  <span className="rw-tape-song">
-                    <Disc3 size={12} aria-hidden="true" /> {ep.anthem.title}
-                  </span>
-                )}
-              </button>
+              <li key={year}>
+                <button
+                  type="button"
+                  className="rw-year"
+                  style={{ '--era': era.accent, '--era-bg': era.bg }}
+                  onClick={() => play(year)}
+                >
+                  <strong>{year}</strong>
+                  <span>{era.headline}</span>
+                </button>
+              </li>
             );
           })}
-        </section>
+        </ul>
       )}
 
-      {crateCount > 0 && (
-        <button type="button" className="rw-tile is-crate" onClick={() => navigate('/build')}>
-          <h2>
-            <DoorOpen size={20} aria-hidden="true" /> {crateCount} kept{' '}
-            {crateCount === 1 ? 'classic' : 'classics'} in your room crate
-          </h2>
-          <p>Step straight into your 3D Room with the songs & films you kept from Rewind →</p>
+      <footer className="rw-home-foot">
+        <button type="button" className="rw-link" onClick={() => navigate('/rewind/prices')}>
+          {copy.pricesCta}
         </button>
-      )}
-
-      <button
-        type="button"
-        className="rw-tile is-prices"
-        onClick={() => navigate('/rewind/prices')}
-      >
-        <h2>{copy.pricesCta}</h2>
-        <p>{copy.pricesLine}</p>
-      </button>
+        {kept > 0 && (
+          <button type="button" className="rw-link" onClick={() => navigate('/build')}>
+            {copy.keptCta(kept)}
+          </button>
+        )}
+      </footer>
     </div>
   );
 };

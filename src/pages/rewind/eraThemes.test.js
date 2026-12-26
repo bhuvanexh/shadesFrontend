@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adjacentPlayableYear, defaultPlayableYear, eraProfileFor } from './eraThemes';
+import { adjacentPlayableYear, eraProfileFor } from './eraThemes';
 
 describe('Phase 53 Sensory Rewind era tapes & playable navigation', () => {
   const ready = [
@@ -8,11 +8,6 @@ describe('Phase 53 Sensory Rewind era tapes & playable navigation', () => {
     { year: 2016, count: 10 },
     { year: 2020, count: 11 },
   ];
-
-  it('defaults first-time visitors to a warm golden year (2008) instead of 2020 lockdown', () => {
-    expect(defaultPlayableYear(ready)).toBe(2008);
-    expect(defaultPlayableYear([{ year: 2020, count: 11 }])).toBe(2020);
-  });
 
   it('steps strictly across approved playable years without landing on unapproved dead years', () => {
     expect(adjacentPlayableYear(ready, 1998, 1)).toBe(2008);

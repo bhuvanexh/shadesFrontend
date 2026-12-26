@@ -305,7 +305,7 @@
   gap: 4px;
   padding: 10px;
   text-align: center;
-  background: radial-gradient(circle, color-mix(in srgb, var(--rw-accent) 30%, #10141c), #06080c);
+  background: radial-gradient(circle, color-mix(in srgb, var(--rw-accent) 30%, #150f1f), #06080c);
   animation: rv-tv-on 0.45s 950ms var(--ease-out, ease) both;
 }
 .rv-tv-osd,
@@ -523,7 +523,7 @@
   aspect-ratio: 1;
   border-radius: 50%;
   background:
-    radial-gradient(circle, #10141c 0 9%, #c9ced8 9.5% 14%, transparent 14.5%),
+    radial-gradient(circle, #150f1f 0 9%, #c9ced8 9.5% 14%, transparent 14.5%),
     conic-gradient(#d7dde8, #9fd6ff, #e2b8ff, #ffe0a3, #b8ffd9, #d7dde8);
   box-shadow: 0 10px 30px #000a;
   animation:
@@ -550,7 +550,7 @@
   align-content: center;
   justify-items: center;
   gap: 8px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--rw-accent) 35%, #10141c), #0b0d12);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--rw-accent) 35%, #150f1f), #0b0d12);
   overflow: hidden;
 }
 .rv-phone-art {
@@ -610,7 +610,7 @@
   padding: 8px 10px;
   border-radius: 12px;
   background: #ffffffe6;
-  color: #10141c;
+  color: #150f1f;
   font-size: 12px;
   font-weight: 600;
   line-height: 1.25;
@@ -772,7 +772,7 @@
   max-width: 92%;
   padding: 10px 16px;
   border-radius: 12px;
-  background: #10141cdd;
+  background: #150f1fdd;
   border: 1px solid color-mix(in srgb, var(--rw-accent) 60%, transparent);
   text-align: center;
   font-family: var(--font-display);
@@ -995,7 +995,7 @@
   max-width: 92%;
   padding: 4px 10px;
   background: var(--rw-accent);
-  color: var(--rw-bg, #10141c);
+  color: var(--rw-bg, #150f1f);
   font-family: var(--font-display);
   font-weight: 700;
   font-size: clamp(20px, 6vw, 28px);

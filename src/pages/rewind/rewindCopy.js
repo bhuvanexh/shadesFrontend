@@ -4,7 +4,7 @@
 const copy = {
   brand: 'REWIND',
   title: 'rewind',
-  tagline: 'India, one year at a time.',
+  tagline: 'Pick a year. It plays with sound.',
   range: (first, last) => `${first} – ${last}`,
   pickYear: 'Pick a year',
   play: 'Play',
@@ -45,8 +45,8 @@ const copy = {
   lifeShare: 'Share my life in Rewind',
   anyYear: 'Rewind any year',
 
-  pricesCta: 'Street inflation, 1995 → now',
-  pricesLine: 'What the same hundred rupees used to buy.',
+  pricesCta: 'What ₹100 used to buy',
+  keptCta: (n) => `${n} kept for your room`,
   pricesIntroLead: 'remember when',
   pricesIntroLine: 'Everything cost less. Here’s how much less.',
   pricesThen: (y) => `in ${y}`,

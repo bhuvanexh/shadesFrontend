@@ -27,7 +27,7 @@ const GroupMark = ({ group, className = '', inline = false }) => {
   return (
     <span
       className={`${className} group-mark${url ? ' has-logo' : ''}`.trim()}
-      style={{ background: url ? 'var(--noir-surface-alt, #181d28)' : group?.color }}
+      style={{ background: url ? 'var(--noir-surface-alt, #1f172d)' : group?.color }}
       aria-hidden="true"
     >
       {url ? (

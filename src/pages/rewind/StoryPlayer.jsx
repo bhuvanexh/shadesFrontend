@@ -119,7 +119,7 @@ const StoryPlayer = ({
   };
 
   if (!slide) return null;
-  const [bg, accent] = slide.look || ['#10141c', '#ff4f96'];
+  const [bg, accent] = slide.look || ['#150f1f', '#ff4f96'];
   const auto = !reduced && !slide.interactive;
   const paused = held || userPaused || hidden || !auto;
 

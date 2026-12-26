@@ -27,6 +27,15 @@
 .mapboxgl-ctrl-bottom-right {
   bottom: env(safe-area-inset-bottom, 0px);
 }
+/* The credits button sits beside the logo, not above it where the dock covers it on phones. */
+.mapboxgl-ctrl-bottom-left {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+}
+.mapboxgl-ctrl-bottom-left .mapboxgl-ctrl {
+  margin: 0 0 4px 8px;
+}
 
 .surf {
   color: var(--ink);
@@ -119,8 +128,9 @@
   right: 16px;
   width: 46px;
   height: 46px;
+  display: grid;
+  place-items: center;
   border-radius: 50%;
-  font-size: 22px;
 }
 .map-account ~ .map-globe-btn {
   top: calc(124px + env(safe-area-inset-top, 0px));
@@ -303,7 +313,8 @@
   border-radius: 18px;
   background: var(--pop);
   color: var(--pop-ink);
-  font-size: 28px;
+  display: grid;
+  place-items: center;
   cursor: pointer;
   transition: transform 0.35s var(--bounce);
 }

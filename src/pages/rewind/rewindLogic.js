@@ -38,7 +38,7 @@ export const TYPE_LOOK = Object.freeze({
   world: ['#17102b', '#b68cff'],
   vibe: ['#2b0a2b', '#ff7ae6'],
 });
-export const lookFor = (type) => TYPE_LOOK[type] || ['#10141c', '#ffb547'];
+export const lookFor = (type) => TYPE_LOOK[type] || ['#150f1f', '#ffb547'];
 
 export const TYPE_LABEL = Object.freeze({
   film: 'Film of the year',

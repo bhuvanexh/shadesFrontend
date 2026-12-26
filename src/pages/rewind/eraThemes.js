@@ -132,19 +132,6 @@ export const eraProfileFor = (year) =>
   };
 
 /**
- * Pick a warm golden nostalgia default year from approved `ready` years (`[{ year, count }]`),
- * avoiding defaulting first-time visitors straight onto 2020 lockdown if 2008/2016/1998 are ready.
- */
-export const defaultPlayableYear = (ready = [], fallback = 2008) => {
-  const set = new Set(ready.filter((y) => y.count > 0).map((y) => y.year));
-  for (const preferred of [2008, 2016, 1998]) {
-    if (set.has(preferred)) return preferred;
-  }
-  const list = [...set].sort((a, b) => a - b);
-  return list[list.length - 1] ?? fallback;
-};
-
-/**
  * Step strictly across playable approved years (`dir`: -1 or +1). Returns `null` at either end,
  * never landing on an unapproved `"Coming soon"` year. Pure.
  */

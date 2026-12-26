@@ -360,7 +360,8 @@ const MapView = ({
       addFaceImages(map).catch(() => {});
       // Mapbox places the top layers' labels first. Locality names go above the usernames so a
       // crowd of usernames can't push them out (they'd only show when you drag or zoom in).
-      for (const id of [OVERLAY_IDS.placeMajor, OVERLAY_IDS.placeLabels]) {
+      // The space event signs take comes before all of them.
+      for (const id of [OVERLAY_IDS.placeMajor, OVERLAY_IDS.placeLabels, OVERLAY_IDS.eventsRoom]) {
         if (map.getLayer(id)) map.moveLayer(id);
       }
       paint(map, p);
